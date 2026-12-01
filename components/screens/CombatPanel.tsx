@@ -11,6 +11,9 @@ import { applyPoolDamage, resolvePoolAttack, resolvePoolCounter } from '@/lib/co
 import { expireCombatEffects, playerDamageModifier } from '@/lib/effects';
 import { preBattleMs } from '@/lib/preBattleTiming';
 import { combatMs, combatSoundRate } from '@/lib/combatTiming';
+import { CombatStage } from '@/components/platform/combat/CombatStage';
+import { DiceView } from '@/components/platform/DiceView';
+import { runCombatSequence } from '@/lib/core/combatSequence';
 import { useDecreasePulse } from '@/lib/useDecreasePulse';
 import { preloadImages } from '@/lib/preload';
 import { prebattleFrameSources, prebattleSoundUrl } from '@/lib/prebattleFrames';
@@ -530,13 +533,9 @@ export default function CombatPanel({
     sequence.current.push(id);
   };
 
-  const wait = (ms: number) => new Promise<void>((resolve) => {
-    const id = window.setTimeout(() => {
-      sequence.current = sequence.current.filter((item) => item !== id);
-      resolve();
-    }, ms);
-    sequence.current.push(id);
-  });
+  const wait = (ms: number) => runCombatSequence([{ id: 'pause', delayMs: ms }], {});
+  const sequenceStep = (id: string, ms: number, onStep?: () => void) =>
+    runCombatSequence([{ id, delayMs: ms }], { onStep });
 
   useEffect(() => {
     if (phase !== 'prebattle' || preBattleStarted.current || !preBattleStartedByUser) return;
@@ -768,12 +767,15 @@ export default function CombatPanel({
     await animateRoll('player', playerName, playerRoll);
     const hitSound = weaponSoundUrl(game, selected.id);
     playCombatSfx(hitSound, WEAPON_SFX_VOLUME);
-    setPlayerShooting(true);
-    setVisual('player');
-    await wait(combatMs(450));
-    setPlayerShooting(false);
-    setVisual('idle');
-    setRollView(null);
+    await sequenceStep('player-attack', 0, () => {
+      setPlayerShooting(true);
+      setVisual('player');
+    });
+    await sequenceStep('player-impact', combatMs(450), () => {
+      setPlayerShooting(false);
+      setVisual('idle');
+      setRollView(null);
+    });
     addLog(
       `ИГРОК: ${playerName} · ${rollLabel(playerRoll)}`,
       ...(damageModifier !== 0 ? [`ЭФФЕКТ: ${damageModifier > 0 ? '+' : ''}${damageModifier} к урону.`] : []),
@@ -789,16 +791,19 @@ export default function CombatPanel({
       const allyRoll = rollDamage(ally.damage);
       await animateRoll('ally', ally.name.toUpperCase(), allyRoll);
       // Сначала заканчиваются и исчезают кости, только затем — выстрел.
-      setRollView(null);
-      setActiveAllyId(ally.id);
+      await sequenceStep('ally-attack', 0, () => {
+        setRollView(null);
+        setActiveAllyId(ally.id);
+        setVisual('player');
+      });
       if (ally.weapon) {
         const allySound = weaponSoundUrl(game, ally.weapon);
         playCombatSfx(allySound, WEAPON_SFX_VOLUME);
       }
-      setVisual('player');
-      await wait(combatMs(450));
-      setVisual('idle');
-      setActiveAllyId(null);
+      await sequenceStep('ally-impact', combatMs(450), () => {
+        setVisual('idle');
+        setActiveAllyId(null);
+      });
       allyTotal += allyRoll.total;
       addLog(`${ally.name.toUpperCase()}: ${rollLabel(allyRoll)}`);
     }
@@ -809,14 +814,13 @@ export default function CombatPanel({
     setEnemies(offense.enemies);
 
     if (offense.victory) {
-      setVisual('dying');
+      await sequenceStep('enemy-dying', 0, () => setVisual('dying'));
       addLog(
         combat.threshold !== undefined
           ? `РАУНД ${round}: ${total}. Порог ${combat.threshold} пройден.`
           : `РАУНД ${round}: ${total} урона. Убито ${offense.killed}. Все противники уничтожены.`,
       );
-      await wait(combatMs(DEATH_ANIM_MS));
-      setVisual('dead');
+      await sequenceStep('enemy-death', combatMs(DEATH_ANIM_MS), () => setVisual('dead'));
       addLog(`ИТОГ РАУНДА ${round}: противников 0, ${healthTitle} ${stamina}/${staminaMax}.`);
       setPhase('victory');
       setRollView(null);
@@ -830,7 +834,7 @@ export default function CombatPanel({
       addLog(`РАУНД ${round}: ${total} урона. Убито ${offense.killed}.`);
     }
 
-    await wait(combatMs(PLAYER_PAUSE_MS));
+    await sequenceStep('counter-pause', combatMs(PLAYER_PAUSE_MS));
 
     let enemyRoll: DamageRoll | null = null;
     let enemyDamage = 0;
@@ -840,18 +844,18 @@ export default function CombatPanel({
       await animateRoll('enemy', enemy.name.toUpperCase(), enemyRoll);
       setRollView(null);
       // Рывок/удар врага начинается только после завершения его броска.
-      setVisual('enemy');
+      await sequenceStep('enemy-attack', 0, () => setVisual('enemy'));
       const enemySound = enemySoundUrl(game, enemy.name);
       playCombatSfx(enemySound, ENEMY_SFX_VOLUME);
       enemyDamage = enemyRoll.total * counterFactor;
       addLog(`ПРОТИВНИК: ${enemy.name.toUpperCase()} · ${rollLabel(enemyRoll)}`);
-      await wait(combatMs(ATTACK_ANIM_MS));
+      await sequenceStep('enemy-impact', combatMs(ATTACK_ANIM_MS));
     } else {
-      setVisual('enemy');
+      await sequenceStep('enemy-attack', 0, () => setVisual('enemy'));
       const enemySound = enemySoundUrl(game, enemy.name);
       playCombatSfx(enemySound, ENEMY_SFX_VOLUME);
       enemyDamage = Number(enemy.attack) * counterFactor;
-      await wait(combatMs(ATTACK_ANIM_MS));
+      await sequenceStep('enemy-impact', combatMs(ATTACK_ANIM_MS));
     }
 
     const counter = resolvePoolCounter({ stamina, damage: enemyDamage });
@@ -860,9 +864,8 @@ export default function CombatPanel({
       `ОТВЕТ: −${enemyDamage} ${healthTitle}.`,
       `ИТОГ РАУНДА ${round}: противников ${offense.after}, ${healthTitle} ${counter.stamina}/${staminaMax}.`,
     );
-    setHitFlash(true);
-    await wait(combatMs(800));
-    setHitFlash(false);
+    await sequenceStep('hit-start', 0, () => setHitFlash(true));
+    await sequenceStep('hit-flash', combatMs(800), () => setHitFlash(false));
     setRollView(null);
     if (counter.outcome === 'defeat') {
       setPhase('defeat');
@@ -1012,6 +1015,30 @@ export default function CombatPanel({
       ? 'СТРЕЛЯТЬ ИЗ БРАУНИНГА'
       : 'ПРОДОЛЖИТЬ';
 
+  const prebattlePlayerSlot = phase === 'prebattle' || phase === 'prebattle-choice' ? (
+    preBattleAnimation ? (
+      <div className="combat-weapon combat-prebattle-weapon">
+        <PreBattleAnimation game={game} kind={preBattleAnimation} />
+      </div>
+    ) : preBattleKind && preBattleStill ? (
+      <div className="combat-weapon combat-prebattle-weapon">
+        <div
+          className={`combat-prebattle-animation is-${preBattleKind} combat-prebattle-still`}
+          role="img"
+          aria-label={preBattleKind === 'browning' ? 'Пулемёт Браунинга' : 'Граната'}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={preBattleStill} alt={preBattleKind === 'browning' ? 'Пулемёт Браунинга' : 'Граната'} draggable={false} />
+        </div>
+      </div>
+    ) : (
+      <div className="combat-weapon">
+        <WeaponIcon weaponId={selected.id} gameId={game.id} />
+        <div className="weapon-damage">{selectedDamage}</div>
+      </div>
+    )
+  ) : undefined;
+
   return (
     <div className={`combat-panel${hasVisual ? ' combat-with-visual' : ''}${phase === 'prebattle' ? ' is-prebattle' : ''}${hitFlash ? ' combat-player-hit' : ''}`} role="region" aria-label={`Бой: ${enemy.name}`} ref={panelRef}>
       {hitFlash && flashHost &&
@@ -1038,21 +1065,15 @@ export default function CombatPanel({
           </div>
         ))}
         {(phase === 'rolling' || phase === 'prebattle' || phase === 'prebattle-choice') && rollView && (
-          <div className={`combat-roll-card actor-${rollView.actor}${rollView.rolling ? ' is-rolling' : ''}`} aria-live="polite">
-            <div className="combat-roll-head">
-              <span>{rollView.actor === 'player' ? 'ИГРОК' : rollView.name}</span>
-            </div>
-            <div className="combat-dice-live">
-              <span className="combat-dice-faces">
-                {rollView.faces.map((face, index) => (
-                  <DieFace value={face} key={index} />
-                ))}
-              </span>
-              <span className="combat-roll-formula">
-                {rollView.formula} {rollView.rolling ? '…' : `= ${rollView.total}`}
-              </span>
-            </div>
-          </div>
+          <DiceView
+            actor={rollView.actor}
+            name={rollView.name}
+            formula={rollView.formula}
+            faces={rollView.faces}
+            total={rollView.total}
+            controlled
+            rollingOverride={rollView.rolling}
+          />
         )}
       </div>
 
@@ -1201,105 +1222,33 @@ export default function CombatPanel({
         )}
 
         {hasVisual && enemyVisual && (
-          <aside className={`combat-visual${phase === 'loadout' ? ' is-loadout' : ''}${boss ? ' combat-boss' : ''}`} aria-label={phase === 'loadout' ? 'Выбор оружия' : `Игрок против ${enemy.name}, осталось ${alive}`}>
-            <div className={`combat-visual-block combat-player-block${allies.length > 0 ? ' has-ally' : ''}`}>
-              <div className="combat-player-line">
-                {allies.map((ally) => (
-                  <div key={ally.id} className={`combat-fighter combat-ally${activeAllyId === ally.id ? ' is-shooting' : ''}`}>
-                    <div className="combat-fighter-label">{ally.name.toUpperCase()}</div>
-                    <div className="combat-fighter-stage">
-                      <div className={`combat-weapon${activeAllyId === ally.id ? ' is-shooting' : ''}`}>
-                        <WeaponIcon
-                          weaponId={ally.weapon ?? FISTS}
-                          gameId={game.id}
-                          className="combat-ally-icon"
-                        />
-                        <div className="weapon-damage">{ally.damage}</div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                <div className="combat-fighter combat-player-fighter">
-                  <div className="combat-fighter-label">ИГРОК</div>
-                  <div className="combat-fighter-stage">
-                    {(phase === 'prebattle' || phase === 'prebattle-choice') ? (
-                      preBattleAnimation ? (
-                        <div className="combat-weapon combat-prebattle-weapon">
-                          <PreBattleAnimation game={game} kind={preBattleAnimation} />
-                        </div>
-                      ) : preBattleKind && preBattleStill ? (
-                        <div className="combat-weapon combat-prebattle-weapon">
-                          <div
-                            className={`combat-prebattle-animation is-${preBattleKind} combat-prebattle-still`}
-                            role="img"
-                            aria-label={preBattleKind === 'browning' ? 'Пулемёт Браунинга' : 'Граната'}
-                          >
-                            {/* Первый кадр виден ещё до нажатия кнопки старта. */}
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={preBattleStill}
-                              alt={preBattleKind === 'browning' ? 'Пулемёт Браунинга' : 'Граната'}
-                              draggable={false}
-                            />
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="combat-weapon">
-                          <WeaponIcon weaponId={selected.id} gameId={game.id} />
-                          <div className="weapon-damage">{selectedDamage}</div>
-                        </div>
-                      )
-                    ) : (
-                      <div className={`combat-weapon${playerShooting ? ' is-shooting' : ''}`}>
-                        <WeaponIcon weaponId={selected.id} gameId={game.id} />
-                        <span className="weapon-muzzle" aria-hidden="true" />
-                        <div className="weapon-damage">{selectedDamage}</div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <>
-              <div className="combat-vs" aria-hidden="true">VS</div>
-              <div className={`combat-visual-block combat-enemy-block${boss ? ' is-boss' : ''}`}>
-                  <div className="combat-fighter combat-enemy-fighter">
-                    <div className="combat-fighter-label">{enemy.name.toUpperCase()}</div>
-                    <div className="combat-fighter-stage">
-                      <div className={`zombie-figure ${visual}${boss ? ' is-boss' : ''}`} role="img" aria-label={`${enemy.name}, осталось ${alive}`}>
-                        {visual !== 'dead' && (
-                          <img
-                            src={enemySrc}
-                            alt=""
-                            draggable={false}
-                            loading="eager"
-                            decoding="async"
-                          />
-                        )}
-                      </div>
-                    </div>
-                    <div className="zombie-badges">
-                      {alive > 1 && (
-                        <span className={`zombie-count${countPulse ? ' plate-hit' : ''}`} aria-label={`Количество: ${alive}`}>
-                          × {alive}
-                        </span>
-                      )}
-                      {alive > 0 && (
-                        <span className={`zombie-health${healthPulse ? ' plate-hit' : ''}`} aria-label={`Жизни одной особи: ${enemyCurrentHealth}`}>
-                          ♥ {enemyCurrentHealth}
-                        </span>
-                      )}
-                      {enemyArmor > 0 && (
-                        <span className="zombie-armor" aria-label={`Броня: ${enemyArmor}`}>
-                          БР {enemyArmor}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-            </>
-          </aside>
+          <CombatStage
+            phase={phase === 'round' ? 'fight' : phase}
+            enemy={{ name: enemy.name, count: alive, initialCount: count }}
+            legacy={{
+              gameId: game.id,
+              weaponId: selected.id,
+              weaponDamage: String(selectedDamage),
+              playerShooting,
+              enemyFrameSrc: enemySrc,
+              enemyVisual: visual,
+              enemyHealth: enemyCurrentHealth,
+              enemyArmor,
+              boss,
+              countPulse,
+              healthPulse,
+              prebattlePlayerSlot,
+              allies: allies.map((ally) => ({
+                id: ally.id,
+                name: ally.name,
+                damage: ally.damage,
+                weapon: String(ally.weapon ?? 'fists'),
+                active: activeAllyId === ally.id,
+              })),
+            }}
+          />
         )}
+
       </div>
     </div>
   );

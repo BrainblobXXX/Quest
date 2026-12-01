@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "check config",
+  "type": "object",
+  "required": ["difficulty"],
+  "properties": {
+    "formula": { "type": "string" },
+    "stat": { "type": "string" },
+    "difficulty": { "type": "number" },
+    "label": { "type": "string" },
+    "success": { "type": "string" },
+    "failure": { "type": "string" }
+  },
+  "additionalProperties": false
+}

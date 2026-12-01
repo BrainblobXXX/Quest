@@ -1,0 +1,38 @@
+'use client';
+
+export type CoreItemChange = {
+  id: string;
+  title: string;
+  icon?: string;
+  delta: number;
+};
+
+export function CoreItemChanges({ changes, assetBase }: { changes: readonly CoreItemChange[]; assetBase: string }) {
+  if (!changes.length) return null;
+  const found = changes.filter((change) => change.delta > 0);
+  const lost = changes.filter((change) => change.delta < 0);
+  const row = (label: string, items: readonly CoreItemChange[], kind: 'found' | 'lost') => (
+    <div className="item-change-row">
+      <span className={`item-change-kind ${kind}`}>{label}</span>
+      <div className="item-change-list">
+        {items.map((change) => (
+          <div className="item-change" key={change.id} title={`${change.title}${Math.abs(change.delta) > 1 ? ` ×${Math.abs(change.delta)}` : ''}`}>
+            {change.icon ? (
+              <img className="item-change-icon" src={`${assetBase}${change.icon.replace(/^\//, '')}`} alt="" draggable={false} loading="eager" decoding="async" />
+            ) : (
+              <span className="item-change-icon item-change-placeholder" aria-hidden="true" />
+            )}
+            <span className="item-change-name">{change.title}</span>
+            {Math.abs(change.delta) > 1 && <span className="item-change-count">×{Math.abs(change.delta)}</span>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+  return (
+    <section className="scene-item-changes" aria-label="Изменения предметов" aria-live="polite">
+      {found.length > 0 && row('НАШЁЛ', found, 'found')}
+      {lost.length > 0 && row('ПОТЕРЯЛ', lost, 'lost')}
+    </section>
+  );
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "rybalka-fishing config",
+  "type": "object",
+  "required": ["baits", "fish"],
+  "properties": {
+    "baits": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "item"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "item": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "fish": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "item", "money"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "item": { "type": "string" },
+          "money": { "type": "number", "minimum": 0 },
+          "baits": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "biteChance": { "type": "number", "minimum": 0, "maximum": 1 },
+    "catchChance": { "type": "number", "minimum": 0, "maximum": 1 },
+    "maxCasts": { "type": "integer", "minimum": 1 },
+    "maxFatigue": { "type": "integer", "minimum": 1 },
+    "netItem": { "type": "string" },
+    "success": { "type": "string" },
+    "failure": { "type": "string" },
+    "resolutionSkin": { "type": "string" },
+    "showOdds": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

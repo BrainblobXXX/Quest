@@ -1,0 +1,95 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { DieFace } from '@/components/screens/Dice';
+import { rollDie } from '@/lib/rng';
+import { audio } from '@/lib/audio';
+
+export function CoreInitialRoll({
+  title,
+  base,
+  formula,
+  onDone,
+}: {
+  title: string;
+  base: number;
+  formula: string;
+  onDone: (value: number, faces?: number[]) => void;
+}) {
+  const count = Math.max(1, Number(/^(\d+)d/i.exec(formula)?.[1] ?? 2));
+  const [phase, setPhase] = useState<'offer' | 'rolling' | 'done'>('offer');
+  const [faces, setFaces] = useState<number[]>([]);
+  const [rolls, setRolls] = useState<number[]>([]);
+  const timer = useRef<number | null>(null);
+  const interval = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    if (interval.current !== null) window.clearInterval(interval.current);
+  }, []);
+
+  const roll = () => {
+    if (phase !== 'offer') return;
+    const values = Array.from({ length: count }, () => rollDie(6));
+    setRolls(values);
+    setFaces(Array.from({ length: count }, () => rollDie(6)));
+    setPhase('rolling');
+    audio.click();
+    interval.current = window.setInterval(() => {
+      setFaces(Array.from({ length: count }, () => rollDie(6)));
+    }, 80);
+    timer.current = window.setTimeout(() => {
+      if (interval.current !== null) window.clearInterval(interval.current);
+      setFaces(values);
+      setPhase('done');
+      timer.current = null;
+      audio.beep();
+    }, 1500);
+  };
+
+  const sum = rolls.reduce((total, value) => total + value, 0);
+  const total = base + sum;
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter' && event.key !== ' ' && event.key !== '1') return;
+      if (phase === 'offer') {
+        event.preventDefault();
+        roll();
+      } else if (phase === 'done') {
+        event.preventDefault();
+        onDone(total, rolls);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  return (
+    <div className="stamina-roll">
+      <div className="stamina-roll-kicker">НАЧАЛО ПРИКЛЮЧЕНИЯ</div>
+      <h1 className="stamina-roll-title">БРОСОК: {title.toUpperCase()}</h1>
+      <div className="stamina-roll-text">
+        Чтобы определить {base ? `начальную ${title.toLowerCase()}` : 'результат'}, бросьте {count > 1 ? 'два кубика' : 'кубик'}{base ? ` и добавьте ${base}` : ''}.
+      </div>
+      <div className="stamina-roll-stage">
+        {faces.map((face, index) => <DieFace value={face} key={index} className="combat-die-face stamina-die-face" />)}
+        {faces.length === 0 && <span className="stamina-roll-empty">—</span>}
+      </div>
+      {phase === 'offer' && (
+        <div className="choices stamina-roll-choices">
+          <button type="button" className="choice selected" onClick={roll}>1. БРОСИТЬ КУБИКИ</button>
+        </div>
+      )}
+      {phase === 'rolling' && <div className="stamina-roll-note">БРОСОК…</div>}
+      {phase === 'done' && (
+        <div className="stamina-roll-result">
+          {rolls.join(' + ')} + {base} = <strong>{total}</strong>
+          <div className="choices stamina-roll-choices">
+            <button type="button" className="choice selected" onClick={() => onDone(total, rolls)}>1. ПРОДОЛЖИТЬ</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

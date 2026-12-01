@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quest.local/schemas/plugins/zombie-prebattle.schema.json",
+  "title": "Zombie prebattle config",
+  "type": "object",
+  "properties": {
+    "enemyName": { "type": "string" },
+    "enemyAsset": { "type": "string" },
+    "enemyCount": { "type": "number" },
+    "enemyCounter": { "type": "string" },
+    "staminaCounter": { "type": "string" },
+    "initialStamina": { "type": "number" },
+    "preDamage": { "type": "string" },
+    "preDamageKind": { "enum": ["grenade", "browning", "damage"] },
+    "preDamageItem": { "type": "string" },
+    "preDamageOptional": { "type": "boolean" },
+    "preDamageFrames": { "type": "array", "items": { "type": "string" } },
+    "preStamina": { "type": "number" }
+  },
+  "additionalProperties": false
+}

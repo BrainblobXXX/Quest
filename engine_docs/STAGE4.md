@@ -47,7 +47,8 @@ python3 scripts/quest2_simulate.py engine_docs/examples/quest2-demo --runs 100 -
 - добавить в `docs/review.md` семантические коды (`E_SCENE_MISSING`,
   `E_ITEM_MISSING`, `E_ROLL_GAP`, `E_CODE_TARGET`);
 - обновить `docs/conversion.md`: новые книги пишутся в `quest/2`;
-- не переводить существующие 11 книг без решения пользователя.
+- текущие пакеты уже переведены в `quest/2`; legacy-загрузчик остаётся только
+  аварийным fallback.
 
 ## 5. Обновление TestAI
 

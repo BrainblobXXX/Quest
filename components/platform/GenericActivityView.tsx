@@ -1,0 +1,74 @@
+'use client';
+
+import type { CoreActivityNode } from '@/lib/core';
+import { SpriteView } from './SpriteView';
+
+export function GenericActivityView({ node, onAction, assetBase }: { node: CoreActivityNode; onAction: (action: string) => void; assetBase: string }) {
+  const { layout } = node;
+  return (
+    <div className="combat-panel combat-with-visual generic-activity-panel" role="region" aria-label={layout.stage?.title ?? 'Activity'}>
+      <div className="combat-layout combat-layout-with-visual">
+        <div className="combat-main">
+          <div className="combat-status-line">
+            {layout.status.map((status) => (
+              <span key={status.label} className={status.tone === 'danger' ? 'low' : undefined}>
+                {status.label}: {status.value}{status.max !== undefined ? ` / ${status.max}` : ''}
+              </span>
+            ))}
+          </div>
+          <div className="combat-log" aria-live="polite">
+            {layout.log.slice(-12).map((line, index, lines) => (
+              <div key={`${line}-${index}`} className={index === lines.length - 1 ? 'combat-log-last' : ''}>
+                &gt; {line}
+              </div>
+            ))}
+          </div>
+          {layout.chance && (
+            <div className="generic-activity-chance">
+              {layout.chance.label} · {Math.round(layout.chance.chance * 100)}%
+              {layout.chance.result && ` · ${layout.chance.result === 'success' ? 'УСПЕХ' : 'ПРОВАЛ'}`}
+            </div>
+          )}
+          <div className="choices combat-choices">
+            {layout.actions.map((action) => (
+              <button
+                key={action.id}
+                type="button"
+                className="choice"
+                disabled={action.disabled}
+                data-shortcut={action.shortcut}
+                onClick={() => onAction(action.action ?? action.id)}
+              >
+                {action.shortcut ? `${action.shortcut}. ` : ''}{action.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <aside className={`fishing-visual generic-activity-stage stage-${layout.stage?.kind ?? 'idle'}`}>
+          <div className="generic-stage-primary">
+            {layout.stage?.frames?.length ? (
+              <SpriteView frames={layout.stage.frames} fps={layout.stage.fps ?? 10} assetBase={assetBase} loop={layout.stage.loop !== false} animate={layout.stage.animate !== false} durationMs={layout.stage.durationMs} />
+            ) : layout.stage?.asset ? (
+              <SpriteView asset={layout.stage.asset} state={layout.stage.state ?? 'passive'} fps={layout.stage.fps ?? 7} assetBase={assetBase} loop={layout.stage.loop !== false} durationMs={layout.stage.durationMs} />
+            ) : (
+              <div className="fishing-stage">
+                <div className="fishing-glyph" aria-hidden="true">⌁</div>
+                <div className="fishing-title">{layout.stage?.title ?? 'СЦЕНА'}</div>
+                {layout.stage?.detail && <div className="fishing-detail">{layout.stage.detail}</div>}
+              </div>
+            )}
+            {layout.stage?.label && (
+              <div className="attrition-stage-label">{layout.stage.label}{layout.stage.count !== undefined ? ` · ${layout.stage.count}` : ''}</div>
+            )}
+          </div>
+          {layout.stage?.secondary && (
+            <div className="attrition-secondary">
+              <SpriteView asset={layout.stage.secondary.asset} frames={layout.stage.secondary.frames} state={layout.stage.secondary.state ?? 'passive'} fps={7} assetBase={assetBase} loop={layout.stage.secondary.loop !== false} />
+              {layout.stage.secondary.label && <div className="attrition-stage-label">{layout.stage.secondary.label}{layout.stage.secondary.count !== undefined ? ` · ${layout.stage.secondary.count}` : ''}</div>}
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}

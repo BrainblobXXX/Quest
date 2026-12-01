@@ -480,6 +480,7 @@ export default function GameScreen({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.settings-overlay')) return;
       if (rulesOpen) return;
       if (hasCombat && combatStarted) return;
       // PageUp/PageDown листают текст сцены, как колесо мыши

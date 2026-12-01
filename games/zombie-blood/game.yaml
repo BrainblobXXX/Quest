@@ -1,0 +1,11 @@
+format: game/1
+id: zombie-blood
+title: Кровь зомби
+author: Ян Ливингстон
+entry: prolog
+presentation: classic
+initial:
+  playerName: Выживший
+  counters:
+    stamina: 20
+  items: {}

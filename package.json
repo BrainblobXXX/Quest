@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "next dev -p 3100",
     "dev:mobile": "next dev -H 0.0.0.0 -p 3100",
+    "core:demo": "tsx scripts/core-demo.ts",
+    "core:simulate": "tsx scripts/core-simulate.ts",
+    "core:validate": "tsx scripts/core-validate.ts",
     "build": "next build",
     "start": "node .next/standalone/server.js",
     "lint": "next lint",

@@ -68,6 +68,8 @@ export type MoodTracks = string | string[] | null;
  * `stat` — изменить характеристики.
  */
 export type SceneEffect = {
+  /** применить только один раз за прохождение */
+  once?: boolean;
   /** условие применения эффекта (например, `not has_item pistol`) */
   if?: string;
   take?: string | string[] | Record<string, number>;

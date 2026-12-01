@@ -1,0 +1,310 @@
+/**
+ * Core Kernel: чистые типы платформы.
+ *
+ * Никаких React, DOM и localStorage. Всё состояние сериализуемо.
+ */
+
+export type CoreOp = '=' | '!=' | '<' | '<=' | '>' | '>=';
+
+export type CoreFlagValue = boolean | string | number;
+
+export type CoreItemState = {
+  count: number;
+  equipped?: boolean;
+  charges?: number;
+};
+
+export type CoreActorState = {
+  id: string;
+  name: string;
+  counters: Record<string, number>;
+  items: Record<string, CoreItemState>;
+  tags: string[];
+};
+
+export type CoreQuestState = {
+  status: 'active' | 'complete' | 'failed';
+  step?: string;
+};
+
+export type CoreTimeState = {
+  day: number;
+  turn: number;
+  seconds?: number;
+};
+
+export type CoreActivityStatus = 'active' | 'completed' | 'cancelled';
+
+export type CoreActivityState = {
+  id: string;
+  pluginId: string;
+  config: Record<string, unknown>;
+  state: unknown;
+  status: CoreActivityStatus;
+  pluginVersion?: string;
+  /** Версия формы activity.state. */
+  stateVersion?: number;
+  /** Длина общего лога на старте activity: её лог не должен протекать в story. */
+  logStart?: number;
+  sandbox?: CoreSandboxConfig;
+};
+
+export type CorePreActionRef = {
+  id?: string;
+  type: string;
+  config?: Record<string, unknown>;
+  optional?: boolean;
+};
+
+export type CoreEncounterDef = {
+  name?: string;
+  count: number;
+  max?: number;
+};
+
+export type CoreEncounterState = {
+  id: string;
+  name: string;
+  count: number;
+  initialCount: number;
+  history: { scene: string; delta: number; count: number }[];
+};
+
+export type CoreState = {
+  version: 2;
+  storyId: string;
+  scene: string;
+  player: CoreActorState;
+  party: CoreActorState[];
+  world: Record<string, number>;
+  flags: Record<string, CoreFlagValue>;
+  clues: string[];
+  quests: Record<string, CoreQuestState>;
+  time: CoreTimeState;
+  visited: string[];
+  /** Открытые prop-объекты по id сцены. */
+  openedProps?: Record<string, string[]>;
+  status: 'active' | 'won' | 'lost';
+  log: string[];
+  /** Индекс начала лога текущей сцены. */
+  sceneLogStart?: number;
+  /** Стартовые броски характеристик уже выполнены. */
+  initialRollDone?: boolean;
+  /** Значения характеристик после стартовых бросков. */
+  initialCounters?: Record<string, number>;
+  pluginState: Record<string, unknown>;
+  encounters?: Record<string, CoreEncounterState>;
+  activity?: CoreActivityState;
+  activityQueue?: CoreActivityRef[];
+};
+
+export type CoreCondition =
+  | { always: true }
+  | { not: CoreCondition }
+  | { all: readonly CoreCondition[] }
+  | { any: readonly CoreCondition[] }
+  | { counter: { id: string; op: CoreOp; value: number; actor?: string } }
+  | { item: { id: string; min?: number; actor?: string } }
+  | { flag: { id: string; equals?: CoreFlagValue } }
+  | { clue: string }
+  | { quest: { id: string; status?: CoreQuestState['status'] } }
+  | { visited: string }
+  | { scene: string }
+  | { time: { field: keyof CoreTimeState; op: CoreOp; value: number } };
+
+export type CoreEffect = { if?: CoreCondition } & (
+  | { type: 'set_counter'; id: string; value: number; actor?: string }
+  | { type: 'add_counter'; id: string; delta: number; actor?: string }
+  | { type: 'roll_counter'; id: string; formula: string; actor?: string }
+  | { type: 'drop_best_weapon' }
+  | { type: 'set_encounter'; id: string; count: number }
+  | { type: 'add_encounter'; id: string; delta: number }
+  | { type: 'set_item'; id: string; count: number; actor?: string }
+  | { type: 'add_item'; id: string; count: number; actor?: string }
+  | { type: 'set_flag'; id: string; value: CoreFlagValue }
+  | { type: 'add_clue'; id: string }
+  | { type: 'remove_clue'; id: string }
+  | { type: 'quest'; id: string; status?: CoreQuestState['status']; step?: string }
+  | { type: 'time'; seconds?: number; turns?: number; days?: number }
+  | { type: 'log'; text: string }
+  | { type: 'goto'; scene: string }
+  | { type: 'status'; status: CoreState['status'] }
+);
+
+export type CoreRollOutcome = { min?: number; max?: number; to: string };
+export type CoreRoll = {
+  formula: string;
+  counter?: { id: string; mode?: 'add' | 'subtract'; actor?: string };
+  outcomes: readonly CoreRollOutcome[];
+};
+export type CoreChoice = {
+  id: string;
+  label: string;
+  /** id prop-объекта текущей сцены, который открывается при выборе. */
+  openProp?: string;
+  /** буква варианта из книги: А, Б, В… */
+  letter?: string;
+  to?: string;
+  if?: CoreCondition;
+  effects?: readonly CoreEffect[];
+};
+export type CoreSandboxConfig = {
+  source: string;
+  permissions?: readonly string[];
+  manifest?: {
+    id: string;
+    version: string;
+    apiVersion: string;
+    permissions?: readonly string[];
+  };
+};
+
+export type CoreActivityRef = {
+  /** id зарегистрированного MechanicPlugin. */
+  type: string;
+  /** точная версия плагина; без неё registry берёт последнюю. */
+  version?: string;
+  /** стабильный id экземпляра в сцене. */
+  id?: string;
+  config?: Record<string, unknown>;
+  /** Если задано — activity исполняется в sandbox, а не в sync registry. */
+  sandbox?: CoreSandboxConfig;
+  /** Декларативные преддействия перед основной activity. */
+  preActions?: readonly CorePreActionRef[];
+  /** Начать activity сразу при входе в сцену. */
+  autoStart?: boolean;
+};
+
+export type CoreStatDef = {
+  title?: string;
+  initial?: number;
+  max?: number;
+  roll?: string;
+  vital?: boolean;
+  show?: boolean;
+};
+
+export type CoreSceneProp = {
+  id: string;
+  image: string;
+  /** картинка после открытия; без неё объект остаётся закрытым */
+  opened?: string;
+  alt?: string;
+  label?: string;
+};
+
+export type CoreDialogueLine = {
+  actor?: string;
+  speaker?: string;
+  emotion?: string;
+  text: string;
+};
+
+export type CoreDialogueCastMember = {
+  name: string;
+  portraits?: Readonly<Record<string, string>>;
+};
+
+export type CoreDialogue = {
+  background?: string;
+  cast?: Readonly<Record<string, CoreDialogueCastMember>>;
+  lines: readonly CoreDialogueLine[];
+};
+
+export type CoreScene = {
+  id: string;
+  title: string;
+  text: string;
+  image?: string;
+  music?: string;
+  musicTracks?: readonly string[];
+  prop?: { image: string; alt?: string };
+  props?: readonly CoreSceneProp[];
+  /** Поля presentation-профиля visual-novel. */
+  speaker?: string;
+  portrait?: string;
+  expression?: string;
+  background?: string;
+  /** Полноценный диалоговый View: фон, портреты и лента реплик. */
+  view?: 'classic' | 'dialogue';
+  dialogue?: CoreDialogue;
+  choices?: readonly CoreChoice[];
+  next?: string;
+  roll?: CoreRoll;
+  ending?: boolean;
+  onEnter?: readonly CoreEffect[];
+  activity?: CoreActivityRef;
+};
+
+export type CoreMapLocation = {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  scene?: string;
+  detail?: string;
+};
+
+export type CoreMap = {
+  title?: string;
+  background?: string;
+  locations: readonly CoreMapLocation[];
+};
+
+export type CoreItemDef = {
+  title?: string;
+  icon?: string;
+  damage?: string;
+  ammo?: string;
+  description?: string;
+};
+
+export type CoreStory = {
+  format: 'story/1';
+  id: string;
+  title: string;
+  author?: string;
+  start: string;
+  scenes: Record<string, CoreScene>;
+  presentation?: string;
+  revision?: string;
+  hiddenCounters?: readonly string[];
+  assets?: Readonly<Record<string, string>>;
+  stats?: Readonly<Record<string, CoreStatDef>>;
+  effects?: Readonly<Record<string, { title: string; description?: string; icon?: string; value?: number }>>;
+  encounters?: Readonly<Record<string, CoreEncounterDef>>;
+  map?: CoreMap;
+  items?: Record<string, CoreItemDef>;
+  plugins?: Record<string, Record<string, unknown>>;
+  initial?: {
+    playerName?: string;
+    counters?: Record<string, number>;
+    items?: Record<string, number>;
+    world?: Record<string, number>;
+    flags?: Record<string, CoreFlagValue>;
+    clues?: readonly string[];
+    time?: Partial<CoreTimeState>;
+  };
+};
+
+export type CoreEvent =
+  | { type: 'entered'; scene: string }
+  | { type: 'chose'; choice: string; from: string; to: string }
+  | { type: 'advanced'; from: string; to: string }
+  | { type: 'effect'; effect: CoreEffect }
+  | { type: 'restarted'; scene: string }
+  | { type: 'ended'; status: 'won' | 'lost' }
+  | { type: 'rolled'; formula: string; value: number; from: string; to: string }
+  | { type: 'activity.started'; pluginId: string; activityId: string }
+  | { type: 'activity.event'; pluginId: string; event: string }
+  | { type: 'activity.finished'; pluginId: string; status: CoreActivityStatus };
+
+export type CoreCommand =
+  | { type: 'choose'; choiceId: string }
+  | { type: 'advance' }
+  | { type: 'restart' }
+  | { type: 'activity.start' }
+  | { type: 'activity.event'; event: { type: string; payload?: unknown } }
+  | { type: 'goto'; scene: string }
+  | { type: 'roll'; faces?: readonly number[]; total?: number }
+  | { type: 'back' };

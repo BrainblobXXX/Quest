@@ -6,6 +6,7 @@ import InitialRoll from '@/components/screens/InitialRoll';
 import EffectChips from '@/components/screens/EffectChips';
 import { combatMode } from '@/lib/combat';
 import { STATE_VERSION, type Game, type GameState } from '@/lib/types';
+import { VitalHud } from '@/components/platform/VitalHud';
 
 type BattlePhase = 'health' | 'select' | 'effects' | 'intro' | 'combat';
 
@@ -289,16 +290,11 @@ export default function BattleScreen({
           </span>
           {stat && state && (phase === 'select' || phase === 'effects' || phase === 'intro' || phase === 'combat') && (
             <div className="vital-hud battle-vital" aria-label={`${vitalTitle}: ${liveStamina?.value ?? state.stats[stat] ?? 0}`}>
-              <EffectChips game={game} effects={state.effects} />
-              <span
-                className={`vital-chip${(liveStamina?.value ?? state.stats[stat] ?? 0) <= 0 ? ' is-low' : ''}`}
-                title={`${vitalTitle}: ${liveStamina?.value ?? state.stats[stat] ?? 0}`}
-              >
-                <svg className="vital-heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" />
-                </svg>
-                <span className="vital-value">{liveStamina?.value ?? state.stats[stat] ?? 0}</span>
-              </span>
+              <VitalHud
+                title={vitalTitle}
+                value={liveStamina?.value ?? state.stats[stat] ?? 0}
+                max={liveStamina?.max ?? game.stats?.[stat ?? 'stamina']?.max}
+              />
             </div>
           )}
         </div>

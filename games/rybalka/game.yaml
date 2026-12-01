@@ -1,0 +1,18 @@
+format: game/1
+id: rybalka
+title: "Рыбалка"
+author: "Dima Brodovskiy"
+entry: intro
+presentation: classic
+revision: "1"
+initial:
+  playerName: "Рыбак"
+  counters:
+    money: 500
+    fatigue: 0
+  items:
+    worm: 3
+    moth: 2
+    net: 1
+  flags:
+    start: true

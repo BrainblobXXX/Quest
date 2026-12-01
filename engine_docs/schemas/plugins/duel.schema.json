@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "duel config",
+  "type": "object",
+  "properties": {
+    "enemyName": { "type": "string" },
+    "enemySkill": { "type": "number", "minimum": 0 },
+    "enemyHealth": { "type": "integer", "minimum": 1 },
+    "enemyDamage": { "type": "number", "minimum": 0 },
+    "playerDamage": { "type": "number", "minimum": 0 },
+    "skillCounter": { "type": "string" },
+    "hpCounter": { "type": "string" },
+    "success": { "type": "string" },
+    "failure": { "type": "string" }
+  },
+  "additionalProperties": false
+}

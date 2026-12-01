@@ -1,0 +1,21 @@
+format: resolution-animation/1
+id: fishing-float
+kind: resolution
+spritesheet: float.png
+frame:
+  width: 240
+  height: 160
+  columns: 6
+  count: 12
+clips:
+  catch:
+    frames: [0, 1, 2, 3, 4, 5]
+    fps: 10
+    end: true
+  miss:
+    frames: [6, 7, 8, 9, 10, 11]
+    fps: 8
+    end: true
+resolution:
+  success: catch
+  failure: miss

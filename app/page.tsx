@@ -7,6 +7,7 @@ import Loading from '@/components/screens/Loading';
 import Library from '@/components/screens/Library';
 import Settings from '@/components/screens/Settings';
 import GameScreen from '@/components/screens/GameScreen';
+import CoreGameScreen from '@/components/screens/CoreGameScreen';
 import BattleScreen from '@/components/screens/BattleScreen';
 import CoverPage from '@/components/screens/CoverPage';
 import InitialRoll from '@/components/screens/InitialRoll';
@@ -14,12 +15,14 @@ import ErrorScreen from '@/components/screens/ErrorScreen';
 import { audio } from '@/lib/audio';
 import { tracksForVisited } from '@/lib/music';
 import { loadGame, loadIndex, type LoadProgress } from '@/lib/games';
+import { loadCoreGame, type LoadedCoreGame } from '@/lib/games-core';
 import { PackageError } from '@/lib/parse';
 import { newState } from '@/lib/engine';
 import { clearPreloadCache } from '@/lib/preload';
 import { applyAction } from '@/lib/actions';
 import { migrateState } from '@/lib/migrations';
 import { clearSave, loadSave, saveState, loadSettings, saveSettings } from '@/lib/storage';
+import { clearCoreSession } from '@/lib/coreStorage';
 import type { Choice, Game, GameIndexEntry, GameState, ParseProblem } from '@/lib/types';
 
 /** статус со стартовым броском (ZombieBlood: Выносливость 2d6+20) */
@@ -49,6 +52,7 @@ type LoadingBook = {
 
 export default function Page() {
   const [screen, setScreen] = useState<ScreenName>('boot');
+  const [settingsOverlay, setSettingsOverlay] = useState(false);
   const [games, setGames] = useState<GameIndexEntry[]>([]);
   const [saves, setSaves] = useState<Record<string, string | undefined>>({});
   const [sourceAt, setSourceAt] = useState<string | null>(null);
@@ -56,6 +60,8 @@ export default function Page() {
   const [game, setGame] = useState<Game | null>(null);
   const [state, setState] = useState<GameState | null>(null);
   const [battleGame, setBattleGame] = useState<Game | null>(null);
+  const [coreGame, setCoreGame] = useState<LoadedCoreGame | null>(null);
+  const [coreRestartToken, setCoreRestartToken] = useState(0);
   const [battleRestartToken, setBattleRestartToken] = useState(0);
   const [loading, setLoading] = useState<LoadingBook | null>(null);
   const [sound, setSound] = useState(true);
@@ -215,6 +221,32 @@ export default function Page() {
       audio.click();
 
       try {
+        const core = await loadCoreGame(id);
+        if (loadToken.current !== token) return;
+        if (core) {
+          setLoading((current) =>
+            current && current.id === id
+              ? { ...current, progress: { ...current.progress, stage: 'ready' }, scenes: Object.keys(core.story.scenes).length }
+              : current,
+          );
+          const remaining = MIN_LOADING_MS - (performance.now() - startedAt);
+          if (remaining > 0) await wait(remaining);
+          await wait(READY_HOLD_MS);
+          if (loadToken.current !== token) return;
+          setLoading(null);
+          setProblems([]);
+          setCoreGame(core);
+          setGame(null);
+          setState(null);
+          setBattleGame(null);
+          setCoverOpen(false);
+          setInitialRoll(null);
+          setScreen('game');
+          audio.stopMusic();
+          audio.beep();
+          return;
+        }
+
         const { game: g, problems: parsed } = await loadGame(id, (progress) => {
           if (loadToken.current !== token) return;
           setLoading((current) =>
@@ -258,6 +290,7 @@ export default function Page() {
         setProblems(parsed);
         audio.stopMusic();
         audio.beep();
+        setCoreGame(null);
         setGame(g);
         setBattleGame(null);
         setState(next);
@@ -433,6 +466,13 @@ export default function Page() {
   );
 
   const handleRestart = useCallback(async () => {
+    if (screen === 'game' && coreGame) {
+      setConfirmRestart(false);
+      clearCoreSession(coreGame.story.id);
+      setCoreRestartToken((value) => value + 1);
+      audio.click();
+      return;
+    }
     if (screen === 'battle' && battleGame) {
       setConfirmRestart(false);
       audio.click();
@@ -483,7 +523,7 @@ export default function Page() {
     if (!rollStat) saveState(next);
     setLoading(null);
     setScreen('game');
-  }, [game, screen, battleGame]);
+  }, [game, screen, battleGame, coreGame]);
 
   useEffect(() => {
     if (!confirmRestart) return;
@@ -518,6 +558,11 @@ export default function Page() {
   );
 
   const handlePower = useCallback(() => {
+    if (screen === 'game' && coreGame) {
+      audio.click();
+      setConfirmRestart(true);
+      return;
+    }
     if (screen === 'battle' && battleGame) {
       audio.click();
       setConfirmRestart(true);
@@ -526,12 +571,13 @@ export default function Page() {
     if (!game || !state) return;
     audio.click();
     setConfirmRestart(true);
-  }, [game, state, screen, battleGame]);
+  }, [game, state, screen, battleGame, coreGame]);
 
   const handleReset = useCallback(
     (id: string) => {
       clearSave(id);
       audio.click();
+      if (coreGame?.id === id) setCoreGame(null);
       if (game?.id === id) {
         audio.stopMusic();
         setState(null);
@@ -539,12 +585,14 @@ export default function Page() {
       }
       refreshSaves();
     },
-    [game, refreshSaves],
+    [game, coreGame, refreshSaves],
   );
 
   const toLibrary = useCallback(() => {
     cancelLoading();
     setBattleGame(null);
+    setCoreGame(null);
+    setSettingsOverlay(false);
     setConfirmRestart(false);
     audio.stopMusic();
     audio.click();
@@ -553,9 +601,21 @@ export default function Page() {
   }, [cancelLoading, refreshSaves]);
 
   const toGame = useCallback(() => {
+    if (settingsOverlay) {
+      setSettingsOverlay(false);
+      audio.click();
+      return;
+    }
     if (screen === 'battle' && battleGame) return;
     if (screen === 'battle' && !battleGame) {
       setScreen('library');
+      return;
+    }
+    if (coreGame) {
+      cancelLoading();
+      setConfirmRestart(false);
+      audio.click();
+      setScreen('game');
       return;
     }
     if (game && state) {
@@ -564,15 +624,22 @@ export default function Page() {
       audio.click();
       setScreen('game');
     }
-  }, [cancelLoading, game, state, screen, battleGame]);
+  }, [cancelLoading, game, state, coreGame, screen, battleGame, settingsOverlay]);
 
   const toSettings = useCallback(() => {
     cancelLoading();
     setConfirmRestart(false);
+    const inGame = (screen === 'game' && Boolean(coreGame || (game && state))) || (screen === 'battle' && Boolean(battleGame));
+    if (inGame) {
+      audio.click();
+      setSettingsOverlay(true);
+      return;
+    }
     audio.stopMusic();
     audio.click();
+    setSettingsOverlay(false);
     setScreen('settings');
-  }, [cancelLoading]);
+  }, [cancelLoading, screen, coreGame, game, state, battleGame]);
 
   const toggleSound = useCallback(() => {
     const next = !sound;
@@ -619,8 +686,9 @@ export default function Page() {
   return (
     <Monoblock
       screen={screen}
-      gameAvailable={Boolean((game && state) || battleGame)}
-      powerAvailable={(screen === 'game' && Boolean(game && state)) || (screen === 'battle' && Boolean(battleGame))}
+      settingsActive={settingsOverlay}
+      gameAvailable={Boolean((game && state) || battleGame || coreGame)}
+      powerAvailable={(screen === 'game' && Boolean((game && state) || coreGame)) || (screen === 'battle' && Boolean(battleGame))}
       onLibrary={toLibrary}
       onGame={toGame}
       onSettings={toSettings}
@@ -662,6 +730,32 @@ export default function Page() {
           onMusicVolume={changeMusicVolume}
           onToggleCrt={toggleCrt}
         />
+      )}
+
+      {screen === 'game' && coreGame && (
+        <CoreGameScreen
+          key={`core:${coreRestartToken}`}
+          core={coreGame}
+          onExit={toLibrary}
+        />
+      )}
+
+      {settingsOverlay && (
+        <div className="settings-overlay" role="dialog" aria-modal="true" aria-label="Настройки">
+          <Settings
+            sound={sound}
+            music={music}
+            soundVolume={soundVolume}
+            musicVolume={musicVolume}
+            crt={crt}
+            onToggleSound={toggleSound}
+            onToggleMusic={toggleMusic}
+            onSoundVolume={changeSoundVolume}
+            onMusicVolume={changeMusicVolume}
+            onToggleCrt={toggleCrt}
+            onClose={() => setSettingsOverlay(false)}
+          />
+        </div>
       )}
 
       {screen === 'game' && coverOpen && game && (

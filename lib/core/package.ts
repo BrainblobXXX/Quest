@@ -1,0 +1,151 @@
+import { parse as parseYaml } from 'yaml';
+import { validateStory, CoreStoryError } from './story';
+import { validatePackageSchema } from './schema';
+import type { CoreEffect, CoreItemDef, CoreMap, CoreScene, CoreStory } from './types';
+
+export type CoreManifest = {
+  format: 'game/1';
+  id: string;
+  title: string;
+  entry: string;
+  author?: string;
+  presentation?: string;
+  revision?: string;
+  plugins?: Record<string, Record<string, unknown>>;
+  initial?: CoreStory['initial'];
+};
+
+export type CoreStoryFile = {
+  format?: 'story/1';
+  hiddenCounters?: string[];
+  assets?: Record<string, string>;
+  encounters?: Record<string, import('./types').CoreEncounterDef>;
+  stats?: Record<string, import('./types').CoreStatDef>;
+  effects?: CoreStory['effects'];
+  map?: CoreMap;
+  items?: Record<string, CoreItemDef>;
+  scenes: Record<string, CoreScene>;
+};
+
+export type CorePackage = {
+  manifest: CoreManifest;
+  story: CoreStory;
+};
+
+export type CorePackageResult =
+  | { ok: true; package: CorePackage; errors: [] }
+  | { ok: false; package?: CorePackage; errors: string[] };
+
+function asObject(value: unknown, label: string): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new CoreStoryError('E_PACKAGE_OBJECT', `${label} must be an object`);
+  }
+  return value as Record<string, unknown>;
+}
+
+function readManifest(raw: unknown): CoreManifest {
+  const value = asObject(raw, 'game.yaml');
+  if (value.format !== 'game/1') throw new CoreStoryError('E_PACKAGE_FORMAT', 'game.yaml: format must be game/1');
+  for (const key of ['id', 'title', 'entry'] as const) {
+    if (typeof value[key] !== 'string' || !value[key]) {
+      throw new CoreStoryError('E_PACKAGE_FIELD', `game.yaml: ${key} is required`);
+    }
+  }
+  return {
+    format: 'game/1',
+    id: value.id as string,
+    title: value.title as string,
+    entry: value.entry as string,
+    ...(typeof value.author === 'string' ? { author: value.author } : {}),
+    ...(typeof value.presentation === 'string' ? { presentation: value.presentation } : {}),
+    ...(typeof value.revision === 'string' ? { revision: value.revision } : {}),
+    ...(value.plugins && typeof value.plugins === 'object' && !Array.isArray(value.plugins)
+      ? { plugins: value.plugins as Record<string, Record<string, unknown>> }
+      : {}),
+    ...(value.initial && typeof value.initial === 'object' && !Array.isArray(value.initial)
+      ? { initial: value.initial as CoreStory['initial'] }
+      : {}),
+  };
+}
+
+function readStory(raw: unknown): CoreStoryFile {
+  const value = asObject(raw, 'story.yaml');
+  const scenes = asObject(value.scenes, 'story.yaml: scenes');
+  return {
+    ...(value.format === 'story/1' ? { format: 'story/1' as const } : {}),
+    ...(Array.isArray(value.hiddenCounters)
+      ? { hiddenCounters: value.hiddenCounters.filter((id): id is string => typeof id === 'string') }
+      : {}),
+    ...(value.encounters && typeof value.encounters === 'object' && !Array.isArray(value.encounters)
+      ? { encounters: value.encounters as Record<string, import('./types').CoreEncounterDef> }
+      : {}),
+    ...(value.assets && typeof value.assets === 'object' && !Array.isArray(value.assets)
+      ? { assets: value.assets as Record<string, string> }
+      : {}),
+    ...(value.stats && typeof value.stats === 'object' && !Array.isArray(value.stats)
+      ? { stats: value.stats as Record<string, import('./types').CoreStatDef> }
+      : {}),
+    ...(value.effects && typeof value.effects === 'object' && !Array.isArray(value.effects)
+      ? { effects: value.effects as CoreStory['effects'] }
+      : {}),
+    ...(value.map && typeof value.map === 'object' && !Array.isArray(value.map)
+      ? { map: value.map as CoreMap }
+      : {}),
+    ...(value.items && typeof value.items === 'object' && !Array.isArray(value.items)
+      ? { items: value.items as Record<string, CoreItemDef> }
+      : {}),
+    scenes: scenes as Record<string, CoreScene>,
+  };
+}
+
+/** Собрать CoreStory из game.yaml + story.yaml. */
+export function assemblePackage(rawManifest: unknown, rawStory: unknown): CorePackageResult {
+  try {
+    const manifest = readManifest(rawManifest);
+    const storyFile = readStory(rawStory);
+    const story: CoreStory = {
+      format: 'story/1',
+      id: manifest.id,
+      title: manifest.title,
+      start: manifest.entry,
+      ...(manifest.author ? { author: manifest.author } : {}),
+      ...(manifest.presentation ? { presentation: manifest.presentation } : {}),
+      ...(manifest.revision ? { revision: manifest.revision } : {}),
+      ...(manifest.plugins ? { plugins: manifest.plugins } : {}),
+      ...(manifest.initial ? { initial: manifest.initial } : {}),
+      ...(storyFile.hiddenCounters ? { hiddenCounters: storyFile.hiddenCounters } : {}),
+      ...(storyFile.assets ? { assets: storyFile.assets } : {}),
+      ...(storyFile.encounters ? { encounters: storyFile.encounters } : {}),
+      ...(storyFile.stats ? { stats: storyFile.stats } : {}),
+      ...(storyFile.effects ? { effects: storyFile.effects } : {}),
+      ...(storyFile.map ? { map: storyFile.map } : {}),
+      ...(storyFile.items ? { items: storyFile.items } : {}),
+      scenes: storyFile.scenes,
+    };
+    const errors = validateStory(story);
+    return errors.length === 0
+      ? { ok: true, package: { manifest, story }, errors: [] }
+      : { ok: false, package: { manifest, story }, errors };
+  } catch (error) {
+    return { ok: false, errors: [error instanceof Error ? error.message : String(error)] };
+  }
+}
+
+export function parsePackageYaml(gameYaml: string, storyYaml: string): CorePackageResult {
+  try {
+    const gameRaw = parseYaml(gameYaml);
+    const storyRaw = parseYaml(storyYaml);
+    const schemaErrors = validatePackageSchema(gameRaw, storyRaw);
+    if (schemaErrors.length > 0) return { ok: false, errors: schemaErrors };
+    return assemblePackage(gameRaw, storyRaw);
+  } catch (error) {
+    return { ok: false, errors: [error instanceof Error ? error.message : String(error)] };
+  }
+}
+
+/** Нормализованный эффект, который помогает писать пакеты без TypeScript. */
+export function normalizeEffect(raw: unknown): CoreEffect {
+  const value = asObject(raw, 'effect');
+  if (typeof value.type !== 'string') throw new CoreStoryError('E_EFFECT_TYPE', 'effect.type is required');
+  return value as CoreEffect;
+}

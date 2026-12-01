@@ -1,22 +1,43 @@
-# Документация движка QUEST-166
+# Документация Core Kernel
 
-Этот каталог — единственная точка входа в документацию игрового движка.
+Единая точка входа в документацию нового движка.
 
-## Документы
+## Статус
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) — как движок работает сейчас: загрузка пакета, парсинг, состояние, сцены, механики, сохранения и UI.
-- [ROADMAP.md](ROADMAP.md) — согласованный план развития: этапы 1–5, формат `quest/2`, AI-инструменты и обновление QuestParser/TestAI.
-- [STAGE1.md](STAGE1.md) — границы и результат первого этапа: общий кубик, общий keyboard-слой, `InteractionHost` (выполнен).
-- [STAGE2.md](STAGE2.md) — RNG, чистые действия, версия состояния/миграции, книжные ветки (выполнен).
-- [QUEST2_SCHEMA.md](QUEST2_SCHEMA.md) — нормативная схема `quest/2`.
-- [quest2.schema.json](quest2.schema.json) — машиночитаемая JSON Schema Draft 2020-12.
-- [STAGE4.md](STAGE4.md) — CLI-инструменты, AI-скиллы и тестовый пакет.
-- [CONVERSION_PLAN.md](CONVERSION_PLAN.md) — план перевода книг `quest/1 → quest/2`.
-- [CONVERSION_RESULT.md](CONVERSION_RESULT.md) — результат конвертации 11 книг; старые `quest/1` удалены.
-- [examples/quest2-demo/](examples/quest2-demo/) — тестовый пакет `quest/2`.
+- формат: `game/1` + `story/1`;
+- runtime: `lib/core`;
+- UI: `/` — ламповый story mode;
+- Studio: `/dev/studio`;
+- Sandbox: `/dev/sandbox`;
+- пакеты: `games/rybalka`, `games/zombie-blood`;
+- тесты: `npx tsx --test test/*.test.ts`;
+- проверка пакета: `npm run core:validate -- <game-id>`.
 
-## Главный принцип
+## Актуальные документы
 
-Движок не должен знать идентификаторы книг, номера сцен и названия предметов.
-Всё книжное живёт в пакете, всё общее — в движке, всё интерактивное — в
-зарегистрированных механиках.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — слои Core Kernel, пакет, activity, UI.
+- [ACTIVITY_API.md](ACTIVITY_API.md) — контракт механик и activity lifecycle.
+- [PRESENTATION.md](PRESENTATION.md) — presentation profiles и UI-registry.
+- [SAVE_MIGRATIONS.md](SAVE_MIGRATIONS.md) — сохранения и версии.
+- [PLATFORM_PLAN.md](PLATFORM_PLAN.md) — план развития платформы.
+- [ROADMAP.md](ROADMAP.md) — приоритетный backlog.
+- [SANDBOX.md](SANDBOX.md) — sandbox activity.
+- [schemas/](schemas/) — JSON Schema пакета.
+- [schemas/README.md](schemas/README.md) — как проверять схемы.
+
+## Пакеты
+
+- [../games/rybalka](../games/rybalka) — рыбалка, 5 сцен;
+- [../games/zombie-blood](../games/zombie-blood) — «Кровь зомби», 411 сцен.
+
+## Legacy-документы
+
+Эти файлы описывают старый `quest/2` runtime и не являются актуальной картой:
+
+- `QUEST2_SCHEMA.md`;
+- `quest2.schema.json`;
+- `CONVERSION_PLAN.md`;
+- `CONVERSION_RESULT.md`;
+- `STAGE1.md`, `STAGE2.md`, `STAGE4.md`.
+
+Они сохранены как история решений и материал для QuestParser.

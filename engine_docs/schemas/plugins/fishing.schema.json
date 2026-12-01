@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "fishing config",
+  "type": "object",
+  "properties": {
+    "attempts": { "type": "integer", "minimum": 1 },
+    "chance": { "type": "number", "minimum": 0, "maximum": 1 },
+    "item": { "type": "string" },
+    "success": { "type": "string" },
+    "failure": { "type": "string" }
+  },
+  "additionalProperties": false
+}

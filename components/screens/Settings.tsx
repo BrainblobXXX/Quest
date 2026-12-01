@@ -15,6 +15,7 @@ export default function Settings({
   onSoundVolume,
   onMusicVolume,
   onToggleCrt,
+  onClose,
 }: {
   sound: boolean;
   music: boolean;
@@ -26,12 +27,19 @@ export default function Settings({
   onSoundVolume: (value: number) => void;
   onMusicVolume: (value: number) => void;
   onToggleCrt: () => void;
+  onClose?: () => void;
 }) {
   const [focus, setFocus] = useState<string | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === 'Escape' && onClose) {
+        e.preventDefault();
+        onClose();
+        return;
+      }
 
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
         e.preventDefault();
@@ -63,7 +71,7 @@ export default function Settings({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [focus, soundVolume, musicVolume, onSoundVolume, onMusicVolume, onToggleSound, onToggleMusic, onToggleCrt]);
+  }, [focus, soundVolume, musicVolume, onSoundVolume, onMusicVolume, onToggleSound, onToggleMusic, onToggleCrt, onClose]);
 
   useEffect(() => {
     if (!focus) return;
@@ -76,6 +84,7 @@ export default function Settings({
 
   return (
     <div>
+      {onClose && <button type="button" className="list-item settings-close" onClick={onClose}>← НАЗАД В ИГРУ</button>}
       <h1 className="screen-heading">=== НАСТРОЙКИ ===</h1>
       <div className="screen-note">ЗВУК, МУЗЫКА И ЭЛТ ДЛЯ ВСЕХ ИГР</div>
 
@@ -144,7 +153,7 @@ export default function Settings({
       </div>
 
       <div className="hint">
-        МЕНЮ — ↑↓ И ENTER · ←→ — ГРОМКОСТЬ · ESC — В БИБЛИОТЕКУ · PRESS ANY KEY — ПРОПУСК ЗАГРУЗКИ
+        МЕНЮ — ↑↓ И ENTER · ←→ — ГРОМКОСТЬ · {onClose ? 'ESC — НАЗАД' : 'ESC — В БИБЛИОТЕКУ'} · PRESS ANY KEY — ПРОПУСК ЗАГРУЗКИ
       </div>
     </div>
   );

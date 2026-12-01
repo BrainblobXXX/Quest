@@ -442,6 +442,7 @@ class AudioEngine {
     if (!this.enabled || typeof window === 'undefined') return null;
     try {
       const clip = new Audio(url);
+      clip.setAttribute('playsinline', '');
       clip.volume = Math.min(1, Math.max(0, this.soundVolume * volume));
       const rate = Number(options.rate);
       if (Number.isFinite(rate) && rate > 0) clip.playbackRate = Math.min(4, Math.max(0.25, rate));

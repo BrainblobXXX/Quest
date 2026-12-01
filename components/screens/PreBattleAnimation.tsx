@@ -55,11 +55,8 @@ export default function PreBattleAnimation({
     const clip = sound
       ? audio.sfx(sound, kind === 'browning' ? 0.5 : 0.65, { rate: combatSoundRate() })
       : null;
-    // Очередь Браунинга идёт по кругу, вместе с ней зациклен звук.
-    if (clip && kind === 'browning') clip.loop = true;
-
-    // Браунинг зациклен, граната проигрывается один раз и остаётся на последнем кадре.
-    const loop = kind === 'browning';
+    // Предбоевой эффект проигрывается один раз, по кнопке игрока.
+    const loop = false;
     const timer = window.setInterval(() => {
       setFrame((current) => {
         if (current >= frames.length - 1) {

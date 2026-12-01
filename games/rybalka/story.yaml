@@ -1,0 +1,187 @@
+format: story/1
+assets:
+  cover: assets/cover.jpg
+  rod: assets/images/10-rod.jpg
+  river: assets/images/5-fishing.jpg
+  pike: assets/images/4-pike.jpg
+  carp: assets/images/13-carp.jpg
+  crucian: assets/images/16-crucian.jpg
+  roach: assets/images/18-roach.jpg
+  rudd: assets/images/21-rudd.jpg
+  float: assets/animations/fishing-float/
+stats:
+  money:
+    title: Деньги
+    show: true
+  fatigue:
+    title: Усталость
+    max: 5
+items:
+  worm: { title: "Червь" }
+  moth: { title: "Мотыль" }
+  net: { title: "Подсака" }
+  crucian: { title: "Карась" }
+  carp: { title: "Карп" }
+  roach: { title: "Плотва" }
+  pike: { title: "Щука" }
+map:
+  title: "Река"
+  locations:
+    - id: shop
+      label: "Лавка"
+      x: 18
+      y: 72
+      scene: shop
+    - id: river
+      label: "Берег"
+      x: 53
+      y: 50
+      scene: river
+    - id: catch
+      label: "Садок"
+      x: 82
+      y: 28
+      scene: catch
+scenes:
+  intro:
+    id: intro
+    title: "Перед рыбалкой"
+    image: assets/images/5-fishing.jpg
+    text: |-
+      Раннее утро. Над рекой ещё стоит туман, вода кажется неподвижной, а в воздухе пахнет тиной и свежей травой.
+
+      Вы приехали сюда на весь день — с удочкой, старой корзинкой и твёрдым намерением вернуться домой с уловом.
+
+      Сначала загляните в лавку за наживкой и подсакой.
+    choices:
+      - id: to-shop
+        label: "Зайти в лавку"
+        to: shop
+
+  shop:
+    id: shop
+    title: "Лавка"
+    text: |-
+      На прилавке — банки с наживкой, мотки лески и старая подсака.
+
+      Деньги: 500 ₽. Выберите, что взять с собой.
+    choices:
+      - id: buy-worm
+        label: "Червь — 2 ₽"
+        to: shop
+        if:
+          counter:
+            id: money
+            op: ">="
+            value: 2
+        effects:
+          - type: add_counter
+            id: money
+            delta: -2
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth
+        label: "Мотыль — 15 ₽"
+        to: shop
+        if:
+          counter:
+            id: money
+            op: ">="
+            value: 15
+        effects:
+          - type: add_counter
+            id: money
+            delta: -15
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-net
+        label: "Подсака — 100 ₽"
+        to: shop
+        if:
+          item:
+            id: net
+            min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -100
+          - type: add_item
+            id: net
+            count: 1
+      - id: to-river
+        label: "На рыбалку"
+        to: river
+      - id: go-home
+        label: "Уйти домой"
+        to: empty
+
+  river:
+    id: river
+    title: "Берег"
+    image: assets/images/10-rod.jpg
+    text: |-
+      Вы устраиваетесь на берегу. Вода тёмная, поплавок почти не виден.
+
+      Пора забросить удочку.
+    activity:
+      type: rybalka-fishing
+      config:
+        baits:
+          - id: worm
+            label: "Червь"
+            item: worm
+          - id: moth
+            label: "Мотыль"
+            item: moth
+        fish:
+          - id: crucian
+            label: "Карась"
+            item: crucian
+            money: 130
+            baits: [worm, moth]
+          - id: carp
+            label: "Карп"
+            item: carp
+            money: 250
+            baits: [worm, moth]
+          - id: roach
+            label: "Плотва"
+            item: roach
+            money: 90
+            baits: [moth]
+          - id: pike
+            label: "Щука"
+            item: pike
+            money: 200
+            baits: [worm]
+        biteChance: 0.75
+        catchChance: 0.6
+        maxCasts: 20
+        maxFatigue: 5
+        netItem: net
+        success: catch
+        failure: empty
+        resolutionSkin: assets/animations/fishing-float/animation.yaml
+        showOdds: true
+
+  catch:
+    id: catch
+    title: "Садок"
+    image: assets/images/4-pike.jpg
+    text: |-
+      Садок тяжелеет. Вы возвращаетесь домой с уловом и чувством завершённого дня.
+
+      Рыбалка удалась.
+    ending: true
+
+  empty:
+    id: empty
+    title: "Пустой берег"
+    image: assets/images/18-roach.jpg
+    text: |-
+      Солнце садится. В садке пусто, но река ещё вернёт своё.
+
+      Вы собираете удочку и идёте домой.
+    ending: true

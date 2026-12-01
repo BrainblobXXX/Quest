@@ -7,6 +7,7 @@ export type ScreenName = 'boot' | 'loading' | 'library' | 'game' | 'battle' | 's
 
 export default function Monoblock({
   screen,
+  settingsActive = false,
   gameAvailable,
   powerAvailable,
   children,
@@ -16,6 +17,7 @@ export default function Monoblock({
   onPower,
 }: {
   screen: ScreenName;
+  settingsActive?: boolean;
   gameAvailable: boolean;
   powerAvailable: boolean;
   children: ReactNode;
@@ -102,7 +104,7 @@ export default function Monoblock({
               onClick={onGame}
             />
             <PanelButton label="Библиотека" latched={screen === 'library'} onClick={onLibrary} />
-            <PanelButton label="Настройки" latched={screen === 'settings'} onClick={onSettings} />
+            <PanelButton label="Настройки" latched={screen === 'settings' || settingsActive} onClick={onSettings} />
           </div>
         </div>
         <div className="case-plate" aria-hidden="true">

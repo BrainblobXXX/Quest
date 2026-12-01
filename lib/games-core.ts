@@ -1,0 +1,38 @@
+import { parse as parseYaml } from 'yaml';
+import { parsePackageYaml } from './core/package';
+import type { CoreStory } from './core';
+
+export type LoadedCoreGame = {
+  id: string;
+  title: string;
+  story: CoreStory;
+  assetBase: string;
+};
+
+/** Загрузить пакет нового формата. null — если game.yaml нет или это старый формат. */
+export async function loadCoreGame(id: string): Promise<LoadedCoreGame | null> {
+  const dir = `/api/games/${encodeURIComponent(id)}`;
+  const gameResponse = await fetch(`${dir}/game.yaml`, { cache: 'no-store' });
+  if (!gameResponse.ok) return null;
+  const gameText = await gameResponse.text();
+
+  let raw: Record<string, unknown>;
+  try {
+    raw = (parseYaml(gameText) ?? {}) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+  if (raw.format !== 'game/1') return null;
+
+  const storyResponse = await fetch(`${dir}/story.yaml`, { cache: 'no-store' });
+  if (!storyResponse.ok) throw new Error(`story.yaml не найден для ${id}`);
+  const parsed = parsePackageYaml(gameText, await storyResponse.text());
+  if (!parsed.ok) throw new Error(`E_CORE_PACKAGE: ${parsed.errors.join('; ')}`);
+
+  return {
+    id,
+    title: parsed.package.manifest.title,
+    story: parsed.package.story,
+    assetBase: `${dir}/`,
+  };
+}

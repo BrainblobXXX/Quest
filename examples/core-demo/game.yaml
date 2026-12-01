@@ -1,0 +1,14 @@
+format: game/1
+id: core-demo
+title: "Core Demo"
+entry: start
+presentation: classic
+initial:
+  playerName: "Странник"
+  counters:
+    courage: 3
+    hp: 10
+  items:
+    lantern: 1
+  flags:
+    intro_seen: true

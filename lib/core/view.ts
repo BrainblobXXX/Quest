@@ -1,0 +1,151 @@
+/**
+ * Декларативный ViewModel для host-rendered плагинов.
+ * Ядро не знает про React; UI-слой преобразует это дерево в компоненты.
+ */
+export type CoreActivityStatusItem = {
+  label: string;
+  value: number;
+  max?: number;
+  tone?: 'normal' | 'muted' | 'danger' | 'success';
+};
+
+export type CoreActivityStage = {
+  kind: string;
+  title: string;
+  detail?: string;
+  asset?: string;
+  frames?: readonly string[];
+  state?: 'passive' | 'attack' | 'death' | 'static';
+  loop?: boolean;
+  hit?: boolean;
+  animate?: boolean;
+  durationMs?: number;
+  fps?: number;
+  flight?: boolean;
+  label?: string;
+  count?: number;
+  secondary?: { asset?: string; frames?: readonly string[]; state?: 'passive' | 'attack' | 'death' | 'static'; loop?: boolean; label?: string; count?: number };
+};
+
+export type CoreActivityAction = {
+  id: string;
+  label: string;
+  action?: string;
+  shortcut?: string;
+  tone?: 'primary' | 'secondary' | 'danger';
+  icon?: string;
+  disabled?: boolean;
+};
+
+export type CoreActivityLayout = {
+  status: readonly CoreActivityStatusItem[];
+  log: readonly string[];
+  stage?: CoreActivityStage;
+  actions: readonly CoreActivityAction[];
+  chance?: {
+    label: string;
+    chance: number;
+    result?: 'success' | 'failure';
+    showOdds?: boolean;
+  };
+};
+
+export type CoreViewNode =
+  | { type: 'text'; text: string; tone?: 'normal' | 'muted' | 'success' | 'danger' }
+  | { type: 'meter'; label: string; value: number; max: number }
+  | { type: 'button'; label: string; action: string; disabled?: boolean; icon?: string }
+  | {
+      type: 'resolution';
+      id: string;
+      label: string;
+      chance: number;
+      result: 'success' | 'failure';
+      style?: 'wheel' | 'asset';
+      skin?: string;
+      clip?: string;
+      showOdds?: boolean;
+    }
+  | {
+      type: 'sprite';
+      asset?: string;
+      frames?: readonly string[];
+      state?: 'passive' | 'attack' | 'death' | 'static';
+      label?: string;
+      fps?: number;
+    }
+  | {
+      type: 'sound';
+      id?: string;
+      src: string;
+      volume?: number;
+      delayMs?: number;
+    }
+  | {
+      type: 'activity';
+      presentation: string;
+      layout: CoreActivityLayout;
+    }
+  | {
+      type: 'auto';
+      action: string;
+      delayMs?: number;
+    }
+  | {
+      type: 'combat';
+      id: string;
+      phase: 'loadout' | 'fight' | 'rolling' | 'enemy' | 'dying' | 'victory' | 'defeat';
+      round: number;
+      stamina: number;
+      maxStamina: number;
+      enemy: { name: string; count: number; initialCount: number; health?: number; armor?: number; boss?: boolean };
+      nextEnemyCount?: number;
+      nextEnemyHealth?: number;
+      playerEnemyCount?: number;
+      playerEnemyHealth?: number;
+      weapons: readonly { id: string; title: string; damage: string; icon?: string; sound?: string }[];
+      playerWeapon?: string;
+      selectedWeaponId?: string;
+      notes?: readonly string[];
+      threshold?: number;
+      bonusDamage?: number;
+      allies?: readonly { id?: string; name: string; damage: string; weapon?: string; weaponTitle?: string; weaponIcon?: string; active?: boolean }[];
+      allyRolls?: readonly { name: string; faces: readonly number[]; total: number; formula?: string; weapon?: string; weaponIcon?: string }[];
+      log: readonly string[];
+      canMedkit?: boolean;
+      enemyAsset?: string;
+      lastRoll?: { faces: readonly number[]; total: number; label: string; formula?: string };
+      lastEnemyRoll?: { faces: readonly number[]; total: number; label: string; formula?: string };
+      playerSound?: { id: string; src: string };
+      enemySound?: { id: string; src: string };
+      /** файл звука врага для предзагрузки (без пути assets/sounds/enemies) */
+      enemySoundFile?: string;
+      enemyAttack?: boolean;
+      autoAction?: string;
+      autoDelay?: number;
+      actions?: readonly CoreActivityAction[];
+    }
+  | {
+      type: 'dice';
+      faces: readonly number[];
+      total?: number;
+      label?: string;
+    }
+  | {
+      type: 'versus';
+      title?: string;
+      left: { label: string; value: number; max: number; detail?: string };
+      right: { label: string; value: number; max: number; detail?: string };
+    }
+  | { type: 'column'; children: readonly CoreViewNode[] }
+  | { type: 'row'; children: readonly CoreViewNode[] };
+
+export type CoreResolutionNode = Extract<CoreViewNode, { type: 'resolution' }>;
+export type CoreCombatNode = Extract<CoreViewNode, { type: 'combat' }>;
+export type CoreActivityNode = Extract<CoreViewNode, { type: 'activity' }>;
+
+export type CoreViewModel = {
+  /** presentation profile id для UI-registry. */
+  presentation?: string;
+  title?: string;
+  body: readonly CoreViewNode[];
+};

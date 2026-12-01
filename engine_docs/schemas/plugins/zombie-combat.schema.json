@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quest.local/schemas/plugins/zombie-combat.schema.json",
+  "title": "Zombie combat config",
+  "type": "object",
+  "required": ["enemy", "win"],
+  "properties": {
+    "enemy": {
+      "type": "object",
+      "required": ["name", "count", "attack"],
+      "properties": {
+        "name": { "type": "string" },
+        "count": { "type": "number" },
+        "attack": { "type": "number" },
+        "health": { "type": "number" },
+        "armor": { "type": "number" },
+        "boss": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "win": { "type": "string" },
+    "lose": { "type": "string" },
+    "weapons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "damage"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "damage": { "type": "string" },
+          "icon": { "type": "string" },
+          "ammo": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "allowedWeapons": { "type": "array", "items": { "type": "string" } },
+    "staminaCounter": { "type": "string" },
+    "maxStamina": { "type": "number" },
+    "initialStamina": { "type": "number" },
+    "threshold": { "type": "number" },
+    "bonusDamage": { "type": "number" },
+    "enemyAsset": { "type": "string" },
+    "enemyCountCounter": { "type": "string" },
+    "encounterId": { "type": "string" },
+    "enemyAttackRoll": { "type": "string" },
+    "allies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "damage"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "damage": { "type": "string" },
+          "weapon": { "type": "string" },
+          "weaponTitle": { "type": "string" },
+          "weaponIcon": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "damageModifierFlag": { "type": "string" },
+    "damageModifier": { "type": "number" }
+  },
+  "additionalProperties": false
+}

@@ -109,7 +109,7 @@ function effects(value: unknown, problems: ParseProblem[], scene: string): Scene
     const effect = asRecord(raw);
     if (!effect) continue;
     const cond = condition(effect.if, problems, scene);
-    const base: SceneEffect = cond ? { if: cond } : {};
+    const base: SceneEffect = { ...(cond ? { if: cond } : {}), ...(effect.once === true ? { once: true } : {}) };
     if (effect.grant) {
       const spec = itemSpec(effect.grant);
       if (spec) out.push({ ...base, take: { [spec.item]: spec.count } });

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quest.local/schemas/plugins/zombie-attrition.schema.json",
+  "title": "Zombie attrition config",
+  "type": "object",
+  "required": ["formula"],
+  "properties": {
+    "formula": { "type": "string" },
+    "count": { "type": "number" },
+    "counter": { "type": "string" },
+    "encounterId": { "type": "string" },
+    "consume": { "type": "string" },
+    "next": { "type": "string" },
+    "empty": { "type": "string" },
+    "autoStart": { "type": "boolean" },
+    "animation": { "enum": ["grenade", "browning", "damage"] },
+    "choices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "to"],
+        "properties": { "label": { "type": "string" }, "to": { "type": "string" } },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

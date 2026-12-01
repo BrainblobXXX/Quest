@@ -1,0 +1,44 @@
+format: story/1
+scenes:
+  start:
+    id: start
+    title: "Пещера"
+    text: "Вы стоите у входа в пещеру. Ветер несёт запах сырости."
+    choices:
+      - id: enter
+        label: "Войти в пещеру"
+        to: cave
+        effects:
+          - type: add_counter
+            id: courage
+            delta: 1
+          - type: log
+            text: "Вы вошли в пещеру."
+      - id: leave
+        label: "Уйти"
+        to: end
+  cave:
+    id: cave
+    title: "Внутри"
+    text: "В темноте что-то блестит. Нужен фонарь, чтобы подойти."
+    choices:
+      - id: take
+        label: "Подойти с фонарём"
+        to: end
+        if:
+          item:
+            id: lantern
+        effects:
+          - type: add_item
+            id: treasure
+            count: 1
+          - type: add_clue
+            id: shiny_thing
+      - id: back
+        label: "Вернуться"
+        to: start
+  end:
+    id: end
+    title: "Финал"
+    text: "Приключение окончено."
+    ending: true
