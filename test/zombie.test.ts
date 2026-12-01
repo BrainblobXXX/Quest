@@ -305,3 +305,75 @@ test('first Boris and Gregor meeting uses dialogue view', () => {
   assert.ok(scenes['391'].image);
   assert.equal(scenes['51'].dialogue?.lines[0].speaker, 'РАССКАЗ');
 });
+
+test('Amy and Otto dialogue scenes use dialogue view', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const scenes = parsed.package.story.scenes;
+  for (const id of ['19', '68', '72', '100', '161', '193', '264', '287', '333', '372', '400']) {
+    assert.equal(scenes[id].view, 'dialogue', `scene ${id} must use dialogue view`);
+    assert.ok(scenes[id].dialogue?.cast?.amy?.portraits?.neutral, `scene ${id} must have Amy portraits`);
+    assert.ok((scenes[id].dialogue?.lines.length ?? 0) > 0);
+  }
+  assert.equal(scenes['194'].view, 'dialogue');
+  assert.ok(scenes['194'].dialogue?.cast?.otto?.portraits?.smug);
+  assert.equal(scenes['59'].view, 'dialogue');
+  assert.equal(scenes['73'].view, 'dialogue');
+  assert.ok(scenes['73'].dialogue?.cast?.otto?.portraits?.afraid);
+  assert.equal(scenes['21'].view, 'dialogue');
+  assert.ok(scenes['21'].dialogue?.cast?.otto?.portraits?.sad);
+  assert.equal(scenes['345'].view, 'dialogue');
+  assert.ok(scenes['345'].dialogue?.cast?.otto?.portraits?.concerned);
+  assert.ok(scenes['59'].dialogue?.cast?.otto?.portraits?.angry);
+  assert.equal(scenes['215'].view, 'dialogue');
+  assert.ok(scenes['215'].dialogue?.cast?.boris?.portraits?.pleading);
+  assert.equal(scenes['299'].view, 'dialogue');
+  assert.ok(scenes['299'].dialogue?.cast?.otto?.portraits?.rage);
+});
+
+test('Otto dialogue in scene 194 offers three insult replies', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const line = parsed.package.story.scenes['194'].dialogue?.lines.find((item) => item.choices?.length);
+  assert.equal(line?.choices?.length, 3);
+  assert.ok(line?.choices?.some((reply) => reply.label.includes('мертвых лягушек')));
+  assert.ok(line?.choices?.some((reply) => reply.label.includes('хлеву')));
+  assert.ok(line?.choices?.some((reply) => reply.label.includes('прямой кишки')));
+});
+
+test('laptop and phone dialogue scenes expose scene objects', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const scenes = parsed.package.story.scenes;
+  assert.deepEqual(scenes['77'].dialogue?.objects?.map((object) => object.id), ['laptop', 'phone']);
+  assert.deepEqual(scenes['264'].dialogue?.objects?.map((object) => object.id), ['laptop']);
+  assert.deepEqual(scenes['323'].dialogue?.objects?.map((object) => object.id), ['phone', 'laptop']);
+  assert.equal(scenes['358'].view, 'dialogue');
+});
+
+test('scene 400 routes to 333 by kill count or note333, otherwise 165', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const make = (kills: number, note: boolean) => {
+    let session = createSession(parsed.package.story, 1);
+    session = {
+      ...session,
+      state: {
+        ...session.state,
+        scene: '400',
+        visited: ['400'],
+        player: {
+          ...session.state.player,
+          counters: { ...session.state.player.counters, zombiesKilled: kills },
+          items: note ? { ...session.state.player.items, note333: { count: 1 } } : session.state.player.items,
+        },
+      },
+    };
+    session = dispatch(session, { type: 'advance' });
+    return session.state.scene;
+  };
+  assert.equal(make(333, false), '333');
+  assert.equal(make(332, true), '333');
+  assert.equal(make(332, false), '165');
+  assert.equal(make(333, true), '333');
+});

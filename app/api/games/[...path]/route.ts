@@ -26,12 +26,22 @@ export async function GET(request: Request, ctx: { params: Promise<{ path: strin
 
   const type = contentType(file);
   const isText = type.startsWith('text/') || type.startsWith('application/json');
+  const etag = `"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
+  const lastModified = new Date(info.mtimeMs).toUTCString();
   const headers = new Headers({
     'Content-Type': type,
     'Accept-Ranges': 'bytes',
-    // тексты пакета меняются при каждой правке — их кэшировать нельзя
-    'Cache-Control': isText ? 'no-store' : 'public, max-age=60',
+    'ETag': etag,
+    'Last-Modified': lastModified,
+    // Тексты меняются постоянно — их не кэшируем. Бинарные ассеты
+    // сохраняются браузером, но каждый раз перепроверяются по ETag.
+    'Cache-Control': isText ? 'no-store' : 'public, max-age=0, must-revalidate',
   });
+
+  const ifNoneMatch = request.headers.get('if-none-match');
+  if (!isText && ifNoneMatch && ifNoneMatch.split(',').some((value) => value.trim() === etag)) {
+    return new Response(null, { status: 304, headers });
+  }
 
   const range = request.headers.get('range');
   if (range) {

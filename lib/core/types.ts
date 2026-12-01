@@ -193,10 +193,21 @@ export type CoreSceneProp = {
   label?: string;
 };
 
+export type CoreDialogueReply = {
+  id: string;
+  label: string;
+  /** Текст, который появится в ленте после выбора. */
+  text: string;
+};
+
 export type CoreDialogueLine = {
   actor?: string;
   speaker?: string;
   emotion?: string;
+  /** Скрыть портрет для этой реплики (например, говорит персонаж без ассета). */
+  hidePortrait?: boolean;
+  /** Варианты ответа игрока внутри диалога. */
+  choices?: readonly CoreDialogueReply[];
   text: string;
 };
 
@@ -205,10 +216,26 @@ export type CoreDialogueCastMember = {
   portraits?: Readonly<Record<string, string>>;
 };
 
+export type CoreDialogueObject = {
+  id: string;
+  name: string;
+  image?: string;
+};
+
 export type CoreDialogue = {
   background?: string;
   cast?: Readonly<Record<string, CoreDialogueCastMember>>;
+  /** Объекты слева от диалога: ноутбук, телефон и т.п. */
+  objects?: readonly CoreDialogueObject[];
   lines: readonly CoreDialogueLine[];
+};
+
+export type CoreSceneNextRoute = {
+  counter: string;
+  min: number;
+  item?: string;
+  target: string;
+  fallback: string;
 };
 
 export type CoreScene = {
@@ -230,6 +257,8 @@ export type CoreScene = {
   dialogue?: CoreDialogue;
   choices?: readonly CoreChoice[];
   next?: string;
+  /** Динамический переход: counter >= min ИЛИ есть item → target, иначе fallback. */
+  nextRoute?: CoreSceneNextRoute;
   roll?: CoreRoll;
   ending?: boolean;
   onEnter?: readonly CoreEffect[];

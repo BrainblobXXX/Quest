@@ -249,6 +249,33 @@
         },
         "dialogue": {
           "$ref": "#/$defs/dialogue"
+        },
+        "nextRoute": {
+          "type": "object",
+          "required": [
+            "counter",
+            "min",
+            "target",
+            "fallback"
+          ],
+          "properties": {
+            "counter": {
+              "type": "string"
+            },
+            "min": {
+              "type": "number"
+            },
+            "item": {
+              "type": "string"
+            },
+            "target": {
+              "type": "string"
+            },
+            "fallback": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -521,6 +548,32 @@
         },
         "text": {
           "type": "string"
+        },
+        "hidePortrait": {
+          "type": "boolean"
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
         }
       },
       "additionalProperties": false
@@ -562,6 +615,28 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/dialogueLine"
+          }
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "image": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
           }
         }
       },

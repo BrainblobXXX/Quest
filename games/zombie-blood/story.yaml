@@ -1,4 +1,6 @@
 format: story/1
+hiddenCounters:
+  - zombiesKilled
 effects:
   concussion:
     title: Контузия
@@ -404,10 +406,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -427,6 +425,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -550,10 +552,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -573,6 +571,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -696,10 +698,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -719,6 +717,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -760,13 +762,55 @@ scenes:
       не хочешь туда вернуться?» Кивнув головой в знак согласия, вы выходите из
       кабинета в коридор. Если хотите пойти налево - [А]. Если хотите пойти
       направо - [Б].
+    view: dialogue
+    dialogue:
+      cast:
+        amy: &a8
+          name: ЭМИ
+          portraits:
+            neutral: assets/dialogue/amy/neutral.png
+            sad: assets/dialogue/amy/sad.png
+            sad2: assets/dialogue/amy/sad2.png
+            worried: assets/dialogue/amy/worried.png
+            scared: assets/dialogue/amy/scared.png
+            angry: assets/dialogue/amy/angry.png
+            rage: assets/dialogue/amy/rage.png
+            smile: assets/dialogue/amy/smile.png
+            happy: assets/dialogue/amy/happy.png
+            crying: assets/dialogue/amy/crying.png
+            pleading: assets/dialogue/amy/pleading.png
+            skeptical: assets/dialogue/amy/skeptical.png
+      lines:
+        - actor: amy
+          emotion: scared
+          speaker: РАССКАЗ
+          text: Гигантский зверь падает, заставляя вздрогнуть деревянный пол. Эми
+            испуганно смотрит на дверь.
+        - actor: amy
+          emotion: scared
+          text: — Нам нужно бежать из замка прямо сейчас. Юрр взбесится, когда узнает, что
+            мы уничтожили его любимого зомби.
+        - speaker: ВЫ
+          text: Вы отвечаете, что поможете ей убежать.
+        - actor: amy
+          emotion: pleading
+          text: — А как насчет тебя?
+        - speaker: ВЫ
+          text: Вы говорите, что не можете покинуть замок, пока все зомби не будут убиты.
+        - actor: amy
+          emotion: angry
+          text: — Но это же безумие! Тебе придется спуститься в подвал, потому что там
+            большинство из них прячутся в своих вонючих комнатах. Ты же не
+            хочешь туда вернуться?
+        - speaker: РАССКАЗ
+          text: Кивнув головой в знак согласия, вы выходите из кабинета в коридор.
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Пойти налево
         letter: А
         to: "356"
       - id: choice-1
-        label: Вариант Б
+        label: Пойти направо
         letter: Б
         to: "207"
   "20":
@@ -807,6 +851,55 @@ scenes:
       уставившись в пол. Нельзя терять время, вы должны бежать."
     music: music/bloodzombies - calm.mp3
     musicTracks: *a3
+    view: dialogue
+    dialogue:
+      cast:
+        otto: &a7
+          name: ОТТО
+          portraits:
+            neutral: assets/dialogue/otto/neutral.png
+            sad: assets/dialogue/otto/sad.png
+            downcast: assets/dialogue/otto/downcast.png
+            concerned: assets/dialogue/otto/concerned.png
+            stern: assets/dialogue/otto/stern.png
+            angry: assets/dialogue/otto/angry.png
+            rage: assets/dialogue/otto/rage.png
+            smug: assets/dialogue/otto/smug.png
+            grin: assets/dialogue/otto/grin.png
+            laugh: assets/dialogue/otto/laugh.png
+            shocked: assets/dialogue/otto/shocked.png
+            afraid: assets/dialogue/otto/afraid.png
+      lines:
+        - actor: otto
+          emotion: concerned
+          speaker: РАССКАЗ
+          text: "Вы предоставляете Отто выбор: либо он расскажет о Гингриче Юрре, либо
+            получит очень сильный пинок под ребра. Он быстро соглашается
+            рассказать все, что знает."
+        - actor: otto
+          emotion: sad
+          speaker: РАССКАЗ
+          text: Отто утверждает, что никогда не встречался с Юрром. Его привезли в замок
+            двое мужчин, завербовавших его в родном городе под обещание работы
+            тюремного сторожа. Плата была слишком хорошей, чтобы отказаться. Это
+            было два года назад.
+        - actor: otto
+          emotion: downcast
+          speaker: РАССКАЗ
+          text: "В итоге он сам стал здесь пленником: ему не позволено покидать тюремные
+            помещения, он может только присматривать за новыми заключенными.
+            Только горстка людей когда-либо разговаривала с ним."
+        - actor: otto
+          emotion: afraid
+          speaker: РАССКАЗ
+          text: Отто знает, что Гингрич Юрр — ужасный человек. От старика, который
+            приносил ему еду, он узнал, что Юрр замышляет нечто невыразимо
+            ужасное, связанное с пленниками. Но что именно — он не знает.
+        - actor: otto
+          emotion: downcast
+          speaker: РАССКАЗ
+          text: Отто замолкает, тупо уставившись в пол. Нельзя терять время — вы должны
+            бежать.
     next: "73"
   "22":
     id: "22"
@@ -870,10 +963,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -893,6 +982,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -1492,10 +1585,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -1515,6 +1604,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -1757,10 +1850,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -1780,6 +1869,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -1918,6 +2011,29 @@ scenes:
       очка Выносливости. Вы испытываете слишком сильную боль, чтобы попытаться
       сбежать, и решаете подождать до следующего визита тюремщика. После того,
       как отведет душу, он уходит, чтобы закончить свою трапезу.
+    view: dialogue
+    dialogue:
+      cast:
+        otto: *a7
+      lines:
+        - speaker: РАССКАЗ
+          text: Вы кричите во весь голос в течение нескольких минут, но никто не приходит.
+            Наконец слышится звук отодвигаемого засова.
+        - actor: otto
+          emotion: angry
+          speaker: РАССКАЗ
+          text: Отто входит в камеру с очень сердитым видом. На шее у него повязана
+            грязная, испачканная едой тряпка. Вы прервали его трапезу, и он
+            раздражен тем, что это сделал всего лишь какой-то пленник.
+        - actor: otto
+          emotion: rage
+          speaker: РАССКАЗ
+          text: Не говоря ни слова, он подходит к вам и пинает по уже поврежденным ребрам
+            так сильно, как только может. Раздается тошнотворный звук, когда
+            одно из них трескается.
+        - speaker: РАССКАЗ
+          text: Вы теряете 3 очка Выносливости. Боль слишком сильна, чтобы пытаться
+            сбежать. Отто отводит душу и уходит, чтобы закончить свою трапезу.
     onEnter:
       - type: add_counter
         id: stamina
@@ -1931,6 +2047,23 @@ scenes:
       не важно.
     music: music/bloodzombies - tense.mp3
     musicTracks: *a5
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - actor: amy
+          emotion: sad
+          speaker: РАССКАЗ
+          text: Экран немедленно гаснет, и ноутбук выключается. Вы в отчаянии захлопываете
+            его.
+        - actor: amy
+          emotion: worried
+          text: Эми пытается успокоить вас, говоря, что использование ноутбука сейчас не
+            важно.
+      objects:
+        - id: laptop
+          name: НОУТБУК
     next: "158"
   "61":
     id: "61"
@@ -2096,6 +2229,29 @@ scenes:
       западному к лестнице на стыке с северным крылом. Вы собираетесь спуститься
       по лестнице в подвал, когда замечаете телескоп, установленный на столе
       впереди.
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - actor: amy
+          emotion: sad
+          speaker: РАССКАЗ
+          text: Вы достаете из кармана и отдаете Эми золотой медальон и цепочку.
+        - actor: amy
+          emotion: happy
+          text: — Мой медальон! Где вы его нашли?
+        - speaker: ВЫ
+          text: — Тебе лучше этого не знать! — отвечаете вы, ухмыляясь.
+        - actor: amy
+          emotion: happy
+          text: — Спасибо. Спасибо. Спасибо.
+        - speaker: РАССКАЗ
+          text: Вы говорите Эми, что ей пора идти, и предлагаете идти вдоль опушки леса,
+            стараясь, чтобы никто ее не увидел. Вы машете рукой на прощание,
+            говоря, что скоро увидитесь.
+        - speaker: РАССКАЗ
+          text: Вернувшись в замок, вы замечаете телескоп, установленный на столе впереди.
     onEnter:
       - type: add_item
         id: gold_locket
@@ -2154,10 +2310,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -2177,6 +2329,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -2239,13 +2395,22 @@ scenes:
       хотите сказать ей, чтобы она положила пистолет - [Б]."
     music: music/bloodzombies - tense.mp3
     musicTracks: *a1
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - actor: amy
+          emotion: scared
+          text: "Эми наводит на вас пистолет, отступает и кричит: «Ты один из них, не так
+            ли? Ты один из них!»"
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Сказать, что пошутили
         letter: А
         to: "193"
       - id: choice-1
-        label: Вариант Б
+        label: Приказать опустить пистолет
         letter: Б
         to: "94"
   "73":
@@ -2262,13 +2427,32 @@ scenes:
       Если хотите повернуть налево по коридору - [Б].
     music: music/bloodzombies - calm.mp3
     musicTracks: *a3
+    view: dialogue
+    dialogue:
+      cast:
+        otto: *a7
+      lines:
+        - actor: otto
+          emotion: afraid
+          speaker: РАССКАЗ
+          text: Когда вы поворачиваетесь, чтобы уйти, Отто умоляет вас отпустить его.
+        - speaker: ВЫ
+          text: "Вместо этого вы снимаете его ключ с цепочки и бросаете в угол комнаты,
+            говоря, что надеетесь: кто-нибудь скоро принесет ему хорошую миску
+            тушеного мяса."
+        - actor: otto
+          emotion: sad
+          speaker: РАССКАЗ
+          text: Вы прощаетесь с ним и идете к стальной двери. Выглянув в коридор,
+            освещенный мерцающими лампочками, вы чувствуете зло повсюду и
+            надеетесь побыстрее найти оружие.
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Пройти к открытой двери
         letter: А
         to: "255"
       - id: choice-1
-        label: Вариант Б
+        label: Повернуть налево по коридору
         letter: Б
         to: "93"
   "74":
@@ -2310,10 +2494,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -2333,6 +2513,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -2392,6 +2576,29 @@ scenes:
       звонить - [Б].
     music: music/bloodzombies - calm.mp3
     musicTracks: *a3
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      objects:
+        - id: laptop
+          name: НОУТБУК
+        - id: phone
+          name: ТЕЛЕФОН
+      lines:
+        - speaker: РАССКАЗ
+          text: Документ открывается. В нем описаны детали аварийного выхода, который Юрр
+            построил, чтобы сбежать из замка, если полиция прибудет сюда до
+            того, как он сможет выпустить свою армию зомби наружу.
+        - speaker: РАССКАЗ
+          text: Вы узнаете, что в задней части кладовой в южном крыле есть электронная
+            панель. Она открывает потайную дверь, если набрать кодовый номер
+            «161».
+        - actor: amy
+          emotion: happy
+          text: — Ну же, пошли в кладовую! Я знаю, где это, — возбужденно говорит Эми.
+        - speaker: РАССКАЗ
+          text: Если еще не делали этого, можете попробовать позвонить по телефону.
     onEnter:
       - type: add_item
         id: code161
@@ -2405,11 +2612,11 @@ scenes:
         value: true
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Позвонить по телефону
         letter: А
         to: "323"
       - id: choice-1
-        label: Вариант Б
+        label: Не звонить
         letter: Б
         to: "158"
   "78":
@@ -2721,10 +2928,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -2744,6 +2947,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -3000,6 +3207,26 @@ scenes:
       Спасибо. Спасибо», -радостно говорит она, улыбаясь впервые с тех пор, как
       вы ее встретили. Вы прибавляете шагу и спешите дальше, надеясь добраться
       до деревни до того, как стемнеет.
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - actor: amy
+          emotion: sad
+          speaker: РАССКАЗ
+          text: Вы лезете в карман и отдаете Эми золотой медальон и цепочку.
+        - actor: amy
+          emotion: happy
+          text: — Мой медальон! Где вы его нашли?
+        - speaker: ВЫ
+          text: — Тебе лучше этого не знать! — отвечаете вы.
+        - actor: amy
+          emotion: happy
+          text: — Спасибо. Спасибо. Спасибо.
+        - speaker: РАССКАЗ
+          text: Вы прибавляете шагу и спешите дальше, надеясь добраться до деревни до
+            того, как стемнеет.
     onEnter:
       - type: add_item
         id: gold_locket
@@ -3223,10 +3450,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -3246,6 +3469,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -3456,10 +3683,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -3479,6 +3702,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -3554,6 +3781,28 @@ scenes:
       кабинет."
     music: music/bloodzombies - tense.mp3
     musicTracks: *a5
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      objects:
+        - id: phone
+          name: ТЕЛЕФОН
+      lines:
+        - speaker: РАССКАЗ
+          text: Телефон звонит всего один раз, прежде чем кто-то берет трубку. Вы не
+            слышите ничего, кроме медленного тяжелого дыхания.
+        - speaker: ЮРР
+          hidePortrait: true
+          text: — Кто сказал, что такой ничтожный паразит и червяк, как ты, может
+            использовать мой кабинет? Ты и твоя тупая подруга блондинка вот-вот
+            умрете. Я пошлю кого-нибудь передать привет. Надо убить их всех!
+            Надо убить их всех!
+        - actor: amy
+          emotion: rage
+          speaker: РАССКАЗ
+          text: Связь обрывается. Вы говорите Эми, что сказал Юрр, и она кричит, что вам
+            нужно немедленно покинуть кабинет.
     next: "158"
   "122":
     id: "122"
@@ -3598,10 +3847,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -3621,6 +3866,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -4148,10 +4397,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -4171,6 +4416,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -4300,10 +4549,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -4323,6 +4568,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -4412,10 +4661,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -4435,6 +4680,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -4558,12 +4807,12 @@ scenes:
       наклоняет голову, чтобы протиснуться в офис, и громко ревет. Вы говорите
       Эми, чтобы она вместе с вами вела огонь по монстру. «Это, должно быть,
       Зомби Конг - немертвый мутант, которого создал профессор Розник, пытаясь
-      вырастить абсолютного зомби», - кричит Эми с пистолетом в руке. Чтобы
-      победить Зомби Конга, ваша общая с Эми атака должна быть равна 20 или
-      более. Добавьте урон от вашего оружия к урону от пистолета Эми (1d6+2).
-      Если вы не сможете за раунд нанести урон в 20 или более очков, Зомби Конг
-      в ответ уменьшит вашу Выносливость на 6 очков. Продолжайте бой, пока не
-      одолеете монстра или не погибнете.
+      вырастить абсолютного зомби», - кричит Эми с пистолетом в руке. У Зомби
+      Конга 15 брони и 5 здоровья. Чтобы пробить броню, ваша общая с Эми атака
+      должна быть больше 15. Добавьте урон от вашего оружия к урону от пистолета
+      Эми (1d6+2). Урон сверх 15 уменьшает здоровье Конга. Если атака не
+      пробивает броню, Конг в ответ уменьшит вашу Выносливость на 6 очков.
+      Продолжайте бой, пока не одолеете монстра или не погибнете.
     image: assets/images/158-1.jpg
     music: music/bloodzombies - danger.mp3
     musicTracks: *a2
@@ -4574,8 +4823,8 @@ scenes:
           name: Зомби-Конг
           count: 1
           attack: 6
-          health: 1
-          armor: 19
+          health: 5
+          armor: 15
           boss: true
         win: "19"
         lose: __death
@@ -4600,10 +4849,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -4623,6 +4868,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -4631,7 +4880,7 @@ scenes:
         maxStamina: 32
         initialStamina: 20
         enemyAsset: assets/zombie-kong/zombie-kong.json
-        threshold: 20
+        threshold: 15
         allies:
           - id: emi
             name: Эми
@@ -4697,16 +4946,37 @@ scenes:
       справиться с оставшимися зомби, и что вскоре ее догоните. Эми смотрит в
       землю, по ее щеке катится одинокая слеза. Если у вас есть золотой медальон
       на золотой цепочке - [А]. Если его у вас нет - [Б].
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - speaker: РАССКАЗ
+          text: "Вы слышите скрежет: часть стены в задней части комнаты скользит назад,
+            оставляя зазор."
+        - actor: amy
+          emotion: happy
+          text: — Да! — кричит Эми, возбужденно хлопая в ладоши.
+        - actor: amy
+          emotion: pleading
+          text: Эми умоляет вас не оставаться в замке и бежать вместе с ней.
+        - speaker: ВЫ
+          text: Вы отвечаете, что должны остановить Юрра, прежде чем он выпустит своих
+            зомби на свободу, и что скоро ее догоните.
+        - actor: amy
+          emotion: crying
+          speaker: РАССКАЗ
+          text: Эми смотрит в землю, по ее щеке катится одинокая слеза.
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Отдать медальон
         letter: А
         to: "372"
         if:
           item:
             id: gold_locket
       - id: choice-1
-        label: Вариант Б
+        label: Оставить медальон
         letter: Б
         to: "285"
         if:
@@ -4812,6 +5082,23 @@ scenes:
     text: Как только вы вводите имя, экран сразу же гаснет и ноутбук выключается. Вы
       с разочарованием захлопываете его. Эми пытается успокоить вас, говоря, что
       не воспользоваться сейчас ноутбуком это еще не конец света.
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - actor: amy
+          emotion: sad
+          speaker: РАССКАЗ
+          text: Как только вы вводите имя, экран сразу же гаснет, и ноутбук выключается.
+            Вы с разочарованием захлопываете его.
+        - actor: amy
+          emotion: worried
+          text: Эми пытается успокоить вас, говоря, что не воспользоваться сейчас
+            ноутбуком — еще не конец света.
+      objects:
+        - id: laptop
+          name: НОУТБУК
     next: "158"
   "167":
     id: "167"
@@ -4889,10 +5176,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -4912,6 +5195,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -5091,10 +5378,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -5114,6 +5397,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -5482,10 +5769,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -5505,6 +5788,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -5623,13 +5910,38 @@ scenes:
         image: assets/furniture/tables/desk-a.png
         alt: Закрытый письменный стол
         label: Письменный стол
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - actor: amy
+          emotion: sad
+          speaker: РАССКАЗ
+          text: Страх и тоска на лице Эми медленно исчезают. Она с облегчением выдыхает и
+            говорит, что все еще не может поверить, что вы здесь, чтобы помочь
+            ей сбежать.
+        - actor: amy
+          emotion: worried
+          text: — Гингрича Юрра надо остановить! Единственный способ — убить всех его
+            зомби.
+        - speaker: РАССКАЗ
+          text: Вы рассказываете ей о Борисе и обещаете вытащить ее из замка живой — и все
+            еще человеком.
+        - actor: amy
+          emotion: smile
+          text: — Нужно спешить. Сегодняшняя заваруха наверняка спровоцирует Юрра
+            превратить себя в зомби и натравить свою армию на мир.
+        - speaker: РАССКАЗ
+          text: "Вы оглядываете комнату: это офис Юрра. На дальней стене — полки с папками
+            и книгами, в середине дверь, перед ней письменный стол и кресло."
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Заглянуть в ящики стола
         letter: А
         to: "296"
       - id: choice-1
-        label: Вариант Б
+        label: Открыть дверь в офисе
         letter: Б
         to: "238"
   "194":
@@ -5650,13 +5962,42 @@ scenes:
       в голову - [А]. Если хотите нанести удар в корпус - [Б].
     music: music/bloodzombies - calm.mp3
     musicTracks: *a3
+    view: dialogue
+    dialogue:
+      cast:
+        otto: *a7
+      lines:
+        - actor: otto
+          emotion: smug
+          speaker: РАССКАЗ
+          text: Проходит много часов, прежде чем снова слышится звук отодвигающегося
+            засова. Отто пьян и, как обычно, собирается поставить миску с
+            холодным рагу вне вашей досягаемости, а потом дать вам пинок.
+        - speaker: ВЫ
+          text: ""
+          choices:
+            - id: frogs
+              label: Сказать, что он пахнет хуже, чем мешок мертвых лягушек
+              text: — Ты пахнешь хуже, чем мешок мертвых лягушек.
+            - id: barn
+              label: Спросить, в каком хлеву его мамаша его родила
+              text: — В каком хлеву тебя родила мамаша?
+            - id: rectum
+              label: Пожелать ему сдохнуть от выпадения прямой кишки
+              text: — Надеюсь, ты сдохнешь от выпадения прямой кишки.
+        - actor: otto
+          emotion: rage
+          speaker: РАССКАЗ
+          text: Это приводит его в слепую ярость. Отто отводит ногу назад для удара. Вы
+            хватаетесь за цепи и выбрасываете ноги вверх, чтобы застать толстого
+            тюремщика врасплох.
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Ударить в голову
         letter: А
         to: "299"
       - id: choice-1
-        label: Вариант Б
+        label: Ударить в корпус
         letter: Б
         to: "345"
   "195":
@@ -5702,10 +6043,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -5725,6 +6062,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -5830,10 +6171,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -5853,6 +6190,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -5894,13 +6235,29 @@ scenes:
       - [Б].
     music: music/bloodzombies - tense.mp3
     musicTracks: *a1
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - actor: amy
+          emotion: worried
+          speaker: РАССКАЗ
+          text: Ноутбук издает знакомые звуки запуска программы, прежде чем предложить вам
+            ввести имя пользователя. Эми стоит рядом и следит за экраном.
+        - actor: amy
+          emotion: skeptical
+          text: — Если знаешь имя пользователя Юрра, можно попробовать ввести его.
+      objects:
+        - id: laptop
+          name: НОУТБУК
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Ввести имя пользователя
         letter: А
         to: "358"
       - id: choice-1
-        label: Вариант Б
+        label: Не вводить имя
         letter: Б
         to: "158"
   "202":
@@ -6124,10 +6481,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -6147,6 +6500,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -6285,6 +6642,31 @@ scenes:
       трупов.
     music: music/bloodzombies - calm.mp3
     musicTracks: *a3
+    view: dialogue
+    dialogue:
+      cast: *a6
+      lines:
+        - actor: boris
+          emotion: sad
+          speaker: РАССКАЗ
+          text: Вы мгновение осматриваете бойню в коридоре, прежде чем встать на колени,
+            чтобы помочь Борису. Он лежит лицом вниз и стонет от боли. Вы
+            переворачиваете его и видите, как у него из уголка рта сочится
+            кровь.
+        - actor: boris
+          emotion: pleading
+          text: — Незнакомец, теперь все зависит от тебя, — медленно шепчет он, кашляя и
+            сплевывая кровь. — Отто мертв. Грегор мертв. Восстание зомби
+            началось. Вы должны остановить Гингрича Юрра. Вы должны убить его
+            зомби. Ты должен убить их всех!
+        - actor: boris
+          emotion: downcast
+          speaker: РАССКАЗ
+          text: Борис медленно выдыхает и закрывает глаза. Он ослабляет хватку и падает на
+            спину, его голова склоняется набок. Похоже, вы ему уже ничем не
+            поможете.
+        - speaker: РАССКАЗ
+          text: Вы встаете и медленно идете по коридору, пробираясь сквозь груду трупов.
     next: "7"
   "216":
     id: "216"
@@ -6960,13 +7342,32 @@ scenes:
         image: assets/furniture/tables/desk-a.png
         alt: Огромный ореховый письменный стол
         label: Письменный стол
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      objects:
+        - id: laptop
+          name: НОУТБУК
+        - id: phone
+          name: ТЕЛЕФОН
+      lines:
+        - speaker: РАССКАЗ
+          text: Вы входите в шикарный кабинет, в центре которого стоит огромный ореховый
+            письменный стол и черное кожаное кресло с высокой спинкой. На столе
+            установлен портативный компьютер и телефон.
+        - speaker: РАССКАЗ
+          text: Здесь есть библиотека, занимающая одну из стен, и подробные рисунки
+            мифологических существ, покрывающие все остальное пространство.
+        - speaker: РАССКАЗ
+          text: Можно попробовать позвонить по телефону или включить ноутбук.
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Позвонить по телефону
         letter: А
         to: "323"
       - id: choice-1
-        label: Вариант Б
+        label: Включить ноутбук
         letter: Б
         to: "201"
   "239":
@@ -7127,10 +7528,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -7150,6 +7547,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -7455,10 +7856,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -7478,6 +7875,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -7656,13 +8057,37 @@ scenes:
       если еще не делали этого, можете попробовать позвонить по телефону - [Б].
     music: music/bloodzombies - tense.mp3
     musicTracks: *a5
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - actor: amy
+          emotion: skeptical
+          text: — Это очень просто. Юрр ездит на «Остине Хили».
+        - actor: amy
+          emotion: worried
+          speaker: РАССКАЗ
+          text: Как только вы вводите эти слова, экран немедленно темнеет, а затем
+            появляется ряд значков на рабочем столе. Эми напряженно смотрит на
+            экран.
+        - actor: amy
+          emotion: sad
+          text: — Здесь нет подключения к интернету. Как досадно.
+        - actor: amy
+          emotion: smile
+          text: Но есть один документ, который выглядит весьма любопытно. Он озаглавлен
+            «Аварийный выход».
+      objects:
+        - id: laptop
+          name: НОУТБУК
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Открыть документ «Аварийный выход»
         letter: А
         to: "77"
       - id: choice-1
-        label: Вариант Б
+        label: Позвонить по телефону
         letter: Б
         to: "323"
   "265":
@@ -7784,10 +8209,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -7807,6 +8228,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -8200,13 +8625,25 @@ scenes:
       перебить всех зомби - [Б].
     music: music/bloodzombies - danger.mp3
     musicTracks: *a2
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - speaker: РАССКАЗ
+          text: Вы хватаете Эми за руку и бежите под прикрытие леса. Автоматные очереди
+            остаются позади. После десяти минут бега вы садитесь на ствол
+            упавшего дерева.
+        - actor: amy
+          emotion: worried
+          text: — И что теперь? — спрашивает Эми, тяжело дыша.
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Идти вместе предупредить власти
         letter: А
         to: "85"
       - id: choice-1
-        label: Вариант Б
+        label: Отправить Эми одну, вернуться в замок
         letter: Б
         to: "338"
   "288":
@@ -8472,6 +8909,33 @@ scenes:
       резиновых перчатках впрыскивает вам в шею кровь зомби. Ученый хихикает,
       когда говорит вам, что вы вот-вот станете новобранцем в армии зомби
       Гингрича Юрра. Ваше приключение закончилось.
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/lab.png
+      cast:
+        otto: *a7
+      lines:
+        - actor: otto
+          emotion: rage
+          speaker: РАССКАЗ
+          text: Скованный кандалами и ослабевший от голода, вы не можете поднять ноги
+            достаточно высоко. Отто легко парирует ваш удар.
+        - actor: otto
+          emotion: rage
+          text: — Ты заплатишь за это, — говорит он глубоким хриплым голосом, в гневе
+            опрокидывая вашу миску с едой.
+        - speaker: РАССКАЗ
+          text: Все еще разъяренный, он несколько раз со злостью пинает вас под ребра.
+            Боль ужасная, и вы теряете сознание.
+        - speaker: РАССКАЗ
+          text: Когда вы приходите в себя, то находитесь в большой комнате без окон,
+            освещенной неоновыми лампами. Вы прикованы к каменной плите, вокруг
+            визжат зомби. Высокий худой человек в очках и белом лабораторном
+            халате впрыскивает вам в шею кровь зомби.
+        - speaker: УЧЕНЫЙ
+          hidePortrait: true
+          text: Ученый хихикает и говорит, что вы вот-вот станете новобранцем в армии
+            зомби Гингрича Юрра. Ваше приключение закончилось.
     ending: true
   "300":
     id: "300"
@@ -8546,10 +9010,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -8569,6 +9029,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -8642,10 +9106,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -8665,6 +9125,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -9007,10 +9471,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -9030,6 +9490,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -9160,28 +9624,36 @@ scenes:
       знаете номер и хотите включить ноутбук.
 
 
-      Набрать добавочный номер Юрра (121) — [А]. Набрать число 333 — [Б].
-      Включить ноутбук — [В].
+      Набрать добавочный номер Юрра (121) — [А]. Включить ноутбук — [Б].
     music: music/bloodzombies - calm.mp3
     musicTracks: *a3
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      objects:
+        - id: phone
+          name: ТЕЛЕФОН
+        - id: laptop
+          name: НОУТБУК
+      lines:
+        - speaker: РАССКАЗ
+          text: Вы поднимаете трубку и пытаетесь позвонить, но телефонная линия не
+            подключена к внешнему миру. Все, что вы можете сделать, — звонить по
+            дополнительным номерам внутри замка.
+        - speaker: РАССКАЗ
+          text: Можно набрать добавочный номер Юрра или включить ноутбук.
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Набрать добавочный 121
         letter: А
         to: "121"
         if:
           item:
             id: note121
       - id: choice-1
-        label: Вариант Б
+        label: Включить ноутбук
         letter: Б
-        to: "333"
-        if:
-          item:
-            id: note333
-      - id: choice-2
-        label: Вариант В
-        letter: В
         to: "201"
   "324":
     id: "324"
@@ -9263,10 +9735,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -9286,6 +9754,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -9338,10 +9810,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -9361,6 +9829,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -9407,13 +9879,35 @@ scenes:
       варианта: прозвище машины - «моя кошка» или марка и модель. Если хотите
       ввести «моя кошка» - [А]. Если хотите ввести марку и модель автомобиля -
       [Б]."
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - actor: amy
+          emotion: worried
+          speaker: РАССКАЗ
+          text: Имя пользователя указано правильно, но теперь вас просят ввести пароль.
+            Эми хмурится, пытаясь вспомнить подсказку.
+        - actor: amy
+          emotion: skeptical
+          text: Вы обсуждаете с Эми возможные варианты и соглашаетесь, что пароль должен
+            быть связан с любимой игрушкой Юрра — его автомобилем.
+        - actor: amy
+          emotion: smile
+          speaker: РАССКАЗ
+          text: "Эми улыбается: есть два варианта — прозвище машины «моя кошка» или марка
+            и модель автомобиля."
+      objects:
+        - id: laptop
+          name: НОУТБУК
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Ввести «моя кошка»
         letter: А
         to: "166"
       - id: choice-1
-        label: Вариант Б
+        label: Ввести марку и модель
         letter: Б
         to: "264"
   "329":
@@ -9618,10 +10112,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -9641,6 +10131,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -9685,6 +10179,23 @@ scenes:
       буду знать, что ты убил их всех!».
     music: music/bloodzombies - danger.mp3
     musicTracks: *a2
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - actor: amy
+          emotion: skeptical
+          speaker: РАССКАЗ
+          text: Эми пристально смотрит на вас, когда вы называете общее число убитых
+            зомби.
+        - speaker: ВЫ
+          text: Вы заявляете, что убили их всех.
+        - actor: amy
+          emotion: smile
+          text: — Очень на это надеюсь. Но если нет, то Мелис будет первой деревней, в
+            которую придут зомби, и они нападут ночью. Если я проснусь завтра
+            утром, я буду знать, что ты убил их всех!
     next: "225"
   "334":
     id: "334"
@@ -9893,10 +10404,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -9916,6 +10423,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -10019,13 +10530,40 @@ scenes:
       покинуть тюремную камеру - [Б].
     music: music/bloodzombies - tense.mp3
     musicTracks: *a5
+    view: dialogue
+    dialogue:
+      cast:
+        otto: *a7
+      lines:
+        - actor: otto
+          emotion: angry
+          speaker: РАССКАЗ
+          text: Реакция Отто замедленна, и ваше быстрое движение застает его врасплох. Вы
+            ухитряетесь обхватить его ногами за живот и повалить на землю.
+        - speaker: РАССКАЗ
+          text: Он пытается высвободиться, но вы цепляетесь за него и обматываете одну из
+            своих цепей вокруг его шеи. Вы держите его и сильнее затягиваете
+            цепь, пока он не теряет сознание.
+        - speaker: РАССКАЗ
+          text: Он падает на вас сверху, и вы едва успеваете дотянуться до его пояса. Ваши
+            пальцы нащупывают ключ на тонкой цепочке. Ключ подходит, замок
+            открывается, и вы защелкиваете второй наручник на запястье лежащего
+            без сознания бандита.
+        - speaker: РАССКАЗ
+          text: Обыск его карманов не дает ничего, кроме фотографии полной женщины средних
+            лет. Вы растираете поврежденные запястья и думаете, что делать
+            дальше.
+        - actor: otto
+          emotion: concerned
+          speaker: РАССКАЗ
+          text: Отто начинает стонать, когда к нему возвращается сознание.
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Допросить Отто
         letter: А
         to: "21"
       - id: choice-1
-        label: Вариант Б
+        label: Немедленно покинуть камеру
         letter: Б
         to: "73"
   "346":
@@ -10355,10 +10893,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -10378,6 +10912,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -10396,13 +10934,25 @@ scenes:
       [А]. Если хотите ввести имя «Белый Кролик» - [Б].
     music: music/bloodzombies - calm.mp3
     musicTracks: *a3
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - actor: amy
+          emotion: skeptical
+          speaker: РАССКАЗ
+          text: "Эми вопросительно смотрит на вас: какое имя пользователя вы введете?"
+      objects:
+        - id: laptop
+          name: НОУТБУК
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Ввести «Белый лебедь»
         letter: А
         to: "60"
       - id: choice-1
-        label: Вариант Б
+        label: Ввести «Белый Кролик»
         letter: Б
         to: "328"
   "359":
@@ -10532,10 +11082,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -10555,6 +11101,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -10671,10 +11221,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -10694,6 +11240,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -10768,10 +11318,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -10791,6 +11337,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -10857,10 +11407,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -10880,6 +11426,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -10906,6 +11456,25 @@ scenes:
       к лестнице на стыке с северным крылом. Вы собираетесь спуститься по
       лестнице в подвал, когда замечаете телескоп, установленный на столе
       впереди.
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - actor: amy
+          emotion: sad
+          speaker: РАССКАЗ
+          text: Вы достаете из кармана и отдаете Эми золотой медальон и цепочку.
+        - actor: amy
+          emotion: happy
+          text: — Мой медальон! Где вы его нашли?
+        - speaker: ВЫ
+          text: — Тебе лучше этого не знать! — отвечаете вы, ухмыляясь.
+        - actor: amy
+          emotion: happy
+          text: — Спасибо. Спасибо. Спасибо.
+        - speaker: РАССКАЗ
+          text: Эми уходит, а вы закрываете потайную дверь и выбираетесь из кладовой.
     next: "230"
   "373":
     id: "373"
@@ -11009,10 +11578,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -11032,6 +11597,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -11152,10 +11721,6 @@ scenes:
             title: Меч
             damage: 1d6
             icon: assets/weapons/sword.png
-          - id: chainsaw
-            title: Бензопила
-            damage: 2d6+3
-            icon: assets/weapons/chainsaw.png
           - id: crowbar
             title: Лом
             damage: 1d6
@@ -11175,6 +11740,10 @@ scenes:
             damage: 1d6+5
             icon: assets/weapons/shotgun.png
             ammo: shotgun_ammo
+          - id: chainsaw
+            title: Бензопила
+            damage: 2d6+3
+            icon: assets/weapons/chainsaw.png
           - id: submachine
             title: Пистолет-пулемет
             damage: 2d6+5
@@ -11584,7 +12153,29 @@ scenes:
       параграфа не имеет смысла.
     music: music/bloodzombies - tense.mp3
     musicTracks: *a5
-    next: "165"
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - speaker: РАССКАЗ
+          text: Вы приходите в деревню Мелис и сообщаете полиции о событиях в замке Горай.
+            Полицейские недоверчиво слушают, но соглашаются отправиться в замок
+            утром.
+        - speaker: РАССКАЗ
+          text: В гостинице вы встречаетесь с Эми за ужином. Вы оба не голодны и говорите
+            только о Гингриче Юрре.
+        - actor: amy
+          emotion: worried
+          text: — Так ты думаешь, что убил всех зомби?
+        - speaker: ВЫ
+          text: Вы отвечаете, что очень на это надеетесь, и начинаете подсчитывать убитых.
+    nextRoute:
+      counter: zombiesKilled
+      min: 333
+      item: note333
+      target: "333"
+      fallback: "165"
   200-choice:
     id: 200-choice
     title: Параграф 200

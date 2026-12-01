@@ -197,11 +197,11 @@ export function CombatView({
                         if (step.id === 'enemy-impact') {
                           setShot(false);
                           setImpact(true);
-                          if (node.playerEnemyCount !== undefined) setDisplayEnemyCount(node.playerEnemyCount);
                         }
                         if (step.id === 'impact-end') {
                           setImpact(false);
                           setImpactDone(true);
+                          if (node.playerEnemyCount !== undefined) setDisplayEnemyCount(node.playerEnemyCount);
                           if (node.playerEnemyHealth !== undefined) setDisplayEnemyHealth(node.playerEnemyHealth);
                           if (allyRolls.length > 0) setAllyRollIndex(0);
                         }

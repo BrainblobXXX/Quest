@@ -28,6 +28,7 @@ function SceneRollOverlay({
   const resultRef = useRef<number[] | null>(null);
   resultRef.current = result;
   const finalRef = useRef<number[] | null>(null);
+  const resultFinishRef = useRef<number | null>(null);
 
   useEffect(() => {
     audio.click();
@@ -53,11 +54,19 @@ function SceneRollOverlay({
       setFaces(final);
       setResult(final);
       audio.beep();
+      // Дублирующий таймер: эффект по result может быть потерян при
+      // перерисовке/приостановке вкладки, а результат обязан примениться.
+      resultFinishRef.current = window.setTimeout(() => finishRef.current(), 650);
     }, CORE_TIMING.roll);
+
+    // Аварийный предел: оверлей не должен висеть вечно.
+    const emergency = window.setTimeout(() => finishRef.current(), CORE_TIMING.roll + 2400);
 
     return () => {
       window.clearInterval(spin);
       window.clearTimeout(settle);
+      window.clearTimeout(emergency);
+      if (resultFinishRef.current !== null) window.clearTimeout(resultFinishRef.current);
     };
   }, [count]);
 
@@ -66,6 +75,15 @@ function SceneRollOverlay({
     const timer = window.setTimeout(() => finishRef.current(), 650);
     return () => window.clearTimeout(timer);
   }, [result]);
+
+  useEffect(() => {
+    // Watchdog: даже если setTimeout после результата потерян/задушен,
+    // повторная проверка всё равно завершит бросок.
+    const timer = window.setInterval(() => {
+      if (resultRef.current) finishRef.current();
+    }, 700);
+    return () => window.clearInterval(timer);
+  }, []);
 
   return (
     <div

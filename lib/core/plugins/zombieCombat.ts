@@ -481,32 +481,35 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       }
     }
     const singleHealth = state.enemyCount === 1 && (state.maxEnemyHealth ?? state.config.enemy.health ?? 1) > 1;
-    let enemyHealthAfter = singleHealth
-      ? Math.max(0, (state.enemyHealth ?? state.config.enemy.health ?? 1) - totalDamage)
-      : state.enemyHealth;
-    const playerEnemyHealth = singleHealth
-      ? Math.max(0, (state.enemyHealth ?? state.config.enemy.health ?? 1) - damage)
-      : state.config.threshold !== undefined
-        ? state.enemyHealth
+    const armor = state.config.threshold;
+    const healthBefore = state.enemyHealth ?? state.config.enemy.health ?? 1;
+    const overflow = armor !== undefined ? Math.max(0, totalDamage - armor) : 0;
+    // Броня поглощает первые N урона. Всё, что выше брони, снимает здоровье.
+    let enemyHealthAfter = armor !== undefined
+      ? Math.max(0, healthBefore - overflow)
+      : singleHealth
+        ? Math.max(0, healthBefore - totalDamage)
+        : state.enemyHealth;
+    const playerEnemyHealth = armor !== undefined
+      ? healthBefore
+      : singleHealth
+        ? Math.max(0, healthBefore - damage)
         : state.enemyHealth !== undefined
           ? (enemyCountAfterPlayer > 0 ? state.enemyHealth : 0)
           : undefined;
-    const playerEnemyCount = state.config.threshold !== undefined
-      ? state.enemyCount
+    const playerEnemyCount = armor !== undefined
+      ? (healthBefore > 0 ? state.enemyCount : 0)
       : singleHealth ? ((playerEnemyHealth ?? 0) > 0 ? 1 : 0) : enemyCountAfterPlayer;
     const poolEnemyCount = singleHealth ? ((enemyHealthAfter ?? 0) > 0 ? 1 : 0) : enemyCount;
-    const thresholdMet = state.config.threshold !== undefined && totalDamage >= state.config.threshold;
-    const enemyCountAfter = state.config.threshold !== undefined
-      ? (thresholdMet ? 0 : state.enemyCount)
+    const enemyCountAfter = armor !== undefined
+      ? ((enemyHealthAfter ?? 0) > 0 ? state.enemyCount : 0)
       : poolEnemyCount;
-    if (!singleHealth) {
+    if (armor === undefined && !singleHealth) {
       enemyHealthAfter = state.enemyHealth !== undefined
         ? (enemyCountAfter > 0 ? state.enemyHealth : 0)
         : undefined;
     }
-    const shouldCounter = state.config.threshold !== undefined
-      ? !thresholdMet
-      : singleHealth ? (enemyHealthAfter ?? 0) > 0 : enemyCountAfter > 0;
+    const shouldCounter = (enemyHealthAfter ?? 0) > 0 && enemyCountAfter > 0;
     const playerLog = state.config.threshold !== undefined
       ? `ИГРОК: ${weapon.title} · ${roll.text}.`
       : `ИГРОК: ${weapon.title} ${roll.text} → ${damage}.${singleHealth ? ` HP: ${enemyHealthAfter ?? 0}.` : ` ВРАГОВ: ${enemyCountAfter}.`}`;
@@ -530,12 +533,20 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
     const sumLog = state.config.allies?.length
       ? `СУММА: ${damage} + ${allyTotal} = ${totalDamage}.`
       : '';
-    const log = [...state.log, playerLog, ...allyLogs, ...(sumLog ? [sumLog] : [])];
+    const armorLog = armor !== undefined
+      ? overflow > 0
+        ? `БРОНЯ ${armor}: ${totalDamage} − ${armor} = ${overflow}. HP: ${enemyHealthAfter ?? 0}.`
+        : `БРОНЯ ${armor}: ${totalDamage} — урон не прошёл. HP: ${enemyHealthAfter ?? 0}.`
+      : '';
+    const log = [...state.log, playerLog, ...allyLogs, ...(sumLog ? [sumLog] : []), ...(armorLog ? [armorLog] : [])];
+    const killed = Math.max(0, state.enemyCount - enemyCountAfter);
     const effects: CoreEffect[] = [
+      ...(killed ? [{ type: 'add_counter' as const, id: 'zombiesKilled', delta: killed }] : []),
       ...(state.config.encounterId ? [{ type: 'set_encounter' as const, id: state.config.encounterId, count: enemyCountAfter }] : []),
       { type: 'log', text: playerLog },
       ...allyLogs.map((text) => ({ type: 'log' as const, text })),
       ...(sumLog ? [{ type: 'log' as const, text: sumLog }] : []),
+      ...(armorLog ? [{ type: 'log' as const, text: armorLog }] : []),
     ];
     return {
       state: {

@@ -177,6 +177,14 @@ export function advance(story: CoreStory, state: CoreState, rng: Rng = Math.rand
   const scene = sceneOf(story, state);
   if (scene.activity) throw new CoreStoryError('E_ACTIVITY_REQUIRED', 'scene activity must be resolved');
   if (scene.roll) throw new CoreStoryError('E_ROLL_REQUIRED', 'scene roll must be resolved');
+  if (scene.nextRoute) {
+    const route = scene.nextRoute;
+    const enough = (state.player.counters[route.counter] ?? 0) >= route.min;
+    const hasItem = !route.item || (state.player.items[route.item]?.count ?? 0) > 0;
+    const target = enough || hasItem ? route.target : route.fallback;
+    const next = enterScene(story, state, target, rng);
+    return { state: next, target };
+  }
   if (scene.next) {
     const next = enterScene(story, state, scene.next, rng);
     return { state: next, target: scene.next };
@@ -194,6 +202,7 @@ export function validateStory(story: CoreStory): string[] {
     if (scene.id !== id) errors.push(`E_SCENE_ID:${id}`);
     const targets = [
       scene.next,
+      ...(scene.nextRoute ? [scene.nextRoute.target, scene.nextRoute.fallback] : []),
       ...(scene.choices ?? []).map((choice) => choice.to),
       ...(scene.roll?.outcomes ?? []).map((outcome) => outcome.to),
       ...(scene.onEnter ?? []).filter((effect) => effect.type === 'goto').map((effect) => effect.scene),

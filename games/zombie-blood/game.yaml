@@ -8,4 +8,5 @@ initial:
   playerName: Выживший
   counters:
     stamina: 20
+    zombiesKilled: 0
   items: {}

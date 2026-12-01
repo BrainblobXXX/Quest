@@ -204,13 +204,13 @@ export default function CoreGameScreen({
     const stamina = session.state.player.counters.stamina;
     if (prevStamina.current !== null && stamina < prevStamina.current) {
       setHitFlash(true);
-      const timer = window.setTimeout(() => setHitFlash(false), 500);
+      const timer = window.setTimeout(() => setHitFlash(false), 700);
       prevStamina.current = stamina;
       return () => window.clearTimeout(timer);
     }
     if (prevStamina.current !== null && stamina > prevStamina.current) {
       setHealFlash(true);
-      const timer = window.setTimeout(() => setHealFlash(false), 500);
+      const timer = window.setTimeout(() => setHealFlash(false), 700);
       prevStamina.current = stamina;
       return () => window.clearTimeout(timer);
     }
@@ -241,6 +241,19 @@ export default function CoreGameScreen({
       icon: core.story.items?.[id]?.icon,
     }));
   const hasResolution = Boolean(view?.body.some((node) => node.type === 'resolution'));
+
+  useEffect(() => {
+    if (activity?.pluginId !== 'zombie-prebattle') return;
+    const container = scrollRef.current;
+    if (!container) return;
+    const reveal = () => { container.scrollTop = container.scrollHeight; };
+    const frame = window.requestAnimationFrame(reveal);
+    const timers = [120, 350, 700, 1200, 1800].map((delay) => window.setTimeout(reveal, delay));
+    return () => {
+      window.cancelAnimationFrame(frame);
+      for (const timer of timers) window.clearTimeout(timer);
+    };
+  }, [activity?.id, activity?.pluginId, activity?.state]);
 
   useEffect(() => {
     if (!activity) return;
@@ -409,6 +422,18 @@ export default function CoreGameScreen({
   const dialogueOther = optionsWithLetters.filter((choice) => !choice.id.startsWith('shop-'));
   const money = session.state.player.items.money?.count ?? 0;
   const dialogueChoices = scene.dialogue ? (
+    session.state.status !== 'active' ? (
+      <div className="core-dialogue-choices">
+        <div className="choices core-dialogue-regular">
+          <button type="button" className="choice" onClick={restartGame}>
+            1. НАЧАТЬ ЗАНОВО
+          </button>
+          <button type="button" className="choice" onClick={onExit}>
+            2. В БИБЛИОТЕКУ
+          </button>
+        </div>
+      </div>
+    ) : (
     <div className="core-dialogue-choices">
       {dialogueShop.length > 0 && (
         <div className="shop-panel core-dialogue-shop">
@@ -456,11 +481,12 @@ export default function CoreGameScreen({
       {dialogueShop.length === 0 && dialogueOther.length === 0 && (
         <div className="choices core-dialogue-regular">
           <button type="button" className="choice" onClick={() => setSession((current) => dispatch(current, { type: 'advance' }))}>
-            1. ДАЛЕЕ
+            1. {scene.ending ? 'ЗАВЕРШИТЬ' : 'ДАЛЕЕ'}
           </button>
         </div>
       )}
     </div>
+    )
   ) : null;
 
   if (initialRoll) {

@@ -129,12 +129,15 @@ export const zombiePrebattlePlugin: MechanicPlugin<ZombiePrebattleState, ZombieP
     const config = state.config;
     const effects: CoreEffect[] = [];
     let enemyCount = config.enemyCount ?? 0;
+    const before = enemyCount;
     if (state.useItem && config.preDamageItem) effects.push({ type: 'add_item', id: config.preDamageItem, count: -1 });
     if (config.preDamage && (state.useItem || !config.preDamageOptional)) {
       const rolled = rollFormula(config.preDamage, ctx.rng);
       enemyCount = Math.max(0, enemyCount - rolled.total);
       effects.push({ type: 'log', text: `ДО БОЯ: ${rolled.text} → ${enemyCount}.` });
     }
+    const killed = Math.max(0, before - enemyCount);
+    if (killed) effects.push({ type: 'add_counter', id: 'zombiesKilled', delta: killed });
     if (config.enemyCounter) effects.push({ type: 'set_counter', id: config.enemyCounter, value: enemyCount });
     if (config.preStamina) {
       const stamina = Math.max(0, (ctx.counters[config.staminaCounter ?? 'stamina'] ?? config.initialStamina ?? 20) - config.preStamina);

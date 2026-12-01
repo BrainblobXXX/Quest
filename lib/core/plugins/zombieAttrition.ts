@@ -186,7 +186,9 @@ export const zombieAttritionPlugin: MechanicPlugin<ZombieAttritionState, ZombieA
       const rolled = state.result ?? rollFormula(state.config.formula, ctx.rng);
       const faces = 'faces' in rolled ? rolled.faces : rolled.rolls;
       const count = Math.max(0, state.count - rolled.total);
+      const killed = Math.max(0, state.count - count);
       const effects: CoreEffect[] = [
+        ...(killed ? [{ type: 'add_counter' as const, id: 'zombiesKilled', delta: killed }] : []),
         { type: 'log', text: `ДО БОЯ: ${rolled.text} → осталось ${count}.` },
         ...(state.config.counter ? [{ type: 'set_counter' as const, id: state.config.counter, value: count }] : []),
         ...(state.config.encounterId ? [{ type: 'set_encounter' as const, id: state.config.encounterId, count }] : []),
