@@ -47,6 +47,15 @@ export function applyEffect(state: CoreState, effect: CoreEffect, items?: Readon
         },
       }));
 
+    case 'subtract_counter':
+      return withActor(state, effect.actor, (actor) => ({
+        ...actor,
+        counters: {
+          ...actor.counters,
+          [effect.id]: Math.max(0, (actor.counters[effect.id] ?? 0) - Math.max(0, actor.counters[effect.source] ?? 0)),
+        },
+      }));
+
     case 'roll_counter': {
       const rolled = rollFormula(effect.formula, rng);
       return withActor(state, effect.actor, (actor) => ({
@@ -57,6 +66,19 @@ export function applyEffect(state: CoreState, effect: CoreEffect, items?: Readon
         },
       }));
     }
+
+    case 'keep_items':
+      return withActor(state, effect.actor, (actor) => {
+        const items: typeof actor.items = {};
+        for (const id of effect.ids) {
+          const item = actor.items[id];
+          if (!item || item.count <= 0) continue;
+          const cap = effect.max?.[id];
+          const count = cap === undefined ? item.count : Math.min(item.count, cap);
+          if (count > 0) items[id] = { ...item, count };
+        }
+        return { ...actor, items };
+      });
 
     case 'drop_best_weapon': {
       let best: string | null = null;

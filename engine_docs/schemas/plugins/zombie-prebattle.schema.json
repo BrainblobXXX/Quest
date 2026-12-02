@@ -4,18 +4,55 @@
   "title": "Zombie prebattle config",
   "type": "object",
   "properties": {
-    "enemyName": { "type": "string" },
-    "enemyAsset": { "type": "string" },
-    "enemyCount": { "type": "number" },
-    "enemyCounter": { "type": "string" },
-    "staminaCounter": { "type": "string" },
-    "initialStamina": { "type": "number" },
-    "preDamage": { "type": "string" },
-    "preDamageKind": { "enum": ["grenade", "browning", "damage"] },
-    "preDamageItem": { "type": "string" },
-    "preDamageOptional": { "type": "boolean" },
-    "preDamageFrames": { "type": "array", "items": { "type": "string" } },
-    "preStamina": { "type": "number" }
+    "enemyName": {
+      "type": "string"
+    },
+    "enemyAsset": {
+      "type": "string"
+    },
+    "enemyCount": {
+      "type": "number"
+    },
+    "enemyCounter": {
+      "type": "string"
+    },
+    "staminaCounter": {
+      "type": "string"
+    },
+    "initialStamina": {
+      "type": "number"
+    },
+    "preDamage": {
+      "type": "string"
+    },
+    "preDamageKind": {
+      "enum": [
+        "grenade",
+        "browning",
+        "damage"
+      ]
+    },
+    "preDamageItem": {
+      "type": "string"
+    },
+    "preDamageOptional": {
+      "type": "boolean"
+    },
+    "preDamageFrames": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "preStamina": {
+      "type": "number"
+    },
+    "nextScene": {
+      "type": "string"
+    },
+    "autoStartEffect": {
+      "type": "boolean"
+    }
   },
   "additionalProperties": false
 }

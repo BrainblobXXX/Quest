@@ -74,6 +74,12 @@ test('story session starts, enters scene and applies onEnter', () => {
   assert.equal(session.state.player.name, 'Тест');
 });
 
+test('unseeded game session uses fresh randomness', () => {
+  const session = createSession(story);
+  assert.equal(session.seed, undefined);
+  assert.equal(session.rng, Math.random);
+});
+
 test('conditions filter choices and inspect state', () => {
   const session = createSession(story);
   assert.deepEqual(availableChoices(story, session.state).map((choice) => choice.id), ['door', 'listen']);

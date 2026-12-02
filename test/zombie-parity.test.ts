@@ -38,7 +38,13 @@ test('all zombie combat scenes start through prebattle and reach combat', () => 
     if (activity.preActions?.length) {
       assert.equal(session.state.activity?.pluginId, 'zombie-prebattle', scene.id);
       session = dispatch(session, { type: 'activity.event', event: { type: 'use' } });
-      session = dispatch(session, { type: 'activity.event', event: { type: 'resolve' } });
+      for (let step = 0; step < 4 && session.state.activity?.pluginId === 'zombie-prebattle'; step += 1) {
+        const phase = (session.state.activity.state as { phase?: string }).phase;
+        if (phase === 'rolling') session = dispatch(session, { type: 'activity.event', event: { type: 'animate' } });
+        else if (phase === 'animation') session = dispatch(session, { type: 'activity.event', event: { type: 'resolve' } });
+        else if (phase === 'result') session = dispatch(session, { type: 'activity.event', event: { type: 'finish' } });
+        else break;
+      }
     }
     assert.equal(session.state.activity?.pluginId, 'zombie-combat', scene.id);
     const view = zombieCombatPlugin.view?.(session.state.activity!.state as never);

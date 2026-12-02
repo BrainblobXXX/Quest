@@ -115,6 +115,8 @@ export type CoreCondition =
 export type CoreEffect = { if?: CoreCondition } & (
   | { type: 'set_counter'; id: string; value: number; actor?: string }
   | { type: 'add_counter'; id: string; delta: number; actor?: string }
+  | { type: 'subtract_counter'; id: string; source: string; actor?: string }
+  | { type: 'keep_items'; ids: readonly string[]; max?: Readonly<Record<string, number>>; actor?: string }
   | { type: 'roll_counter'; id: string; formula: string; actor?: string }
   | { type: 'drop_best_weapon' }
   | { type: 'set_encounter'; id: string; count: number }
@@ -208,6 +210,12 @@ export type CoreDialogueLine = {
   hidePortrait?: boolean;
   /** Варианты ответа игрока внутри диалога. */
   choices?: readonly CoreDialogueReply[];
+  /** Эффекты, которые применяются при появлении этой реплики. */
+  effects?: readonly CoreEffect[];
+  /** Фон, который действует с этой реплики. */
+  background?: string;
+  /** Изображения объектов, которые действуют с этой реплики. */
+  objectImages?: Readonly<Record<string, string>>;
   text: string;
 };
 
@@ -336,4 +344,5 @@ export type CoreCommand =
   | { type: 'activity.event'; event: { type: string; payload?: unknown } }
   | { type: 'goto'; scene: string }
   | { type: 'roll'; faces?: readonly number[]; total?: number }
+  | { type: 'effects'; effects: readonly CoreEffect[] }
   | { type: 'back' };

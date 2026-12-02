@@ -9,7 +9,12 @@ export function loadCoreSession(story: CoreStory, registry: PluginRegistry): Cor
   try {
     const raw = window.localStorage.getItem(key(story.id));
     if (!raw) return null;
-    const session = restoreSession(story, JSON.parse(raw), registry);
+    const save = JSON.parse(raw);
+    // Seed нужен только тестам/симулятору. В обычной игре продолжаем
+    // со свежей случайной последовательностью, иначе старые сохранения
+    // с seed=1 навсегда фиксируют броски.
+    delete save.seed;
+    const session = restoreSession(story, save, registry);
     if (session.state.sceneLogStart === undefined) session.state.sceneLogStart = session.state.log.length;
     const sceneRef = story.scenes[session.state.scene]?.activity;
     if (session.state.activity && (!sceneRef || sceneRef.type !== session.state.activity.pluginId)) {

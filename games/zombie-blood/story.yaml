@@ -804,6 +804,7 @@ scenes:
             хочешь туда вернуться?
         - speaker: РАССКАЗ
           text: Кивнув головой в знак согласия, вы выходите из кабинета в коридор.
+      background: assets/dialogue/backgrounds/cabinet.png
     choices:
       - id: choice-0
         label: Пойти налево
@@ -900,6 +901,7 @@ scenes:
           speaker: РАССКАЗ
           text: Отто замолкает, тупо уставившись в пол. Нельзя терять время — вы должны
             бежать.
+      background: assets/dialogue/backgrounds/cell.png
     next: "73"
   "22":
     id: "22"
@@ -912,28 +914,6 @@ scenes:
     musicTracks: *a2
     activity:
       type: zombie-combat
-      preActions:
-        - type: zombie-prebattle
-          config:
-            enemyName: Зомби без оружия
-            enemyAsset: assets/zombies/zombies.json
-            enemyCount: 26
-            enemyCounter: pre-22-enemies
-            staminaCounter: stamina
-            initialStamina: 20
-            preDamage: 2d6+15
-            preDamageKind: browning
-            preDamageFrames:
-              - assets/effects/browning/machinegun-01.png
-              - assets/effects/browning/machinegun-02.png
-              - assets/effects/browning/machinegun-03.png
-              - assets/effects/browning/machinegun-04.png
-              - assets/effects/browning/machinegun-05.png
-              - assets/effects/browning/machinegun-06.png
-              - assets/effects/browning/machinegun-07.png
-              - assets/effects/browning/machinegun-08.png
-              - assets/effects/browning/machinegun-09.png
-              - assets/effects/browning/machinegun-10.png
       config:
         enemy:
           name: Зомби без оружия
@@ -994,9 +974,13 @@ scenes:
         maxStamina: 32
         initialStamina: 20
         enemyAsset: assets/zombies/zombies.json
-        enemyCountCounter: pre-22-enemies
+        enemyCountCounter: pre-182-enemies
         damageModifierFlag: effect_concussion
         damageModifier: -4
+    onEnter:
+      - type: subtract_counter
+        id: stamina
+        source: pre-182-enemies
   "23":
     id: "23"
     title: Параграф 23
@@ -1106,6 +1090,40 @@ scenes:
       прощание, обещая, что скоро в замке не останется никаких зомби. Вы
       проходите обратно через распашные двери и подходите к двери в правой
       стене. Она не заперта, и вы ее открываете.
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/corridor.png
+      cast:
+        roznik: &a9
+          name: РОЗНИК
+          portraits:
+            neutral: assets/dialogue/roznik/neutral.png
+            cold: assets/dialogue/roznik/cold.png
+            smirk: assets/dialogue/roznik/smirk.png
+            laugh: assets/dialogue/roznik/laugh.png
+      lines:
+        - actor: roznik
+          emotion: smirk
+          speaker: РАССКАЗ
+          text: Учёный бросается на вас, но вы успеваете отпрыгнуть в сторону. Шприц
+            мелькает в воздухе, едва не задевая вашу шею.
+        - speaker: РАССКАЗ
+          text: Вы стреляете в потолок и кричите, чтобы он бросил шприц на пол и раздавил
+            его ногами. Он повинуется, хотя и неохотно.
+        - actor: roznik
+          emotion: cold
+          text: — Хорошо, хорошо! — цедит он сквозь зубы, отступая.
+        - speaker: РАССКАЗ
+          text: Вы указываете стволом, чтобы учёные шли к первой открытой камере. Когда
+            они входят, вы запираете дверь и забираете ключ.
+        - actor: roznik
+          emotion: smirk
+          text: — Когда мы выберемся, мы превратим тебя в зомби! — кричит Розник из-за
+            решётки.
+        - speaker: РАССКАЗ
+          text: Вы машете им на прощание, обещая, что скоро в замке не останется ни одного
+            зомби, и проходите обратно через распашные двери к двери в правой
+            стене.
     next: "251"
   "28":
     id: "28"
@@ -1120,7 +1138,7 @@ scenes:
     dialogue:
       background: assets/dialogue/back.png
       cast: &a6
-        boris:
+        boris: &a10
           name: БОРИС
           portraits:
             neutral: assets/dialogue/boris/neutral.png
@@ -1132,6 +1150,9 @@ scenes:
             downcast: assets/dialogue/boris/downcast.png
             rage: assets/dialogue/boris/rage.png
             pleading: assets/dialogue/boris/pleading.png
+            death-sad: assets/dialogue/boris/death-sad.png
+            death-pleading: assets/dialogue/boris/death-pleading.png
+            death-downcast: assets/dialogue/boris/death-downcast.png
         gregor:
           name: ГРЕГОР
           portraits:
@@ -1150,18 +1171,21 @@ scenes:
           text: — У нас нет провизии на продажу, но мы с Грегором рады поделиться своими
             скудными запасами. — Борис протягивает вам плитку шоколада и бутылку
             воды.
+        - actor: gregor
+          emotion: neutral
+          text: — Ешьте быстрее. У нас мало времени.
         - speaker: РАССКАЗ
           text: Вы съедаете шоколад и глотаете воду. Восстановите 3 очка Выносливости. Вы
             благодарите этих людей за помощь, прощаетесь и идете к двери в
             дальней стене.
+          effects:
+            - type: add_counter
+              id: stamina
+              delta: 3
         - actor: boris
           emotion: angry
           text: — Убейте их всех. Вы должны убить их всех! — звучит вам вслед голос
             Бориса.
-    onEnter:
-      - type: add_counter
-        id: stamina
-        delta: 3
     next: "157"
   "29":
     id: "29"
@@ -1630,8 +1654,6 @@ scenes:
       нет - [Б].
     music: music/bloodzombies - danger.mp3
     musicTracks: *a2
-    prop:
-      image: assets/furniture/containers/wooden-crate-closed.png
     choices:
       - id: choice-0
         label: Вариант А
@@ -1777,6 +1799,9 @@ scenes:
           text: — Послушай, мы можем вам помочь. У нас есть вещи, которые вам нужны и
             которые мы могли бы продать вам. Но только за определенную цену. И
             эта цена — доллары. Бери или уходи.
+        - actor: gregor
+          emotion: skeptical
+          text: — Не тяни, Борис. У нас не весь день. — Грегор кивает на дверь.
     choices:
       - id: choice-0
         label: Купить что-нибудь
@@ -2034,10 +2059,11 @@ scenes:
         - speaker: РАССКАЗ
           text: Вы теряете 3 очка Выносливости. Боль слишком сильна, чтобы пытаться
             сбежать. Отто отводит душу и уходит, чтобы закончить свою трапезу.
-    onEnter:
-      - type: add_counter
-        id: stamina
-        delta: -3
+          effects:
+            - type: add_counter
+              id: stamina
+              delta: -3
+      background: assets/dialogue/backgrounds/cell.png
     next: "194"
   "60":
     id: "60"
@@ -2061,9 +2087,11 @@ scenes:
           emotion: worried
           text: Эми пытается успокоить вас, говоря, что использование ноутбука сейчас не
             важно.
+      background: assets/dialogue/backgrounds/cabinet.png
       objects:
         - id: laptop
           name: НОУТБУК
+          image: assets/dialogue/objects/laptop-off.png
     next: "158"
   "61":
     id: "61"
@@ -2252,6 +2280,7 @@ scenes:
             говоря, что скоро увидитесь.
         - speaker: РАССКАЗ
           text: Вернувшись в замок, вы замечаете телескоп, установленный на столе впереди.
+      background: assets/dialogue/backgrounds/forest-road.jpg
     onEnter:
       - type: add_item
         id: gold_locket
@@ -2272,9 +2301,6 @@ scenes:
     image: assets/images/69-1.jpg
     music: music/bloodzombies - danger.mp3
     musicTracks: *a2
-    prop:
-      image: assets/furniture/closets/distressed-cabinet-open.png
-      alt: Красный настенный шкафчик
     onEnter:
       - type: add_counter
         id: stamina
@@ -2404,6 +2430,7 @@ scenes:
           emotion: scared
           text: "Эми наводит на вас пистолет, отступает и кричит: «Ты один из них, не так
             ли? Ты один из них!»"
+      background: assets/dialogue/backgrounds/cabinet.png
     choices:
       - id: choice-0
         label: Сказать, что пошутили
@@ -2446,6 +2473,7 @@ scenes:
           text: Вы прощаетесь с ним и идете к стальной двери. Выглянув в коридор,
             освещенный мерцающими лампочками, вы чувствуете зло повсюду и
             надеетесь побыстрее найти оружие.
+      background: assets/dialogue/backgrounds/cell.png
     choices:
       - id: choice-0
         label: Пройти к открытой двери
@@ -2583,14 +2611,20 @@ scenes:
       objects:
         - id: laptop
           name: НОУТБУК
+          image: assets/dialogue/objects/laptop-document.png
         - id: phone
           name: ТЕЛЕФОН
+          image: assets/dialogue/objects/phone-idle.png
       lines:
         - speaker: РАССКАЗ
+          objectImages:
+            laptop: assets/dialogue/objects/laptop-document.png
           text: Документ открывается. В нем описаны детали аварийного выхода, который Юрр
             построил, чтобы сбежать из замка, если полиция прибудет сюда до
             того, как он сможет выпустить свою армию зомби наружу.
         - speaker: РАССКАЗ
+          objectImages:
+            laptop: assets/dialogue/objects/laptop-schema.png
           text: Вы узнаете, что в задней части кладовой в южном крыле есть электронная
             панель. Она открывает потайную дверь, если набрать кодовый номер
             «161».
@@ -2599,6 +2633,7 @@ scenes:
           text: — Ну же, пошли в кладовую! Я знаю, где это, — возбужденно говорит Эми.
         - speaker: РАССКАЗ
           text: Если еще не делали этого, можете попробовать позвонить по телефону.
+      background: assets/dialogue/backgrounds/cabinet.png
     onEnter:
       - type: add_item
         id: code161
@@ -3227,6 +3262,7 @@ scenes:
         - speaker: РАССКАЗ
           text: Вы прибавляете шагу и спешите дальше, надеясь добраться до деревни до
             того, как стемнеет.
+      background: assets/dialogue/backgrounds/forest-road.jpg
     onEnter:
       - type: add_item
         id: gold_locket
@@ -3788,8 +3824,11 @@ scenes:
       objects:
         - id: phone
           name: ТЕЛЕФОН
+          image: assets/dialogue/objects/phone-connected.png
       lines:
         - speaker: РАССКАЗ
+          objectImages:
+            phone: assets/dialogue/objects/phone-ringing.png
           text: Телефон звонит всего один раз, прежде чем кто-то берет трубку. Вы не
             слышите ничего, кроме медленного тяжелого дыхания.
         - speaker: ЮРР
@@ -3803,6 +3842,7 @@ scenes:
           speaker: РАССКАЗ
           text: Связь обрывается. Вы говорите Эми, что сказал Юрр, и она кричит, что вам
             нужно немедленно покинуть кабинет.
+      background: assets/dialogue/backgrounds/cabinet.png
     next: "158"
   "122":
     id: "122"
@@ -4053,6 +4093,9 @@ scenes:
           emotion: light-smile
           text: — Хорошее решение. — Борис ухмыляется. — Вы, наверное, хотите знать, что
             происходит в этом замке! Я скажу вам это за 10 долларов.
+        - actor: gregor
+          emotion: stern
+          text: — Деньги вперёд. И без фокусов.
     choices:
       - id: choice-0
         label: Заплатить 10 долларов за информацию
@@ -4268,6 +4311,32 @@ scenes:
       сейчас вам придется иметь дело с зомби."
     music: music/bloodzombies - calm.mp3
     musicTracks: *a3
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/lab.png
+      cast:
+        roznik: *a9
+      objects:
+        - id: roznick_badge
+          name: БЕЙДЖИК
+      lines:
+        - actor: roznik
+          emotion: neutral
+          text: — Хорошо. Пришло время Юрру рассчитаться со мной.
+        - actor: roznik
+          emotion: cold
+          text: — Поскольку вы здесь новичок, можете начать с промывки всего оборудования
+            в лаборатории. Лаборатория — первая железная дверь справа. Но не
+            открывайте дверь в задней части лаборатории.
+        - actor: roznik
+          emotion: smirk
+          text: — Она ведёт в комнату, которую мы называем комнатой с плитой. Именно там
+            мы превращаем людей в зомби, и они никогда не кажутся слишком
+            довольными. Забавно это. Так что будьте осторожны — не входите.
+        - actor: roznik
+          emotion: laugh
+          text: Розник разражается хохотом и уходит по коридору вместе со своими
+            коллегами-учёными.
     next: "251"
   "139":
     id: "139"
@@ -4967,6 +5036,7 @@ scenes:
           emotion: crying
           speaker: РАССКАЗ
           text: Эми смотрит в землю, по ее щеке катится одинокая слеза.
+      background: assets/dialogue/back.png
     choices:
       - id: choice-0
         label: Отдать медальон
@@ -5096,9 +5166,11 @@ scenes:
           emotion: worried
           text: Эми пытается успокоить вас, говоря, что не воспользоваться сейчас
             ноутбуком — еще не конец света.
+      background: assets/dialogue/backgrounds/cabinet.png
       objects:
         - id: laptop
           name: НОУТБУК
+          image: assets/dialogue/objects/laptop-off.png
     next: "158"
   "167":
     id: "167"
@@ -5587,15 +5659,29 @@ scenes:
       первом раунде - [А]. Если вам это не удастся - [Б].
     music: music/bloodzombies - tense.mp3
     musicTracks: *a5
-    choices:
-      - id: choice-0
-        label: Вариант А
-        letter: А
-        to: "168"
-      - id: choice-1
-        label: Вариант Б
-        letter: Б
-        to: "22"
+    activity:
+      type: zombie-prebattle
+      autoStart: true
+      config:
+        enemyName: Зомби без оружия
+        enemyAsset: assets/zombies/zombies.json
+        enemyCount: 26
+        enemyCounter: pre-182-enemies
+        preDamage: 2d6+15
+        preDamageKind: browning
+        preDamageFrames:
+          - assets/effects/browning/machinegun-01.png
+          - assets/effects/browning/machinegun-02.png
+          - assets/effects/browning/machinegun-03.png
+          - assets/effects/browning/machinegun-04.png
+          - assets/effects/browning/machinegun-05.png
+          - assets/effects/browning/machinegun-06.png
+          - assets/effects/browning/machinegun-07.png
+          - assets/effects/browning/machinegun-08.png
+          - assets/effects/browning/machinegun-09.png
+          - assets/effects/browning/machinegun-10.png
+        autoStartEffect: true
+        nextScene: 182-choice
   "183":
     id: "183"
     title: Параграф 183
@@ -5935,6 +6021,7 @@ scenes:
         - speaker: РАССКАЗ
           text: "Вы оглядываете комнату: это офис Юрра. На дальней стене — полки с папками
             и книгами, в середине дверь, перед ней письменный стол и кресло."
+      background: assets/dialogue/backgrounds/office-outer.jpg
     choices:
       - id: choice-0
         label: Заглянуть в ящики стола
@@ -5991,6 +6078,7 @@ scenes:
           text: Это приводит его в слепую ярость. Отто отводит ногу назад для удара. Вы
             хватаетесь за цепи и выбрасываете ноги вверх, чтобы застать толстого
             тюремщика врасплох.
+      background: assets/dialogue/backgrounds/cell.png
     choices:
       - id: choice-0
         label: Ударить в голову
@@ -6247,10 +6335,14 @@ scenes:
             ввести имя пользователя. Эми стоит рядом и следит за экраном.
         - actor: amy
           emotion: skeptical
+          objectImages:
+            laptop: assets/dialogue/objects/laptop-username.png
           text: — Если знаешь имя пользователя Юрра, можно попробовать ввести его.
+      background: assets/dialogue/backgrounds/cabinet.png
       objects:
         - id: laptop
           name: НОУТБУК
+          image: assets/dialogue/objects/laptop-boot.png
     choices:
       - id: choice-0
         label: Ввести имя пользователя
@@ -6647,26 +6739,27 @@ scenes:
       cast: *a6
       lines:
         - actor: boris
-          emotion: sad
+          emotion: death-sad
           speaker: РАССКАЗ
           text: Вы мгновение осматриваете бойню в коридоре, прежде чем встать на колени,
             чтобы помочь Борису. Он лежит лицом вниз и стонет от боли. Вы
             переворачиваете его и видите, как у него из уголка рта сочится
             кровь.
         - actor: boris
-          emotion: pleading
+          emotion: death-pleading
           text: — Незнакомец, теперь все зависит от тебя, — медленно шепчет он, кашляя и
             сплевывая кровь. — Отто мертв. Грегор мертв. Восстание зомби
             началось. Вы должны остановить Гингрича Юрра. Вы должны убить его
             зомби. Ты должен убить их всех!
         - actor: boris
-          emotion: downcast
+          emotion: death-downcast
           speaker: РАССКАЗ
           text: Борис медленно выдыхает и закрывает глаза. Он ослабляет хватку и падает на
             спину, его голова склоняется набок. Похоже, вы ему уже ничем не
             поможете.
         - speaker: РАССКАЗ
           text: Вы встаете и медленно идете по коридору, пробираясь сквозь груду трупов.
+      background: assets/dialogue/backgrounds/corridor.png
     next: "7"
   "216":
     id: "216"
@@ -6946,6 +7039,25 @@ scenes:
         label: Вариант Г
         letter: Г
         to: "16"
+    onEnter:
+      - type: keep_items
+        ids:
+          - pistol
+          - ammo
+          - medkit
+          - money
+          - note_paper
+          - note121
+          - code161
+          - note333
+          - gold_locket
+          - brass_key
+          - keyring
+          - number9_key
+          - number111_key
+          - car_keys
+        max:
+          medkit: 1
   "225":
     id: "225"
     title: Параграф 225
@@ -7094,6 +7206,9 @@ scenes:
             разрешают уехать. Мы с Грегором надеемся подкупить одного из ученых,
             чтобы он вытащил нас из этой дыры. Это будет настоящий Армагеддон,
             когда Юрр выпустит своих зомби наружу.
+        - actor: gregor
+          emotion: sad
+          text: — Нам самим отсюда не выбраться. — Грегор мрачно кивает.
         - actor: boris
           emotion: angry
           text: — Но, может быть, вы хотите остановить его? Это трудная задача, но не
@@ -7337,11 +7452,6 @@ scenes:
       ноутбук - [Б].
     music: music/bloodzombies - tense.mp3
     musicTracks: *a1
-    props:
-      - id: office-desk
-        image: assets/furniture/tables/desk-a.png
-        alt: Огромный ореховый письменный стол
-        label: Письменный стол
     view: dialogue
     dialogue:
       cast:
@@ -7349,8 +7459,10 @@ scenes:
       objects:
         - id: laptop
           name: НОУТБУК
+          image: assets/dialogue/objects/laptop-off.png
         - id: phone
           name: ТЕЛЕФОН
+          image: assets/dialogue/objects/phone-idle.png
       lines:
         - speaker: РАССКАЗ
           text: Вы входите в шикарный кабинет, в центре которого стоит огромный ореховый
@@ -7361,6 +7473,7 @@ scenes:
             мифологических существ, покрывающие все остальное пространство.
         - speaker: РАССКАЗ
           text: Можно попробовать позвонить по телефону или включить ноутбук.
+      background: assets/dialogue/backgrounds/cabinet.png
     choices:
       - id: choice-0
         label: Позвонить по телефону
@@ -7805,28 +7918,6 @@ scenes:
     musicTracks: *a2
     activity:
       type: zombie-combat
-      preActions:
-        - type: zombie-prebattle
-          config:
-            enemyName: Зомби без оружия
-            enemyAsset: assets/zombies/zombies.json
-            enemyCount: 24
-            enemyCounter: pre-256-enemies
-            staminaCounter: stamina
-            initialStamina: 20
-            preDamage: 2d6+15
-            preDamageKind: browning
-            preDamageFrames:
-              - assets/effects/browning/machinegun-01.png
-              - assets/effects/browning/machinegun-02.png
-              - assets/effects/browning/machinegun-03.png
-              - assets/effects/browning/machinegun-04.png
-              - assets/effects/browning/machinegun-05.png
-              - assets/effects/browning/machinegun-06.png
-              - assets/effects/browning/machinegun-07.png
-              - assets/effects/browning/machinegun-08.png
-              - assets/effects/browning/machinegun-09.png
-              - assets/effects/browning/machinegun-10.png
       config:
         enemy:
           name: Зомби без оружия
@@ -7887,9 +7978,10 @@ scenes:
         maxStamina: 32
         initialStamina: 20
         enemyAsset: assets/zombies/zombies.json
-        enemyCountCounter: pre-256-enemies
+        enemyCountCounter: pre-280-enemies
         damageModifierFlag: effect_concussion
         damageModifier: -4
+        staminaPenaltyCounter: pre-280-enemies
   "257":
     id: "257"
     title: Параграф 257
@@ -8078,9 +8170,11 @@ scenes:
           emotion: smile
           text: Но есть один документ, который выглядит весьма любопытно. Он озаглавлен
             «Аварийный выход».
+      background: assets/dialogue/backgrounds/cabinet.png
       objects:
         - id: laptop
           name: НОУТБУК
+          image: assets/dialogue/objects/laptop-desktop.png
     choices:
       - id: choice-0
         label: Открыть документ «Аварийный выход»
@@ -8445,21 +8539,31 @@ scenes:
       первыми. Вы нажимаете спуск и даете очередь в орду нежити. Смертоносная
       огневая мощь пулемета Браунинга наносит урон (2d6+15). Если вы убьете всех
       зомби в первом раунде - [А]. Если вам это не удастся - [Б].
-    image: assets/images/280-1.jpg
     music: music/bloodzombies - calm.mp3
     musicTracks: *a3
-    prop:
-      image: assets/furniture/containers/wooden-crate-open.png
-      alt: Ящики с пулеметными лентами
-    choices:
-      - id: choice-0
-        label: Вариант А
-        letter: А
-        to: "182"
-      - id: choice-1
-        label: Вариант Б
-        letter: Б
-        to: "256"
+    activity:
+      type: zombie-prebattle
+      autoStart: true
+      config:
+        enemyName: Зомби без оружия
+        enemyAsset: assets/zombies/zombies.json
+        enemyCount: 24
+        enemyCounter: pre-280-enemies
+        preDamage: 2d6+15
+        preDamageKind: browning
+        preDamageFrames:
+          - assets/effects/browning/machinegun-01.png
+          - assets/effects/browning/machinegun-02.png
+          - assets/effects/browning/machinegun-03.png
+          - assets/effects/browning/machinegun-04.png
+          - assets/effects/browning/machinegun-05.png
+          - assets/effects/browning/machinegun-06.png
+          - assets/effects/browning/machinegun-07.png
+          - assets/effects/browning/machinegun-08.png
+          - assets/effects/browning/machinegun-09.png
+          - assets/effects/browning/machinegun-10.png
+        autoStartEffect: true
+        nextScene: 280-choice
   "281":
     id: "281"
     title: Параграф 281
@@ -8531,15 +8635,6 @@ scenes:
 
 
       Ввести код 161 — [А]. Выйти из кладовой — [Б].
-    props:
-      - id: wardrobe
-        image: assets/furniture/closets/wardrobe-closed.png
-        alt: Шкаф
-        label: Шкаф
-      - id: shelf
-        image: assets/furniture/shelves/old-shelf.png
-        alt: Стеллаж с инструментами
-        label: Полки
     onEnter:
       - type: add_item
         id: brass_key
@@ -8580,6 +8675,9 @@ scenes:
           text: — Я бы на вашем месте этого не делал. — Борис смотрит на вас, когда вы
             делаете шаг ему навстречу. — Уверяю вас, я вполне способен постоять
             за себя.
+        - actor: gregor
+          emotion: stern
+          text: — Не советую проверять терпение Бориса. — Грегор делает шаг вперёд.
     choices:
       - id: choice-0
         label: Напасть на Бориса
@@ -8637,6 +8735,7 @@ scenes:
         - actor: amy
           emotion: worried
           text: — И что теперь? — спрашивает Эми, тяжело дыша.
+      background: assets/dialogue/backgrounds/forest-road.jpg
     choices:
       - id: choice-0
         label: Идти вместе предупредить власти
@@ -8833,9 +8932,42 @@ scenes:
       - отвечает она. Вы не ждете приглашения, чтобы открыть дверь."
     music: music/bloodzombies - calm.mp3
     musicTracks: *a3
-    prop:
-      image: assets/furniture/tables/desk-a.png
-      alt: Письменный стол
+    view: dialogue
+    dialogue:
+      cast:
+        amy: *a8
+      lines:
+        - actor: amy
+          emotion: neutral
+          speaker: РАССКАЗ
+          text: Вы обыскиваете ящики письменного стола. В верхнем находите ручки, бумагу,
+            линейку, калькулятор, степлер, дырокол и зарядное устройство для
+            телефона.
+        - actor: amy
+          emotion: skeptical
+          speaker: РАССКАЗ
+          text: "В следующем ящике — открытки с замком. На одной написано: «Счастливого
+            30-летия Загор», и подпись Юрра. Вы спрашиваете Эми, кто такой
+            Загор, но она лишь озадаченно качает головой."
+        - actor: amy
+          emotion: neutral
+          speaker: РАССКАЗ
+          text: "В нижнем ящике — блокнот «Важная информация». Вы читаете две записи: «Имя
+            пользователя — Белый Кролик» и «Розник должен получить 100 долларов
+            за кровь»."
+        - actor: amy
+          emotion: worried
+          text: — Профессор Розник — главный учёный Юрра. Он очень опасный человек.
+        - actor: amy
+          emotion: skeptical
+          speaker: РАССКАЗ
+          text: Вы вырываете страницы и спрашиваете Эми, куда ведёт задняя дверь.
+        - actor: amy
+          emotion: neutral
+          text: — Это личный кабинет Гингрича Юрра.
+        - speaker: РАССКАЗ
+          text: Вы не ждёте приглашения, чтобы открыть дверь.
+      background: assets/dialogue/backgrounds/office-outer.jpg
     next: "238"
   "297":
     id: "297"
@@ -8914,10 +9046,16 @@ scenes:
       background: assets/dialogue/backgrounds/lab.png
       cast:
         otto: *a7
+        scientist:
+          name: УЧЁНЫЙ
+          portraits:
+            neutral: assets/dialogue/scientist/neutral.png
+            smirk: assets/dialogue/scientist/smirk.png
       lines:
         - actor: otto
           emotion: rage
           speaker: РАССКАЗ
+          background: assets/dialogue/backgrounds/cell.png
           text: Скованный кандалами и ослабевший от голода, вы не можете поднять ноги
             достаточно высоко. Отто легко парирует ваш удар.
         - actor: otto
@@ -8927,14 +9065,17 @@ scenes:
         - speaker: РАССКАЗ
           text: Все еще разъяренный, он несколько раз со злостью пинает вас под ребра.
             Боль ужасная, и вы теряете сознание.
-        - speaker: РАССКАЗ
+        - actor: scientist
+          emotion: neutral
+          speaker: РАССКАЗ
+          background: assets/dialogue/backgrounds/lab.png
           text: Когда вы приходите в себя, то находитесь в большой комнате без окон,
             освещенной неоновыми лампами. Вы прикованы к каменной плите, вокруг
-            визжат зомби. Высокий худой человек в очках и белом лабораторном
-            халате впрыскивает вам в шею кровь зомби.
-        - speaker: УЧЕНЫЙ
-          hidePortrait: true
-          text: Ученый хихикает и говорит, что вы вот-вот станете новобранцем в армии
+            визжат зомби. Высокий худой человек в очках и длинном белом
+            лабораторном халате впрыскивает вам в шею кровь зомби.
+        - actor: scientist
+          emotion: smirk
+          text: Учёный хихикает и говорит, что вы вот-вот станете новобранцем в армии
             зомби Гингрича Юрра. Ваше приключение закончилось.
     ending: true
   "300":
@@ -8974,11 +9115,6 @@ scenes:
     image: assets/images/301-1.jpg
     music: music/bloodzombies - danger.mp3
     musicTracks: *a2
-    props:
-      - id: bookshelf
-        image: assets/furniture/shelves/old-bookshelf.png
-        alt: Старые книжные шкафы
-        label: Книжные шкафы
     activity:
       type: zombie-combat
       config:
@@ -9634,8 +9770,10 @@ scenes:
       objects:
         - id: phone
           name: ТЕЛЕФОН
+          image: assets/dialogue/objects/phone-no-line.png
         - id: laptop
           name: НОУТБУК
+          image: assets/dialogue/objects/laptop-off.png
       lines:
         - speaker: РАССКАЗ
           text: Вы поднимаете трубку и пытаетесь позвонить, но телефонная линия не
@@ -9643,6 +9781,7 @@ scenes:
             дополнительным номерам внутри замка.
         - speaker: РАССКАЗ
           text: Можно набрать добавочный номер Юрра или включить ноутбук.
+      background: assets/dialogue/backgrounds/cabinet.png
     choices:
       - id: choice-0
         label: Набрать добавочный 121
@@ -9684,28 +9823,6 @@ scenes:
     musicTracks: *a2
     activity:
       type: zombie-combat
-      preActions:
-        - type: zombie-prebattle
-          config:
-            enemyName: Зомби без оружия
-            enemyAsset: assets/zombies/zombies.json
-            enemyCount: 27
-            enemyCounter: pre-325-enemies
-            staminaCounter: stamina
-            initialStamina: 20
-            preDamage: 2d6+15
-            preDamageKind: browning
-            preDamageFrames:
-              - assets/effects/browning/machinegun-01.png
-              - assets/effects/browning/machinegun-02.png
-              - assets/effects/browning/machinegun-03.png
-              - assets/effects/browning/machinegun-04.png
-              - assets/effects/browning/machinegun-05.png
-              - assets/effects/browning/machinegun-06.png
-              - assets/effects/browning/machinegun-07.png
-              - assets/effects/browning/machinegun-08.png
-              - assets/effects/browning/machinegun-09.png
-              - assets/effects/browning/machinegun-10.png
       config:
         enemy:
           name: Зомби без оружия
@@ -9766,9 +9883,10 @@ scenes:
         maxStamina: 32
         initialStamina: 20
         enemyAsset: assets/zombies/zombies.json
-        enemyCountCounter: pre-325-enemies
+        enemyCountCounter: pre-360-enemies
         damageModifierFlag: effect_concussion
         damageModifier: -4
+        staminaPenaltyCounter: pre-360-enemies
   "326":
     id: "326"
     title: Параграф 326
@@ -9898,9 +10016,11 @@ scenes:
           speaker: РАССКАЗ
           text: "Эми улыбается: есть два варианта — прозвище машины «моя кошка» или марка
             и модель автомобиля."
+      background: assets/dialogue/backgrounds/cabinet.png
       objects:
         - id: laptop
           name: НОУТБУК
+          image: assets/dialogue/objects/laptop-password.png
     choices:
       - id: choice-0
         label: Ввести «моя кошка»
@@ -9947,6 +10067,9 @@ scenes:
             солнцезащитные очки, точилки для ножей, клей, упаковочная лента и
             ножницы. Немного смешанный набор, но вот все, что у нас есть. Что бы
             вы хотели купить?
+        - actor: gregor
+          emotion: skeptical
+          text: — Всё по доллару. Выбирайте, но не задерживайтесь.
         - speaker: РАССКАЗ
           text: Купите, что хотите, и заплатите 1 доллар за каждый предмет.
     choices:
@@ -10196,6 +10319,7 @@ scenes:
           text: — Очень на это надеюсь. Но если нет, то Мелис будет первой деревней, в
             которую придут зомби, и они нападут ночью. Если я проснусь завтра
             утром, я буду знать, что ты убил их всех!
+      background: assets/dialogue/backgrounds/village-inn.jpg
     next: "225"
   "334":
     id: "334"
@@ -10557,6 +10681,7 @@ scenes:
           emotion: concerned
           speaker: РАССКАЗ
           text: Отто начинает стонать, когда к нему возвращается сознание.
+      background: assets/dialogue/backgrounds/cell.png
     choices:
       - id: choice-0
         label: Допросить Отто
@@ -10576,13 +10701,26 @@ scenes:
       [Б].'
     music: music/bloodzombies - calm.mp3
     musicTracks: *a3
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/corridor.png
+      cast:
+        roznik: *a9
+      objects:
+        - id: roznick_badge
+          name: БЕЙДЖИК
+      lines:
+        - actor: roznik
+          emotion: cold
+          text: — Ну, тогда я предлагаю вам вернуться к Юрру, забрать у него деньги и
+            только тогда вернуться сюда.
     choices:
       - id: choice-0
-        label: Вариант А
+        label: Наставить оружие
         letter: А
         to: "364"
       - id: choice-1
-        label: Вариант Б
+        label: Проскочить мимо
         letter: Б
         to: "120"
   "347":
@@ -10943,9 +11081,11 @@ scenes:
           emotion: skeptical
           speaker: РАССКАЗ
           text: "Эми вопросительно смотрит на вас: какое имя пользователя вы введете?"
+      background: assets/dialogue/backgrounds/cabinet.png
       objects:
         - id: laptop
           name: НОУТБУК
+          image: assets/dialogue/objects/laptop-username.png
     choices:
       - id: choice-0
         label: Ввести «Белый лебедь»
@@ -11000,15 +11140,29 @@ scenes:
       убьете всех зомби в первом раунде - [А]. Если вам это не удастся - [Б].
     music: music/bloodzombies - calm.mp3
     musicTracks: *a3
-    choices:
-      - id: choice-0
-        label: Вариант А
-        letter: А
-        to: "110"
-      - id: choice-1
-        label: Вариант Б
-        letter: Б
-        to: "325"
+    activity:
+      type: zombie-prebattle
+      autoStart: true
+      config:
+        enemyName: Зомби без оружия
+        enemyAsset: assets/zombies/zombies.json
+        enemyCount: 27
+        enemyCounter: pre-360-enemies
+        preDamage: 2d6+15
+        preDamageKind: browning
+        preDamageFrames:
+          - assets/effects/browning/machinegun-01.png
+          - assets/effects/browning/machinegun-02.png
+          - assets/effects/browning/machinegun-03.png
+          - assets/effects/browning/machinegun-04.png
+          - assets/effects/browning/machinegun-05.png
+          - assets/effects/browning/machinegun-06.png
+          - assets/effects/browning/machinegun-07.png
+          - assets/effects/browning/machinegun-08.png
+          - assets/effects/browning/machinegun-09.png
+          - assets/effects/browning/machinegun-10.png
+        autoStartEffect: true
+        nextScene: 360-choice
   "361":
     id: "361"
     title: Параграф 361
@@ -11124,6 +11278,31 @@ scenes:
       как бы случайно, роняет свой планшет. Он наклоняется, чтобы поднять его, а
       потом резко выпрямляется и пытается всадить в вас шприц с зараженной
       кровью. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/corridor.png
+      cast:
+        roznik: *a9
+      objects:
+        - id: roznick_badge
+          name: БЕЙДЖИК
+      lines:
+        - actor: roznik
+          emotion: cold
+          speaker: РАССКАЗ
+          text: Учёные застигнуты врасплох, когда вы наставляете на них оружие. Они
+            немедленно поднимают руки, чтобы сдаться.
+        - speaker: РАССКАЗ
+          text: Вы говорите им следовать мимо лифта и войти в первую камеру за ним.
+        - actor: roznik
+          emotion: neutral
+          text: — Хорошо. Только не стреляйте.
+        - actor: roznik
+          emotion: cold
+          speaker: РАССКАЗ
+          text: Когда вы проходите мимо лифта, Розник будто случайно роняет планшет. Он
+            наклоняется за ним — и резко выпрямляется, пытаясь всадить вам в шею
+            шприц с заражённой кровью.
     roll:
       formula: 1d6
       outcomes:
@@ -11196,7 +11375,7 @@ scenes:
         enemy:
           name: Зомби с оружием
           count: 7
-          attack: 1
+          attack: 2
           health: 1
         win: "316"
         lose: __death
@@ -11357,6 +11536,20 @@ scenes:
     text: "Когда вы шагаете к нему со сжатыми кулаками, Борис просто пожимает
       плечами, снова выглядя почти скучающим, и говорит: «До свидания!» Он тянет
       за рычаг, и каменная плита уходит у вас из-под ног."
+    view: dialogue
+    dialogue:
+      cast:
+        boris: *a10
+      lines:
+        - speaker: РАССКАЗ
+          text: Когда вы шагаете к нему со сжатыми кулаками, Борис пожимает плечами, снова
+            выглядя почти скучающим.
+        - actor: boris
+          emotion: light-smile
+          text: — До свидания!
+        - speaker: РАССКАЗ
+          text: Он тянет за рычаг, и каменная плита уходит у вас из-под ног.
+      background: assets/dialogue/back.png
     next: "216"
   "371":
     id: "371"
@@ -11475,6 +11668,7 @@ scenes:
           text: — Спасибо. Спасибо. Спасибо.
         - speaker: РАССКАЗ
           text: Эми уходит, а вы закрываете потайную дверь и выбираетесь из кладовой.
+      background: assets/dialogue/backgrounds/forest-road.jpg
     next: "230"
   "373":
     id: "373"
@@ -12170,6 +12364,7 @@ scenes:
           text: — Так ты думаешь, что убил всех зомби?
         - speaker: ВЫ
           text: Вы отвечаете, что очень на это надеетесь, и начинаете подсчитывать убитых.
+      background: assets/dialogue/backgrounds/village-inn.jpg
     nextRoute:
       counter: zombiesKilled
       min: 333
@@ -12359,6 +12554,84 @@ scenes:
     text: Вы истекаете кровью. Аптечки у вас нет, и остановить кровотечение нечем.
       Ваше приключение закончилось.
     ending: true
+  280-choice:
+    id: 280-choice
+    title: Параграф 280
+    text: Очередь Браунинга стихает. Вы проверяете, сколько зомби осталось внизу.
+    image: assets/images/280-1.jpg
+    music: music/bloodzombies - calm.mp3
+    musicTracks: *a3
+    choices:
+      - id: choice-0
+        label: Все зомби уничтожены
+        letter: А
+        to: "182"
+        if:
+          counter:
+            id: pre-280-enemies
+            op: <=
+            value: 0
+      - id: choice-1
+        label: Зомби выжили
+        letter: Б
+        to: "256"
+        if:
+          counter:
+            id: pre-280-enemies
+            op: ">"
+            value: 0
+  360-choice:
+    id: 360-choice
+    title: Параграф 360
+    text: "Очередь Браунинга стихает. Вы смотрите на лестницу: сколько зомби ещё
+      поднимается?"
+    music: music/bloodzombies - calm.mp3
+    musicTracks: *a3
+    choices:
+      - id: choice-0
+        label: Все зомби уничтожены
+        letter: А
+        to: "110"
+        if:
+          counter:
+            id: pre-360-enemies
+            op: <=
+            value: 0
+      - id: choice-1
+        label: Зомби выжили
+        letter: Б
+        to: "325"
+        if:
+          counter:
+            id: pre-360-enemies
+            op: ">"
+            value: 0
+  182-choice:
+    id: 182-choice
+    title: Параграф 182
+    text: "Очередь Браунинга стихает. Вы смотрите вниз: сколько зомби ещё
+      поднимается по лестнице?"
+    music: music/bloodzombies - tense.mp3
+    musicTracks: *a5
+    choices:
+      - id: choice-0
+        label: Все зомби уничтожены
+        letter: А
+        to: "168"
+        if:
+          counter:
+            id: pre-182-enemies
+            op: <=
+            value: 0
+      - id: choice-1
+        label: Зомби выжили
+        letter: Б
+        to: "22"
+        if:
+          counter:
+            id: pre-182-enemies
+            op: ">"
+            value: 0
   __death:
     id: __death
     title: Смерть

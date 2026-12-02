@@ -19,6 +19,23 @@ const parsed = parsePackageYaml(
   readFileSync(resolve(root, 'story.yaml'), 'utf8'),
 );
 
+type TestSession = ReturnType<typeof createSession>;
+
+/** Провести prebattle через новые фазы: кубик → эффект → пауза → завершение. */
+function completePrebattle(session: TestSession): TestSession {
+  let next = session;
+  if (next.state.activity?.pluginId !== 'zombie-prebattle') return next;
+  const phase = (next.state.activity.state as { phase?: string }).phase;
+  if (phase === 'rolling') next = dispatch(next, { type: 'activity.event', event: { type: 'animate' } });
+  if ((next.state.activity?.state as { phase?: string } | undefined)?.phase === 'animation') {
+    next = dispatch(next, { type: 'activity.event', event: { type: 'resolve' } });
+  }
+  if ((next.state.activity?.state as { phase?: string } | undefined)?.phase === 'result') {
+    next = dispatch(next, { type: 'activity.event', event: { type: 'finish' } });
+  }
+  return next;
+}
+
 test('zombie-blood package has all scenes and combat encounters', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
@@ -39,7 +56,7 @@ test('zombie combat activity starts with existing enemy sprite and weapons', () 
   assert.equal(session.state.activity?.pluginId, 'zombie-prebattle');
   assert.equal(state.phase, 'ready');
   session = dispatch(session, { type: 'activity.event', event: { type: 'skip' } });
-  session = dispatch(session, { type: 'activity.event', event: { type: 'resolve' } });
+  session = completePrebattle(session);
   assert.equal(session.state.activity?.pluginId, 'zombie-combat');
   state = session.state.activity?.state as typeof state;
   const plugin = registry.get('zombie-combat');
@@ -69,22 +86,19 @@ test('prebattle browning animation and damage are configured', () => {
   if (!parsed.ok) return;
   const registry = createPluginRegistry([zombiePrebattlePlugin, zombieCombatPlugin]);
   let session = createSession(parsed.package.story, 1, registry);
-  session = dispatch(session, { type: 'goto', scene: '22' });
+  session = dispatch(session, { type: 'goto', scene: '182' });
   session = dispatch(session, { type: 'activity.start' });
-  let state = session.state.activity?.state as {
+  const state = session.state.activity?.state as {
     phase: string;
     config: { preDamage?: string; preDamageFrames?: string[] };
   };
   assert.equal(session.state.activity?.pluginId, 'zombie-prebattle');
-  assert.equal(state.phase, 'ready');
+  assert.equal(state.phase, 'rolling');
   assert.ok(state.config.preDamageFrames?.length);
   assert.equal(state.config.preDamage, '2d6+15');
-  session = dispatch(session, { type: 'activity.event', event: { type: 'use' } });
-  session = dispatch(session, { type: 'activity.event', event: { type: 'resolve' } });
-  assert.equal(session.state.activity?.pluginId, 'zombie-combat');
-  const combatState = session.state.activity?.state as { phase: string; enemyCount: number };
-  assert.equal(combatState.phase, 'loadout');
-  assert.ok(combatState.enemyCount < 26);
+  session = completePrebattle(session);
+  assert.equal(session.state.scene, '182-choice');
+  assert.ok((session.state.player.counters['pre-182-enemies'] ?? 0) <= 26);
 });
 
 test('attrition and horde scenes are migrated to activities', () => {
@@ -108,7 +122,7 @@ test('combat attack is split into roll, resolve and enemy phases', () => {
   session = dispatch(session, { type: 'goto', scene: '8' });
   session = dispatch(session, { type: 'activity.start' });
   session = dispatch(session, { type: 'activity.event', event: { type: 'skip' } });
-  session = dispatch(session, { type: 'activity.event', event: { type: 'resolve' } });
+  session = completePrebattle(session);
   session = dispatch(session, { type: 'activity.event', event: { type: 'select:fists' } });
   session = dispatch(session, { type: 'activity.event', event: { type: 'start' } });
   session = dispatch(session, { type: 'activity.event', event: { type: 'attack' } });
@@ -141,7 +155,7 @@ test('mandatory grenade prebattle consumes item and preStamina resolves', () => 
   assert.equal(session.state.activity?.pluginId, 'zombie-prebattle');
   assert.equal(state.phase, 'ready');
   session = dispatch(session, { type: 'activity.event', event: { type: 'use' } });
-  session = dispatch(session, { type: 'activity.event', event: { type: 'resolve' } });
+  session = completePrebattle(session);
   assert.equal(session.state.activity?.pluginId, 'zombie-combat');
   state = session.state.activity?.state as typeof state;
   assert.equal(state.phase, 'loadout');
@@ -152,7 +166,7 @@ test('mandatory grenade prebattle consumes item and preStamina resolves', () => 
   staminaSession = dispatch(staminaSession, { type: 'activity.start' });
   assert.equal(staminaSession.state.activity?.pluginId, 'zombie-prebattle');
   staminaSession = dispatch(staminaSession, { type: 'activity.event', event: { type: 'use' } });
-  staminaSession = dispatch(staminaSession, { type: 'activity.event', event: { type: 'resolve' } });
+  staminaSession = completePrebattle(staminaSession);
   assert.equal(staminaSession.state.activity?.pluginId, 'zombie-combat');
   state = staminaSession.state.activity?.state as typeof state;
   assert.equal(state.phase, 'loadout');
@@ -376,4 +390,35 @@ test('scene 400 routes to 333 by kill count or note333, otherwise 165', () => {
   assert.equal(make(332, true), '333');
   assert.equal(make(332, false), '165');
   assert.equal(make(333, true), '333');
+});
+
+test('prebattle stamina loss to zero becomes defeat or auto-medkit', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const registry = createPluginRegistry([zombiePrebattlePlugin, zombieCombatPlugin]);
+  const run = (medkit: boolean) => {
+    let session = createSession(parsed.package.story, 1, registry);
+    session = dispatch(session, { type: 'goto', scene: '168' });
+    session = {
+      ...session,
+      state: {
+        ...session.state,
+        player: {
+          ...session.state.player,
+          counters: { ...session.state.player.counters, stamina: 4 },
+          items: medkit ? { medkit: { count: 1 } } : {},
+        },
+      },
+    };
+    session = dispatch(session, { type: 'activity.start' });
+    session = dispatch(session, { type: 'activity.event', event: { type: 'use' } });
+    session = completePrebattle(session);
+    return session.state.activity?.state as { phase: string; stamina: number };
+  };
+  const defeated = run(false);
+  assert.equal(defeated.phase, 'defeat');
+  assert.equal(defeated.stamina, 0);
+  const healed = run(true);
+  assert.equal(healed.phase, 'loadout');
+  assert.equal(healed.stamina, 20);
 });

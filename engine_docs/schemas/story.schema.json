@@ -574,6 +574,21 @@
             },
             "additionalProperties": false
           }
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "background": {
+          "type": "string"
+        },
+        "objectImages": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "additionalProperties": false

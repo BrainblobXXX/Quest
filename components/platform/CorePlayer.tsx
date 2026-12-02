@@ -36,7 +36,7 @@ export function CorePlayer({
   assetBase?: string;
   onRestartPackage?: () => void;
 }) {
-  const [session, setSession] = useState<CoreSession>(() => createSession(story, 1, registry));
+  const [session, setSession] = useState<CoreSession>(() => createSession(story, undefined, registry));
   const scene = currentScene(session);
   const options = choices(session);
   const activity = session.state.activity;

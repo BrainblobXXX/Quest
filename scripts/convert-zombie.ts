@@ -232,7 +232,6 @@ const scenePropOverrides: Record<string, { image: string; alt?: string }> = {
   '280': { image: 'assets/furniture/containers/wooden-crate-open.png', alt: 'Ящики с пулеметными лентами' },
   '397': { image: 'assets/furniture/containers/yellow-bin-open.png', alt: 'Открытый жёлтый мусорный бак' },
   '56': { image: 'assets/furniture/safes/safe-closed.png', alt: 'Сейф под лестницей' },
-  '69': { image: 'assets/furniture/closets/distressed-cabinet-open.png', alt: 'Красный настенный шкафчик' },
   '86': { image: 'assets/furniture/safes/safe-closed.png', alt: 'Сейф в библиотеке' },
   '93': { image: 'assets/furniture/bags/drawstring-bag-closed.png', alt: 'Чёрный холщовый мешок' },
   '111': { image: 'assets/furniture/safes/safe-open.png', alt: 'Открытый сейф' },
@@ -242,7 +241,6 @@ const scenePropOverrides: Record<string, { image: string; alt?: string }> = {
   '183': { image: 'assets/furniture/containers/wicker-basket-closed.png', alt: 'Плетёная корзина' },
   '223': { image: 'assets/furniture/tables/desk-a.png', alt: 'Резной стол красного дерева' },
   '246': { image: 'assets/furniture/containers/cardboard-box-open.png', alt: 'Картонные коробки' },
-  '296': { image: 'assets/furniture/tables/desk-a.png', alt: 'Письменный стол' },
   '300': { image: 'assets/furniture/bags/backpack-closed.png', alt: 'Сумка' },
   '313': { image: 'assets/furniture/closets/mirrored-cabinet-closed.png', alt: 'Шкафчик в ванной' },
   '315': { image: 'assets/furniture/bags/backpack-closed.png', alt: 'Сумка' },
@@ -409,11 +407,6 @@ const scenePropSets: Record<string, {
     ],
   },
   '288': {
-    props: [
-      { id: 'bookshelf', image: 'assets/furniture/shelves/old-bookshelf.png', alt: 'Старые книжные шкафы', label: 'Книжные шкафы' },
-    ],
-  },
-  '301': {
     props: [
       { id: 'bookshelf', image: 'assets/furniture/shelves/old-bookshelf.png', alt: 'Старые книжные шкафы', label: 'Книжные шкафы' },
     ],
@@ -587,6 +580,9 @@ const DIALOGUE_CAST = {
       downcast: 'assets/dialogue/boris/downcast.png',
       rage: 'assets/dialogue/boris/rage.png',
       pleading: 'assets/dialogue/boris/pleading.png',
+      'death-sad': 'assets/dialogue/boris/death-sad.png',
+      'death-pleading': 'assets/dialogue/boris/death-pleading.png',
+      'death-downcast': 'assets/dialogue/boris/death-downcast.png',
     },
   },
   gregor: {
@@ -641,6 +637,25 @@ const OTTO_CAST = {
   },
 };
 
+const ROZNIK_CAST = {
+  name: 'РОЗНИК',
+  portraits: {
+    neutral: 'assets/dialogue/roznik/neutral.png',
+    cold: 'assets/dialogue/roznik/cold.png',
+    smirk: 'assets/dialogue/roznik/smirk.png',
+    laugh: 'assets/dialogue/roznik/laugh.png',
+  },
+};
+
+const SCIENTIST_CAST = {
+  name: 'УЧЁНЫЙ',
+  portraits: {
+    neutral: 'assets/dialogue/scientist/neutral.png',
+    smirk: 'assets/dialogue/scientist/smirk.png',
+  },
+};
+
+
 /** Диалоговые сцены первой встречи с Борисом и Грегором. */
 const sceneDialogues: Record<string, unknown> = {
   '51': {
@@ -650,6 +665,7 @@ const sceneDialogues: Record<string, unknown> = {
       { actor: 'gregor', emotion: 'neutral', speaker: 'РАССКАЗ', text: 'Вы называете свое имя и рассказываете им, как вас похитили.' },
       { actor: 'boris', emotion: 'neutral', text: '— Расскажите это кому-нибудь, кому не все равно. — Борис пожимает плечами; его явно не трогают ваши страдания.' },
       { actor: 'boris', emotion: 'skeptical', text: '— Послушай, мы можем вам помочь. У нас есть вещи, которые вам нужны и которые мы могли бы продать вам. Но только за определенную цену. И эта цена — доллары. Бери или уходи.' },
+      { actor: 'gregor', emotion: 'skeptical', text: '— Не тяни, Борис. У нас не весь день. — Грегор кивает на дверь.' },
     ],
   },
   '131': {
@@ -657,6 +673,7 @@ const sceneDialogues: Record<string, unknown> = {
     cast: DIALOGUE_CAST,
     lines: [
       { actor: 'boris', emotion: 'light-smile', text: '— Хорошее решение. — Борис ухмыляется. — Вы, наверное, хотите знать, что происходит в этом замке! Я скажу вам это за 10 долларов.' },
+      { actor: 'gregor', emotion: 'stern', text: '— Деньги вперёд. И без фокусов.' },
     ],
   },
   '229': {
@@ -667,6 +684,7 @@ const sceneDialogues: Record<string, unknown> = {
       { actor: 'boris', emotion: 'neutral', text: '— Юрр презирает всех людей, терпит только своих ученых и нескольких слуг, да и то по необходимости. Ученые годами экспериментировали в его подземной лаборатории, разрабатывая мутаген. Они обнаружили, что могут превращать физически слабых людей в безмозглых зомби, вводя им зараженную кровь.' },
       { actor: 'boris', emotion: 'stern', text: '— За последний год приспешники Юрра похитили сотни жертв. Их держали взаперти и морили голодом, пока они не ослабели настолько, чтобы стать материалом для армии зомби. Зомби содержатся под землей в полутьме, в огромных подвалах. Некоторым иногда позволяют побродить по замку для развлечения Юрра.' },
       { actor: 'boris', emotion: 'stern', text: '— Неудивительно, что мы хотим убраться отсюда до наступления этого дня. — Борис хмурится. — Мы заработали здесь приличные деньги, но нам не разрешают уехать. Мы с Грегором надеемся подкупить одного из ученых, чтобы он вытащил нас из этой дыры. Это будет настоящий Армагеддон, когда Юрр выпустит своих зомби наружу.' },
+      { actor: 'gregor', emotion: 'sad', text: '— Нам самим отсюда не выбраться. — Грегор мрачно кивает.' },
       { actor: 'boris', emotion: 'angry', text: '— Но, может быть, вы хотите остановить его? Это трудная задача, но не невозможная. Вам придется убить его зомби. Каждого из них. Вы должны убить их всех. Если не убьете всех, мы все обречены. И вы тоже.' },
       { speaker: 'РАССКАЗ', text: 'Невероятные слова Бориса эхом звенят у вас в голове. То, что он рассказал о Юрре, кажется безумием, но, может быть, это правда? Может быть, это зомби толкали вас во дворе, когда вы приехали? Нашли ли вы, по иронии судьбы, мифологических существ, которых так долго искали? Или они вот-вот найдут вас?' },
       { speaker: 'ВЫ', text: 'Вы улыбаетесь Борису и говорите ему, что вам нечего терять и что сделаете это — или умрете, пытаясь.' },
@@ -679,6 +697,7 @@ const sceneDialogues: Record<string, unknown> = {
     lines: [
       { actor: 'boris', emotion: 'neutral', text: '— На данный момент у нас не так много запасов, но вы можете воспользоваться тем, что есть. Извините, но мне придется обвинить вас в краже. Если какой-нибудь предмет пропадет и Юрр узнает об этом, нас тут же превратят в зомби.' },
       { actor: 'boris', emotion: 'light-smile', text: '— Здесь все стоит доллар. У нас есть резиновые перчатки, мизинчиковые батарейки, ножовки, отвертки, карандаши, стальные шкивы, увеличительные стекла, магниты, шнурки, рыболовные крючки, солнцезащитные очки, точилки для ножей, клей, упаковочная лента и ножницы. Немного смешанный набор, но вот все, что у нас есть. Что бы вы хотели купить?' },
+      { actor: 'gregor', emotion: 'skeptical', text: '— Всё по доллару. Выбирайте, но не задерживайтесь.' },
       { speaker: 'РАССКАЗ', text: 'Купите, что хотите, и заплатите 1 доллар за каждый предмет.' },
     ],
   },
@@ -687,6 +706,7 @@ const sceneDialogues: Record<string, unknown> = {
     cast: DIALOGUE_CAST,
     lines: [
       { actor: 'boris', emotion: 'stern', text: '— Я бы на вашем месте этого не делал. — Борис смотрит на вас, когда вы делаете шаг ему навстречу. — Уверяю вас, я вполне способен постоять за себя.' },
+      { actor: 'gregor', emotion: 'stern', text: '— Не советую проверять терпение Бориса. — Грегор делает шаг вперёд.' },
     ],
   },
   '28': {
@@ -694,7 +714,8 @@ const sceneDialogues: Record<string, unknown> = {
     cast: DIALOGUE_CAST,
     lines: [
       { actor: 'boris', emotion: 'smile', text: '— У нас нет провизии на продажу, но мы с Грегором рады поделиться своими скудными запасами. — Борис протягивает вам плитку шоколада и бутылку воды.' },
-      { speaker: 'РАССКАЗ', text: 'Вы съедаете шоколад и глотаете воду. Восстановите 3 очка Выносливости. Вы благодарите этих людей за помощь, прощаетесь и идете к двери в дальней стене.' },
+      { actor: 'gregor', emotion: 'neutral', text: '— Ешьте быстрее. У нас мало времени.' },
+      { speaker: 'РАССКАЗ', text: 'Вы съедаете шоколад и глотаете воду. Восстановите 3 очка Выносливости. Вы благодарите этих людей за помощь, прощаетесь и идете к двери в дальней стене.', effects: [{ type: 'add_counter', id: 'stamina', delta: 3 }] },
       { actor: 'boris', emotion: 'angry', text: '— Убейте их всех. Вы должны убить их всех! — звучит вам вслед голос Бориса.' },
     ],
   },
@@ -709,6 +730,56 @@ const dialogueChoiceLabels: Record<string, Record<string, string>> = {
 };
 
 Object.assign(sceneDialogues, {
+  '370': {
+    cast: { boris: DIALOGUE_CAST.boris },
+    lines: [
+      { speaker: 'РАССКАЗ', text: 'Когда вы шагаете к нему со сжатыми кулаками, Борис пожимает плечами, снова выглядя почти скучающим.' },
+      { actor: 'boris', emotion: 'light-smile', text: '— До свидания!' },
+      { speaker: 'РАССКАЗ', text: 'Он тянет за рычаг, и каменная плита уходит у вас из-под ног.' },
+    ],
+  },
+  '138': {
+    background: 'assets/dialogue/backgrounds/lab.png',
+    cast: { roznik: ROZNIK_CAST },
+    objects: [{ id: 'roznick_badge', name: 'БЕЙДЖИК' }],
+    lines: [
+      { actor: 'roznik', emotion: 'neutral', text: '— Хорошо. Пришло время Юрру рассчитаться со мной.' },
+      { actor: 'roznik', emotion: 'cold', text: '— Поскольку вы здесь новичок, можете начать с промывки всего оборудования в лаборатории. Лаборатория — первая железная дверь справа. Но не открывайте дверь в задней части лаборатории.' },
+      { actor: 'roznik', emotion: 'smirk', text: '— Она ведёт в комнату, которую мы называем комнатой с плитой. Именно там мы превращаем людей в зомби, и они никогда не кажутся слишком довольными. Забавно это. Так что будьте осторожны — не входите.' },
+      { actor: 'roznik', emotion: 'laugh', text: 'Розник разражается хохотом и уходит по коридору вместе со своими коллегами-учёными.' },
+    ],
+  },
+  '27': {
+    background: 'assets/dialogue/backgrounds/corridor.png',
+    cast: { roznik: ROZNIK_CAST },
+    lines: [
+      { actor: 'roznik', emotion: 'smirk', speaker: 'РАССКАЗ', text: 'Учёный бросается на вас, но вы успеваете отпрыгнуть в сторону. Шприц мелькает в воздухе, едва не задевая вашу шею.' },
+      { speaker: 'РАССКАЗ', text: 'Вы стреляете в потолок и кричите, чтобы он бросил шприц на пол и раздавил его ногами. Он повинуется, хотя и неохотно.' },
+      { actor: 'roznik', emotion: 'cold', text: '— Хорошо, хорошо! — цедит он сквозь зубы, отступая.' },
+      { speaker: 'РАССКАЗ', text: 'Вы указываете стволом, чтобы учёные шли к первой открытой камере. Когда они входят, вы запираете дверь и забираете ключ.' },
+      { actor: 'roznik', emotion: 'smirk', text: '— Когда мы выберемся, мы превратим тебя в зомби! — кричит Розник из-за решётки.' },
+      { speaker: 'РАССКАЗ', text: 'Вы машете им на прощание, обещая, что скоро в замке не останется ни одного зомби, и проходите обратно через распашные двери к двери в правой стене.' },
+    ],
+  },
+  '364': {
+    background: 'assets/dialogue/backgrounds/corridor.png',
+    cast: { roznik: ROZNIK_CAST },
+    objects: [{ id: 'roznick_badge', name: 'БЕЙДЖИК' }],
+    lines: [
+      { actor: 'roznik', emotion: 'cold', speaker: 'РАССКАЗ', text: 'Учёные застигнуты врасплох, когда вы наставляете на них оружие. Они немедленно поднимают руки, чтобы сдаться.' },
+      { speaker: 'РАССКАЗ', text: 'Вы говорите им следовать мимо лифта и войти в первую камеру за ним.' },
+      { actor: 'roznik', emotion: 'neutral', text: '— Хорошо. Только не стреляйте.' },
+      { actor: 'roznik', emotion: 'cold', speaker: 'РАССКАЗ', text: 'Когда вы проходите мимо лифта, Розник будто случайно роняет планшет. Он наклоняется за ним — и резко выпрямляется, пытаясь всадить вам в шею шприц с заражённой кровью.' },
+    ],
+  },
+  '346': {
+    background: 'assets/dialogue/back.png',
+    cast: { roznik: ROZNIK_CAST },
+    objects: [{ id: 'roznick_badge', name: 'БЕЙДЖИК' }],
+    lines: [
+      { actor: 'roznik', emotion: 'cold', text: '— Ну, тогда я предлагаю вам вернуться к Юрру, забрать у него деньги и только тогда вернуться сюда.' },
+    ],
+  },
   '19': {
     cast: { amy: AMY_CAST },
     lines: [
@@ -817,7 +888,7 @@ Object.assign(sceneDialogues, {
       { speaker: 'РАССКАЗ', text: 'Вы кричите во весь голос в течение нескольких минут, но никто не приходит. Наконец слышится звук отодвигаемого засова.' },
       { actor: 'otto', emotion: 'angry', speaker: 'РАССКАЗ', text: 'Отто входит в камеру с очень сердитым видом. На шее у него повязана грязная, испачканная едой тряпка. Вы прервали его трапезу, и он раздражен тем, что это сделал всего лишь какой-то пленник.' },
       { actor: 'otto', emotion: 'rage', speaker: 'РАССКАЗ', text: 'Не говоря ни слова, он подходит к вам и пинает по уже поврежденным ребрам так сильно, как только может. Раздается тошнотворный звук, когда одно из них трескается.' },
-      { speaker: 'РАССКАЗ', text: 'Вы теряете 3 очка Выносливости. Боль слишком сильна, чтобы пытаться сбежать. Отто отводит душу и уходит, чтобы закончить свою трапезу.' },
+      { speaker: 'РАССКАЗ', text: 'Вы теряете 3 очка Выносливости. Боль слишком сильна, чтобы пытаться сбежать. Отто отводит душу и уходит, чтобы закончить свою трапезу.', effects: [{ type: 'add_counter', id: 'stamina', delta: -3 }] },
     ],
   },
   '73': {
@@ -862,13 +933,13 @@ Object.assign(sceneDialogues, {
   },
   '299': {
     background: 'assets/dialogue/backgrounds/lab.png',
-    cast: { otto: OTTO_CAST },
+    cast: { otto: OTTO_CAST, scientist: SCIENTIST_CAST },
     lines: [
-      { actor: 'otto', emotion: 'rage', speaker: 'РАССКАЗ', text: 'Скованный кандалами и ослабевший от голода, вы не можете поднять ноги достаточно высоко. Отто легко парирует ваш удар.' },
+      { actor: 'otto', emotion: 'rage', speaker: 'РАССКАЗ', background: 'assets/dialogue/backgrounds/cell.png', text: 'Скованный кандалами и ослабевший от голода, вы не можете поднять ноги достаточно высоко. Отто легко парирует ваш удар.' },
       { actor: 'otto', emotion: 'rage', text: '— Ты заплатишь за это, — говорит он глубоким хриплым голосом, в гневе опрокидывая вашу миску с едой.' },
       { speaker: 'РАССКАЗ', text: 'Все еще разъяренный, он несколько раз со злостью пинает вас под ребра. Боль ужасная, и вы теряете сознание.' },
-      { speaker: 'РАССКАЗ', text: 'Когда вы приходите в себя, то находитесь в большой комнате без окон, освещенной неоновыми лампами. Вы прикованы к каменной плите, вокруг визжат зомби. Высокий худой человек в очках и белом лабораторном халате впрыскивает вам в шею кровь зомби.' },
-      { speaker: 'УЧЕНЫЙ', hidePortrait: true, text: 'Ученый хихикает и говорит, что вы вот-вот станете новобранцем в армии зомби Гингрича Юрра. Ваше приключение закончилось.' },
+      { actor: 'scientist', emotion: 'neutral', speaker: 'РАССКАЗ', background: 'assets/dialogue/backgrounds/lab.png', text: 'Когда вы приходите в себя, то находитесь в большой комнате без окон, освещенной неоновыми лампами. Вы прикованы к каменной плите, вокруг визжат зомби. Высокий худой человек в очках и длинном белом лабораторном халате впрыскивает вам в шею кровь зомби.' },
+      { actor: 'scientist', emotion: 'smirk', text: 'Учёный хихикает и говорит, что вы вот-вот станете новобранцем в армии зомби Гингрича Юрра. Ваше приключение закончилось.' },
     ],
   },
 });
@@ -877,9 +948,9 @@ Object.assign(sceneDialogues, {
   '215': {
     cast: DIALOGUE_CAST,
     lines: [
-      { actor: 'boris', emotion: 'sad', speaker: 'РАССКАЗ', text: 'Вы мгновение осматриваете бойню в коридоре, прежде чем встать на колени, чтобы помочь Борису. Он лежит лицом вниз и стонет от боли. Вы переворачиваете его и видите, как у него из уголка рта сочится кровь.' },
-      { actor: 'boris', emotion: 'pleading', text: '— Незнакомец, теперь все зависит от тебя, — медленно шепчет он, кашляя и сплевывая кровь. — Отто мертв. Грегор мертв. Восстание зомби началось. Вы должны остановить Гингрича Юрра. Вы должны убить его зомби. Ты должен убить их всех!' },
-      { actor: 'boris', emotion: 'downcast', speaker: 'РАССКАЗ', text: 'Борис медленно выдыхает и закрывает глаза. Он ослабляет хватку и падает на спину, его голова склоняется набок. Похоже, вы ему уже ничем не поможете.' },
+      { actor: 'boris', emotion: 'death-sad', speaker: 'РАССКАЗ', text: 'Вы мгновение осматриваете бойню в коридоре, прежде чем встать на колени, чтобы помочь Борису. Он лежит лицом вниз и стонет от боли. Вы переворачиваете его и видите, как у него из уголка рта сочится кровь.' },
+      { actor: 'boris', emotion: 'death-pleading', text: '— Незнакомец, теперь все зависит от тебя, — медленно шепчет он, кашляя и сплевывая кровь. — Отто мертв. Грегор мертв. Восстание зомби началось. Вы должны остановить Гингрича Юрра. Вы должны убить его зомби. Ты должен убить их всех!' },
+      { actor: 'boris', emotion: 'death-downcast', speaker: 'РАССКАЗ', text: 'Борис медленно выдыхает и закрывает глаза. Он ослабляет хватку и падает на спину, его голова склоняется набок. Похоже, вы ему уже ничем не поможете.' },
       { speaker: 'РАССКАЗ', text: 'Вы встаете и медленно идете по коридору, пробираясь сквозь груду трупов.' },
     ],
   },
@@ -898,6 +969,18 @@ Object.assign(sceneDialogues, {
       { speaker: 'РАССКАЗ', text: 'Можно попробовать позвонить по телефону или включить ноутбук.' },
     ],
   },
+  '296': {
+    cast: { amy: AMY_CAST },
+    lines: [
+      { actor: 'amy', emotion: 'neutral', speaker: 'РАССКАЗ', text: 'Вы обыскиваете ящики письменного стола. В верхнем находите ручки, бумагу, линейку, калькулятор, степлер, дырокол и зарядное устройство для телефона.' },
+      { actor: 'amy', emotion: 'skeptical', speaker: 'РАССКАЗ', text: 'В следующем ящике — открытки с замком. На одной написано: «Счастливого 30-летия Загор», и подпись Юрра. Вы спрашиваете Эми, кто такой Загор, но она лишь озадаченно качает головой.' },
+      { actor: 'amy', emotion: 'neutral', speaker: 'РАССКАЗ', text: 'В нижнем ящике — блокнот «Важная информация». Вы читаете две записи: «Имя пользователя — Белый Кролик» и «Розник должен получить 100 долларов за кровь».' },
+      { actor: 'amy', emotion: 'worried', text: '— Профессор Розник — главный учёный Юрра. Он очень опасный человек.' },
+      { actor: 'amy', emotion: 'skeptical', speaker: 'РАССКАЗ', text: 'Вы вырываете страницы и спрашиваете Эми, куда ведёт задняя дверь.' },
+      { actor: 'amy', emotion: 'neutral', text: '— Это личный кабинет Гингрича Юрра.' },
+      { speaker: 'РАССКАЗ', text: 'Вы не ждёте приглашения, чтобы открыть дверь.' },
+    ],
+  },
   '77': {
     cast: { amy: AMY_CAST },
     objects: [
@@ -905,8 +988,8 @@ Object.assign(sceneDialogues, {
       { id: 'phone', name: 'ТЕЛЕФОН' },
     ],
     lines: [
-      { speaker: 'РАССКАЗ', text: 'Документ открывается. В нем описаны детали аварийного выхода, который Юрр построил, чтобы сбежать из замка, если полиция прибудет сюда до того, как он сможет выпустить свою армию зомби наружу.' },
-      { speaker: 'РАССКАЗ', text: 'Вы узнаете, что в задней части кладовой в южном крыле есть электронная панель. Она открывает потайную дверь, если набрать кодовый номер «161».' },
+      { speaker: 'РАССКАЗ', objectImages: { laptop: 'assets/dialogue/objects/laptop-document.png' }, text: 'Документ открывается. В нем описаны детали аварийного выхода, который Юрр построил, чтобы сбежать из замка, если полиция прибудет сюда до того, как он сможет выпустить свою армию зомби наружу.' },
+      { speaker: 'РАССКАЗ', objectImages: { laptop: 'assets/dialogue/objects/laptop-schema.png' }, text: 'Вы узнаете, что в задней части кладовой в южном крыле есть электронная панель. Она открывает потайную дверь, если набрать кодовый номер «161».' },
       { actor: 'amy', emotion: 'happy', text: '— Ну же, пошли в кладовую! Я знаю, где это, — возбужденно говорит Эми.' },
       { speaker: 'РАССКАЗ', text: 'Если еще не делали этого, можете попробовать позвонить по телефону.' },
     ],
@@ -915,7 +998,7 @@ Object.assign(sceneDialogues, {
     cast: { amy: AMY_CAST },
     lines: [
       { actor: 'amy', emotion: 'worried', speaker: 'РАССКАЗ', text: 'Ноутбук издает знакомые звуки запуска программы, прежде чем предложить вам ввести имя пользователя. Эми стоит рядом и следит за экраном.' },
-      { actor: 'amy', emotion: 'skeptical', text: '— Если знаешь имя пользователя Юрра, можно попробовать ввести его.' },
+      { actor: 'amy', emotion: 'skeptical', objectImages: { laptop: 'assets/dialogue/objects/laptop-username.png' }, text: '— Если знаешь имя пользователя Юрра, можно попробовать ввести его.' },
     ],
   },
   '358': {
@@ -963,17 +1046,67 @@ Object.assign(sceneDialogues, {
       { id: 'phone', name: 'ТЕЛЕФОН' },
     ],
     lines: [
-      { speaker: 'РАССКАЗ', text: 'Телефон звонит всего один раз, прежде чем кто-то берет трубку. Вы не слышите ничего, кроме медленного тяжелого дыхания.' },
+      { speaker: 'РАССКАЗ', objectImages: { phone: 'assets/dialogue/objects/phone-ringing.png' }, text: 'Телефон звонит всего один раз, прежде чем кто-то берет трубку. Вы не слышите ничего, кроме медленного тяжелого дыхания.' },
       { speaker: 'ЮРР', hidePortrait: true, text: '— Кто сказал, что такой ничтожный паразит и червяк, как ты, может использовать мой кабинет? Ты и твоя тупая подруга блондинка вот-вот умрете. Я пошлю кого-нибудь передать привет. Надо убить их всех! Надо убить их всех!' },
       { actor: 'amy', emotion: 'rage', speaker: 'РАССКАЗ', text: 'Связь обрывается. Вы говорите Эми, что сказал Юрр, и она кричит, что вам нужно немедленно покинуть кабинет.' },
     ],
   },
 });
 
+// Фоновые иллюстрации диалогов: кабинет, камера, коридор, лаборатория.
+const DIALOGUE_BACKGROUNDS: Record<string, string> = {};
+for (const id of ['19', '60', '72', '77', '121', '166', '201', '238', '264', '323', '328', '358']) {
+  DIALOGUE_BACKGROUNDS[id] = 'assets/dialogue/backgrounds/cabinet.png';
+}
+for (const id of ['21', '59', '73', '194', '345']) {
+  DIALOGUE_BACKGROUNDS[id] = 'assets/dialogue/backgrounds/cell.png';
+}
+DIALOGUE_BACKGROUNDS['161'] = 'assets/dialogue/back.png';
+DIALOGUE_BACKGROUNDS['370'] = 'assets/dialogue/back.png';
+for (const id of ['193', '296']) {
+  DIALOGUE_BACKGROUNDS[id] = 'assets/dialogue/backgrounds/office-outer.jpg';
+}
+for (const id of ['68', '100', '287', '372']) {
+  DIALOGUE_BACKGROUNDS[id] = 'assets/dialogue/backgrounds/forest-road.jpg';
+}
+for (const id of ['333', '400']) {
+  DIALOGUE_BACKGROUNDS[id] = 'assets/dialogue/backgrounds/village-inn.jpg';
+}
+for (const id of ['215', '346']) {
+  DIALOGUE_BACKGROUNDS[id] = 'assets/dialogue/backgrounds/corridor.png';
+}
+for (const id of ['138', '299']) {
+  DIALOGUE_BACKGROUNDS[id] = 'assets/dialogue/backgrounds/lab.png';
+}
+for (const [id, background] of Object.entries(DIALOGUE_BACKGROUNDS)) {
+  const entry = sceneDialogues[id] as { background?: string } | undefined;
+  if (entry) entry.background = background;
+}
+
 // Объекты для сцен с ноутбуком.
 for (const id of ['201', '264', '328', '358', '166', '60']) {
   const entry = sceneDialogues[id] as { objects?: unknown } | undefined;
   if (entry) entry.objects = [{ id: 'laptop', name: 'НОУТБУК' }];
+}
+
+const DIALOGUE_OBJECT_IMAGES: Record<string, Record<string, string>> = {
+  '60': { laptop: 'assets/dialogue/objects/laptop-off.png' },
+  '166': { laptop: 'assets/dialogue/objects/laptop-off.png' },
+  '201': { laptop: 'assets/dialogue/objects/laptop-boot.png' },
+  '238': { laptop: 'assets/dialogue/objects/laptop-off.png', phone: 'assets/dialogue/objects/phone-idle.png' },
+  '264': { laptop: 'assets/dialogue/objects/laptop-desktop.png' },
+  '323': { laptop: 'assets/dialogue/objects/laptop-off.png', phone: 'assets/dialogue/objects/phone-no-line.png' },
+  '328': { laptop: 'assets/dialogue/objects/laptop-password.png' },
+  '358': { laptop: 'assets/dialogue/objects/laptop-username.png' },
+  '77': { laptop: 'assets/dialogue/objects/laptop-document.png', phone: 'assets/dialogue/objects/phone-idle.png' },
+  '121': { phone: 'assets/dialogue/objects/phone-connected.png' },
+};
+for (const [id, images] of Object.entries(DIALOGUE_OBJECT_IMAGES)) {
+  const entry = sceneDialogues[id] as { objects?: Array<{ id: string; name: string; image?: string }> } | undefined;
+  if (!entry?.objects) continue;
+  for (const object of entry.objects) {
+    if (images[object.id]) object.image = images[object.id];
+  }
 }
 
 Object.assign(dialogueChoiceLabels, {
@@ -991,6 +1124,7 @@ Object.assign(dialogueChoiceLabels, {
   '161': { 'choice-0': 'Отдать медальон', 'choice-1': 'Оставить медальон' },
   '193': { 'choice-0': 'Заглянуть в ящики стола', 'choice-1': 'Открыть дверь в офисе' },
   '264': { 'choice-0': 'Открыть документ «Аварийный выход»', 'choice-1': 'Позвонить по телефону' },
+  '346': { 'choice-0': 'Наставить оружие', 'choice-1': 'Проскочить мимо' },
   '287': { 'choice-0': 'Идти вместе предупредить власти', 'choice-1': 'Отправить Эми одну, вернуться в замок' },
   '194': { 'choice-0': 'Ударить в голову', 'choice-1': 'Ударить в корпус' },
 });
@@ -1201,6 +1335,218 @@ for (const [key, scene] of Object.entries(game.scenes)) {
   }
   scenes[key] = converted;
 }
+// §280: Browning срабатывает при входе, затем выбор зависит от числа выживших.
+const scene280 = scenes['280'] as Record<string, unknown> | undefined;
+if (scene280) {
+  const choiceScene: Record<string, unknown> = {
+    ...scene280,
+    id: '280-choice',
+    text: 'Очередь Браунинга стихает. Вы проверяете, сколько зомби осталось внизу.',
+    choices: [
+      {
+        id: 'choice-0',
+        label: 'Все зомби уничтожены',
+        letter: 'А',
+        to: '182',
+        if: { counter: { id: 'pre-280-enemies', op: '<=', value: 0 } },
+      },
+      {
+        id: 'choice-1',
+        label: 'Зомби выжили',
+        letter: 'Б',
+        to: '256',
+        if: { counter: { id: 'pre-280-enemies', op: '>', value: 0 } },
+      },
+    ],
+    prop: undefined,
+    props: undefined,
+  };
+  scenes['280-choice'] = choiceScene;
+  // Иллюстрация и ящик остаются в сцене выбора, чтобы не выталкивать
+  // Browning-анимацию prebattle за пределы экрана.
+  scene280.image = undefined;
+  scene280.prop = undefined;
+  scene280.props = undefined;
+  scene280.choices = undefined;
+  scene280.activity = {
+    type: 'zombie-prebattle',
+    autoStart: true,
+    config: {
+      enemyName: 'Зомби без оружия',
+      enemyAsset: 'assets/zombies/zombies.json',
+      enemyCount: 24,
+      enemyCounter: 'pre-280-enemies',
+      preDamage: '2d6+15',
+      preDamageKind: 'browning',
+      preDamageFrames: prebattleFrames('browning'),
+      autoStartEffect: true,
+      nextScene: '280-choice',
+    },
+  };
+}
+
+// §360: первый залп Browning, затем выбор по числу выживших.
+const scene360 = scenes['360'] as Record<string, unknown> | undefined;
+if (scene360) {
+  scenes['360-choice'] = {
+    ...scene360,
+    id: '360-choice',
+    text: 'Очередь Браунинга стихает. Вы смотрите на лестницу: сколько зомби ещё поднимается?',
+    choices: [
+      {
+        id: 'choice-0',
+        label: 'Все зомби уничтожены',
+        letter: 'А',
+        to: '110',
+        if: { counter: { id: 'pre-360-enemies', op: '<=', value: 0 } },
+      },
+      {
+        id: 'choice-1',
+        label: 'Зомби выжили',
+        letter: 'Б',
+        to: '325',
+        if: { counter: { id: 'pre-360-enemies', op: '>', value: 0 } },
+      },
+    ],
+    prop: undefined,
+    props: undefined,
+  };
+  scene360.choices = undefined;
+  scene360.activity = {
+    type: 'zombie-prebattle',
+    autoStart: true,
+    config: {
+      enemyName: 'Зомби без оружия',
+      enemyAsset: 'assets/zombies/zombies.json',
+      enemyCount: 27,
+      enemyCounter: 'pre-360-enemies',
+      preDamage: '2d6+15',
+      preDamageKind: 'browning',
+      preDamageFrames: prebattleFrames('browning'),
+      autoStartEffect: true,
+      nextScene: '360-choice',
+    },
+  };
+}
+
+// §325: продолжение после Browning, отдельный prebattle не нужен.
+const scene325 = scenes['325'] as { activity?: { preActions?: unknown; config?: Record<string, unknown> } } | undefined;
+if (scene325?.activity) {
+  delete scene325.activity.preActions;
+  const config = scene325.activity.config ?? {};
+  config.enemyCountCounter = 'pre-360-enemies';
+  config.staminaPenaltyCounter = 'pre-360-enemies';
+  scene325.activity.config = config;
+}
+
+// §182: первый залп Browning, затем выбор по числу выживших.
+const scene182 = scenes['182'] as Record<string, unknown> | undefined;
+if (scene182) {
+  scenes['182-choice'] = {
+    ...scene182,
+    id: '182-choice',
+    text: 'Очередь Браунинга стихает. Вы смотрите вниз: сколько зомби ещё поднимается по лестнице?',
+    choices: [
+      {
+        id: 'choice-0',
+        label: 'Все зомби уничтожены',
+        letter: 'А',
+        to: '168',
+        if: { counter: { id: 'pre-182-enemies', op: '<=', value: 0 } },
+      },
+      {
+        id: 'choice-1',
+        label: 'Зомби выжили',
+        letter: 'Б',
+        to: '22',
+        if: { counter: { id: 'pre-182-enemies', op: '>', value: 0 } },
+      },
+    ],
+    prop: undefined,
+    props: undefined,
+  };
+  scene182.choices = undefined;
+  scene182.activity = {
+    type: 'zombie-prebattle',
+    autoStart: true,
+    config: {
+      enemyName: 'Зомби без оружия',
+      enemyAsset: 'assets/zombies/zombies.json',
+      enemyCount: 26,
+      enemyCounter: 'pre-182-enemies',
+      preDamage: '2d6+15',
+      preDamageKind: 'browning',
+      preDamageFrames: prebattleFrames('browning'),
+      autoStartEffect: true,
+      nextScene: '182-choice',
+    },
+  };
+}
+
+// §22: продолжение после Browning, отдельный prebattle не нужен.
+const scene22 = scenes['22'] as { activity?: { preActions?: unknown; config?: Record<string, unknown> }; onEnter?: unknown[] } | undefined;
+if (scene22?.activity) {
+  delete scene22.activity.preActions;
+  const config = scene22.activity.config ?? {};
+  config.enemyCountCounter = 'pre-182-enemies';
+  delete config.staminaPenaltyCounter;
+  scene22.activity.config = config;
+  scene22.onEnter = [
+    ...((scene22.onEnter as unknown[]) ?? []),
+    { type: 'subtract_counter', id: 'stamina', source: 'pre-182-enemies' },
+  ];
+}
+
+// §256: продолжение боя после Browning. Отдельный prebattle здесь лишний:
+// берём остаток зомби из §280 и снимаем Выносливость на это же число.
+const scene256 = scenes['256'] as { activity?: { preActions?: unknown; config?: Record<string, unknown> } } | undefined;
+if (scene256?.activity) {
+  delete scene256.activity.preActions;
+  const config = scene256.activity.config ?? {};
+  config.enemyCountCounter = 'pre-280-enemies';
+  config.staminaPenaltyCounter = 'pre-280-enemies';
+  scene256.activity.config = config;
+}
+
+// Prop убираем только там, где в тексте нет взаимодействия с предметом
+// и нет выбора, который его открывает.
+const DECORATIVE_ONLY_PROP_SCENES = new Set(['46', '238', '283']);
+for (const id of DECORATIVE_ONLY_PROP_SCENES) {
+  const scene = scenes[id] as Record<string, unknown> | undefined;
+  if (!scene) continue;
+  delete scene.prop;
+  delete scene.props;
+}
+
+// §224: после прыжка с балкона сумка потеряна. Остаются только пистолет,
+// патроны, одна аптечка, деньги и мелкие записки/ключи.
+const scene224 = scenes['224'] as { onEnter?: unknown[] } | undefined;
+if (scene224) {
+  scene224.onEnter = [
+    ...((scene224.onEnter as unknown[]) ?? []),
+    {
+      type: 'keep_items',
+      ids: [
+        'pistol',
+        'ammo',
+        'medkit',
+        'money',
+        'note_paper',
+        'note121',
+        'code161',
+        'note333',
+        'gold_locket',
+        'brass_key',
+        'keyring',
+        'number9_key',
+        'number111_key',
+        'car_keys',
+      ],
+      max: { medkit: 1 },
+    },
+  ];
+}
+
 const attritionCombat = scenes['17'] as { activity?: { autoStart?: boolean } } | undefined;
 if (attritionCombat?.activity) attritionCombat.activity.autoStart = true;
 scenes.__death = {

@@ -26,6 +26,8 @@ export type ZombieCombatConfig = {
   weapons?: ZombieWeapon[];
   allowedWeapons?: string[];
   staminaCounter?: string;
+  /** Снять Выносливость на значение этого счётчика при старте боя. */
+  staminaPenaltyCounter?: string;
   maxStamina?: number;
   threshold?: number;
   bonusDamage?: number;
@@ -54,6 +56,7 @@ export type ZombieCombatState = {
   animationState: 'passive' | 'attack';
   phase: 'loadout' | 'fight' | 'rolling' | 'enemy' | 'dying' | 'victory' | 'defeat';
   hasMedkit?: boolean;
+  autoMedkit?: boolean;
   lastRoll?: { faces: number[]; total: number; label: string; formula?: string };
   lastEnemyRoll?: { faces: number[]; total: number; label: string; formula?: string };
   lastAllyRolls?: { name: string; faces: number[]; total: number; formula?: string; weapon?: string; weaponIcon?: string }[];
@@ -148,9 +151,15 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
   },
 
   createState(config, ctx) {
-    const baseStamina = ctx.counters[config.staminaCounter ?? 'stamina'] ?? 20;
-    const stamina = baseStamina;
-    const restoreStamina = ctx.initialCounters[config.staminaCounter ?? 'stamina'] ?? baseStamina;
+    const rawStamina = ctx.counters[config.staminaCounter ?? 'stamina'] ?? 20;
+    const penalty = config.staminaPenaltyCounter
+      ? Math.max(0, ctx.counters[config.staminaPenaltyCounter] ?? 0)
+      : 0;
+    const baseStamina = Math.max(0, rawStamina - penalty);
+    const restoreStamina = ctx.initialCounters[config.staminaCounter ?? 'stamina'] ?? rawStamina;
+    const hasMedkit = (ctx.items.medkit?.count ?? 0) > 0;
+    const autoMedkit = baseStamina <= 0 && hasMedkit;
+    const stamina = autoMedkit ? Math.max(1, restoreStamina) : baseStamina;
     const encounterEnemies = config.encounterId ? ctx.encounters[config.encounterId]?.count : undefined;
     const counterEnemies = config.enemyCountCounter ? ctx.counters[config.enemyCountCounter] : undefined;
     const enemyCount = encounterEnemies !== undefined
@@ -177,12 +186,13 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       done: false,
       restoreStamina,
       animationState: 'passive',
-      phase: 'loadout',
+      phase: baseStamina <= 0 && !hasMedkit ? 'defeat' : 'loadout',
+      autoMedkit,
+      hasMedkit,
       damageModifier: config.damageModifierFlag && (ctx.flags?.[config.damageModifierFlag] ?? false) ? (config.damageModifier ?? 0) : 0,
       ...((config.weapons ?? defaultWeapons())[0] ? { lastWeaponTitle: (config.weapons ?? defaultWeapons())[0].title } : {}),
       selectedWeaponId: selectedWeapon?.id ?? 'fists',
       usableWeaponIds,
-      ...(ctx.items.medkit?.count ? { hasMedkit: true } : {}),
     };
   },
 
@@ -218,11 +228,15 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       ...(old.pending ? { pending: old.pending } : {}),
       ...(old.lastWeaponTitle ? { lastWeaponTitle: old.lastWeaponTitle } : {}),
       ...(old.hasMedkit !== undefined ? { hasMedkit: old.hasMedkit } : {}),
+      ...(old.autoMedkit !== undefined ? { autoMedkit: old.autoMedkit } : {}),
     };
   },
 
   view(state): CoreViewModel {
     const config = state.config;
+    // Защита для старых сохранений: 0 HP на выборе оружия — это поражение,
+    // даже если phase остался loadout. С аптечкой оставляем loadout.
+    const phase = state.stamina <= 0 && state.phase === 'loadout' && !state.hasMedkit ? 'defeat' : state.phase;
     const allowed = config.allowedWeapons;
     const usableWeaponIds = state.usableWeaponIds ?? (config.weapons ?? defaultWeapons()).map((weapon) => weapon.id);
     const weapons = (config.weapons ?? defaultWeapons())
@@ -238,7 +252,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
     }
     if (weapons.length <= 1) notes.push('ОРУЖИЯ НЕТ — ТОЛЬКО КУЛАКИ.');
     const actions: import('../view').CoreActivityAction[] = [];
-    if (state.phase === 'loadout') {
+    if (phase === 'loadout') {
       weapons.forEach((weapon, index) => {
         actions.push({
           id: `select:${weapon.id}`,
@@ -248,20 +262,20 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
         });
       });
       actions.push({ id: 'start', label: `${String.fromCharCode(65 + weapons.length)}. НАЧАТЬ БОЙ`, tone: 'primary' });
-    } else if (state.phase === 'fight') {
+    } else if (phase === 'fight') {
       actions.push({ id: 'attack', label: 'A. АТАКОВАТЬ', tone: 'primary' });
       if (state.hasMedkit && state.stamina < state.restoreStamina) {
         actions.push({ id: 'use:medkit', label: 'B. АПТЕЧКА', tone: 'secondary' });
       }
       actions.push({ id: 'loadout', label: 'C. СМЕНИТЬ ОРУЖИЕ', tone: 'secondary' });
-    } else if (state.phase === 'victory' || state.phase === 'defeat') {
+    } else if (phase === 'victory' || phase === 'defeat') {
       actions.push({ id: 'finish', label: 'A. ПРОДОЛЖИТЬ', tone: 'primary' });
     }
     const combat: CoreViewNode = {
       type: 'combat',
       // стабильный id: React не должен перемонтировать бой при смене фазы
       id: 'combat',
-      phase: state.phase,
+      phase: phase,
       round: state.round,
       stamina: state.stamina,
       maxStamina: state.maxStamina,
@@ -295,13 +309,13 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       ...(state.lastEnemyRoll ? { lastEnemyRoll: state.lastEnemyRoll } : {}),
       ...(state.lastEnemyAttack ? { enemyAttack: true } : {}),
       ...(actions.length ? { actions } : {}),
-      ...(state.phase === 'rolling' ? { autoAction: 'attack:resolve', autoDelay: CORE_TIMING.resolve + (state.config.allies?.length ?? 0) * CORE_TIMING.ally } : {}),
-      ...(state.phase === 'enemy' ? { autoAction: 'attack:enemy', autoDelay: CORE_TIMING.attack } : {}),
-      ...(state.phase === 'dying' ? { autoAction: 'victory:done', autoDelay: CORE_TIMING.victory } : {}),
+      ...(phase === 'rolling' ? { autoAction: 'attack:resolve', autoDelay: CORE_TIMING.resolve + (state.config.allies?.length ?? 0) * CORE_TIMING.ally } : {}),
+      ...(phase === 'enemy' ? { autoAction: 'attack:enemy', autoDelay: CORE_TIMING.attack } : {}),
+      ...(phase === 'dying' ? { autoAction: 'victory:done', autoDelay: CORE_TIMING.victory } : {}),
     };
     return {
       presentation: 'combat',
-      title: state.phase === 'loadout' ? 'ВЫБОР ОРУЖИЯ' : state.phase === 'victory' || state.phase === 'dying' ? 'ПОБЕДА' : state.phase === 'defeat' ? 'ПОРАЖЕНИЕ' : 'БОЙ',
+      title: phase === 'loadout' ? 'ВЫБОР ОРУЖИЯ' : phase === 'victory' || phase === 'dying' ? 'ПОБЕДА' : phase === 'defeat' ? 'ПОРАЖЕНИЕ' : 'БОЙ',
       body: [combat],
     };
   },
@@ -317,9 +331,25 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       }
       if (event.type === 'start') {
         const weapon = (state.config.weapons ?? defaultWeapons()).find((item) => item.id === state.selectedWeaponId);
+        const autoEffects: CoreEffect[] = state.autoMedkit
+          ? [
+              { type: 'add_item', id: 'medkit', count: -1 },
+              { type: 'log', text: `АПТЕЧКА: Выносливость восстановлена до ${state.stamina}.` },
+            ]
+          : [];
         return {
-          state: { ...state, phase: 'fight', ...(weapon ? { lastWeaponTitle: weapon.title } : {}) },
-          effects: [{ type: 'log', text: `ОРУЖИЕ: ${weapon?.title ?? 'Кулаки'}.` }],
+          state: {
+            ...state,
+            phase: 'fight',
+            autoMedkit: false,
+            hasMedkit: (ctx.items.medkit?.count ?? 0) > 1,
+            ...(weapon ? { lastWeaponTitle: weapon.title } : {}),
+          },
+          effects: [
+            ...autoEffects,
+            { type: 'set_counter', id: state.config.staminaCounter ?? 'stamina', value: state.stamina },
+            { type: 'log', text: `ОРУЖИЕ: ${weapon?.title ?? 'Кулаки'}.` },
+          ],
           status: 'active',
         };
       }

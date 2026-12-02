@@ -2,6 +2,7 @@
 
 import type { CoreActivityNode } from '@/lib/core';
 import { SpriteView } from './SpriteView';
+import { DiceView } from './DiceView';
 
 export function GenericActivityView({ node, onAction, assetBase }: { node: CoreActivityNode; onAction: (action: string) => void; assetBase: string }) {
   const { layout } = node;
@@ -22,6 +23,15 @@ export function GenericActivityView({ node, onAction, assetBase }: { node: CoreA
                 &gt; {line}
               </div>
             ))}
+            {layout.dice && (
+              <DiceView
+                actor={layout.dice.actor ?? 'player'}
+                faces={layout.dice.faces}
+                total={layout.dice.total}
+                formula={layout.dice.formula}
+                label={layout.dice.label}
+              />
+            )}
           </div>
           {layout.chance && (
             <div className="generic-activity-chance">
@@ -45,22 +55,24 @@ export function GenericActivityView({ node, onAction, assetBase }: { node: CoreA
           </div>
         </div>
         <aside className={`fishing-visual generic-activity-stage stage-${layout.stage?.kind ?? 'idle'}`}>
-          <div className="generic-stage-primary">
-            {layout.stage?.frames?.length ? (
-              <SpriteView frames={layout.stage.frames} fps={layout.stage.fps ?? 10} assetBase={assetBase} loop={layout.stage.loop !== false} animate={layout.stage.animate !== false} durationMs={layout.stage.durationMs} />
-            ) : layout.stage?.asset ? (
-              <SpriteView asset={layout.stage.asset} state={layout.stage.state ?? 'passive'} fps={layout.stage.fps ?? 7} assetBase={assetBase} loop={layout.stage.loop !== false} durationMs={layout.stage.durationMs} />
-            ) : (
-              <div className="fishing-stage">
-                <div className="fishing-glyph" aria-hidden="true">⌁</div>
-                <div className="fishing-title">{layout.stage?.title ?? 'СЦЕНА'}</div>
-                {layout.stage?.detail && <div className="fishing-detail">{layout.stage.detail}</div>}
-              </div>
-            )}
-            {layout.stage?.label && (
-              <div className="attrition-stage-label">{layout.stage.label}{layout.stage.count !== undefined ? ` · ${layout.stage.count}` : ''}</div>
-            )}
-          </div>
+          {layout.stage?.showPrimary !== false && (
+            <div className="generic-stage-primary">
+              {layout.stage?.frames?.length ? (
+                <SpriteView frames={layout.stage.frames} fps={layout.stage.fps ?? 10} assetBase={assetBase} loop={layout.stage.loop !== false} animate={layout.stage.animate !== false} durationMs={layout.stage.durationMs} />
+              ) : layout.stage?.asset ? (
+                <SpriteView asset={layout.stage.asset} state={layout.stage.state ?? 'passive'} fps={layout.stage.fps ?? 7} assetBase={assetBase} loop={layout.stage.loop !== false} durationMs={layout.stage.durationMs} />
+              ) : (
+                <div className="fishing-stage">
+                  <div className="fishing-glyph" aria-hidden="true">⌁</div>
+                  <div className="fishing-title">{layout.stage?.title ?? 'СЦЕНА'}</div>
+                  {layout.stage?.detail && <div className="fishing-detail">{layout.stage.detail}</div>}
+                </div>
+              )}
+              {layout.stage?.label && (
+                <div className="attrition-stage-label">{layout.stage.label}{layout.stage.count !== undefined ? ` · ${layout.stage.count}` : ''}</div>
+              )}
+            </div>
+          )}
           {layout.stage?.secondary && (
             <div className="attrition-secondary">
               <SpriteView asset={layout.stage.secondary.asset} frames={layout.stage.secondary.frames} state={layout.stage.secondary.state ?? 'passive'} fps={7} assetBase={assetBase} loop={layout.stage.secondary.loop !== false} />

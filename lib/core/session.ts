@@ -2,6 +2,7 @@ import { createRng, type Rng } from '../rng';
 import type { PluginRegistry } from './plugin-registry';
 import { sendActivityEvent, startActivity } from './plugin-host';
 import { sceneOf, choose, advance, createState, enterScene, availableChoices } from './story';
+import { applyEffects } from './effects';
 import { rollFormula } from '../rng';
 import type { CoreCommand, CoreEvent, CoreStory, CoreState } from './types';
 
@@ -64,6 +65,15 @@ export function dispatch(session: CoreSession, command: CoreCommand): CoreSessio
       ...session,
       state,
       events: [...session.events, { type: 'advanced', from: session.state.scene, to: previous }],
+    };
+  }
+
+  if (command.type === 'effects') {
+    const state = applyEffects(session.state, command.effects, session.story.items, session.rng);
+    return {
+      ...session,
+      state,
+      events: [...session.events, ...command.effects.map((effect) => ({ type: 'effect' as const, effect }))],
     };
   }
 

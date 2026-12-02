@@ -112,11 +112,14 @@ export default function CoreGameScreen({
   const [rulesOpen, setRulesOpen] = useState(false);
   const [zoom, setZoom] = useState(false);
   const [itemChanges, setItemChanges] = useState<CoreItemChange[]>([]);
+  const [sceneTransition, setSceneTransition] = useState(false);
   const prevItems = useRef<Record<string, number> | null>(null);
   const prevStamina = useRef<number | null>(null);
+  const prevSceneId = useRef<string | null>(null);
+  const prevActivityPlugin = useRef<string | null>(null);
   const [initial] = useState(() => {
     const saved = loadCoreSession(core.story, registry);
-    const next = saved ?? createSession(core.story, 1, registry);
+    const next = saved ?? createSession(core.story, undefined, registry);
     const atStart = !saved || (saved.state.scene === core.story.start && saved.state.visited.length <= 1);
     const needsRoll = atStart && !saved?.state.initialRollDone;
     const rolls = needsRoll ? startingRolls(core.story) : [];
@@ -135,6 +138,37 @@ export default function CoreGameScreen({
   }, []);
 
   const scene = currentScene(session);
+
+  useEffect(() => {
+    const current = session.state.activity?.pluginId ?? null;
+    const previous = prevActivityPlugin.current;
+    prevActivityPlugin.current = current;
+    if (previous !== 'zombie-prebattle' || current !== 'zombie-combat') return;
+    setSceneTransition(true);
+    const timer = window.setTimeout(() => setSceneTransition(false), 340);
+    return () => window.clearTimeout(timer);
+  }, [session.state.activity?.pluginId]);
+
+  useEffect(() => {
+    if (prevSceneId.current === null) {
+      prevSceneId.current = scene.id;
+      return;
+    }
+    if (prevSceneId.current === scene.id) return;
+    prevSceneId.current = scene.id;
+    // В диалогах смена сцены должна быть мгновенной: шторка там мешает.
+    if (scene.dialogue) {
+      setSceneTransition(false);
+      return;
+    }
+    setSceneTransition(true);
+    const timer = window.setTimeout(() => setSceneTransition(false), 340);
+    return () => window.clearTimeout(timer);
+  }, [scene.id, scene.dialogue]);
+
+
+
+
 
   useEffect(() => {
     const ref = scene.activity;
@@ -282,6 +316,19 @@ export default function CoreGameScreen({
   }, [activity, activity?.state]);
 
   useEffect(() => {
+    if (!activity || itemChanges.length === 0) return;
+    const container = scrollRef.current;
+    if (!container) return;
+    const reveal = () => { container.scrollTop = container.scrollHeight; };
+    const frame = window.requestAnimationFrame(reveal);
+    const timer = window.setTimeout(reveal, 220);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [activity, activity?.state, itemChanges]);
+
+  useEffect(() => {
     if (!hasResolution) return;
     let frame = 0;
     const reveal = () => {
@@ -409,7 +456,13 @@ export default function CoreGameScreen({
     prevItems.current = null;
     setItemChanges([]);
     setInitialRolls(startingRolls(core.story));
-    setSession(createSession(core.story, 1, registry));
+    setSession(createSession(core.story, undefined, registry));
+  };
+
+  const exitAfterEnding = () => {
+    // Завершённое прохождение не должно восстанавливаться в библиотеке.
+    clearCoreSession(core.story.id);
+    onExit();
   };
 
   useEffect(() => {
@@ -428,7 +481,7 @@ export default function CoreGameScreen({
           <button type="button" className="choice" onClick={restartGame}>
             1. НАЧАТЬ ЗАНОВО
           </button>
-          <button type="button" className="choice" onClick={onExit}>
+          <button type="button" className="choice" onClick={exitAfterEnding}>
             2. В БИБЛИОТЕКУ
           </button>
         </div>
@@ -478,7 +531,7 @@ export default function CoreGameScreen({
           ))}
         </div>
       )}
-      {dialogueShop.length === 0 && dialogueOther.length === 0 && (
+      {dialogueShop.length === 0 && dialogueOther.length === 0 && !scene.roll && (
         <div className="choices core-dialogue-regular">
           <button type="button" className="choice" onClick={() => setSession((current) => dispatch(current, { type: 'advance' }))}>
             1. {scene.ending ? 'ЗАВЕРШИТЬ' : 'ДАЛЕЕ'}
@@ -517,6 +570,7 @@ export default function CoreGameScreen({
 
   return (
     <div className={`core-lamp-screen${hitFlash ? ' is-hit' : ''}${healFlash ? ' is-healed' : ''}`}>
+      <div className={`core-scene-transition${sceneTransition ? ' is-active' : ''}`} aria-hidden="true" />
       {hitFlash && <div className="combat-hit-flash is-hit core-hit-flash" aria-hidden="true" />}
       {healFlash && <div className="combat-heal-flash is-hit core-hit-flash" aria-hidden="true" />}
       <MusicEffect
@@ -597,10 +651,21 @@ export default function CoreGameScreen({
       <div className="scene-scroll core-lamp-scroll" ref={scrollRef}>
         {scene.dialogue ? (
           <DialogueSceneView
+            key={scene.id}
             dialogue={scene.dialogue}
             assetBase={core.assetBase}
             choices={dialogueChoices}
             items={<CoreItemChanges key={itemChanges.map((change) => `${change.id}:${change.delta}`).join('|')} changes={itemChanges} assetBase={core.assetBase} />}
+            onEffects={(effects) => setSession((current) => dispatch(current, { type: 'effects', effects }))}
+            footer={scene.roll ? (
+              <div className="choices core-dialogue-roll">
+                <SceneRoll
+                  formula={scene.roll.formula}
+                  onRoll={(faces, total) => setSession((current) => dispatch(current, { type: 'roll', faces, total }))}
+                  label={`1. БРОСИТЬ ${scene.roll.formula.toUpperCase()}`}
+                />
+              </div>
+            ) : undefined}
           />
         ) : (
           <>
@@ -690,7 +755,7 @@ export default function CoreGameScreen({
             <button type="button" className="choice" onClick={restartGame}>
               1. НАЧАТЬ ЗАНОВО
             </button>
-            <button type="button" className="choice" onClick={onExit}>
+            <button type="button" className="choice" onClick={exitAfterEnding}>
               2. В БИБЛИОТЕКУ
             </button>
           </div>

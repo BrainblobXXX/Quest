@@ -4706,25 +4706,26 @@ body {
   bottom: 0;
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: clamp(6px, .9vw, 12px);
   max-width: 48%;
   pointer-events: none;
 }
 .core-dialogue-object {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 0;
   min-width: 0;
 }
 .core-dialogue-object-slot {
-  width: clamp(54px, 8vw, 92px);
-  height: clamp(42px, 6vw, 70px);
+  width: clamp(120px, 17vw, 210px);
+  height: clamp(96px, 15vw, 170px);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px dashed rgba(255, 176, 0, .35);
-  background: rgba(20, 10, 0, .45);
+  border: 0;
+  background: transparent;
 }
 .core-dialogue-object-slot img {
   width: 100%;
@@ -4732,15 +4733,22 @@ body {
   object-fit: contain;
 }
 .core-dialogue-object-name {
-  color: #c9a24a;
-  font-size: 8px;
-  letter-spacing: .8px;
-  text-shadow: 0 0 6px rgba(255, 176, 0, .4);
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  padding: 1px 5px;
+  color: var(--amber);
+  background: rgba(15, 10, 4, .55);
+  font-size: 9px;
+  letter-spacing: 1px;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-shadow: 0 0 6px rgba(255, 176, 0, .5);
 }
 @media (max-width: 760px) {
-  .core-dialogue-objects { left: 2%; gap: 5px; max-width: 52%; }
-  .core-dialogue-object-slot { width: 52px; height: 40px; }
-  .core-dialogue-object-name { font-size: 7px; letter-spacing: .3px; }
+  .core-dialogue-objects { left: 2%; gap: 6px; max-width: 54%; }
+  .core-dialogue-object-slot { width: clamp(82px, 24vw, 118px); height: clamp(66px, 20vw, 96px); }
+  .core-dialogue-object-name { right: 1px; font-size: 8px; letter-spacing: .5px; }
 }
 
 /* Объекты стоят в верхней левой области, а не внизу длинной сцены. */
@@ -4750,4 +4758,110 @@ body {
   height: var(--dialogue-hero);
   align-items: flex-end;
   z-index: 2;
+}
+
+
+/* Выпавший результат сценического броска поверх следующей сцены. */
+.core-roll-toast {
+  position: fixed;
+  z-index: 120;
+  top: 13%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 16px;
+  border: 1px solid rgba(255, 176, 0, .55);
+  background: rgba(18, 12, 7, .94);
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 15px;
+  letter-spacing: .08em;
+  text-shadow: 0 0 8px rgba(255, 176, 0, .6);
+  box-shadow: 0 0 22px rgba(0, 0, 0, .55);
+  pointer-events: none;
+  animation: roll-toast-in .18s ease-out;
+}
+@keyframes roll-toast-in {
+  from { opacity: 0; transform: translate(-50%, -4px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* Спрайт босса занимает весь увеличенный блок, а не режется старым лимитом 120px. */
+.combat-visual.combat-boss .combat-enemy-block .core-sprite {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+.combat-visual.combat-boss .combat-enemy-block .core-sprite img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* Очень узкие экраны: весь боевой блок босса уменьшается целиком,
+   поэтому спрайт сохраняет пропорцию 50% и не выходит за границы. */
+@media (max-width: 360px) {
+  .combat-visual.combat-boss {
+    transform: scale(.8);
+    transform-origin: top center;
+  }
+}
+
+/* Scanline wipe между сценами: плавный GPU-сдвиг шторки сверху вниз. */
+.core-scene-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+}
+.core-scene-transition::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(28, 16, 6, .96);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+.core-scene-transition::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--amber);
+  box-shadow:
+    0 0 8px rgba(255, 176, 0, .95),
+    0 0 26px rgba(255, 115, 0, .6);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+.core-scene-transition.is-active {
+  opacity: 1;
+}
+.core-scene-transition.is-active::before {
+  animation: scene-wipe 320ms cubic-bezier(.35, 0, .2, 1) forwards;
+}
+.core-scene-transition.is-active::after {
+  animation: scene-line 320ms cubic-bezier(.35, 0, .2, 1) forwards;
+}
+@keyframes scene-wipe {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 100%, 0); }
+}
+@keyframes scene-line {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 100vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .core-scene-transition.is-active {
+    animation: none;
+    opacity: 0;
+  }
+  .core-scene-transition.is-active::before,
+  .core-scene-transition.is-active::after { animation: none; }
 }

@@ -104,7 +104,6 @@ export const zombieAttritionPlugin: MechanicPlugin<ZombieAttritionState, ZombieA
           ]
         : [];
     const body: CoreViewNode[] = [];
-    if (state.result && state.phase === 'rolling') body.push({ type: 'dice', faces: state.result.faces, total: state.result.total, label: 'УРОН' });
     body.push({
       type: 'activity',
       presentation: 'generic',
@@ -114,14 +113,22 @@ export const zombieAttritionPlugin: MechanicPlugin<ZombieAttritionState, ZombieA
           ...(state.config.consume ? [{ label: 'ГРАНАТЫ', value: state.grenades ?? 0 }] : []),
         ],
         log: state.log.slice(-3),
+        ...(state.result && state.phase === 'rolling' ? {
+          dice: {
+            faces: state.result.faces,
+            total: state.result.total,
+            formula: state.config.formula,
+            label: 'УРОН',
+            actor: 'player' as const,
+          },
+        } : {}),
         stage: {
           kind: state.config.animation ?? 'grenade',
+          showPrimary: state.phase === 'ready' || state.phase === 'animation',
           title: state.config.animation === 'grenade' ? 'ГРАНАТА' : 'ЭФФЕКТ',
           frames,
           animate: state.phase === 'animation',
           loop: false,
-          label: state.config.animation === 'grenade' ? 'ГРАНАТА' : 'ЭФФЕКТ',
-          count: state.config.consume ? state.grenades ?? 0 : undefined,
           secondary: {
             asset: 'assets/zombies/zombies.json',
             state: state.phase === 'result' && state.count <= 0 ? 'death' : 'passive',
@@ -136,7 +143,8 @@ export const zombieAttritionPlugin: MechanicPlugin<ZombieAttritionState, ZombieA
     if (state.phase === 'ready' && state.config.autoStart && state.hasItem) body.push({ type: 'auto', action: 'start', delayMs: 450 });
     if (state.phase === 'rolling') body.push({ type: 'auto', action: 'animate', delayMs: CORE_TIMING.roll + CORE_TIMING.resultHold });
     if (state.phase === 'result' && !(state.config.choices?.length) && (state.config.next || state.config.empty || state.count <= 0)) {
-      body.push({ type: 'auto', action: 'finish', delayMs: state.count <= 0 ? 1400 : 900 });
+      // Даём игроку увидеть обновлённую плашку зомби перед переходом.
+      body.push({ type: 'auto', action: 'finish', delayMs: 500 });
     }
     if (state.phase === 'animation') {
       if (state.config.animation === 'grenade' || state.config.animation === 'browning') {

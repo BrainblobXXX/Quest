@@ -19,11 +19,16 @@ export function DialogueSceneView({
   assetBase = '',
   choices,
   items,
+  onEffects,
+  footer,
 }: {
   dialogue: CoreDialogue;
   assetBase?: string;
   choices?: ReactNode;
   items?: ReactNode;
+  onEffects?: (effects: readonly import('@/lib/core').CoreEffect[]) => void;
+  /** Дополнительный блок после завершения диалога: бросок, кнопка и т.п. */
+  footer?: ReactNode;
 }) {
   const [lineIndex, setLineIndex] = useState(0);
   const [charCount, setCharCount] = useState(0);
@@ -36,6 +41,9 @@ export function DialogueSceneView({
   const finishedRef = useRef(false);
   const textRef = useRef('');
   const advanceRef = useRef<() => void>(() => {});
+  const onEffectsRef = useRef(onEffects);
+  onEffectsRef.current = onEffects;
+  const appliedEffectsRef = useRef(new Set<number>());
 
   const lines = dialogue.lines;
   const line = lines[lineIndex];
@@ -52,11 +60,18 @@ export function DialogueSceneView({
     setCharCount(0);
     setFinished(false);
     setResolvedReplies({});
+    appliedEffectsRef.current = new Set();
   }, [dialogue]);
 
   useEffect(() => {
     setCharCount(0);
   }, [lineIndex]);
+
+  useEffect(() => {
+    if (!line?.effects?.length || appliedEffectsRef.current.has(lineIndex)) return;
+    appliedEffectsRef.current.add(lineIndex);
+    onEffectsRef.current?.(line.effects);
+  }, [line, lineIndex]);
 
   useEffect(() => {
     if (!text || charCount >= text.length) return;
@@ -174,18 +189,9 @@ export function DialogueSceneView({
         image: resolveAsset(member?.portraits?.[emotion] ?? member?.portraits?.neutral, assetBase),
       };
     }
-    const fallbackLine = lines.find((item) => item.actor);
-    if (fallbackLine?.actor) {
-      const member = dialogue.cast?.[fallbackLine.actor];
-      const emotion = fallbackLine.emotion ?? 'neutral';
-      return {
-        actor: fallbackLine.actor,
-        name: member?.name ?? fallbackLine.actor,
-        image: resolveAsset(member?.portraits?.[emotion] ?? member?.portraits?.neutral, assetBase),
-      };
-    }
-    // Если реплика ещё не привязана к говорящему, показываем нейтральный
-    // портрет первого персонажа сцены, а не пустой вопросительный силуэт.
+    // Не заглядываем в будущие реплики: иначе первой строке без актёра
+    // достаётся эмоция персонажа из следующего абзаца. Показываем
+    // нейтральный портрет первого персонажа сцены.
     const firstCast = Object.entries(dialogue.cast ?? {})[0];
     if (firstCast) {
       const [actor, member] = firstCast;
@@ -217,6 +223,13 @@ export function DialogueSceneView({
   advanceRef.current = advance;
 
   const speaker = line ? lineSpeaker(line, dialogue.cast) : 'РАССКАЗ';
+  const stageBackground = useMemo(() => {
+    for (let index = lineIndex; index >= 0; index -= 1) {
+      const background = lines[index]?.background;
+      if (background) return background;
+    }
+    return dialogue.background;
+  }, [dialogue.background, lineIndex, lines]);
 
   const handleDialogueClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (finished) return;
@@ -230,7 +243,7 @@ export function DialogueSceneView({
 
       <div
         className="core-dialogue-backdrop"
-        style={dialogue.background ? { backgroundImage: `url(${resolveAsset(dialogue.background, assetBase)})` } : undefined}
+        style={stageBackground ? { backgroundImage: `url(${resolveAsset(stageBackground, assetBase)})` } : undefined}
         aria-hidden="true"
       />
       <div className="core-dialogue-character" aria-hidden={!portrait}>
@@ -242,16 +255,26 @@ export function DialogueSceneView({
 
       {dialogue.objects?.length ? (
         <div className="core-dialogue-objects" aria-label="Объекты в сцене">
-          {dialogue.objects.map((object) => (
+          {dialogue.objects.map((object) => {
+            let image = object.image;
+            for (let index = lineIndex; index >= 0; index -= 1) {
+              const override = lines[index]?.objectImages?.[object.id];
+              if (override) {
+                image = override;
+                break;
+              }
+            }
+            return (
             <div className="core-dialogue-object" key={object.id}>
               <div className="core-dialogue-object-slot">
-                {object.image ? (
-                  <img src={resolveAsset(object.image, assetBase)} alt={object.name} draggable={false} />
+                {image ? (
+                  <img src={resolveAsset(image, assetBase)} alt={object.name} draggable={false} />
                 ) : null}
               </div>
               <span className="core-dialogue-object-name">{object.name}</span>
             </div>
-          ))}
+            );
+          })}
         </div>
       ) : null}
 
@@ -302,6 +325,7 @@ export function DialogueSceneView({
         {finished && (
           <div className="core-dialogue-actions">
             <div className="core-dialogue-choices-slot" ref={choicesRef}>{choices}</div>
+            {footer}
           </div>
         )}
       </div>

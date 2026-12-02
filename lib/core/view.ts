@@ -10,6 +10,8 @@ export type CoreActivityStatusItem = {
 };
 
 export type CoreActivityStage = {
+  /** Показывать ли основную сцену/анимацию. */
+  showPrimary?: boolean;
   kind: string;
   title: string;
   detail?: string;
@@ -40,6 +42,13 @@ export type CoreActivityAction = {
 export type CoreActivityLayout = {
   status: readonly CoreActivityStatusItem[];
   log: readonly string[];
+  dice?: {
+    faces: readonly number[];
+    total?: number;
+    formula?: string;
+    label?: string;
+    actor?: 'player' | 'enemy' | 'ally';
+  };
   stage?: CoreActivityStage;
   actions: readonly CoreActivityAction[];
   chance?: {

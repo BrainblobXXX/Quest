@@ -100,7 +100,7 @@ export function CombatStage({
   }
 
   return (
-    <aside className="combat-visual" aria-label={`Игрок против ${enemy.name}, осталось ${enemy.count}`}>
+    <aside className={`combat-visual${enemy.boss ? ' combat-boss' : ''}`} aria-label={`Игрок против ${enemy.name}, осталось ${enemy.count}`}>
       <div className={`combat-visual-block combat-player-block${shot ? ' is-shooting' : ''}${phase === 'defeat' ? ' is-defeated' : ''}${allies.length ? ' has-ally' : ''}`}>
         <div className="combat-player-line">
           {allies.map((ally, index) => (
