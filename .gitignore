@@ -24,3 +24,6 @@ games/**/*.pdf
 games/**/*.txt
 games/**/*.epub
 games/**/*.fb2
+
+# готовые standalone-архивы
+.release/

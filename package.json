@@ -11,6 +11,7 @@
     "build": "next build",
     "typecheck": "tsc --noEmit --incremental false",
     "start": "node .next/standalone/server.js",
+    "pack:standalone": "node scripts/pack-standalone.mjs",
     "lint": "next lint",
     "postbuild": "node scripts/copy-standalone.mjs"
   },

@@ -22,10 +22,6 @@ const nextConfig: NextConfig = {
     cpus: 1,
     workerThreads: false,
     staticGenerationMaxConcurrency: 1,
-    turbopackPluginRuntimeStrategy: 'workerThreads',
-    turbopackGc: true,
-    serverMinification: false,
-    turbopackMinify: false,
   },
 };
 
