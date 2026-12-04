@@ -9,6 +9,7 @@
     "core:simulate": "tsx scripts/core-simulate.ts",
     "core:validate": "tsx scripts/core-validate.ts",
     "build": "next build",
+    "typecheck": "tsc --noEmit --incremental false",
     "start": "node .next/standalone/server.js",
     "lint": "next lint",
     "postbuild": "node scripts/copy-standalone.mjs"

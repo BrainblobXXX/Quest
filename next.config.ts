@@ -15,6 +15,14 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ['localhost', '127.0.0.1', ...lanAddresses],
   // в dev Next рисует значок в левом нижнем углу — он перекрывает кнопку POWER
   devIndicators: false,
+  // typecheck запускается отдельно (npm run typecheck), чтобы не тратить память на хостинге.
+  typescript: { ignoreBuildErrors: true },
+  // Экономим память на хостинге: не запускаем параллельные воркеры сборки.
+  experimental: {
+    cpus: 1,
+    workerThreads: false,
+    staticGenerationMaxConcurrency: 1,
+  },
 };
 
 export default nextConfig;
