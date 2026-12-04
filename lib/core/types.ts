@@ -114,7 +114,7 @@ export type CoreCondition =
 
 export type CoreEffect = { if?: CoreCondition } & (
   | { type: 'set_counter'; id: string; value: number; actor?: string }
-  | { type: 'add_counter'; id: string; delta: number; actor?: string }
+  | { type: 'add_counter'; id: string; delta: number; actor?: string; min?: number; max?: number }
   | { type: 'subtract_counter'; id: string; source: string; actor?: string }
   | { type: 'keep_items'; ids: readonly string[]; max?: Readonly<Record<string, number>>; actor?: string }
   | { type: 'roll_counter'; id: string; formula: string; actor?: string }
@@ -183,7 +183,11 @@ export type CoreStatDef = {
   max?: number;
   roll?: string;
   vital?: boolean;
+  /** Показывать как яркий показатель HUD, не делая его смертельным. */
+  hud?: boolean;
   show?: boolean;
+  /** Иконка важного показателя в HUD. */
+  icon?: 'heart' | 'money' | 'fatigue' | 'beer';
 };
 
 export type CoreSceneProp = {
@@ -195,14 +199,33 @@ export type CoreSceneProp = {
   label?: string;
 };
 
+export type CoreDialogueReplyVariant = {
+  /** Текст, который появится в ленте после выбора. */
+  text: string;
+  /** Ответ собеседника, который добавляется к реплике. */
+  response?: string;
+  responseActor?: string;
+  responseEmotion?: string;
+  effects?: readonly CoreEffect[];
+};
+
 export type CoreDialogueReply = {
   id: string;
   label: string;
   /** Текст, который появится в ленте после выбора. */
   text: string;
+  if?: CoreCondition;
+  effects?: readonly CoreEffect[];
+  /** Ответ собеседника, который добавляется к реплике. */
+  response?: string;
+  responseActor?: string;
+  responseEmotion?: string;
+  /** Случайный вариант ответа: выбирается в момент нажатия. */
+  random?: readonly CoreDialogueReplyVariant[];
 };
 
 export type CoreDialogueLine = {
+  if?: CoreCondition;
   actor?: string;
   speaker?: string;
   emotion?: string;
@@ -246,6 +269,16 @@ export type CoreSceneNextRoute = {
   fallback: string;
 };
 
+export type CoreDeathEffect =
+  | 'infection'
+  | 'gunshot'
+  | 'explosion'
+  | 'fall'
+  | 'vehicle'
+  | 'beast'
+  | 'poison'
+  | 'bleed';
+
 export type CoreScene = {
   id: string;
   title: string;
@@ -269,6 +302,8 @@ export type CoreScene = {
   nextRoute?: CoreSceneNextRoute;
   roll?: CoreRoll;
   ending?: boolean;
+  /** Процедурный glitch-эффект смерти. */
+  deathEffect?: CoreDeathEffect;
   onEnter?: readonly CoreEffect[];
   activity?: CoreActivityRef;
 };

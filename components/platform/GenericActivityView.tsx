@@ -3,6 +3,7 @@
 import type { CoreActivityNode } from '@/lib/core';
 import { SpriteView } from './SpriteView';
 import { DiceView } from './DiceView';
+import { StopChanceBar } from './StopChanceBar';
 
 export function GenericActivityView({ node, onAction, assetBase }: { node: CoreActivityNode; onAction: (action: string) => void; assetBase: string }) {
   const { layout } = node;
@@ -38,6 +39,18 @@ export function GenericActivityView({ node, onAction, assetBase }: { node: CoreA
               {layout.chance.label} · {Math.round(layout.chance.chance * 100)}%
               {layout.chance.result && ` · ${layout.chance.result === 'success' ? 'УСПЕХ' : 'ПРОВАЛ'}`}
             </div>
+          )}
+          {layout.stopChance && (
+            <StopChanceBar
+              action={layout.stopChance.action}
+              chance={layout.stopChance.chance}
+              label={layout.stopChance.label}
+              hint={layout.stopChance.hint}
+              speed={layout.stopChance.speed}
+              unstable={layout.stopChance.unstable}
+              fatigued={layout.stopChance.fatigued}
+              onAction={onAction}
+            />
           )}
           <div className="choices combat-choices">
             {layout.actions.map((action) => (

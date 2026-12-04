@@ -1,0 +1,222 @@
+import fs from 'node:fs';
+import YAML from 'yaml';
+import { SELLER_JOKES, FISHERMAN_JOKES, DIRTY_JOKES } from '../lib/fishingJokes';
+
+const gamePath = 'games/rybalka/game.yaml';
+const storyPath = 'games/rybalka/story.yaml';
+
+const game = YAML.parse(fs.readFileSync(gamePath, 'utf8')) as Record<string, any>;
+const story = YAML.parse(fs.readFileSync(storyPath, 'utf8')) as Record<string, any>;
+const shop = story.scenes.shop;
+
+game.initial ??= {};
+game.initial.counters ??= {};
+game.initial.counters.sellerAttitude = game.initial.counters.sellerAttitude ?? 0;
+
+const hidden = new Set<string>(Array.isArray(story.hiddenCounters) ? story.hiddenCounters : []);
+hidden.add('sellerAttitude');
+story.hiddenCounters = [...hidden];
+
+const fishIds = ['crucian', 'carp', 'roach', 'pike', 'rudd'];
+const fishCond = { any: fishIds.map((id) => ({ item: { id } })) };
+const noFish = { not: fishCond };
+const drunk = { counter: { id: 'intoxication', op: '>', value: 3 } };
+const notDrunk = { not: drunk };
+const tired = { counter: { id: 'fatigue', op: '>=', value: 5 } };
+const notTired = { not: tired };
+const badRelation = { counter: { id: 'sellerAttitude', op: '<', value: 0 } };
+const goodRelation = { counter: { id: 'sellerAttitude', op: '>=', value: 0 } };
+
+const greetingByState: Array<{ condition: Record<string, unknown>; text: string }> = [
+  { condition: { all: [drunk, fishCond] }, text: '— О, с уловом! И уже навеселе. Главное, чтобы рыба не уплыла вместе с тобой.' },
+  { condition: { all: [drunk, noFish] }, text: '— Опять без рыбы, да ещё и пьяный? Так дело не пойдёт, рыбак.' },
+  { condition: { all: [notDrunk, tired, fishCond] }, text: '— С уловом, но на тебе лица нет. Присядь, рыбак, а то уронишь садок.' },
+  { condition: { all: [notDrunk, tired, noFish] }, text: '— Ты совсем вымотан, а садок пуст. Может, отдохнёшь, прежде чем снова забрасывать?' },
+  { condition: { all: [notDrunk, notTired, fishCond] }, text: '— С уловом! Вот это уже разговор. Показывай, что поймал.' },
+  { condition: { all: [notDrunk, notTired, noFish] }, text: '— Сегодня без рыбы? Бывает. Зато живой и с деньгами — уже неплохо.' },
+];
+
+const greetingLines: Array<Record<string, any>> = greetingByState.flatMap(({ condition, text }) => [
+  {
+    actor: 'seller',
+    emotion: 'mistrustfully',
+    if: { all: [condition, badRelation] },
+    text,
+    choices: null,
+  },
+  {
+    actor: 'seller',
+    emotion: 'idle',
+    if: { all: [condition, goodRelation] },
+    text,
+    choices: null,
+  },
+]);
+
+const clamp = { min: -10, max: 10 };
+const responseNormal = '— Ха! Неплохо. За такое можно и скидку сделать.';
+const responseDirtyGood = '— Ох, рыбак... игривое настроение. Но шутка хороша.';
+const responseDirtyBad = '— Не по адресу шутишь. Ещё раз так — и без скидки.';
+
+const jokeVariant = (text: string, delta: number, response: string, responseEmotion: string) => ({
+  text,
+  response,
+  responseActor: 'seller',
+  responseEmotion,
+  effects: [{ type: 'add_counter', id: 'sellerAttitude', delta, ...clamp }],
+});
+
+const normalJokes = [...SELLER_JOKES, ...FISHERMAN_JOKES].map((text) => jokeVariant(text, 1, responseNormal, 'laugh'));
+const dirtyJokes = DIRTY_JOKES.flatMap((text) => [
+  jokeVariant(text, 1, responseDirtyGood, 'laugh'),
+  jokeVariant(text, -1, responseDirtyBad, 'angry'),
+]);
+
+const replies = [
+  {
+    id: 'reply-joke-normal',
+    label: 'Рассказать анекдот',
+    text: '— Расскажу анекдот.',
+    if: { all: [{ counter: { id: 'intoxication', op: '<=', value: 3 } }, { counter: { id: 'fatigue', op: '<', value: 10 } }] },
+    random: normalJokes,
+  },
+  {
+    id: 'reply-joke-mixed',
+    label: 'Рассказать анекдот',
+    text: '— Расскажу анекдот.',
+    if: {
+      all: [
+        { counter: { id: 'intoxication', op: '>', value: 3 } },
+        { counter: { id: 'intoxication', op: '<', value: 5 } },
+        { counter: { id: 'fatigue', op: '<', value: 10 } },
+      ],
+    },
+    random: [...normalJokes, ...dirtyJokes],
+  },
+  {
+    id: 'reply-joke-dirty',
+    label: 'Рассказать анекдот',
+    text: '— Расскажу анекдот.',
+    if: { all: [{ counter: { id: 'intoxication', op: '>=', value: 5 } }, { counter: { id: 'fatigue', op: '<', value: 10 } }] },
+    random: dirtyJokes,
+  },
+  {
+    id: 'reply-compliment',
+    label: 'Сделать комплимент',
+    text: '— У вас сегодня отличная лавка и прекрасная компания.',
+    if: { counter: { id: 'fatigue', op: '<', value: 5 } },
+    effects: [{ type: 'add_counter', id: 'sellerAttitude', delta: 1, ...clamp }],
+    response: '— Спасибо, рыбак. Приятно слышать.',
+    responseActor: 'seller',
+    responseEmotion: 'smiling',
+  },
+  {
+    id: 'reply-rude',
+    label: 'Нагрубить',
+    text: '— Не ваше дело, что я поймал. Отойдите.',
+    effects: [{ type: 'add_counter', id: 'sellerAttitude', delta: -1, ...clamp }],
+    response: '— Ну и грубиян. С тобой лучше не связываться.',
+    responseActor: 'seller',
+    responseEmotion: 'angry',
+  },
+];
+
+for (const line of greetingLines) line.choices = replies;
+
+shop.dialogue = {
+  background: 'assets/dialogue/backgrounds/fishing-shop.png',
+  cast: {
+    seller: {
+      name: 'ПРОДАВЩИЦА',
+      portraits: {
+        neutral: 'assets/dialogue/seller/idle.png',
+        smiling: 'assets/dialogue/seller/smiling.png',
+        laugh: 'assets/dialogue/seller/laugh.png',
+        angry: 'assets/dialogue/seller/angry.png',
+        mad: 'assets/dialogue/seller/mad.png',
+        upset: 'assets/dialogue/seller/upset.png',
+        sad: 'assets/dialogue/seller/sad.png',
+        crying: 'assets/dialogue/seller/crying.png',
+        lonely_tear: 'assets/dialogue/seller/lonely_tear.png',
+        mistrustfully: 'assets/dialogue/seller/mistrustfully.png',
+        bewildered: 'assets/dialogue/seller/bewildered.png',
+      },
+    },
+  },
+  lines: [
+    ...greetingLines,
+    { speaker: 'РАССКАЗ', text: 'Выберите, что взять с собой.' },
+  ],
+};
+
+const buyItems = [
+  { id: 'buy-worm', item: 'worm', name: 'Червь', base: 2 },
+  { id: 'buy-moth', item: 'moth', name: 'Мотыль', base: 15 },
+  { id: 'buy-beer', item: 'beer', name: 'Пиво', base: 30 },
+  { id: 'buy-lunch', item: 'lunch', name: 'Сытный обед', base: 80 },
+  { id: 'buy-coffee', item: 'coffee', name: 'Чашка крепкого кофе', base: 40 },
+  { id: 'buy-net', item: 'net', name: 'Подсака', base: 100 },
+];
+const sellItems = [
+  { id: 'sell-crucian', item: 'crucian', name: 'карася', base: 130 },
+  { id: 'sell-carp', item: 'carp', name: 'карпа', base: 250 },
+  { id: 'sell-roach', item: 'roach', name: 'плотву', base: 90 },
+  { id: 'sell-pike', item: 'pike', name: 'щуку', base: 200 },
+  { id: 'sell-rudd', item: 'rudd', name: 'краснопёрку', base: 110 },
+];
+const buyPriceFor = (base: number, attitude: number) => Math.max(1, Math.round(base * (1 - attitude * 0.05)));
+const sellPriceFor = (base: number, attitude: number) => Math.max(1, Math.round(base * (1 + attitude * 0.05)));
+const buyPriceNote = (attitude: number) => attitude === 0
+  ? ''
+  : ` · ${attitude > 0 ? 'скидка' : 'наценка'} ${Math.abs(attitude * 5)}%`;
+const sellPriceNote = (attitude: number) => attitude === 0
+  ? ''
+  : ` · ${attitude > 0 ? 'надбавка' : 'снижение'} ${Math.abs(attitude * 5)}%`;
+const attitudeCondition = (attitude: number) => ({ counter: { id: 'sellerAttitude', op: '=', value: attitude } });
+
+const tradeChoices: Record<string, any>[] = [];
+for (let attitude = -10; attitude <= 10; attitude += 1) {
+  const suffix = attitude === 0 ? '' : `-a${attitude}`;
+  for (const buy of buyItems) {
+    const price = buyPriceFor(buy.base, attitude);
+    tradeChoices.push({
+      id: `${buy.id}${suffix}`,
+      label: `${buy.name} — ${price} ₽${buyPriceNote(attitude)}`,
+      to: 'shop',
+      if: {
+        all: [
+          attitudeCondition(attitude),
+          { counter: { id: 'money', op: '>=', value: price } },
+          ...(buy.item === 'net' ? [{ item: { id: 'net', min: 0 } }] : []),
+        ],
+      },
+      effects: [
+        { type: 'add_counter', id: 'money', delta: -price },
+        { type: 'add_item', id: buy.item, count: 1 },
+        ...(buy.item === 'net' ? [{ type: 'set_counter', id: 'netDurability', value: 3 }] : []),
+      ],
+    });
+  }
+  for (const sell of sellItems) {
+    const price = sellPriceFor(sell.base, attitude);
+    tradeChoices.push({
+      id: `${sell.id}${suffix}`,
+      label: `Продать ${sell.name} — ${price} ₽${sellPriceNote(attitude)}`,
+      to: 'shop',
+      if: { all: [attitudeCondition(attitude), { item: { id: sell.item } }] },
+      effects: [
+        { type: 'add_item', id: sell.item, count: -1 },
+        { type: 'add_counter', id: 'money', delta: price },
+      ],
+    });
+  }
+}
+shop.choices = [
+  ...tradeChoices,
+  { id: 'to-river', label: 'На рыбалку', to: 'river', effects: [{ type: 'add_counter', id: 'fishingTime', delta: 15 }] },
+  { id: 'go-home', label: 'Уйти домой', to: 'home-empty' },
+];
+
+fs.writeFileSync(gamePath, YAML.stringify(game, { lineWidth: 0 }), 'utf8');
+fs.writeFileSync(storyPath, YAML.stringify(story, { lineWidth: 0 }), 'utf8');
+console.log('rybalka shop dialogue rebuilt');

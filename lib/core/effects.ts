@@ -43,7 +43,10 @@ export function applyEffect(state: CoreState, effect: CoreEffect, items?: Readon
         ...actor,
         counters: {
           ...actor.counters,
-          [effect.id]: (actor.counters[effect.id] ?? 0) + effect.delta,
+          [effect.id]: Math.max(
+            effect.min ?? -Infinity,
+            Math.min(effect.max ?? Infinity, (actor.counters[effect.id] ?? 0) + effect.delta),
+          ),
         },
       }));
 

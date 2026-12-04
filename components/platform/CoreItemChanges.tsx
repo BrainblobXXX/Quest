@@ -7,7 +7,15 @@ export type CoreItemChange = {
   delta: number;
 };
 
-export function CoreItemChanges({ changes, assetBase }: { changes: readonly CoreItemChange[]; assetBase: string }) {
+export function CoreItemChanges({
+  changes,
+  assetBase,
+  foundLabel = 'НАШЁЛ',
+}: {
+  changes: readonly CoreItemChange[];
+  assetBase: string;
+  foundLabel?: string;
+}) {
   if (!changes.length) return null;
   const found = changes.filter((change) => change.delta > 0);
   const lost = changes.filter((change) => change.delta < 0);
@@ -31,7 +39,7 @@ export function CoreItemChanges({ changes, assetBase }: { changes: readonly Core
   );
   return (
     <section className="scene-item-changes" aria-label="Изменения предметов" aria-live="polite">
-      {found.length > 0 && row('НАШЁЛ', found, 'found')}
+      {found.length > 0 && row(foundLabel, found, 'found')}
       {lost.length > 0 && row('ПОТЕРЯЛ', lost, 'lost')}
     </section>
   );

@@ -3,38 +3,110 @@
   "$id": "https://quest.local/schemas/game/1",
   "title": "Game manifest",
   "type": "object",
-  "required": ["format", "id", "title", "entry"],
+  "required": [
+    "format",
+    "id",
+    "title",
+    "entry"
+  ],
   "properties": {
-    "format": { "const": "game/1" },
-    "id": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9][a-z0-9_-]*$" },
-    "title": { "type": "string", "minLength": 1 },
-    "entry": { "type": "string", "minLength": 1 },
-    "author": { "type": "string" },
-    "revision": { "type": "string" },
-    "presentation": { "type": "string" },
+    "format": {
+      "const": "game/1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entry": {
+      "type": "string",
+      "minLength": 1
+    },
+    "author": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "presentation": {
+      "type": "string"
+    },
     "plugins": {
       "type": "object",
-      "additionalProperties": { "type": "object" }
+      "additionalProperties": {
+        "type": "object"
+      }
     },
     "initial": {
       "type": "object",
       "properties": {
-        "playerName": { "type": "string" },
-        "counters": { "type": "object", "additionalProperties": { "type": "number" } },
-        "items": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
-        "world": { "type": "object", "additionalProperties": { "type": "number" } },
-        "flags": { "type": "object", "additionalProperties": { "type": ["boolean", "string", "number"] } },
-        "clues": { "type": "array", "items": { "type": "string" } },
+        "playerName": {
+          "type": "string"
+        },
+        "counters": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "items": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "world": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "flags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "boolean",
+              "string",
+              "number"
+            ]
+          }
+        },
+        "clues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "time": {
           "type": "object",
           "properties": {
-            "day": { "type": "integer" },
-            "turn": { "type": "integer" },
-            "seconds": { "type": "integer" }
+            "day": {
+              "type": "integer"
+            },
+            "turn": {
+              "type": "integer"
+            },
+            "seconds": {
+              "type": "integer"
+            }
           }
         }
       },
       "additionalProperties": false
+    },
+    "status": {
+      "type": "string"
+    },
+    "genre": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
     }
   },
   "additionalProperties": false

@@ -1,18 +1,24 @@
 format: game/1
 id: rybalka
-title: "Рыбалка"
-author: "Dima Brodovskiy"
+title: Рыбалка
+author: Dima Brodovskiy
+genre: симулятор
+type: мини-игра
 entry: intro
 presentation: classic
-revision: "1"
+revision: "2"
+status: release
 initial:
-  playerName: "Рыбак"
+  playerName: Рыбак
   counters:
-    money: 500
+    money: 50
     fatigue: 0
+    intoxication: 0
+    fishingTime: 240
+    netDurability: 0
+    sellerAttitude: 0
   items:
     worm: 3
     moth: 2
-    net: 1
   flags:
     start: true

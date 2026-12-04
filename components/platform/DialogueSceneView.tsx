@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { CoreDialogue, CoreDialogueLine } from '@/lib/core';
+import { evaluateCondition, type CoreDialogue, type CoreDialogueLine, type CoreState } from '@/lib/core';
 
 function resolveAsset(path: string | undefined, assetBase: string): string | undefined {
   if (!path) return undefined;
@@ -21,6 +21,9 @@ export function DialogueSceneView({
   items,
   onEffects,
   footer,
+  onFinished,
+  counters,
+  state,
 }: {
   dialogue: CoreDialogue;
   assetBase?: string;
@@ -29,27 +32,43 @@ export function DialogueSceneView({
   onEffects?: (effects: readonly import('@/lib/core').CoreEffect[]) => void;
   /** Дополнительный блок после завершения диалога: бросок, кнопка и т.п. */
   footer?: ReactNode;
+  /** Вызывается один раз после последней реплики. */
+  onFinished?: () => void;
+  /** Значения для подстановки {{counter}} в репликах. */
+  counters?: Readonly<Record<string, number>>;
+  /** Состояние игры для условий в репликах и ответах. */
+  state?: CoreState;
 }) {
   const [lineIndex, setLineIndex] = useState(0);
   const [charCount, setCharCount] = useState(0);
   const [finished, setFinished] = useState(false);
   const [resolvedReplies, setResolvedReplies] = useState<Record<number, string>>({});
+  const [replyReaction, setReplyReaction] = useState<{ actor?: string; emotion?: string } | null>(null);
+  const [replyReveal, setReplyReveal] = useState<{ lineIndex: number; text: string; charCount: number } | null>(null);
   const logRef = useRef<HTMLDivElement | null>(null);
   const choicesRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const typingRef = useRef(false);
   const finishedRef = useRef(false);
   const textRef = useRef('');
+  const replyRevealRef = useRef<typeof replyReveal>(null);
   const advanceRef = useRef<() => void>(() => {});
   const onEffectsRef = useRef(onEffects);
   onEffectsRef.current = onEffects;
   const appliedEffectsRef = useRef(new Set<number>());
+  const finishedNotified = useRef(false);
 
-  const lines = dialogue.lines;
+  const [initialState] = useState(() => state);
+  const lines = dialogue.lines.filter((item) => !item.if || !initialState || evaluateCondition(initialState, item.if));
   const line = lines[lineIndex];
-  const text = line?.text ?? '';
-  const hasReplies = (line?.choices?.length ?? 0) > 0;
-  const typing = !hasReplies && charCount < text.length;
+  const interpolate = (value: string) => counters
+    ? value.replace(/\{\{\s*([a-zA-Z0-9_-]+)\s*\}\}/g, (_, id: string) => String(counters[id] ?? 0))
+    : value;
+  const text = interpolate(line?.text ?? '');
+  const availableReplies = (line?.choices ?? []).filter((reply) => !reply.if || !state || evaluateCondition(state, reply.if));
+  const hasReplies = availableReplies.length > 0;
+  const lineTyping = charCount < text.length;
+  const typing = lineTyping || Boolean(replyReveal);
   const lastLine = lineIndex >= lines.length - 1;
   typingRef.current = typing;
   finishedRef.current = finished;
@@ -60,7 +79,10 @@ export function DialogueSceneView({
     setCharCount(0);
     setFinished(false);
     setResolvedReplies({});
+    setReplyReaction(null);
+    setReplyReveal(null);
     appliedEffectsRef.current = new Set();
+    finishedNotified.current = false;
   }, [dialogue]);
 
   useEffect(() => {
@@ -72,6 +94,25 @@ export function DialogueSceneView({
     appliedEffectsRef.current.add(lineIndex);
     onEffectsRef.current?.(line.effects);
   }, [line, lineIndex]);
+
+  useEffect(() => {
+    if (!replyReveal) return;
+    if (replyReveal.charCount >= replyReveal.text.length) {
+      const timer = window.setTimeout(() => {
+        setResolvedReplies((current) => ({ ...current, [replyReveal.lineIndex]: replyReveal.text }));
+        setCharCount(0);
+        setLineIndex((value) => value + 1);
+        setReplyReveal(null);
+      }, 220);
+      return () => window.clearTimeout(timer);
+    }
+    const timer = window.setTimeout(() => {
+      setReplyReveal((current) => current && current.lineIndex === replyReveal.lineIndex
+        ? { ...current, charCount: Math.min(current.charCount + 1, current.text.length) }
+        : current);
+    }, 24);
+    return () => window.clearTimeout(timer);
+  }, [replyReveal]);
 
   useEffect(() => {
     if (!text || charCount >= text.length) return;
@@ -95,6 +136,12 @@ export function DialogueSceneView({
     log.scrollTop = log.scrollHeight;
   }, [charCount, lineIndex]);
 
+
+  useEffect(() => {
+    if (!finished || finishedNotified.current) return;
+    finishedNotified.current = true;
+    onFinished?.();
+  }, [finished, onFinished]);
 
   useEffect(() => {
     if (!finished) return;
@@ -138,7 +185,9 @@ export function DialogueSceneView({
       if (event.key === ' ') {
         event.preventDefault();
         event.stopImmediatePropagation();
-        if (typingRef.current) setCharCount(textRef.current.length);
+        if (replyRevealRef.current) {
+          setReplyReveal((current) => current ? { ...current, charCount: current.text.length } : current);
+        } else if (typingRef.current) setCharCount(textRef.current.length);
         return;
       }
 
@@ -178,6 +227,17 @@ export function DialogueSceneView({
 
   const portrait = useMemo(() => {
     if (lines[lineIndex]?.hidePortrait) return null;
+    if (replyReaction?.emotion) {
+      const member = replyReaction.actor ? dialogue.cast?.[replyReaction.actor] : Object.values(dialogue.cast ?? {})[0];
+      const actor = replyReaction.actor ?? Object.keys(dialogue.cast ?? {})[0] ?? 'seller';
+      if (member && member.portraits?.[replyReaction.emotion]) {
+        return {
+          actor,
+          name: member.name,
+          image: resolveAsset(member.portraits[replyReaction.emotion], assetBase),
+        };
+      }
+    }
     for (let index = lineIndex; index >= 0; index -= 1) {
       const item = lines[index];
       if (!item?.actor) continue;
@@ -202,14 +262,18 @@ export function DialogueSceneView({
       };
     }
     return null;
-  }, [assetBase, dialogue.cast, lineIndex, lines]);
+  }, [assetBase, dialogue.cast, lineIndex, lines, replyReaction]);
 
   const advance = () => {
-    if (hasReplies) return;
-    if (typing) {
+    if (replyRevealRef.current) {
+      setReplyReveal((current) => current ? { ...current, charCount: current.text.length } : current);
+      return;
+    }
+    if (lineTyping) {
       setCharCount(text.length);
       return;
     }
+    if (hasReplies) return;
     if (!lastLine) {
       // Сбрасываем счётчик до отрисовки новой строки, иначе на кадр
       // показывается текст следующей реплики с длиной предыдущей.
@@ -292,27 +356,54 @@ export function DialogueSceneView({
             return (
               <div className="core-dialogue-entry" key={`${item.actor ?? item.speaker ?? 'narrator'}-${index}`}>
                 {showName && <span className="core-dialogue-entry-name">{itemSpeaker.toUpperCase()}</span>}
-                <p>{resolvedReplies[index] ?? item.text}</p>
+                <p>{interpolate(resolvedReplies[index] ?? item.text)}</p>
               </div>
             );
           })}
-          {line && !hasReplies && (
+          {line && (
             <div className="core-dialogue-entry is-current">
-              <p>{text.slice(0, charCount)}<span className="core-dialogue-caret" aria-hidden="true" /></p>
+              <p>
+                {text.slice(0, charCount)}
+                {lineTyping && <span className="core-dialogue-caret" aria-hidden="true" />}
+              </p>
             </div>
           )}
-          {hasReplies && (
+          {replyReveal && (
+            <div className="core-dialogue-entry is-current">
+              <p>
+                {replyReveal.text.slice(0, replyReveal.charCount)}
+                {replyReveal.charCount < replyReveal.text.length && <span className="core-dialogue-caret" aria-hidden="true" />}
+              </p>
+            </div>
+          )}
+          {hasReplies && !typing && (
             <div className="core-dialogue-replies">
-              {line.choices?.map((reply) => (
+              {availableReplies.map((reply) => (
                 <button
                   key={reply.id}
                   type="button"
                   className="choice"
                   onClick={(event) => {
                     event.stopPropagation();
-                    setResolvedReplies((current) => ({ ...current, [lineIndex]: reply.text }));
-                    setCharCount(0);
-                    setLineIndex((value) => value + 1);
+                    const variant = reply.random?.length
+                      ? reply.random[Math.min(reply.random.length - 1, Math.floor(Math.random() * reply.random.length))]
+                      : undefined;
+                    const effects = [...(reply.effects ?? []), ...(variant?.effects ?? [])];
+                    if (effects.length) onEffectsRef.current?.(effects);
+                    const response = variant?.response ?? reply.response;
+                    const responseEmotion = variant?.responseEmotion ?? reply.responseEmotion;
+                    if (responseEmotion) {
+                      setReplyReaction({
+                        actor: variant?.responseActor ?? reply.responseActor,
+                        emotion: responseEmotion,
+                      });
+                    }
+                    const chosenText = variant?.text ?? reply.text;
+                    setReplyReveal({
+                      lineIndex,
+                      text: response ? `${chosenText}\n\n${response}` : chosenText,
+                      charCount: 0,
+                    });
                   }}
                 >
                   {reply.label}

@@ -13,6 +13,9 @@ const TYPE_LABELS: Record<string, string> = {
   rpg: 'рпг',
   hybrid: 'гибрид',
   demo: 'демо',
+  'мини-игра': 'мини-игра',
+  'мини игра': 'мини-игра',
+  'mini-game': 'мини-игра',
 };
 
 function typeLabel(type?: string): string {

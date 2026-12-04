@@ -479,6 +479,11 @@ scenes:
       - music/bloodzombies - calm.mp3
       - music/bloodzombies - calm2.mp3
     ending: true
+    deathEffect: infection
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "11":
     id: "11"
     title: Параграф 11
@@ -491,6 +496,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: vehicle
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "12":
     id: "12"
     title: Параграф 12
@@ -1425,6 +1435,11 @@ scenes:
       где она обнажена. Вас ждет долгая и мучительная смерть. Ваше приключение
       закончилось.
     ending: true
+    deathEffect: beast
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "40":
     id: "40"
     title: Параграф 40
@@ -2196,6 +2211,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: fall
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "66":
     id: "66"
     title: Параграф 66
@@ -2240,6 +2260,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: infection
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "68":
     id: "68"
     title: Параграф 68
@@ -2669,7 +2694,8 @@ scenes:
     music: music/bloodzombies - tense.mp3
     musicTracks: *a5
     prop:
-      image: assets/furniture/containers/wooden-crate-open.png
+      image: assets/furniture/containers/wooden-crate-open-weathered.png
+      alt: Открытый деревянный ящик
     onEnter:
       - type: add_item
         id: grenade
@@ -2892,6 +2918,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: fall
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "88":
     id: "88"
     title: Параграф 88
@@ -3286,6 +3317,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: infection
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "102":
     id: "102"
     title: Параграф 102
@@ -3329,6 +3365,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: infection
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "105":
     id: "105"
     title: Параграф 105
@@ -4049,6 +4090,11 @@ scenes:
       погоню за бедной Эми, которая бежит через лес, крича от ужаса. Ваше
       приключение закончилось.
     ending: true
+    deathEffect: infection
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "129":
     id: "129"
     title: Параграф 129
@@ -4179,6 +4225,11 @@ scenes:
       Вы умираете еще до того, как упадете на землю. Ваше приключение
       закончилось.
     ending: true
+    deathEffect: gunshot
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "135":
     id: "135"
     title: Параграф 135
@@ -4812,6 +4863,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: gunshot
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "155":
     id: "155"
     title: Параграф 155
@@ -4877,7 +4933,7 @@ scenes:
       Эми, чтобы она вместе с вами вела огонь по монстру. «Это, должно быть,
       Зомби Конг - немертвый мутант, которого создал профессор Розник, пытаясь
       вырастить абсолютного зомби», - кричит Эми с пистолетом в руке. У Зомби
-      Конга 15 брони и 5 здоровья. Чтобы пробить броню, ваша общая с Эми атака
+      Конга 15 брони и 10 здоровья. Чтобы пробить броню, ваша общая с Эми атака
       должна быть больше 15. Добавьте урон от вашего оружия к урону от пистолета
       Эми (1d6+2). Урон сверх 15 уменьшает здоровье Конга. Если атака не
       пробивает броню, Конг в ответ уменьшит вашу Выносливость на 6 очков.
@@ -4892,7 +4948,7 @@ scenes:
           name: Зомби-Конг
           count: 1
           attack: 6
-          health: 5
+          health: 10
           armor: 15
           boss: true
         win: "19"
@@ -5121,6 +5177,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: fall
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "164":
     id: "164"
     title: Параграф 164
@@ -5146,6 +5207,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: infection
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "166":
     id: "166"
     title: Параграф 166
@@ -5392,6 +5458,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: gunshot
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "175":
     id: "175"
     title: Параграф 175
@@ -5755,6 +5826,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: beast
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "187":
     id: "187"
     title: Параграф 187
@@ -6175,11 +6251,11 @@ scenes:
       патронов, которые также лежали внутри. Пули летят во все стороны.
       Несколько попадают вам в голову и грудь. Ваше приключение закончилось.
     props:
-      - id: chest
-        image: assets/furniture/chests/locked-chest-open.png
-        alt: Взорванный сундук
-        label: Сундук
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
     ending: true
+    deathEffect: explosion
   "197":
     id: "197"
     title: Параграф 197
@@ -6422,6 +6498,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: gunshot
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "206":
     id: "206"
     title: Параграф 206
@@ -6640,6 +6721,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: gunshot
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "212":
     id: "212"
     title: Параграф 212
@@ -6775,6 +6861,11 @@ scenes:
       зомби. Ученый хихикает, когда говорит вам, что вы вот-вот станете
       новобранцем в армии зомби Гингрича Юрра. Ваше приключение закончилось.
     ending: true
+    deathEffect: fall
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "217":
     id: "217"
     title: Параграф 217
@@ -6856,6 +6947,11 @@ scenes:
       истерически кричит, когда вы падаете на пол. Она пытается помочь вам,
       применив аптечку, но уже слишком поздно. Ваше приключение закончилось.
     ending: true
+    deathEffect: gunshot
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "220":
     id: "220"
     title: Параграф 220
@@ -7133,6 +7229,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: explosion
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "229":
     id: "229"
     title: Параграф 229
@@ -7543,6 +7644,11 @@ scenes:
     text: Без чего-либо способного защитить вас, взрыв гранаты в тесном пространстве
       лифта — это верная смерть. Ваше приключение закончилось.
     ending: true
+    deathEffect: explosion
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "242":
     id: "242"
     title: Параграф 242
@@ -7587,6 +7693,11 @@ scenes:
       превращаетесь в зомби и теперь преследуете бедную Эми, которая убегает,
       крича от ужаса. Ваше приключение закончилось.
     ending: true
+    deathEffect: infection
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "244":
     id: "244"
     title: Параграф 244
@@ -7875,6 +7986,11 @@ scenes:
       себя. Он начинает стрелять и не останавливается, пока не кончатся патроны.
       Ваше приключение закончилось.
     ending: true
+    deathEffect: gunshot
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "255":
     id: "255"
     title: Параграф 255
@@ -8212,6 +8328,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: infection
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "267":
     id: "267"
     title: Параграф 267
@@ -8710,6 +8831,11 @@ scenes:
       башня. Нет никакого способа пережить такой ужасный взрыв. Ваше приключение
       закончилось.
     ending: true
+    deathEffect: explosion
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "287":
     id: "287"
     title: Параграф 287
@@ -8784,6 +8910,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: gunshot
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "290":
     id: "290"
     title: Параграф 290
@@ -8848,6 +8979,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: explosion
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "293":
     id: "293"
     title: Параграф 293
@@ -9078,6 +9214,7 @@ scenes:
           text: Учёный хихикает и говорит, что вы вот-вот станете новобранцем в армии
             зомби Гингрича Юрра. Ваше приключение закончилось.
     ending: true
+    deathEffect: infection
   "300":
     id: "300"
     title: Параграф 300
@@ -9372,6 +9509,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: explosion
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "308":
     id: "308"
     title: Параграф 308
@@ -9514,8 +9656,12 @@ scenes:
       приключение закончилось.
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
-    props: []
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
     ending: true
+    deathEffect: fall
   "316":
     id: "316"
     title: Параграф 316
@@ -10891,6 +11037,11 @@ scenes:
       бросить оружие, так как уже не в состоянии думать, а значит и использовать
       его. Ваше приключение закончилось.
     ending: true
+    deathEffect: infection
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "354":
     id: "354"
     title: Параграф 354
@@ -11721,6 +11872,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: infection
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "375":
     id: "375"
     title: Параграф 375
@@ -11814,6 +11970,11 @@ scenes:
       действует быстро, и вы падаете на колени, схватившись за живот. Вы теряете
       сознание и никогда не придете в себя. Ваше приключение закончилось.
     ending: true
+    deathEffect: poison
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "377":
     id: "377"
     title: Параграф 377
@@ -12020,6 +12181,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: explosion
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "384":
     id: "384"
     title: Параграф 384
@@ -12118,6 +12284,11 @@ scenes:
     music: music/bloodzombies - calm.mp3
     musicTracks: *a4
     ending: true
+    deathEffect: fall
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "390":
     id: "390"
     title: Параграф 390
@@ -12129,6 +12300,11 @@ scenes:
       автомата. У вас нет никаких шансов выжить, вас либо застрелят, либо
       задавят. Ваше приключение закончилось.
     ending: true
+    deathEffect: vehicle
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "391":
     id: "391"
     title: Параграф 391
@@ -12175,6 +12351,11 @@ scenes:
       Пройдет совсем немного времени, и Эми тоже превратится в зомби. Ваше
       приключение закончилось.
     ending: true
+    deathEffect: infection
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   "393":
     id: "393"
     title: Параграф 393
@@ -12227,11 +12408,6 @@ scenes:
       проходу и повернуть направо в коридоре - [Б].
     music: music/bloodzombies - calm.mp3
     musicTracks: *a3
-    props:
-      - id: bag
-        image: assets/furniture/bags/messenger-bag-closed.png
-        alt: Сумка
-        label: Сумка
     choices:
       - id: choice-0
         label: Вариант А
@@ -12554,6 +12730,11 @@ scenes:
     text: Вы истекаете кровью. Аптечки у вас нет, и остановить кровотечение нечем.
       Ваше приключение закончилось.
     ending: true
+    deathEffect: bleed
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест
   280-choice:
     id: 280-choice
     title: Параграф 280
@@ -12637,3 +12818,8 @@ scenes:
     title: Смерть
     text: Ваше приключение закончилось.
     ending: true
+    deathEffect: bleed
+    props:
+      - id: grave
+        image: assets/furniture/grave.png
+        alt: Могильный крест

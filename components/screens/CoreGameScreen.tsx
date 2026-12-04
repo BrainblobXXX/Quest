@@ -26,12 +26,18 @@ import { SceneImage } from '@/components/platform/SceneImage';
 import { preloadSprite } from '@/components/platform/SpriteView';
 import { SceneRoll } from '@/components/platform/SceneRoll';
 import { DialogueSceneView } from '@/components/platform/DialogueSceneView';
+import { DeathEffect } from '@/components/platform/DeathEffect';
 
 function activityState(session: CoreSession): Record<string, unknown> | undefined {
   return session.state.activity?.state as Record<string, unknown> | undefined;
 }
 
 const registry = createBuiltinRegistry();
+
+function formatClock(minutes: number): string {
+  const safe = Math.max(0, Math.floor(minutes));
+  return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
+}
 
 function assetUrl(base: string, path: string): string {
   return /^(https?:|data:|\/)/.test(path) ? path : `${base}${path.replace(/^\//, '')}`;
@@ -69,14 +75,18 @@ function renderSceneText(
   text: string,
   options: readonly { id: string; letter?: string }[],
   onChoose: (id: string) => void,
+  counters?: Readonly<Record<string, number>>,
 ): ReactNode[] {
+  const resolved = counters
+    ? text.replace(/\{\{\s*([a-zA-Z0-9_-]+)\s*\}\}/g, (_, id: string) => String(counters[id] ?? 0))
+    : text;
   const re = /\[([А-ЯЁA-Z])\]/g;
   const nodes: ReactNode[] = [];
   let last = 0;
   let index = 0;
   let match: RegExpExecArray | null;
-  while ((match = re.exec(text))) {
-    if (match.index > last) nodes.push(text.slice(last, match.index));
+  while ((match = re.exec(resolved))) {
+    if (match.index > last) nodes.push(resolved.slice(last, match.index));
     const letter = match[1];
     const choice = options.find((item) => item.letter === letter);
     nodes.push(choice ? (
@@ -95,7 +105,7 @@ function renderSceneText(
     index += 1;
     last = re.lastIndex;
   }
-  if (last < text.length) nodes.push(text.slice(last));
+  if (last < resolved.length) nodes.push(resolved.slice(last));
   return nodes;
 }
 
@@ -113,6 +123,7 @@ export default function CoreGameScreen({
   const [zoom, setZoom] = useState(false);
   const [itemChanges, setItemChanges] = useState<CoreItemChange[]>([]);
   const [sceneTransition, setSceneTransition] = useState(false);
+  const [dialogueDeathStarted, setDialogueDeathStarted] = useState(false);
   const prevItems = useRef<Record<string, number> | null>(null);
   const prevStamina = useRef<number | null>(null);
   const prevSceneId = useRef<string | null>(null);
@@ -138,6 +149,10 @@ export default function CoreGameScreen({
   }, []);
 
   const scene = currentScene(session);
+
+  useEffect(() => {
+    setDialogueDeathStarted(false);
+  }, [scene.id]);
 
   useEffect(() => {
     const current = session.state.activity?.pluginId ?? null;
@@ -176,7 +191,7 @@ export default function CoreGameScreen({
     setSession((current) => dispatch(current, { type: 'activity.start' }));
   }, [scene.id, scene.activity, session.state.activity]);
   const instruction = instructionForCore(core.story);
-  const vitalEntries = Object.entries(core.story.stats ?? {}).filter(([id, stat]) => stat.vital || id === 'stamina');
+  const vitalEntries = Object.entries(core.story.stats ?? {}).filter(([id, stat]) => stat.vital || stat.hud || id === 'stamina');
   const vitalIds = new Set(vitalEntries.map(([id]) => id));
   const activeEffects = Object.entries(core.story.effects ?? {}).filter(([id]) => session.state.flags[`effect_${id}`] === true);
 
@@ -259,13 +274,30 @@ export default function CoreGameScreen({
     const letter = explicit ?? (choice.id.startsWith('shop-') ? undefined : (choiceIndex >= 0 ? letterAt(choiceIndex) : undefined));
     return { ...choice, letter };
   });
+  const skipPrologueTarget = useMemo(() => {
+    if (scene.id !== 'prolog') return null;
+    let current = scene;
+    const seen = new Set<string>();
+    while (current.next && current.title?.toUpperCase().startsWith('ПРОЛОГ') && !seen.has(current.id)) {
+      seen.add(current.id);
+      const next = core.story.scenes[current.next];
+      if (!next) break;
+      current = next;
+    }
+    return current.id;
+  }, [core.story, scene]);
+
   const activity = session.state.activity;
+  const fishingTime = core.story.id === 'rybalka'
+    ? (session.state.player.counters.fishingTime ?? 240)
+    : undefined;
   const plugin = activity ? registry.get(activity.pluginId) : undefined;
   const view = useMemo(
     () => (plugin?.view && activity ? plugin.view(activity.state) : null),
     [plugin, activity],
   );
   const scrollRef = useRef<HTMLDivElement>(null);
+  const shopScrollRef = useRef<HTMLDivElement>(null);
   const inventory = Object.entries(session.state.player.items)
     .filter(([, item]) => item.count > 0)
     .map(([id, item]) => ({
@@ -392,7 +424,7 @@ export default function CoreGameScreen({
       const root = document.querySelector('.core-lamp-screen');
       if (!root) return;
       const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>(
-        '.choices button:not(:disabled), .combat-choices button:not(:disabled), .core-view-button:not(:disabled)',
+        '.stop-chance button:not(:disabled), .choices button:not(:disabled), .combat-choices button:not(:disabled), .core-view-button:not(:disabled)',
       )).filter((button) => button.offsetParent !== null);
       if (!buttons.length) return;
 
@@ -471,8 +503,15 @@ export default function CoreGameScreen({
     return () => window.clearTimeout(timer);
   }, [scene.dialogue, itemChanges]);
 
+  useEffect(() => {
+    if (scene.id !== 'shop' || itemChanges.length === 0) return;
+    audio.sfx(assetUrl(core.assetBase, 'assets/sounds/sfx/cash-register.mp3'), 0.6);
+  }, [core.assetBase, itemChanges, scene.id]);
+
+  const isFishingShop = scene.id === 'shop' && core.story.id === 'rybalka';
+  const fishingShopChoices = isFishingShop ? optionsWithLetters : [];
   const dialogueShop = optionsWithLetters.filter((choice) => choice.id.startsWith('shop-'));
-  const dialogueOther = optionsWithLetters.filter((choice) => !choice.id.startsWith('shop-'));
+  const dialogueOther = optionsWithLetters.filter((choice) => !choice.id.startsWith('shop-') && !isFishingShop);
   const money = session.state.player.items.money?.count ?? 0;
   const dialogueChoices = scene.dialogue ? (
     session.state.status !== 'active' ? (
@@ -488,6 +527,68 @@ export default function CoreGameScreen({
       </div>
     ) : (
     <div className="core-dialogue-choices">
+      {isFishingShop && fishingShopChoices.length > 0 && (
+        <div className="shop-panel core-dialogue-shop">
+          <div className="shop-title">ЛАВКА · У ВАС {money} ₽</div>
+          <div className="shop-scroll-bar">
+            <button
+              type="button"
+              className="shop-scroll-btn"
+              aria-label="Прокрутить товары вверх"
+              onClick={() => shopScrollRef.current?.scrollBy({ top: -180, behavior: 'smooth' })}
+            >▲</button>
+            <span>ТОВАРЫ</span>
+            <button
+              type="button"
+              className="shop-scroll-btn"
+              aria-label="Прокрутить товары вниз"
+              onClick={() => shopScrollRef.current?.scrollBy({ top: 180, behavior: 'smooth' })}
+            >▼</button>
+          </div>
+          <div
+            ref={shopScrollRef}
+            className="shop-trade-scroll"
+            tabIndex={0}
+            onKeyDown={(event) => {
+              const delta = event.key === 'ArrowDown' || event.key === 'PageDown'
+                ? (event.key === 'PageDown' ? 240 : 64)
+                : event.key === 'ArrowUp' || event.key === 'PageUp'
+                  ? (event.key === 'PageUp' ? -240 : -64)
+                  : 0;
+              if (!delta) return;
+              event.preventDefault();
+              event.stopPropagation();
+              shopScrollRef.current?.scrollBy({ top: delta, behavior: 'smooth' });
+            }}
+          >
+          <div className="choices shop-choices">
+            {fishingShopChoices.map((choice, index) => {
+              const trade = choice.id.match(/^(buy|sell)-(.+?)(?:-a-?\d+)?$/);
+              const itemId = trade?.[2];
+              const icon = itemId ? core.story.items?.[itemId]?.icon : undefined;
+              const kind = trade?.[1];
+              return (
+                <button
+                  key={choice.id}
+                  type="button"
+                  className={`choice shop-trade ${kind === 'buy' ? 'shop-buy-choice' : kind === 'sell' ? 'shop-sell-choice' : 'shop-travel-choice'}`}
+                  onClick={() => choose(choice.id)}
+                >
+                  <span className="shop-offer">
+                    {icon ? (
+                      <img className="shop-offer-icon" src={assetUrl(core.assetBase, icon)} alt="" draggable={false} />
+                    ) : (
+                      <span className="shop-offer-icon shop-offer-placeholder" aria-hidden="true" />
+                    )}
+                    <span>{index + 1}. {choice.label.toUpperCase()}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          </div>
+        </div>
+      )}
       {dialogueShop.length > 0 && (
         <div className="shop-panel core-dialogue-shop">
           <div className="shop-title">ЛАВКА БОРИСА · У ВАС {money} долларов</div>
@@ -531,7 +632,7 @@ export default function CoreGameScreen({
           ))}
         </div>
       )}
-      {dialogueShop.length === 0 && dialogueOther.length === 0 && !scene.roll && (
+      {!isFishingShop && dialogueShop.length === 0 && dialogueOther.length === 0 && !scene.roll && (
         <div className="choices core-dialogue-regular">
           <button type="button" className="choice" onClick={() => setSession((current) => dispatch(current, { type: 'advance' }))}>
             1. {scene.ending ? 'ЗАВЕРШИТЬ' : 'ДАЛЕЕ'}
@@ -570,6 +671,9 @@ export default function CoreGameScreen({
 
   return (
     <div className={`core-lamp-screen${hitFlash ? ' is-hit' : ''}${healFlash ? ' is-healed' : ''}`}>
+      {scene.deathEffect && (!scene.dialogue || dialogueDeathStarted) && (
+        <DeathEffect key={`${scene.id}-death`} kind={scene.deathEffect} />
+      )}
       <div className={`core-scene-transition${sceneTransition ? ' is-active' : ''}`} aria-hidden="true" />
       {hitFlash && <div className="combat-hit-flash is-hit core-hit-flash" aria-hidden="true" />}
       {healFlash && <div className="combat-heal-flash is-hit core-hit-flash" aria-hidden="true" />}
@@ -595,8 +699,18 @@ export default function CoreGameScreen({
               title={stat.title ?? id}
               value={session.state.player.counters[id] ?? 0}
               max={stat.max}
+              icon={stat.icon}
             />
           ))}
+          {fishingTime !== undefined && (
+            <span className="core-lamp-clock" title={`Время рыбалки: ${formatClock(fishingTime)}`}>
+              <svg className="vital-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3.5 2" />
+              </svg>
+              <b>{formatClock(fishingTime)}</b>
+            </span>
+          )}
           {activeEffects.length > 0 && (
             <span className="core-effect-chips">
               {activeEffects.map(([id, effect]) => (
@@ -655,8 +769,11 @@ export default function CoreGameScreen({
             dialogue={scene.dialogue}
             assetBase={core.assetBase}
             choices={dialogueChoices}
-            items={<CoreItemChanges key={itemChanges.map((change) => `${change.id}:${change.delta}`).join('|')} changes={itemChanges} assetBase={core.assetBase} />}
+            items={<CoreItemChanges key={itemChanges.map((change) => `${change.id}:${change.delta}`).join('|')} changes={itemChanges} assetBase={core.assetBase} foundLabel={scene.id === 'shop' ? 'КУПИЛ' : 'НАШЁЛ'} />}
             onEffects={(effects) => setSession((current) => dispatch(current, { type: 'effects', effects }))}
+            onFinished={() => setDialogueDeathStarted(true)}
+            counters={session.state.player.counters}
+            state={session.state}
             footer={scene.roll ? (
               <div className="choices core-dialogue-roll">
                 <SceneRoll
@@ -678,7 +795,7 @@ export default function CoreGameScreen({
             )}
             <div className="scene-text">
               {scene.speaker && <div className="core-lamp-speaker">{scene.speaker.toUpperCase()}</div>}
-              <p>{renderSceneText(scene.text, optionsWithLetters, choose)}</p>
+              <p>{renderSceneText(scene.text, optionsWithLetters, choose, session.state.player.counters)}</p>
             </div>
           </>
         )}
@@ -700,7 +817,7 @@ export default function CoreGameScreen({
             />
           ) : null;
         })()}
-        {!scene.dialogue && <CoreItemChanges changes={itemChanges} assetBase={core.assetBase} />}
+        {!scene.dialogue && <CoreItemChanges changes={itemChanges} assetBase={core.assetBase} foundLabel={scene.id === 'shop' ? 'КУПИЛ' : 'НАШЁЛ'} />}
 
         {!scene.dialogue && (activity && view ? (
           <CoreView model={view as CoreViewModel} onAction={sendActivity} assetBase={core.assetBase} />
@@ -749,6 +866,15 @@ export default function CoreGameScreen({
             <button type="button" className="choice" onClick={() => setSession((current) => dispatch(current, { type: 'advance' }))}>
               1. ДАЛЕЕ
             </button>
+            {skipPrologueTarget && skipPrologueTarget !== scene.id && (
+              <button
+                type="button"
+                className="choice"
+                onClick={() => setSession((current) => dispatch(current, { type: 'goto', scene: skipPrologueTarget }))}
+              >
+                2. ПРОПУСТИТЬ ПРОЛОГ
+              </button>
+            )}
           </div>
         ) : (
           <div className="choices">

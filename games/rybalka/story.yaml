@@ -1,4 +1,8 @@
 format: story/1
+hiddenCounters:
+  - fishingTime
+  - netDurability
+  - sellerAttitude
 assets:
   cover: assets/cover.jpg
   rod: assets/images/10-rod.jpg
@@ -13,39 +17,74 @@ stats:
   money:
     title: Деньги
     show: true
+    hud: true
+    icon: money
   fatigue:
     title: Усталость
+    max: 10
+    hud: true
+    icon: fatigue
+  intoxication:
+    title: Опьянение
     max: 5
+    hud: true
+    icon: beer
 items:
-  worm: { title: "Червь" }
-  moth: { title: "Мотыль" }
-  net: { title: "Подсака" }
-  crucian: { title: "Карась" }
-  carp: { title: "Карп" }
-  roach: { title: "Плотва" }
-  pike: { title: "Щука" }
+  worm:
+    title: Червь
+    icon: assets/items/worm.png
+  moth:
+    title: Мотыль
+    icon: assets/items/moth.png
+  net:
+    title: Подсака
+    icon: assets/items/net.png
+  beer:
+    title: Пиво
+    icon: assets/items/beer.png
+  lunch:
+    title: Сытный обед
+    icon: assets/items/lunch.png
+  coffee:
+    title: Чашка крепкого кофе
+    icon: assets/items/coffee.png
+  crucian:
+    title: Карась
+    icon: assets/items/crucian.png
+  carp:
+    title: Карп
+    icon: assets/items/carp.png
+  roach:
+    title: Плотва
+    icon: assets/items/roach.png
+  pike:
+    title: Щука
+    icon: assets/items/pike.png
+  rudd:
+    title: Краснопёрка
+    icon: assets/items/rudd.png
 map:
-  title: "Река"
+  title: Река
   locations:
     - id: shop
-      label: "Лавка"
+      label: Лавка
       x: 18
       y: 72
       scene: shop
     - id: river
-      label: "Берег"
+      label: Берег
       x: 53
       y: 50
       scene: river
     - id: catch
-      label: "Садок"
+      label: Садок
       x: 82
       y: 28
       scene: catch
 scenes:
   intro:
     id: intro
-    title: "Перед рыбалкой"
+    title: Перед рыбалкой
     image: assets/images/5-fishing.jpg
     text: |-
       Раннее утро. Над рекой ещё стоит туман, вода кажется неподвижной, а в воздухе пахнет тиной и свежей травой.
@@ -55,25 +94,2911 @@ scenes:
       Сначала загляните в лавку за наживкой и подсакой.
     choices:
       - id: to-shop
-        label: "Зайти в лавку"
+        label: Зайти в лавку
         to: shop
-
   shop:
     id: shop
-    title: "Лавка"
-    text: |-
-      На прилавке — банки с наживкой, мотки лески и старая подсака.
-
-      Деньги: 500 ₽. Выберите, что взять с собой.
+    title: Лавка
+    music: assets/sounds/music/fishing-shop.mp3
+    text: Небольшая рыбацкая лавка. На полках — наживка, снасти и еда.
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/fishing-shop.png
+      cast:
+        seller:
+          name: ПРОДАВЩИЦА
+          portraits:
+            neutral: assets/dialogue/seller/idle.png
+            smiling: assets/dialogue/seller/smiling.png
+            laugh: assets/dialogue/seller/laugh.png
+            angry: assets/dialogue/seller/angry.png
+            mad: assets/dialogue/seller/mad.png
+            upset: assets/dialogue/seller/upset.png
+            sad: assets/dialogue/seller/sad.png
+            crying: assets/dialogue/seller/crying.png
+            lonely_tear: assets/dialogue/seller/lonely_tear.png
+            mistrustfully: assets/dialogue/seller/mistrustfully.png
+            bewildered: assets/dialogue/seller/bewildered.png
+      lines:
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a41
+                all:
+                  - &a43
+                    counter:
+                      id: intoxication
+                      op: ">"
+                      value: 3
+                  - &a44
+                    any:
+                      - item:
+                          id: crucian
+                      - item:
+                          id: carp
+                      - item:
+                          id: roach
+                      - item:
+                          id: pike
+                      - item:
+                          id: rudd
+              - &a45
+                counter:
+                  id: sellerAttitude
+                  op: <
+                  value: 0
+          text: — О, с уловом! И уже навеселе. Главное, чтобы рыба не уплыла вместе с тобой.
+          choices: &a42
+            - id: reply-joke-normal
+              label: Рассказать анекдот
+              text: — Расскажу анекдот.
+              if:
+                all:
+                  - counter:
+                      id: intoxication
+                      op: <=
+                      value: 3
+                  - counter:
+                      id: fatigue
+                      op: <
+                      value: 10
+              random:
+                - &a1
+                  text: — Почему у продавца рыбы всегда хорошее настроение? — Потому что у него всё схвачено… и улов тоже.
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a2
+                  text: — Что сказал продавец, когда у него украли весы? — «Я этого не взвешивал».
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a3
+                  text: — Почему рыболовный магазин никогда не закрывается? — Потому что у них всегда клюёт клиент.
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a4
+                  text: "— Продавец: «Вам червя или мотыля?» — «Мне бы что-нибудь, что не смотрит на меня с укором»."
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a5
+                  text: "— В магазине табличка: «Рыба свежая». — А рядом другая: «Продавец тоже»."
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a6
+                  text: "— Продавец: «У нас всё по-честному». — «А почему ценник на подсаку висит вверх ногами?»"
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a7
+                  text: — Почему продавцы рыбы не сплетничают? — Потому что всё сразу уплывает.
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a8
+                  text: "— Покупатель: «У вас есть рыба?» — «Есть, но она об этом ещё не знает»."
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a9
+                  text: "— Продавец: «Это самая лучшая наживка». — «А почему она шевелится?» — «Маркетинг»."
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a10
+                  text: "— В лавке очередь. Первый: «Мне червя». Второй: «И мне червя». Продавец: «А вы точно не братья?»"
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a11
+                  text: "— Почему рыбак никогда не жалуется на улов? — Потому что жаловаться некому: все уже ушли."
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a12
+                  text: — Что говорит рыбак, когда у него клюёт? — «Тише, я работаю».
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a13
+                  text: "— Рыбак поймал сапог и подумал: «Хоть какая-то обувь»."
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a14
+                  text: — Почему рыбаки такие терпеливые? — Они тренировались на объяснении, почему рыбалка — это работа.
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a15
+                  text: "— Рыбак вернулся без рыбы. Жена: «Где улов?» — «Я его отпустил. Он был слишком маленький»."
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a16
+                  text: "— Два рыбака ждут клёва. Один: «У тебя есть план?» — «Есть. Ждать»."
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a17
+                  text: — Что такое оптимизм? — Рыбак, который забрасывает удочку после двадцати пустых забросов.
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a18
+                  text: "— Рыбак на вопрос «как дела?»: «Клюёт, но осторожно»."
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a19
+                  text: — Почему рыба не клюёт? — Потому что она уже прочитала твои снасти.
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a20
+                  text: "— Рыбак пришёл домой с пустым садком: «Зато я узнал, как не надо ловить»."
+                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+            - id: reply-joke-mixed
+              label: Рассказать анекдот
+              text: — Расскажу анекдот.
+              if:
+                all:
+                  - counter:
+                      id: intoxication
+                      op: ">"
+                      value: 3
+                  - counter:
+                      id: intoxication
+                      op: <
+                      value: 5
+                  - counter:
+                      id: fatigue
+                      op: <
+                      value: 10
+              random:
+                - *a1
+                - *a2
+                - *a3
+                - *a4
+                - *a5
+                - *a6
+                - *a7
+                - *a8
+                - *a9
+                - *a10
+                - *a11
+                - *a12
+                - *a13
+                - *a14
+                - *a15
+                - *a16
+                - *a17
+                - *a18
+                - *a19
+                - *a20
+                - &a21
+                  text: — Почему рыбаки любят длинные удочки? — Чем длиннее, тем больше шансов дотянуться до чего-нибудь интересного.
+                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a22
+                  text: — Почему рыбаки любят длинные удочки? — Чем длиннее, тем больше шансов дотянуться до чего-нибудь интересного.
+                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  responseActor: seller
+                  responseEmotion: angry
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: -1
+                      min: -10
+                      max: 10
+                - &a23
+                  text: "— Продавщица: «Вам червяка побольше?» — «Лучше двух, но поменьше»."
+                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a24
+                  text: "— Продавщица: «Вам червяка побольше?» — «Лучше двух, но поменьше»."
+                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  responseActor: seller
+                  responseEmotion: angry
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: -1
+                      min: -10
+                      max: 10
+                - &a25
+                  text: — Почему улов всегда маленький? — Потому что рыба тоже слышала про размеры.
+                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a26
+                  text: — Почему улов всегда маленький? — Потому что рыба тоже слышала про размеры.
+                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  responseActor: seller
+                  responseEmotion: angry
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: -1
+                      min: -10
+                      max: 10
+                - &a27
+                  text: "— Продавец: «Эта приманка работает безотказно». — «А если не клюнет?» — «Тогда это была не приманка, а ты»."
+                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a28
+                  text: "— Продавец: «Эта приманка работает безотказно». — «А если не клюнет?» — «Тогда это была не приманка, а ты»."
+                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  responseActor: seller
+                  responseEmotion: angry
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: -1
+                      min: -10
+                      max: 10
+                - &a29
+                  text: "— Рыбак: «Я умею обращаться с леской». — «Главное, чтобы не с той, что на шее»."
+                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a30
+                  text: "— Рыбак: «Я умею обращаться с леской». — «Главное, чтобы не с той, что на шее»."
+                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  responseActor: seller
+                  responseEmotion: angry
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: -1
+                      min: -10
+                      max: 10
+                - &a31
+                  text: "— Продавщица: «Возьмите подсак — он выдержит любую рыбу». — «А меня выдержит?»"
+                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a32
+                  text: "— Продавщица: «Возьмите подсак — он выдержит любую рыбу». — «А меня выдержит?»"
+                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  responseActor: seller
+                  responseEmotion: angry
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: -1
+                      min: -10
+                      max: 10
+                - &a33
+                  text: — Почему рыбаки врут про размер? — Потому что правда тоже не клюёт.
+                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a34
+                  text: — Почему рыбаки врут про размер? — Потому что правда тоже не клюёт.
+                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  responseActor: seller
+                  responseEmotion: angry
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: -1
+                      min: -10
+                      max: 10
+                - &a35
+                  text: "— Рыбак: «Я всю ночь ждал поклёвки». — «И кто же так и не клюнул?»"
+                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a36
+                  text: "— Рыбак: «Я всю ночь ждал поклёвки». — «И кто же так и не клюнул?»"
+                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  responseActor: seller
+                  responseEmotion: angry
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: -1
+                      min: -10
+                      max: 10
+                - &a37
+                  text: "— В лавке: «У вас есть что-нибудь для поднятия настроения?» — «Есть, но рыба об этом не узнает»."
+                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a38
+                  text: "— В лавке: «У вас есть что-нибудь для поднятия настроения?» — «Есть, но рыба об этом не узнает»."
+                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  responseActor: seller
+                  responseEmotion: angry
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: -1
+                      min: -10
+                      max: 10
+                - &a39
+                  text: — Почему рыбаки любят тишину? — Чтобы не слышать, как другие хвастаются уловом.
+                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a40
+                  text: — Почему рыбаки любят тишину? — Чтобы не слышать, как другие хвастаются уловом.
+                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  responseActor: seller
+                  responseEmotion: angry
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: -1
+                      min: -10
+                      max: 10
+            - id: reply-joke-dirty
+              label: Рассказать анекдот
+              text: — Расскажу анекдот.
+              if:
+                all:
+                  - counter:
+                      id: intoxication
+                      op: ">="
+                      value: 5
+                  - counter:
+                      id: fatigue
+                      op: <
+                      value: 10
+              random:
+                - *a21
+                - *a22
+                - *a23
+                - *a24
+                - *a25
+                - *a26
+                - *a27
+                - *a28
+                - *a29
+                - *a30
+                - *a31
+                - *a32
+                - *a33
+                - *a34
+                - *a35
+                - *a36
+                - *a37
+                - *a38
+                - *a39
+                - *a40
+            - id: reply-compliment
+              label: Сделать комплимент
+              text: — У вас сегодня отличная лавка и прекрасная компания.
+              if:
+                counter:
+                  id: fatigue
+                  op: <
+                  value: 5
+              effects:
+                - type: add_counter
+                  id: sellerAttitude
+                  delta: 1
+                  min: -10
+                  max: 10
+              response: — Спасибо, рыбак. Приятно слышать.
+              responseActor: seller
+              responseEmotion: smiling
+            - id: reply-rude
+              label: Нагрубить
+              text: — Не ваше дело, что я поймал. Отойдите.
+              effects:
+                - type: add_counter
+                  id: sellerAttitude
+                  delta: -1
+                  min: -10
+                  max: 10
+              response: — Ну и грубиян. С тобой лучше не связываться.
+              responseActor: seller
+              responseEmotion: angry
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a41
+              - &a47
+                counter:
+                  id: sellerAttitude
+                  op: ">="
+                  value: 0
+          text: — О, с уловом! И уже навеселе. Главное, чтобы рыба не уплыла вместе с тобой.
+          choices: *a42
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a46
+                all:
+                  - *a43
+                  - &a51
+                    not: *a44
+              - *a45
+          text: — Опять без рыбы, да ещё и пьяный? Так дело не пойдёт, рыбак.
+          choices: *a42
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a46
+              - *a47
+          text: — Опять без рыбы, да ещё и пьяный? Так дело не пойдёт, рыбак.
+          choices: *a42
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a48
+                all:
+                  - &a49
+                    not: *a43
+                  - &a50
+                    counter:
+                      id: fatigue
+                      op: ">="
+                      value: 5
+                  - *a44
+              - *a45
+          text: — С уловом, но на тебе лица нет. Присядь, рыбак, а то уронишь садок.
+          choices: *a42
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a48
+              - *a47
+          text: — С уловом, но на тебе лица нет. Присядь, рыбак, а то уронишь садок.
+          choices: *a42
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a52
+                all:
+                  - *a49
+                  - *a50
+                  - *a51
+              - *a45
+          text: — Ты совсем вымотан, а садок пуст. Может, отдохнёшь, прежде чем снова забрасывать?
+          choices: *a42
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a52
+              - *a47
+          text: — Ты совсем вымотан, а садок пуст. Может, отдохнёшь, прежде чем снова забрасывать?
+          choices: *a42
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a53
+                all:
+                  - *a49
+                  - &a54
+                    not: *a50
+                  - *a44
+              - *a45
+          text: — С уловом! Вот это уже разговор. Показывай, что поймал.
+          choices: *a42
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a53
+              - *a47
+          text: — С уловом! Вот это уже разговор. Показывай, что поймал.
+          choices: *a42
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a55
+                all:
+                  - *a49
+                  - *a54
+                  - *a51
+              - *a45
+          text: — Сегодня без рыбы? Бывает. Зато живой и с деньгами — уже неплохо.
+          choices: *a42
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a55
+              - *a47
+          text: — Сегодня без рыбы? Бывает. Зато живой и с деньгами — уже неплохо.
+          choices: *a42
+        - speaker: РАССКАЗ
+          text: Выберите, что взять с собой.
     choices:
-      - id: buy-worm
-        label: "Червь — 2 ₽"
+      - id: buy-worm-a-10
+        label: Червь — 3 ₽ · наценка 50%
         to: shop
         if:
-          counter:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -10
+            - counter:
+                id: money
+                op: ">="
+                value: 3
+        effects:
+          - type: add_counter
             id: money
-            op: ">="
-            value: 2
+            delta: -3
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a-10
+        label: Мотыль — 23 ₽ · наценка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -10
+            - counter:
+                id: money
+                op: ">="
+                value: 23
+        effects:
+          - type: add_counter
+            id: money
+            delta: -23
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a-10
+        label: Пиво — 45 ₽ · наценка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -10
+            - counter:
+                id: money
+                op: ">="
+                value: 45
+        effects:
+          - type: add_counter
+            id: money
+            delta: -45
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a-10
+        label: Сытный обед — 120 ₽ · наценка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -10
+            - counter:
+                id: money
+                op: ">="
+                value: 120
+        effects:
+          - type: add_counter
+            id: money
+            delta: -120
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a-10
+        label: Чашка крепкого кофе — 60 ₽ · наценка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -10
+            - counter:
+                id: money
+                op: ">="
+                value: 60
+        effects:
+          - type: add_counter
+            id: money
+            delta: -60
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a-10
+        label: Подсака — 150 ₽ · наценка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -10
+            - counter:
+                id: money
+                op: ">="
+                value: 150
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -150
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a-10
+        label: Продать карася — 65 ₽ · снижение 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -10
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 65
+      - id: sell-carp-a-10
+        label: Продать карпа — 125 ₽ · снижение 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -10
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 125
+      - id: sell-roach-a-10
+        label: Продать плотву — 45 ₽ · снижение 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -10
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 45
+      - id: sell-pike-a-10
+        label: Продать щуку — 100 ₽ · снижение 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -10
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 100
+      - id: sell-rudd-a-10
+        label: Продать краснопёрку — 55 ₽ · снижение 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -10
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 55
+      - id: buy-worm-a-9
+        label: Червь — 3 ₽ · наценка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -9
+            - counter:
+                id: money
+                op: ">="
+                value: 3
+        effects:
+          - type: add_counter
+            id: money
+            delta: -3
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a-9
+        label: Мотыль — 22 ₽ · наценка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -9
+            - counter:
+                id: money
+                op: ">="
+                value: 22
+        effects:
+          - type: add_counter
+            id: money
+            delta: -22
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a-9
+        label: Пиво — 44 ₽ · наценка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -9
+            - counter:
+                id: money
+                op: ">="
+                value: 44
+        effects:
+          - type: add_counter
+            id: money
+            delta: -44
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a-9
+        label: Сытный обед — 116 ₽ · наценка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -9
+            - counter:
+                id: money
+                op: ">="
+                value: 116
+        effects:
+          - type: add_counter
+            id: money
+            delta: -116
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a-9
+        label: Чашка крепкого кофе — 58 ₽ · наценка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -9
+            - counter:
+                id: money
+                op: ">="
+                value: 58
+        effects:
+          - type: add_counter
+            id: money
+            delta: -58
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a-9
+        label: Подсака — 145 ₽ · наценка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -9
+            - counter:
+                id: money
+                op: ">="
+                value: 145
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -145
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a-9
+        label: Продать карася — 72 ₽ · снижение 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -9
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 72
+      - id: sell-carp-a-9
+        label: Продать карпа — 138 ₽ · снижение 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -9
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 138
+      - id: sell-roach-a-9
+        label: Продать плотву — 50 ₽ · снижение 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -9
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 50
+      - id: sell-pike-a-9
+        label: Продать щуку — 110 ₽ · снижение 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -9
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 110
+      - id: sell-rudd-a-9
+        label: Продать краснопёрку — 61 ₽ · снижение 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -9
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 61
+      - id: buy-worm-a-8
+        label: Червь — 3 ₽ · наценка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -8
+            - counter:
+                id: money
+                op: ">="
+                value: 3
+        effects:
+          - type: add_counter
+            id: money
+            delta: -3
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a-8
+        label: Мотыль — 21 ₽ · наценка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -8
+            - counter:
+                id: money
+                op: ">="
+                value: 21
+        effects:
+          - type: add_counter
+            id: money
+            delta: -21
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a-8
+        label: Пиво — 42 ₽ · наценка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -8
+            - counter:
+                id: money
+                op: ">="
+                value: 42
+        effects:
+          - type: add_counter
+            id: money
+            delta: -42
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a-8
+        label: Сытный обед — 112 ₽ · наценка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -8
+            - counter:
+                id: money
+                op: ">="
+                value: 112
+        effects:
+          - type: add_counter
+            id: money
+            delta: -112
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a-8
+        label: Чашка крепкого кофе — 56 ₽ · наценка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -8
+            - counter:
+                id: money
+                op: ">="
+                value: 56
+        effects:
+          - type: add_counter
+            id: money
+            delta: -56
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a-8
+        label: Подсака — 140 ₽ · наценка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -8
+            - counter:
+                id: money
+                op: ">="
+                value: 140
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -140
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a-8
+        label: Продать карася — 78 ₽ · снижение 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -8
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 78
+      - id: sell-carp-a-8
+        label: Продать карпа — 150 ₽ · снижение 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -8
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 150
+      - id: sell-roach-a-8
+        label: Продать плотву — 54 ₽ · снижение 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -8
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 54
+      - id: sell-pike-a-8
+        label: Продать щуку — 120 ₽ · снижение 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -8
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 120
+      - id: sell-rudd-a-8
+        label: Продать краснопёрку — 66 ₽ · снижение 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -8
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 66
+      - id: buy-worm-a-7
+        label: Червь — 3 ₽ · наценка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -7
+            - counter:
+                id: money
+                op: ">="
+                value: 3
+        effects:
+          - type: add_counter
+            id: money
+            delta: -3
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a-7
+        label: Мотыль — 20 ₽ · наценка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -7
+            - counter:
+                id: money
+                op: ">="
+                value: 20
+        effects:
+          - type: add_counter
+            id: money
+            delta: -20
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a-7
+        label: Пиво — 41 ₽ · наценка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -7
+            - counter:
+                id: money
+                op: ">="
+                value: 41
+        effects:
+          - type: add_counter
+            id: money
+            delta: -41
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a-7
+        label: Сытный обед — 108 ₽ · наценка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -7
+            - counter:
+                id: money
+                op: ">="
+                value: 108
+        effects:
+          - type: add_counter
+            id: money
+            delta: -108
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a-7
+        label: Чашка крепкого кофе — 54 ₽ · наценка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -7
+            - counter:
+                id: money
+                op: ">="
+                value: 54
+        effects:
+          - type: add_counter
+            id: money
+            delta: -54
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a-7
+        label: Подсака — 135 ₽ · наценка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -7
+            - counter:
+                id: money
+                op: ">="
+                value: 135
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -135
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a-7
+        label: Продать карася — 84 ₽ · снижение 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -7
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 84
+      - id: sell-carp-a-7
+        label: Продать карпа — 162 ₽ · снижение 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -7
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 162
+      - id: sell-roach-a-7
+        label: Продать плотву — 58 ₽ · снижение 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -7
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 58
+      - id: sell-pike-a-7
+        label: Продать щуку — 130 ₽ · снижение 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -7
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 130
+      - id: sell-rudd-a-7
+        label: Продать краснопёрку — 71 ₽ · снижение 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -7
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 71
+      - id: buy-worm-a-6
+        label: Червь — 3 ₽ · наценка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -6
+            - counter:
+                id: money
+                op: ">="
+                value: 3
+        effects:
+          - type: add_counter
+            id: money
+            delta: -3
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a-6
+        label: Мотыль — 20 ₽ · наценка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -6
+            - counter:
+                id: money
+                op: ">="
+                value: 20
+        effects:
+          - type: add_counter
+            id: money
+            delta: -20
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a-6
+        label: Пиво — 39 ₽ · наценка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -6
+            - counter:
+                id: money
+                op: ">="
+                value: 39
+        effects:
+          - type: add_counter
+            id: money
+            delta: -39
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a-6
+        label: Сытный обед — 104 ₽ · наценка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -6
+            - counter:
+                id: money
+                op: ">="
+                value: 104
+        effects:
+          - type: add_counter
+            id: money
+            delta: -104
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a-6
+        label: Чашка крепкого кофе — 52 ₽ · наценка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -6
+            - counter:
+                id: money
+                op: ">="
+                value: 52
+        effects:
+          - type: add_counter
+            id: money
+            delta: -52
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a-6
+        label: Подсака — 130 ₽ · наценка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -6
+            - counter:
+                id: money
+                op: ">="
+                value: 130
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -130
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a-6
+        label: Продать карася — 91 ₽ · снижение 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -6
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 91
+      - id: sell-carp-a-6
+        label: Продать карпа — 175 ₽ · снижение 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -6
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 175
+      - id: sell-roach-a-6
+        label: Продать плотву — 63 ₽ · снижение 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -6
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 63
+      - id: sell-pike-a-6
+        label: Продать щуку — 140 ₽ · снижение 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -6
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 140
+      - id: sell-rudd-a-6
+        label: Продать краснопёрку — 77 ₽ · снижение 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -6
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 77
+      - id: buy-worm-a-5
+        label: Червь — 3 ₽ · наценка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -5
+            - counter:
+                id: money
+                op: ">="
+                value: 3
+        effects:
+          - type: add_counter
+            id: money
+            delta: -3
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a-5
+        label: Мотыль — 19 ₽ · наценка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -5
+            - counter:
+                id: money
+                op: ">="
+                value: 19
+        effects:
+          - type: add_counter
+            id: money
+            delta: -19
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a-5
+        label: Пиво — 38 ₽ · наценка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -5
+            - counter:
+                id: money
+                op: ">="
+                value: 38
+        effects:
+          - type: add_counter
+            id: money
+            delta: -38
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a-5
+        label: Сытный обед — 100 ₽ · наценка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -5
+            - counter:
+                id: money
+                op: ">="
+                value: 100
+        effects:
+          - type: add_counter
+            id: money
+            delta: -100
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a-5
+        label: Чашка крепкого кофе — 50 ₽ · наценка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -5
+            - counter:
+                id: money
+                op: ">="
+                value: 50
+        effects:
+          - type: add_counter
+            id: money
+            delta: -50
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a-5
+        label: Подсака — 125 ₽ · наценка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -5
+            - counter:
+                id: money
+                op: ">="
+                value: 125
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -125
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a-5
+        label: Продать карася — 98 ₽ · снижение 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -5
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 98
+      - id: sell-carp-a-5
+        label: Продать карпа — 188 ₽ · снижение 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -5
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 188
+      - id: sell-roach-a-5
+        label: Продать плотву — 68 ₽ · снижение 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -5
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 68
+      - id: sell-pike-a-5
+        label: Продать щуку — 150 ₽ · снижение 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -5
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 150
+      - id: sell-rudd-a-5
+        label: Продать краснопёрку — 83 ₽ · снижение 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -5
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 83
+      - id: buy-worm-a-4
+        label: Червь — 2 ₽ · наценка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -4
+            - counter:
+                id: money
+                op: ">="
+                value: 2
+        effects:
+          - type: add_counter
+            id: money
+            delta: -2
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a-4
+        label: Мотыль — 18 ₽ · наценка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -4
+            - counter:
+                id: money
+                op: ">="
+                value: 18
+        effects:
+          - type: add_counter
+            id: money
+            delta: -18
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a-4
+        label: Пиво — 36 ₽ · наценка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -4
+            - counter:
+                id: money
+                op: ">="
+                value: 36
+        effects:
+          - type: add_counter
+            id: money
+            delta: -36
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a-4
+        label: Сытный обед — 96 ₽ · наценка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -4
+            - counter:
+                id: money
+                op: ">="
+                value: 96
+        effects:
+          - type: add_counter
+            id: money
+            delta: -96
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a-4
+        label: Чашка крепкого кофе — 48 ₽ · наценка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -4
+            - counter:
+                id: money
+                op: ">="
+                value: 48
+        effects:
+          - type: add_counter
+            id: money
+            delta: -48
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a-4
+        label: Подсака — 120 ₽ · наценка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -4
+            - counter:
+                id: money
+                op: ">="
+                value: 120
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -120
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a-4
+        label: Продать карася — 104 ₽ · снижение 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -4
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 104
+      - id: sell-carp-a-4
+        label: Продать карпа — 200 ₽ · снижение 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -4
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 200
+      - id: sell-roach-a-4
+        label: Продать плотву — 72 ₽ · снижение 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -4
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 72
+      - id: sell-pike-a-4
+        label: Продать щуку — 160 ₽ · снижение 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -4
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 160
+      - id: sell-rudd-a-4
+        label: Продать краснопёрку — 88 ₽ · снижение 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -4
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 88
+      - id: buy-worm-a-3
+        label: Червь — 2 ₽ · наценка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -3
+            - counter:
+                id: money
+                op: ">="
+                value: 2
+        effects:
+          - type: add_counter
+            id: money
+            delta: -2
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a-3
+        label: Мотыль — 17 ₽ · наценка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -3
+            - counter:
+                id: money
+                op: ">="
+                value: 17
+        effects:
+          - type: add_counter
+            id: money
+            delta: -17
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a-3
+        label: Пиво — 35 ₽ · наценка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -3
+            - counter:
+                id: money
+                op: ">="
+                value: 35
+        effects:
+          - type: add_counter
+            id: money
+            delta: -35
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a-3
+        label: Сытный обед — 92 ₽ · наценка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -3
+            - counter:
+                id: money
+                op: ">="
+                value: 92
+        effects:
+          - type: add_counter
+            id: money
+            delta: -92
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a-3
+        label: Чашка крепкого кофе — 46 ₽ · наценка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -3
+            - counter:
+                id: money
+                op: ">="
+                value: 46
+        effects:
+          - type: add_counter
+            id: money
+            delta: -46
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a-3
+        label: Подсака — 115 ₽ · наценка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -3
+            - counter:
+                id: money
+                op: ">="
+                value: 115
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -115
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a-3
+        label: Продать карася — 111 ₽ · снижение 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -3
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 111
+      - id: sell-carp-a-3
+        label: Продать карпа — 213 ₽ · снижение 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -3
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 213
+      - id: sell-roach-a-3
+        label: Продать плотву — 77 ₽ · снижение 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -3
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 77
+      - id: sell-pike-a-3
+        label: Продать щуку — 170 ₽ · снижение 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -3
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 170
+      - id: sell-rudd-a-3
+        label: Продать краснопёрку — 94 ₽ · снижение 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -3
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 94
+      - id: buy-worm-a-2
+        label: Червь — 2 ₽ · наценка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -2
+            - counter:
+                id: money
+                op: ">="
+                value: 2
+        effects:
+          - type: add_counter
+            id: money
+            delta: -2
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a-2
+        label: Мотыль — 17 ₽ · наценка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -2
+            - counter:
+                id: money
+                op: ">="
+                value: 17
+        effects:
+          - type: add_counter
+            id: money
+            delta: -17
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a-2
+        label: Пиво — 33 ₽ · наценка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -2
+            - counter:
+                id: money
+                op: ">="
+                value: 33
+        effects:
+          - type: add_counter
+            id: money
+            delta: -33
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a-2
+        label: Сытный обед — 88 ₽ · наценка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -2
+            - counter:
+                id: money
+                op: ">="
+                value: 88
+        effects:
+          - type: add_counter
+            id: money
+            delta: -88
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a-2
+        label: Чашка крепкого кофе — 44 ₽ · наценка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -2
+            - counter:
+                id: money
+                op: ">="
+                value: 44
+        effects:
+          - type: add_counter
+            id: money
+            delta: -44
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a-2
+        label: Подсака — 110 ₽ · наценка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -2
+            - counter:
+                id: money
+                op: ">="
+                value: 110
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -110
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a-2
+        label: Продать карася — 117 ₽ · снижение 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -2
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 117
+      - id: sell-carp-a-2
+        label: Продать карпа — 225 ₽ · снижение 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -2
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 225
+      - id: sell-roach-a-2
+        label: Продать плотву — 81 ₽ · снижение 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -2
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 81
+      - id: sell-pike-a-2
+        label: Продать щуку — 180 ₽ · снижение 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -2
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 180
+      - id: sell-rudd-a-2
+        label: Продать краснопёрку — 99 ₽ · снижение 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -2
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 99
+      - id: buy-worm-a-1
+        label: Червь — 2 ₽ · наценка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -1
+            - counter:
+                id: money
+                op: ">="
+                value: 2
+        effects:
+          - type: add_counter
+            id: money
+            delta: -2
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a-1
+        label: Мотыль — 16 ₽ · наценка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -1
+            - counter:
+                id: money
+                op: ">="
+                value: 16
+        effects:
+          - type: add_counter
+            id: money
+            delta: -16
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a-1
+        label: Пиво — 32 ₽ · наценка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -1
+            - counter:
+                id: money
+                op: ">="
+                value: 32
+        effects:
+          - type: add_counter
+            id: money
+            delta: -32
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a-1
+        label: Сытный обед — 84 ₽ · наценка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -1
+            - counter:
+                id: money
+                op: ">="
+                value: 84
+        effects:
+          - type: add_counter
+            id: money
+            delta: -84
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a-1
+        label: Чашка крепкого кофе — 42 ₽ · наценка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -1
+            - counter:
+                id: money
+                op: ">="
+                value: 42
+        effects:
+          - type: add_counter
+            id: money
+            delta: -42
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a-1
+        label: Подсака — 105 ₽ · наценка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -1
+            - counter:
+                id: money
+                op: ">="
+                value: 105
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -105
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a-1
+        label: Продать карася — 124 ₽ · снижение 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -1
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 124
+      - id: sell-carp-a-1
+        label: Продать карпа — 238 ₽ · снижение 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -1
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 238
+      - id: sell-roach-a-1
+        label: Продать плотву — 86 ₽ · снижение 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -1
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 86
+      - id: sell-pike-a-1
+        label: Продать щуку — 190 ₽ · снижение 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -1
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 190
+      - id: sell-rudd-a-1
+        label: Продать краснопёрку — 105 ₽ · снижение 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: -1
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 105
+      - id: buy-worm
+        label: Червь — 2 ₽
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 0
+            - counter:
+                id: money
+                op: ">="
+                value: 2
         effects:
           - type: add_counter
             id: money
@@ -82,13 +3007,18 @@ scenes:
             id: worm
             count: 1
       - id: buy-moth
-        label: "Мотыль — 15 ₽"
+        label: Мотыль — 15 ₽
         to: shop
         if:
-          counter:
-            id: money
-            op: ">="
-            value: 15
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 0
+            - counter:
+                id: money
+                op: ">="
+                value: 15
         effects:
           - type: add_counter
             id: money
@@ -96,13 +3026,82 @@ scenes:
           - type: add_item
             id: moth
             count: 1
-      - id: buy-net
-        label: "Подсака — 100 ₽"
+      - id: buy-beer
+        label: Пиво — 30 ₽
         to: shop
         if:
-          item:
-            id: net
-            min: 0
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 0
+            - counter:
+                id: money
+                op: ">="
+                value: 30
+        effects:
+          - type: add_counter
+            id: money
+            delta: -30
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch
+        label: Сытный обед — 80 ₽
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 0
+            - counter:
+                id: money
+                op: ">="
+                value: 80
+        effects:
+          - type: add_counter
+            id: money
+            delta: -80
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee
+        label: Чашка крепкого кофе — 40 ₽
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 0
+            - counter:
+                id: money
+                op: ">="
+                value: 40
+        effects:
+          - type: add_counter
+            id: money
+            delta: -40
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net
+        label: Подсака — 100 ₽
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 0
+            - counter:
+                id: money
+                op: ">="
+                value: 100
+            - item:
+                id: net
+                min: 0
         effects:
           - type: add_counter
             id: money
@@ -110,17 +3109,2274 @@ scenes:
           - type: add_item
             id: net
             count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian
+        label: Продать карася — 130 ₽
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 0
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 130
+      - id: sell-carp
+        label: Продать карпа — 250 ₽
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 0
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 250
+      - id: sell-roach
+        label: Продать плотву — 90 ₽
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 0
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 90
+      - id: sell-pike
+        label: Продать щуку — 200 ₽
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 0
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 200
+      - id: sell-rudd
+        label: Продать краснопёрку — 110 ₽
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 0
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 110
+      - id: buy-worm-a1
+        label: Червь — 2 ₽ · скидка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 1
+            - counter:
+                id: money
+                op: ">="
+                value: 2
+        effects:
+          - type: add_counter
+            id: money
+            delta: -2
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a1
+        label: Мотыль — 14 ₽ · скидка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 1
+            - counter:
+                id: money
+                op: ">="
+                value: 14
+        effects:
+          - type: add_counter
+            id: money
+            delta: -14
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a1
+        label: Пиво — 29 ₽ · скидка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 1
+            - counter:
+                id: money
+                op: ">="
+                value: 29
+        effects:
+          - type: add_counter
+            id: money
+            delta: -29
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a1
+        label: Сытный обед — 76 ₽ · скидка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 1
+            - counter:
+                id: money
+                op: ">="
+                value: 76
+        effects:
+          - type: add_counter
+            id: money
+            delta: -76
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a1
+        label: Чашка крепкого кофе — 38 ₽ · скидка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 1
+            - counter:
+                id: money
+                op: ">="
+                value: 38
+        effects:
+          - type: add_counter
+            id: money
+            delta: -38
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a1
+        label: Подсака — 95 ₽ · скидка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 1
+            - counter:
+                id: money
+                op: ">="
+                value: 95
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -95
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a1
+        label: Продать карася — 137 ₽ · надбавка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 1
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 137
+      - id: sell-carp-a1
+        label: Продать карпа — 263 ₽ · надбавка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 1
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 263
+      - id: sell-roach-a1
+        label: Продать плотву — 95 ₽ · надбавка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 1
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 95
+      - id: sell-pike-a1
+        label: Продать щуку — 210 ₽ · надбавка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 1
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 210
+      - id: sell-rudd-a1
+        label: Продать краснопёрку — 116 ₽ · надбавка 5%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 1
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 116
+      - id: buy-worm-a2
+        label: Червь — 2 ₽ · скидка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 2
+            - counter:
+                id: money
+                op: ">="
+                value: 2
+        effects:
+          - type: add_counter
+            id: money
+            delta: -2
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a2
+        label: Мотыль — 14 ₽ · скидка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 2
+            - counter:
+                id: money
+                op: ">="
+                value: 14
+        effects:
+          - type: add_counter
+            id: money
+            delta: -14
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a2
+        label: Пиво — 27 ₽ · скидка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 2
+            - counter:
+                id: money
+                op: ">="
+                value: 27
+        effects:
+          - type: add_counter
+            id: money
+            delta: -27
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a2
+        label: Сытный обед — 72 ₽ · скидка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 2
+            - counter:
+                id: money
+                op: ">="
+                value: 72
+        effects:
+          - type: add_counter
+            id: money
+            delta: -72
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a2
+        label: Чашка крепкого кофе — 36 ₽ · скидка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 2
+            - counter:
+                id: money
+                op: ">="
+                value: 36
+        effects:
+          - type: add_counter
+            id: money
+            delta: -36
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a2
+        label: Подсака — 90 ₽ · скидка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 2
+            - counter:
+                id: money
+                op: ">="
+                value: 90
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -90
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a2
+        label: Продать карася — 143 ₽ · надбавка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 2
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 143
+      - id: sell-carp-a2
+        label: Продать карпа — 275 ₽ · надбавка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 2
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 275
+      - id: sell-roach-a2
+        label: Продать плотву — 99 ₽ · надбавка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 2
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 99
+      - id: sell-pike-a2
+        label: Продать щуку — 220 ₽ · надбавка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 2
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 220
+      - id: sell-rudd-a2
+        label: Продать краснопёрку — 121 ₽ · надбавка 10%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 2
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 121
+      - id: buy-worm-a3
+        label: Червь — 2 ₽ · скидка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 3
+            - counter:
+                id: money
+                op: ">="
+                value: 2
+        effects:
+          - type: add_counter
+            id: money
+            delta: -2
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a3
+        label: Мотыль — 13 ₽ · скидка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 3
+            - counter:
+                id: money
+                op: ">="
+                value: 13
+        effects:
+          - type: add_counter
+            id: money
+            delta: -13
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a3
+        label: Пиво — 26 ₽ · скидка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 3
+            - counter:
+                id: money
+                op: ">="
+                value: 26
+        effects:
+          - type: add_counter
+            id: money
+            delta: -26
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a3
+        label: Сытный обед — 68 ₽ · скидка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 3
+            - counter:
+                id: money
+                op: ">="
+                value: 68
+        effects:
+          - type: add_counter
+            id: money
+            delta: -68
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a3
+        label: Чашка крепкого кофе — 34 ₽ · скидка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 3
+            - counter:
+                id: money
+                op: ">="
+                value: 34
+        effects:
+          - type: add_counter
+            id: money
+            delta: -34
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a3
+        label: Подсака — 85 ₽ · скидка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 3
+            - counter:
+                id: money
+                op: ">="
+                value: 85
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -85
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a3
+        label: Продать карася — 150 ₽ · надбавка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 3
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 150
+      - id: sell-carp-a3
+        label: Продать карпа — 288 ₽ · надбавка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 3
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 288
+      - id: sell-roach-a3
+        label: Продать плотву — 103 ₽ · надбавка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 3
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 103
+      - id: sell-pike-a3
+        label: Продать щуку — 230 ₽ · надбавка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 3
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 230
+      - id: sell-rudd-a3
+        label: Продать краснопёрку — 126 ₽ · надбавка 15%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 3
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 126
+      - id: buy-worm-a4
+        label: Червь — 2 ₽ · скидка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 4
+            - counter:
+                id: money
+                op: ">="
+                value: 2
+        effects:
+          - type: add_counter
+            id: money
+            delta: -2
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a4
+        label: Мотыль — 12 ₽ · скидка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 4
+            - counter:
+                id: money
+                op: ">="
+                value: 12
+        effects:
+          - type: add_counter
+            id: money
+            delta: -12
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a4
+        label: Пиво — 24 ₽ · скидка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 4
+            - counter:
+                id: money
+                op: ">="
+                value: 24
+        effects:
+          - type: add_counter
+            id: money
+            delta: -24
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a4
+        label: Сытный обед — 64 ₽ · скидка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 4
+            - counter:
+                id: money
+                op: ">="
+                value: 64
+        effects:
+          - type: add_counter
+            id: money
+            delta: -64
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a4
+        label: Чашка крепкого кофе — 32 ₽ · скидка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 4
+            - counter:
+                id: money
+                op: ">="
+                value: 32
+        effects:
+          - type: add_counter
+            id: money
+            delta: -32
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a4
+        label: Подсака — 80 ₽ · скидка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 4
+            - counter:
+                id: money
+                op: ">="
+                value: 80
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -80
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a4
+        label: Продать карася — 156 ₽ · надбавка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 4
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 156
+      - id: sell-carp-a4
+        label: Продать карпа — 300 ₽ · надбавка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 4
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 300
+      - id: sell-roach-a4
+        label: Продать плотву — 108 ₽ · надбавка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 4
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 108
+      - id: sell-pike-a4
+        label: Продать щуку — 240 ₽ · надбавка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 4
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 240
+      - id: sell-rudd-a4
+        label: Продать краснопёрку — 132 ₽ · надбавка 20%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 4
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 132
+      - id: buy-worm-a5
+        label: Червь — 2 ₽ · скидка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 5
+            - counter:
+                id: money
+                op: ">="
+                value: 2
+        effects:
+          - type: add_counter
+            id: money
+            delta: -2
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a5
+        label: Мотыль — 11 ₽ · скидка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 5
+            - counter:
+                id: money
+                op: ">="
+                value: 11
+        effects:
+          - type: add_counter
+            id: money
+            delta: -11
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a5
+        label: Пиво — 23 ₽ · скидка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 5
+            - counter:
+                id: money
+                op: ">="
+                value: 23
+        effects:
+          - type: add_counter
+            id: money
+            delta: -23
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a5
+        label: Сытный обед — 60 ₽ · скидка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 5
+            - counter:
+                id: money
+                op: ">="
+                value: 60
+        effects:
+          - type: add_counter
+            id: money
+            delta: -60
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a5
+        label: Чашка крепкого кофе — 30 ₽ · скидка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 5
+            - counter:
+                id: money
+                op: ">="
+                value: 30
+        effects:
+          - type: add_counter
+            id: money
+            delta: -30
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a5
+        label: Подсака — 75 ₽ · скидка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 5
+            - counter:
+                id: money
+                op: ">="
+                value: 75
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -75
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a5
+        label: Продать карася — 163 ₽ · надбавка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 5
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 163
+      - id: sell-carp-a5
+        label: Продать карпа — 313 ₽ · надбавка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 5
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 313
+      - id: sell-roach-a5
+        label: Продать плотву — 113 ₽ · надбавка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 5
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 113
+      - id: sell-pike-a5
+        label: Продать щуку — 250 ₽ · надбавка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 5
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 250
+      - id: sell-rudd-a5
+        label: Продать краснопёрку — 138 ₽ · надбавка 25%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 5
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 138
+      - id: buy-worm-a6
+        label: Червь — 1 ₽ · скидка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 6
+            - counter:
+                id: money
+                op: ">="
+                value: 1
+        effects:
+          - type: add_counter
+            id: money
+            delta: -1
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a6
+        label: Мотыль — 11 ₽ · скидка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 6
+            - counter:
+                id: money
+                op: ">="
+                value: 11
+        effects:
+          - type: add_counter
+            id: money
+            delta: -11
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a6
+        label: Пиво — 21 ₽ · скидка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 6
+            - counter:
+                id: money
+                op: ">="
+                value: 21
+        effects:
+          - type: add_counter
+            id: money
+            delta: -21
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a6
+        label: Сытный обед — 56 ₽ · скидка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 6
+            - counter:
+                id: money
+                op: ">="
+                value: 56
+        effects:
+          - type: add_counter
+            id: money
+            delta: -56
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a6
+        label: Чашка крепкого кофе — 28 ₽ · скидка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 6
+            - counter:
+                id: money
+                op: ">="
+                value: 28
+        effects:
+          - type: add_counter
+            id: money
+            delta: -28
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a6
+        label: Подсака — 70 ₽ · скидка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 6
+            - counter:
+                id: money
+                op: ">="
+                value: 70
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -70
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a6
+        label: Продать карася — 169 ₽ · надбавка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 6
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 169
+      - id: sell-carp-a6
+        label: Продать карпа — 325 ₽ · надбавка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 6
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 325
+      - id: sell-roach-a6
+        label: Продать плотву — 117 ₽ · надбавка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 6
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 117
+      - id: sell-pike-a6
+        label: Продать щуку — 260 ₽ · надбавка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 6
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 260
+      - id: sell-rudd-a6
+        label: Продать краснопёрку — 143 ₽ · надбавка 30%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 6
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 143
+      - id: buy-worm-a7
+        label: Червь — 1 ₽ · скидка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 7
+            - counter:
+                id: money
+                op: ">="
+                value: 1
+        effects:
+          - type: add_counter
+            id: money
+            delta: -1
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a7
+        label: Мотыль — 10 ₽ · скидка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 7
+            - counter:
+                id: money
+                op: ">="
+                value: 10
+        effects:
+          - type: add_counter
+            id: money
+            delta: -10
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a7
+        label: Пиво — 19 ₽ · скидка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 7
+            - counter:
+                id: money
+                op: ">="
+                value: 19
+        effects:
+          - type: add_counter
+            id: money
+            delta: -19
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a7
+        label: Сытный обед — 52 ₽ · скидка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 7
+            - counter:
+                id: money
+                op: ">="
+                value: 52
+        effects:
+          - type: add_counter
+            id: money
+            delta: -52
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a7
+        label: Чашка крепкого кофе — 26 ₽ · скидка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 7
+            - counter:
+                id: money
+                op: ">="
+                value: 26
+        effects:
+          - type: add_counter
+            id: money
+            delta: -26
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a7
+        label: Подсака — 65 ₽ · скидка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 7
+            - counter:
+                id: money
+                op: ">="
+                value: 65
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -65
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a7
+        label: Продать карася — 176 ₽ · надбавка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 7
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 176
+      - id: sell-carp-a7
+        label: Продать карпа — 338 ₽ · надбавка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 7
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 338
+      - id: sell-roach-a7
+        label: Продать плотву — 122 ₽ · надбавка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 7
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 122
+      - id: sell-pike-a7
+        label: Продать щуку — 270 ₽ · надбавка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 7
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 270
+      - id: sell-rudd-a7
+        label: Продать краснопёрку — 149 ₽ · надбавка 35%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 7
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 149
+      - id: buy-worm-a8
+        label: Червь — 1 ₽ · скидка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 8
+            - counter:
+                id: money
+                op: ">="
+                value: 1
+        effects:
+          - type: add_counter
+            id: money
+            delta: -1
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a8
+        label: Мотыль — 9 ₽ · скидка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 8
+            - counter:
+                id: money
+                op: ">="
+                value: 9
+        effects:
+          - type: add_counter
+            id: money
+            delta: -9
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a8
+        label: Пиво — 18 ₽ · скидка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 8
+            - counter:
+                id: money
+                op: ">="
+                value: 18
+        effects:
+          - type: add_counter
+            id: money
+            delta: -18
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a8
+        label: Сытный обед — 48 ₽ · скидка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 8
+            - counter:
+                id: money
+                op: ">="
+                value: 48
+        effects:
+          - type: add_counter
+            id: money
+            delta: -48
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a8
+        label: Чашка крепкого кофе — 24 ₽ · скидка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 8
+            - counter:
+                id: money
+                op: ">="
+                value: 24
+        effects:
+          - type: add_counter
+            id: money
+            delta: -24
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a8
+        label: Подсака — 60 ₽ · скидка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 8
+            - counter:
+                id: money
+                op: ">="
+                value: 60
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -60
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a8
+        label: Продать карася — 182 ₽ · надбавка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 8
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 182
+      - id: sell-carp-a8
+        label: Продать карпа — 350 ₽ · надбавка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 8
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 350
+      - id: sell-roach-a8
+        label: Продать плотву — 126 ₽ · надбавка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 8
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 126
+      - id: sell-pike-a8
+        label: Продать щуку — 280 ₽ · надбавка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 8
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 280
+      - id: sell-rudd-a8
+        label: Продать краснопёрку — 154 ₽ · надбавка 40%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 8
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 154
+      - id: buy-worm-a9
+        label: Червь — 1 ₽ · скидка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 9
+            - counter:
+                id: money
+                op: ">="
+                value: 1
+        effects:
+          - type: add_counter
+            id: money
+            delta: -1
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a9
+        label: Мотыль — 8 ₽ · скидка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 9
+            - counter:
+                id: money
+                op: ">="
+                value: 8
+        effects:
+          - type: add_counter
+            id: money
+            delta: -8
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a9
+        label: Пиво — 17 ₽ · скидка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 9
+            - counter:
+                id: money
+                op: ">="
+                value: 17
+        effects:
+          - type: add_counter
+            id: money
+            delta: -17
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a9
+        label: Сытный обед — 44 ₽ · скидка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 9
+            - counter:
+                id: money
+                op: ">="
+                value: 44
+        effects:
+          - type: add_counter
+            id: money
+            delta: -44
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a9
+        label: Чашка крепкого кофе — 22 ₽ · скидка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 9
+            - counter:
+                id: money
+                op: ">="
+                value: 22
+        effects:
+          - type: add_counter
+            id: money
+            delta: -22
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a9
+        label: Подсака — 55 ₽ · скидка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 9
+            - counter:
+                id: money
+                op: ">="
+                value: 55
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -55
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a9
+        label: Продать карася — 189 ₽ · надбавка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 9
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 189
+      - id: sell-carp-a9
+        label: Продать карпа — 363 ₽ · надбавка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 9
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 363
+      - id: sell-roach-a9
+        label: Продать плотву — 131 ₽ · надбавка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 9
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 131
+      - id: sell-pike-a9
+        label: Продать щуку — 290 ₽ · надбавка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 9
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 290
+      - id: sell-rudd-a9
+        label: Продать краснопёрку — 160 ₽ · надбавка 45%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 9
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 160
+      - id: buy-worm-a10
+        label: Червь — 1 ₽ · скидка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 10
+            - counter:
+                id: money
+                op: ">="
+                value: 1
+        effects:
+          - type: add_counter
+            id: money
+            delta: -1
+          - type: add_item
+            id: worm
+            count: 1
+      - id: buy-moth-a10
+        label: Мотыль — 8 ₽ · скидка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 10
+            - counter:
+                id: money
+                op: ">="
+                value: 8
+        effects:
+          - type: add_counter
+            id: money
+            delta: -8
+          - type: add_item
+            id: moth
+            count: 1
+      - id: buy-beer-a10
+        label: Пиво — 15 ₽ · скидка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 10
+            - counter:
+                id: money
+                op: ">="
+                value: 15
+        effects:
+          - type: add_counter
+            id: money
+            delta: -15
+          - type: add_item
+            id: beer
+            count: 1
+      - id: buy-lunch-a10
+        label: Сытный обед — 40 ₽ · скидка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 10
+            - counter:
+                id: money
+                op: ">="
+                value: 40
+        effects:
+          - type: add_counter
+            id: money
+            delta: -40
+          - type: add_item
+            id: lunch
+            count: 1
+      - id: buy-coffee-a10
+        label: Чашка крепкого кофе — 20 ₽ · скидка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 10
+            - counter:
+                id: money
+                op: ">="
+                value: 20
+        effects:
+          - type: add_counter
+            id: money
+            delta: -20
+          - type: add_item
+            id: coffee
+            count: 1
+      - id: buy-net-a10
+        label: Подсака — 50 ₽ · скидка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 10
+            - counter:
+                id: money
+                op: ">="
+                value: 50
+            - item:
+                id: net
+                min: 0
+        effects:
+          - type: add_counter
+            id: money
+            delta: -50
+          - type: add_item
+            id: net
+            count: 1
+          - type: set_counter
+            id: netDurability
+            value: 3
+      - id: sell-crucian-a10
+        label: Продать карася — 195 ₽ · надбавка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 10
+            - item:
+                id: crucian
+        effects:
+          - type: add_item
+            id: crucian
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 195
+      - id: sell-carp-a10
+        label: Продать карпа — 375 ₽ · надбавка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 10
+            - item:
+                id: carp
+        effects:
+          - type: add_item
+            id: carp
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 375
+      - id: sell-roach-a10
+        label: Продать плотву — 135 ₽ · надбавка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 10
+            - item:
+                id: roach
+        effects:
+          - type: add_item
+            id: roach
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 135
+      - id: sell-pike-a10
+        label: Продать щуку — 300 ₽ · надбавка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 10
+            - item:
+                id: pike
+        effects:
+          - type: add_item
+            id: pike
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 300
+      - id: sell-rudd-a10
+        label: Продать краснопёрку — 165 ₽ · надбавка 50%
+        to: shop
+        if:
+          all:
+            - counter:
+                id: sellerAttitude
+                op: =
+                value: 10
+            - item:
+                id: rudd
+        effects:
+          - type: add_item
+            id: rudd
+            count: -1
+          - type: add_counter
+            id: money
+            delta: 165
       - id: to-river
-        label: "На рыбалку"
+        label: На рыбалку
         to: river
+        effects:
+          - type: add_counter
+            id: fishingTime
+            delta: 15
       - id: go-home
-        label: "Уйти домой"
-        to: empty
-
+        label: Уйти домой
+        to: home-empty
   river:
     id: river
-    title: "Берег"
+    title: Берег
     image: assets/images/10-rod.jpg
+    music: assets/sounds/music/fishing1.mp3
     text: |-
       Вы устраиваетесь на берегу. Вода тёмная, поплавок почти не виден.
 
@@ -130,58 +5386,130 @@ scenes:
       config:
         baits:
           - id: worm
-            label: "Червь"
+            label: Червь
             item: worm
           - id: moth
-            label: "Мотыль"
+            label: Мотыль
             item: moth
         fish:
           - id: crucian
-            label: "Карась"
+            label: Карась
             item: crucian
             money: 130
-            baits: [worm, moth]
+            baits:
+              - worm
+              - moth
           - id: carp
-            label: "Карп"
+            label: Карп
             item: carp
             money: 250
-            baits: [worm, moth]
+            baits:
+              - worm
+              - moth
           - id: roach
-            label: "Плотва"
+            label: Плотва
             item: roach
             money: 90
-            baits: [moth]
+            baits:
+              - moth
           - id: pike
-            label: "Щука"
+            label: Щука
             item: pike
             money: 200
-            baits: [worm]
-        biteChance: 0.75
-        catchChance: 0.6
-        maxCasts: 20
-        maxFatigue: 5
+            baits:
+              - worm
+          - id: rudd
+            label: Краснопёрка
+            item: rudd
+            money: 110
+            baits:
+              - moth
+        biteChance: 0.9
+        catchChance: 0.72
+        dayStart: 240
+        dayEnd: 1320
+        castMinutes: 15
+        fightMinutes: 15
+        lunchMinutes: 30
+        beerMinutes: 15
+        coffeeMinutes: 15
+        dayLowStart: 600
+        dayLowEnd: 960
+        maxFatigue: 10
         netItem: net
+        victory: home-full
+        defeat: home-empty
+        shop: shop
+        beerItem: beer
+        lunchItem: lunch
+        coffeeItem: coffee
+        maxIntoxication: 5
         success: catch
         failure: empty
         resolutionSkin: assets/animations/fishing-float/animation.yaml
         showOdds: true
-
   catch:
     id: catch
-    title: "Садок"
+    title: Садок
     image: assets/images/4-pike.jpg
     text: |-
-      Садок тяжелеет. Вы возвращаетесь домой с уловом и чувством завершённого дня.
+      Садок тяжелеет. Рыба ждёт в садке.
 
-      Рыбалка удалась.
-    ending: true
-
+      Вернитесь в лавку, чтобы продать улов, или закончите рыбалку.
+    choices:
+      - id: catch-to-shop
+        label: Вернуться в лавку
+        to: shop
+        effects:
+          - type: add_counter
+            id: fishingTime
+            delta: 15
+      - id: catch-home
+        label: Закончить рыбалку
+        to: home
   empty:
     id: empty
-    title: "Пустой берег"
+    title: Пустой берег
     image: assets/images/18-roach.jpg
     text: |-
       Солнце садится. В садке пусто, но река ещё вернёт своё.
 
-      Вы собираете удочку и идёте домой.
+      Можно вернуться в лавку за наживкой или закончить день.
+    choices:
+      - id: empty-to-shop
+        label: Вернуться в лавку
+        to: shop
+        effects:
+          - type: add_counter
+            id: fishingTime
+            delta: 15
+      - id: empty-home
+        label: Закончить рыбалку
+        to: home
+  home-full:
+    id: home-full
+    title: Домой с полным садком
+    image: assets/images/4-pike.jpg
+    text: |-
+      В садке — все виды рыб, которые водятся в этой реке. День удался.
+
+      Вы возвращаетесь домой с полным садком и чувством настоящей победы.
+    ending: true
+  home-empty:
+    id: home-empty
+    title: Домой с тем, что есть
+    image: assets/images/18-roach.jpg
+    text: |-
+      Время закончилось, пора домой. Вы собираете удочку и возвращаетесь с тем, что есть.
+
+      Рыбалка в этот раз не задалась.
+    ending: true
+  home:
+    id: home
+    title: Домой
+    image: assets/images/5-fishing.jpg
+    text: |-
+      Вы собираете удочку, закрываете садок и возвращаетесь домой.
+
+      День на реке закончен.
     ending: true

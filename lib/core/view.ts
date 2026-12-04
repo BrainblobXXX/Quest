@@ -57,6 +57,16 @@ export type CoreActivityLayout = {
     result?: 'success' | 'failure';
     showOdds?: boolean;
   };
+  /** Интерактивная шкала: игрок останавливает маркер в зелёной зоне. */
+  stopChance?: {
+    action: string;
+    chance: number;
+    label: string;
+    hint?: string;
+    speed?: number;
+    unstable?: boolean;
+    fatigued?: boolean;
+  };
 };
 
 export type CoreViewNode =

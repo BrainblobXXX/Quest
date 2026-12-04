@@ -1510,7 +1510,7 @@ if (scene256?.activity) {
 
 // Prop убираем только там, где в тексте нет взаимодействия с предметом
 // и нет выбора, который его открывает.
-const DECORATIVE_ONLY_PROP_SCENES = new Set(['46', '238', '283']);
+const DECORATIVE_ONLY_PROP_SCENES = new Set(['46', '238', '283', '395']);
 for (const id of DECORATIVE_ONLY_PROP_SCENES) {
   const scene = scenes[id] as Record<string, unknown> | undefined;
   if (!scene) continue;
@@ -1518,6 +1518,45 @@ for (const id of DECORATIVE_ONLY_PROP_SCENES) {
   delete scene.props;
 }
 
+// Процедурные glitch-анимации смертей.
+const DEATH_EFFECTS: Record<string, string[]> = {
+  infection: ['10', '67', '101', '104', '128', '165', '243', '266', '299', '353', '374', '392'],
+  gunshot: ['134', '154', '174', '205', '211', '219', '254', '289'],
+  explosion: ['196', '228', '241', '286', '292', '307', '383'],
+  fall: ['65', '87', '163', '216', '315', '389'],
+  vehicle: ['11', '390'],
+  beast: ['39', '186'],
+  poison: ['376'],
+  bleed: ['218_death', '__death'],
+};
+for (const [kind, ids] of Object.entries(DEATH_EFFECTS)) {
+  for (const id of ids) {
+    const scene = scenes[id] as Record<string, unknown> | undefined;
+    if (scene) scene.deathEffect = kind;
+  }
+}
+
+// Общий могильный крест для недиалоговых смертельных концовок.
+// §299 остаётся на фоне лаборатории, без prop.
+for (const [id, scene] of Object.entries(scenes) as Array<[string, Record<string, unknown>]>) {
+  if (scene.ending !== true || id === '225' || scene.dialogue) continue;
+  scene.props = [{ id: 'grave', image: 'assets/furniture/grave.png', alt: 'Могильный крест' }];
+  delete scene.prop;
+}
+
+// §152 → §78: тот же ящик. Используем открытый вариант,
+// окрашенный в тон закрытого ящика из §152.
+const scene78 = scenes['78'] as { prop?: unknown; props?: unknown } | undefined;
+if (scene78) {
+  delete scene78.props;
+  scene78.prop = {
+    image: 'assets/furniture/containers/wooden-crate-open-weathered.png',
+    alt: 'Открытый деревянный ящик',
+  };
+}
+
+// §224: после прыжка с балкона сумка потеряна. Остаются только пистолет,
+// §224: после прыжка с балкона сумка потеряна. Остаются только пистолет,
 // §224: после прыжка с балкона сумка потеряна. Остаются только пистолет,
 // патроны, одна аптечка, деньги и мелкие записки/ключи.
 const scene224 = scenes['224'] as { onEnter?: unknown[] } | undefined;
@@ -1554,6 +1593,8 @@ scenes.__death = {
   title: 'Смерть',
   text: 'Ваше приключение закончилось.',
   ending: true,
+  deathEffect: 'bleed',
+  props: [{ id: 'grave', image: 'assets/furniture/grave.png', alt: 'Могильный крест' }],
 };
 
 const initialCounters = {

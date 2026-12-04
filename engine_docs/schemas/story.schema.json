@@ -90,6 +90,17 @@
           },
           "show": {
             "type": "boolean"
+          },
+          "icon": {
+            "enum": [
+              "heart",
+              "money",
+              "fatigue",
+              "beer"
+            ]
+          },
+          "hud": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -276,6 +287,18 @@
             }
           },
           "additionalProperties": false
+        },
+        "deathEffect": {
+          "enum": [
+            "infection",
+            "gunshot",
+            "explosion",
+            "fall",
+            "vehicle",
+            "beast",
+            "poison",
+            "bleed"
+          ]
         }
       },
       "additionalProperties": false
@@ -570,6 +593,54 @@
               },
               "text": {
                 "type": "string"
+              },
+              "if": {
+                "$ref": "#/$defs/condition"
+              },
+              "effects": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/effect"
+                }
+              },
+              "response": {
+                "type": "string"
+              },
+              "random": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    },
+                    "response": {
+                      "type": "string"
+                    },
+                    "effects": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/effect"
+                      }
+                    },
+                    "responseActor": {
+                      "type": "string"
+                    },
+                    "responseEmotion": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "responseActor": {
+                "type": "string"
+              },
+              "responseEmotion": {
+                "type": "string"
               }
             },
             "additionalProperties": false
@@ -589,6 +660,9 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "if": {
+          "$ref": "#/$defs/condition"
         }
       },
       "additionalProperties": false

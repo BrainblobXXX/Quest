@@ -2,18 +2,31 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "rybalka-fishing config",
   "type": "object",
-  "required": ["baits", "fish"],
+  "required": [
+    "baits",
+    "fish"
+  ],
   "properties": {
     "baits": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "label", "item"],
+        "required": [
+          "id",
+          "label",
+          "item"
+        ],
         "properties": {
-          "id": { "type": "string" },
-          "label": { "type": "string" },
-          "item": { "type": "string" }
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          }
         },
         "additionalProperties": false
       }
@@ -23,26 +36,131 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "label", "item", "money"],
+        "required": [
+          "id",
+          "label",
+          "item",
+          "money"
+        ],
         "properties": {
-          "id": { "type": "string" },
-          "label": { "type": "string" },
-          "item": { "type": "string" },
-          "money": { "type": "number", "minimum": 0 },
-          "baits": { "type": "array", "items": { "type": "string" } }
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          },
+          "money": {
+            "type": "number",
+            "minimum": 0
+          },
+          "baits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         },
         "additionalProperties": false
       }
     },
-    "biteChance": { "type": "number", "minimum": 0, "maximum": 1 },
-    "catchChance": { "type": "number", "minimum": 0, "maximum": 1 },
-    "maxCasts": { "type": "integer", "minimum": 1 },
-    "maxFatigue": { "type": "integer", "minimum": 1 },
-    "netItem": { "type": "string" },
-    "success": { "type": "string" },
-    "failure": { "type": "string" },
-    "resolutionSkin": { "type": "string" },
-    "showOdds": { "type": "boolean" }
+    "biteChance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "catchChance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "maxCasts": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "maxFatigue": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "netItem": {
+      "type": "string"
+    },
+    "success": {
+      "type": "string"
+    },
+    "failure": {
+      "type": "string"
+    },
+    "resolutionSkin": {
+      "type": "string"
+    },
+    "showOdds": {
+      "type": "boolean"
+    },
+    "beerItem": {
+      "type": "string"
+    },
+    "lunchItem": {
+      "type": "string"
+    },
+    "coffeeItem": {
+      "type": "string"
+    },
+    "maxIntoxication": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "victory": {
+      "type": "string"
+    },
+    "defeat": {
+      "type": "string"
+    },
+    "shop": {
+      "type": "string"
+    },
+    "dayStart": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "dayEnd": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "castMinutes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "lunchMinutes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "beerMinutes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "coffeeMinutes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "dayLowStart": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "dayLowEnd": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "fightMinutes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "netDurability": {
+      "type": "integer",
+      "minimum": 1
+    }
   },
   "additionalProperties": false
 }
