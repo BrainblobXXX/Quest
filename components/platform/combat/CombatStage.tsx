@@ -160,7 +160,7 @@ export function CombatStage({
           <div className="zombie-badges">
             {enemyCount > 1 && <span className="zombie-count">× {enemyCount}</span>}
             {(enemyHealth ?? 0) > 0 && <span className="zombie-health">♥ {enemyHealth}</span>}
-            {(enemy.armor ?? 0) > 0 && <span className="zombie-armor">БР {enemy.armor}</span>}
+            {(enemy.armor ?? 0) > 0 && phase !== 'victory' && phase !== 'dying' && <span className="zombie-armor">БР {enemy.armor}</span>}
           </div>
         </div>
       </div>

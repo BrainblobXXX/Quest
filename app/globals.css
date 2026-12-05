@@ -5131,12 +5131,6 @@ body {
   0%, 100% { opacity: .15; }
   50% { opacity: .55; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .death-effect,
-  .death-effect::before,
-  .death-effect::after { animation: none !important; opacity: 0 !important; }
-}
-
 /* fishing: кадровые анимации удочки, поплавка и рыбы */
 .fishing-visual .core-sprite { margin: 0; width: 100%; }
 .fishing-visual .core-sprite img {
@@ -5626,4 +5620,62 @@ body {
 }
 .combat-visual-prebattle .combat-enemy-block {
   margin-left: auto;
+}
+
+/* Мобильный диалог: высота по содержимому, без обрезания вариантов. */
+@media (max-width: 760px) {
+  .scene-scroll:has(.core-dialogue-stage),
+  .scene-scroll:has(.core-dialogue-stage.is-shop) {
+    overflow-y: auto;
+    padding-bottom: 46px;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .core-dialogue-stage,
+  .core-dialogue-stage.is-shop,
+  .core-dialogue-stage.is-shop-compact {
+    --dialogue-hero: clamp(180px, 28vh, 240px);
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+  .core-dialogue-stage .core-dialogue-character,
+  .core-dialogue-stage.is-shop .core-dialogue-character {
+    flex: none;
+    height: var(--dialogue-hero);
+    min-height: 0;
+  }
+  .core-dialogue-stage .core-dialogue-backdrop,
+  .core-dialogue-stage.is-shop .core-dialogue-backdrop {
+    height: var(--dialogue-hero);
+  }
+  .core-dialogue-stage .core-dialogue-body,
+  .core-dialogue-stage.is-shop .core-dialogue-body {
+    flex: none;
+    overflow: visible;
+    max-height: none;
+    display: block;
+  }
+  .core-dialogue-stage .core-dialogue-window,
+  .core-dialogue-stage.is-shop .core-dialogue-window {
+    flex: none;
+    overflow: visible;
+    max-height: none;
+  }
+  .core-dialogue-stage .core-dialogue-log,
+  .core-dialogue-stage .core-dialogue-window.is-finished .core-dialogue-log,
+  .core-dialogue-stage.is-shop .core-dialogue-log {
+    flex: none;
+    max-height: none;
+    overflow: visible;
+  }
+  .core-dialogue-stage .core-dialogue-actions,
+  .core-dialogue-stage.is-shop .core-dialogue-actions {
+    flex: none;
+    max-height: none;
+    overflow: visible;
+  }
 }

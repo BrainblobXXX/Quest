@@ -36,11 +36,8 @@ export function StopChanceBar({
   const commitRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      positionRef.current = 5;
-      setPosition(5);
-      return;
-    }
+    // Это не декоративная анимация, а сама механика остановки.
+    // Даже при включённом «уменьшении движения» маркер должен двигаться.
     let frame = 0;
     const started = performance.now();
     positionRef.current = 50;
