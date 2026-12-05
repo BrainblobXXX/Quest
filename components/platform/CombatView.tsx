@@ -55,6 +55,12 @@ export function CombatView({
     }
   }, [impactDone, allyRolls.length, node.nextEnemyCount, node.nextEnemyHealth]);
 
+  useEffect(() => {
+    if (node.phase !== 'fight' && node.phase !== 'victory' && node.phase !== 'defeat') return;
+    setDisplayEnemyCount(node.enemy.count);
+    setDisplayEnemyHealth(node.enemy.health);
+  }, [node.phase, node.enemy.count, node.enemy.health]);
+
   const weaponSoundKey = node.weapons.map((weapon) => weapon.sound ?? '').join('|');
   useEffect(() => {
     for (const weapon of node.weapons) {
@@ -116,9 +122,23 @@ export function CombatView({
   useEffect(() => () => sequenceRef.current?.abort(), []);
 
   useEffect(() => {
-    const log = logRef.current;
-    if (log) log.scrollTop = log.scrollHeight;
-  }, [node.log.length, node.lastRoll, node.lastEnemyRoll]);
+    // Строки союзника/суммы/брони появляются после скрытия кубика, поэтому
+    // прокручиваем лог не только при изменении длины node.log, но и при
+    // смене видимости этих строк.
+    const frame = window.requestAnimationFrame(() => {
+      const log = logRef.current;
+      if (log) log.scrollTop = log.scrollHeight;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [
+    node.log,
+    node.lastRoll,
+    node.lastEnemyRoll,
+    diceVisible,
+    enemyDiceVisible,
+    allyLogsVisible,
+    allyRollIndex,
+  ]);
   useEffect(() => {
     for (const weapon of node.weapons) {
       if (!weapon.icon) continue;
@@ -188,8 +208,8 @@ export function CombatView({
                   void runCombatSequence(
                     [
                       { id: 'player-shot', delayMs: 0 },
-                      { id: 'enemy-impact', delayMs: CORE_TIMING.shot },
-                      { id: 'impact-end', delayMs: CORE_TIMING.impact },
+                      { id: 'enemy-impact', delayMs: node.effectFrames?.length ? 3000 : CORE_TIMING.shot },
+                      { id: 'impact-end', delayMs: node.effectFrames?.length ? 500 : CORE_TIMING.impact },
                     ],
                     {
                       onStep: (step) => {
@@ -261,7 +281,9 @@ export function CombatView({
               {node.phase === 'rolling'
                 ? 'БРОСОК…'
                 : node.phase === 'enemy'
-                  ? `${node.enemy.name.toUpperCase()} АТАКУЕТ…`
+                  ? node.effectLabel
+                    ? `${node.effectLabel.toUpperCase()}…`
+                    : `${node.enemy.name.toUpperCase()} АТАКУЕТ…`
                   : 'ПРОТИВНИК УНИЧТОЖЕН…'}
             </div>
           )}
@@ -312,6 +334,9 @@ export function CombatView({
             enemy={node.enemy}
             assetBase={assetBase}
             enemyAsset={node.enemyAsset}
+            effectFrames={node.effectFrames}
+            effectLabel={node.effectLabel}
+            prebattle={node.prebattle}
             weaponTitle={displayWeapon}
             weaponIcon={displayWeaponIcon}
             allies={node.allies?.map((ally, index) => ({ ...ally, active: allyShot && allyRollIndex === index }))}

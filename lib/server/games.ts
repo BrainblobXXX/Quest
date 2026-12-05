@@ -25,8 +25,7 @@ function looksLikeGames(dir: string): boolean {
     return readdirSync(dir, { withFileTypes: true }).some(
       (entry) =>
         entry.isDirectory() &&
-        (existsSync(join(dir, entry.name, 'game.yaml')) ||
-          existsSync(join(dir, entry.name, 'quest2.yaml'))),
+        existsSync(join(dir, entry.name, 'game.yaml')),
     );
   } catch {
     return false;

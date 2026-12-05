@@ -313,7 +313,7 @@ export type CombatDef = {
 
 export type EffectDuration = number | 'next_combat';
 
-/** Временный эффект, объявленный в rules/quest2.yaml конкретной книги. */
+/** Временный эффект, объявленный в rules книги. */
 export type EffectDef = {
   title: string;
   /** buff/debuff влияет только на цвет и подпись, не на механику */
@@ -352,7 +352,7 @@ export type Game = {
   stats?: Record<string, StatDef>;
   /** объявленные в flags.yaml флаги; начальное состояние — пустое */
   flags?: string[];
-  /** временные эффекты, объявленные в rules/quest2.yaml книги */
+  /** временные эффекты, объявленные в rules книги */
   effects?: Record<string, EffectDef>;
   /** бои из mechanics.yaml по ключу сцены */
   combat?: Record<string, CombatDef>;

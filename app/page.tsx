@@ -8,7 +8,7 @@ import Library from '@/components/screens/Library';
 import Settings from '@/components/screens/Settings';
 import GameScreen from '@/components/screens/GameScreen';
 import CoreGameScreen from '@/components/screens/CoreGameScreen';
-import BattleScreen from '@/components/screens/BattleScreen';
+import CoreBattleScreen from '@/components/screens/CoreBattleScreen';
 import CoverPage from '@/components/screens/CoverPage';
 import InitialRoll from '@/components/screens/InitialRoll';
 import ErrorScreen from '@/components/screens/ErrorScreen';
@@ -59,7 +59,7 @@ export default function Page() {
   const [problems, setProblems] = useState<ParseProblem[]>([]);
   const [game, setGame] = useState<Game | null>(null);
   const [state, setState] = useState<GameState | null>(null);
-  const [battleGame, setBattleGame] = useState<Game | null>(null);
+  const [battleCore, setBattleCore] = useState<LoadedCoreGame | null>(null);
   const [coreGame, setCoreGame] = useState<LoadedCoreGame | null>(null);
   const [coreRestartToken, setCoreRestartToken] = useState(0);
   const [battleRestartToken, setBattleRestartToken] = useState(0);
@@ -238,7 +238,7 @@ export default function Page() {
           setCoreGame(core);
           setGame(null);
           setState(null);
-          setBattleGame(null);
+          setBattleCore(null);
           setCoverOpen(false);
           setInitialRoll(null);
           setScreen('game');
@@ -292,7 +292,7 @@ export default function Page() {
         audio.beep();
         setCoreGame(null);
         setGame(g);
-        setBattleGame(null);
+        setBattleCore(null);
         setState(next);
         setCoverOpen(Boolean(g.cover));
         setInitialRoll(rollStat);
@@ -322,14 +322,12 @@ export default function Page() {
       setScreen('loading');
       audio.click();
       try {
-        const { game: g, problems: parsed } = await loadGame(id, (progress) => {
-          if (loadToken.current !== token) return;
-          setLoading((current) => (current && current.id === id ? { ...current, progress } : current));
-        });
+        const core = await loadCoreGame(id);
         if (loadToken.current !== token) return;
-        setProblems(parsed);
+        if (!core) throw new Error(`Для ${id} нет core-пакета боевого режима`);
+        setProblems([]);
         setLoading(null);
-        setBattleGame(g);
+        setBattleCore(core);
         setBattleRestartToken((value) => value + 1);
         setScreen('battle');
       } catch (e: unknown) {
@@ -473,7 +471,7 @@ export default function Page() {
       audio.click();
       return;
     }
-    if (screen === 'battle' && battleGame) {
+    if (screen === 'battle' && battleCore) {
       setConfirmRestart(false);
       audio.click();
       setBattleRestartToken((value) => value + 1);
@@ -523,7 +521,7 @@ export default function Page() {
     if (!rollStat) saveState(next);
     setLoading(null);
     setScreen('game');
-  }, [game, screen, battleGame, coreGame]);
+  }, [game, screen, battleCore, coreGame]);
 
   useEffect(() => {
     if (!confirmRestart) return;
@@ -563,7 +561,7 @@ export default function Page() {
       setConfirmRestart(true);
       return;
     }
-    if (screen === 'battle' && battleGame) {
+    if (screen === 'battle' && battleCore) {
       audio.click();
       setConfirmRestart(true);
       return;
@@ -571,11 +569,12 @@ export default function Page() {
     if (!game || !state) return;
     audio.click();
     setConfirmRestart(true);
-  }, [game, state, screen, battleGame, coreGame]);
+  }, [game, state, screen, battleCore, coreGame]);
 
   const handleReset = useCallback(
     (id: string) => {
       clearSave(id);
+      clearCoreSession(id);
       audio.click();
       if (coreGame?.id === id) setCoreGame(null);
       if (game?.id === id) {
@@ -590,7 +589,7 @@ export default function Page() {
 
   const toLibrary = useCallback(() => {
     cancelLoading();
-    setBattleGame(null);
+    setBattleCore(null);
     setCoreGame(null);
     setSettingsOverlay(false);
     setConfirmRestart(false);
@@ -606,8 +605,8 @@ export default function Page() {
       audio.click();
       return;
     }
-    if (screen === 'battle' && battleGame) return;
-    if (screen === 'battle' && !battleGame) {
+    if (screen === 'battle' && battleCore) return;
+    if (screen === 'battle' && !battleCore) {
       setScreen('library');
       return;
     }
@@ -624,12 +623,12 @@ export default function Page() {
       audio.click();
       setScreen('game');
     }
-  }, [cancelLoading, game, state, coreGame, screen, battleGame, settingsOverlay]);
+  }, [cancelLoading, game, state, coreGame, screen, battleCore, settingsOverlay]);
 
   const toSettings = useCallback(() => {
     cancelLoading();
     setConfirmRestart(false);
-    const inGame = (screen === 'game' && Boolean(coreGame || (game && state))) || (screen === 'battle' && Boolean(battleGame));
+    const inGame = (screen === 'game' && Boolean(coreGame || (game && state))) || (screen === 'battle' && Boolean(battleCore));
     if (inGame) {
       audio.click();
       setSettingsOverlay(true);
@@ -639,7 +638,7 @@ export default function Page() {
     audio.click();
     setSettingsOverlay(false);
     setScreen('settings');
-  }, [cancelLoading, screen, coreGame, game, state, battleGame]);
+  }, [cancelLoading, screen, coreGame, game, state, battleCore]);
 
   const toggleSound = useCallback(() => {
     const next = !sound;
@@ -687,8 +686,8 @@ export default function Page() {
     <Monoblock
       screen={screen}
       settingsActive={settingsOverlay}
-      gameAvailable={Boolean((game && state) || battleGame || coreGame)}
-      powerAvailable={(screen === 'game' && Boolean((game && state) || coreGame)) || (screen === 'battle' && Boolean(battleGame))}
+      gameAvailable={Boolean((game && state) || battleCore || coreGame)}
+      powerAvailable={(screen === 'game' && Boolean((game && state) || coreGame)) || (screen === 'battle' && Boolean(battleCore))}
       onLibrary={toLibrary}
       onGame={toGame}
       onSettings={toSettings}
@@ -786,8 +785,8 @@ export default function Page() {
         />
       )}
 
-      {screen === 'battle' && battleGame && (
-        <BattleScreen key={`battle:${battleRestartToken}`} game={battleGame} onExit={toLibrary} />
+      {screen === 'battle' && battleCore && (
+        <CoreBattleScreen key={`battle:${battleRestartToken}`} core={battleCore} onExit={toLibrary} />
       )}
 
       {screen === 'error' && (

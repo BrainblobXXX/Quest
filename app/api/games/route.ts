@@ -35,9 +35,7 @@ export async function GET() {
   for (const id of entries) {
     const gameDir = join(dir, id);
     try {
-      const q2 = join(gameDir, 'quest2.yaml');
-      const q2Exists = await stat(q2).then(() => true).catch(() => false);
-      const manifestPath = q2Exists ? q2 : join(gameDir, 'game.yaml');
+      const manifestPath = join(gameDir, 'game.yaml');
       const manifest = parseYaml(await readFile(manifestPath, 'utf8')) as {
         title?: string;
         author?: string;

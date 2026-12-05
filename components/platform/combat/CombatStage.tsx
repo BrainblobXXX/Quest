@@ -17,6 +17,9 @@ export function CombatStage({
   enemy,
   assetBase = '',
   enemyAsset,
+  effectFrames,
+  effectLabel,
+  prebattle = false,
   weaponTitle,
   weaponIcon,
   allies = [],
@@ -33,7 +36,7 @@ export function CombatStage({
   const enemyHealth = enemyHealthOverride ?? enemy.health;
   const spriteState = phase === 'victory' || phase === 'dying'
     ? 'death'
-    : phase === 'enemy'
+    : phase === 'enemy' && !effectFrames?.length
       ? 'attack'
       : 'passive';
 
@@ -100,7 +103,8 @@ export function CombatStage({
   }
 
   return (
-    <aside className={`combat-visual${enemy.boss ? ' combat-boss' : ''}`} aria-label={`Игрок против ${enemy.name}, осталось ${enemy.count}`}>
+    <aside className={`combat-visual${enemy.boss ? ' combat-boss' : ''}${prebattle ? ' combat-visual-prebattle' : ''}`} aria-label={prebattle ? `${enemy.name}, осталось ${enemy.count}` : `Игрок против ${enemy.name}, осталось ${enemy.count}`}>
+      {(!prebattle || effectFrames?.length) && (
       <div className={`combat-visual-block combat-player-block${shot ? ' is-shooting' : ''}${phase === 'defeat' ? ' is-defeated' : ''}${allies.length ? ' has-ally' : ''}`}>
         <div className="combat-player-line">
           {allies.map((ally, index) => (
@@ -119,9 +123,13 @@ export function CombatStage({
             </div>
           ))}
           <div className="combat-fighter combat-player-fighter">
-            <div className="combat-fighter-label">ИГРОК</div>
+            {!prebattle && <div className="combat-fighter-label">ИГРОК</div>}
             <div className="combat-fighter-stage">
-              {weaponTitle && (
+              {effectFrames?.length ? (
+                <div className={`combat-weapon combat-prebattle-effect${phase === 'enemy' ? ' is-shooting' : ''}`}>
+                  <SpriteView frames={effectFrames} loop={false} animate={phase === 'enemy'} fps={4} assetBase={assetBase} />
+                </div>
+              ) : weaponTitle ? (
                 <div className={`combat-weapon${shot ? ' is-shooting' : ''}`}>
                   {weaponIcon ? (
                     <>
@@ -132,18 +140,21 @@ export function CombatStage({
                     <span className="combat-weapon-text">{weaponTitle}</span>
                   )}
                 </div>
-              )}
+              ) : null}
             </div>
           </div>
         </div>
       </div>
-      <div className="combat-vs" aria-hidden="true">VS</div>
-      <div className={`combat-visual-block combat-enemy-block${enemyHit ? ' is-hit' : ''}${phase === 'enemy' ? ' is-attacking' : ''}${phase === 'victory' || phase === 'dying' ? ' is-dead' : ''}${enemy.boss ? ' is-boss' : ''}`}>
+      )}
+      {!prebattle && <div className="combat-vs" aria-hidden="true">VS</div>}
+      <div className={`combat-visual-block combat-enemy-block${enemyHit ? ' is-hit' : ''}${phase === 'enemy' && !effectFrames?.length ? ' is-attacking' : ''}${phase === 'victory' || phase === 'dying' ? ' is-dead' : ''}${enemy.boss ? ' is-boss' : ''}`}>
         <div className="combat-fighter combat-enemy-fighter">
           <div className="combat-fighter-label">{enemy.name.toUpperCase()}</div>
           <div className="combat-fighter-stage">
             <div className={`zombie-figure ${spriteState}${enemy.boss ? ' is-boss' : ''}`} role="img" aria-label={`${enemy.name}, осталось ${enemy.count}`}>
-              {enemyAsset ? <SpriteView asset={enemyAsset} state={spriteState} fps={spriteState === 'passive' ? 3.5 : 7} assetBase={assetBase} loop={spriteState !== 'attack' && phase !== 'victory' && phase !== 'dying'} durationMs={spriteState === 'attack' ? CORE_TIMING.attack : undefined} /> : null}
+              {enemyAsset ? (
+                <SpriteView asset={enemyAsset} state={spriteState} fps={spriteState === 'passive' ? 3.5 : 7} assetBase={assetBase} loop={spriteState !== 'attack' && phase !== 'victory' && phase !== 'dying'} durationMs={spriteState === 'attack' ? CORE_TIMING.attack : undefined} />
+              ) : null}
             </div>
           </div>
           <div className="zombie-badges">

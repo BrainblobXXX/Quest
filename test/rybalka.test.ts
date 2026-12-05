@@ -80,9 +80,9 @@ test('rybalka fishing activity progresses bait → cast → chance → fight →
   assert.equal(session.state.player.counters.fatigue, 1);
   assert.equal(session.state.player.counters.money, moneyBeforeCatch);
 
-  session = dispatch(session, { type: 'activity.event', event: { type: 'finish' } });
-  assert.equal(session.state.activity, undefined);
-  assert.equal(session.state.scene, 'catch');
+  session = dispatch(session, { type: 'activity.event', event: { type: 'continue' } });
+  state = session.state.activity?.state as RybalkaFishingState;
+  assert.equal(state.phase, 'bait');
   assert.ok(Object.values(session.state.player.items).some((item) => item.count > 0));
 });
 
@@ -339,7 +339,7 @@ test('full set of fish unlocks victory ending', () => {
   assert.equal(session.state.scene, 'home-full');
 });
 
-test('no money and no bait is a defeat with only the home option', () => {
+test('with no money and no bait the shop remains available', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   const registry = createPluginRegistry([rybalkaFishingPlugin]);
@@ -356,10 +356,11 @@ test('no money and no bait is a defeat with only the home option', () => {
   const node = rybalkaFishingPlugin.view?.(state)?.body[0];
   assert.equal(node?.type, 'activity');
   if (node?.type === 'activity') {
-    assert.deepEqual(node.layout.actions.map((action) => action.id), ['return-home-empty']);
+    assert.ok(node.layout.actions.some((action) => action.id === 'return-shop'));
+    assert.ok(!node.layout.actions.some((action) => action.id === 'return-home-empty'));
   }
-  session = dispatch(session, { type: 'activity.event', event: { type: 'return-home-empty' } });
-  assert.equal(session.state.scene, 'home-empty');
+  session = dispatch(session, { type: 'activity.event', event: { type: 'return-shop' } });
+  assert.equal(session.state.scene, 'shop');
 });
 
 test('fishing rules mention victory, defeat and consumables', () => {
@@ -423,7 +424,7 @@ test('shop is a dialogue scene with the saleswoman and shop backdrop', () => {
   if (!parsed.ok) return;
   const shop = parsed.package.story.scenes.shop;
   assert.equal(shop.dialogue?.background, 'assets/dialogue/backgrounds/fishing-shop.png');
-  assert.equal(shop.dialogue?.cast?.seller?.name, 'ПРОДАВЩИЦА');
+  assert.equal(shop.dialogue?.cast?.seller?.name, 'ГАЛЯ');
   assert.equal(shop.dialogue?.cast?.seller?.portraits?.smiling, 'assets/dialogue/seller/smiling.png');
   assert.ok((shop.dialogue?.lines.length ?? 0) > 0);
   assert.ok((shop.choices?.length ?? 0) > 0);
@@ -449,7 +450,7 @@ test('fish in inventory keeps the shop option even with zero money', () => {
   assert.equal(node?.type, 'activity');
   if (node?.type === 'activity') {
     assert.ok(node.layout.actions.some((action) => action.id === 'return-shop'));
-    assert.ok(node.layout.actions.some((action) => action.id === 'return-home-empty'));
+    assert.ok(!node.layout.actions.some((action) => action.id === 'return-home-empty'));
   }
 });
 
@@ -482,8 +483,16 @@ test('shop dialogue has dynamic greetings and replies', () => {
   assert.equal(parsed.package.story.hiddenCounters?.includes('sellerAttitude'), true);
   const compliment = first?.choices?.find((reply) => reply.id === 'reply-compliment');
   const rude = first?.choices?.find((reply) => reply.id === 'reply-rude');
-  assert.equal(compliment?.responseEmotion, 'smiling');
-  assert.equal(rude?.responseEmotion, 'angry');
+  assert.equal(compliment?.random?.length, 3);
+  assert.equal(rude?.random?.length, 3);
+  for (const variant of compliment?.random ?? []) {
+    assert.ok(variant.responseEmotion === 'smiling' || variant.responseEmotion === 'laugh');
+    assert.equal(Array.isArray(variant.response) ? variant.response.length : 0, 3);
+  }
+  for (const variant of rude?.random ?? []) {
+    assert.equal(variant.responseEmotion, 'angry');
+    assert.equal(Array.isArray(variant.response) ? variant.response.length : 0, 3);
+  }
   assert.ok(first?.choices?.some((reply) => reply.random?.every((variant) => Boolean(variant.responseEmotion))));
 });
 
@@ -511,6 +520,23 @@ test('all five fish can be caught with the available baits', () => {
     }
   }
   assert.deepEqual([...seen].sort(), ['carp', 'crucian', 'pike', 'roach', 'rudd']);
+});
+
+test('drunk no-fish greeting randomly chooses one of three variants', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const shop = parsed.package.story.scenes.shop;
+  assert.ok(shop.onEnter?.some((effect) => effect.type === 'random_counter' && effect.id === 'shopGreetingVariant'));
+  const texts = (shop.dialogue?.lines ?? [])
+    .filter((line) => line.actor === 'seller')
+    .map((line) => line.text);
+  assert.ok(texts.includes('— Ха, что, «Удочки не берем, из автобуса не выходим»?'));
+  assert.ok(texts.includes('— Гляжу, у настоящего рыбака клюет всегда: либо рыба, либо носом в салат.'));
+  const registry = createPluginRegistry([rybalkaFishingPlugin]);
+  const session = createSession(parsed.package.story, 7, registry);
+  const shopSession = dispatch(session, { type: 'choose', choiceId: 'to-shop' });
+  const variant = shopSession.state.player.counters.shopGreetingVariant;
+  assert.ok(variant >= 1 && variant <= 3);
 });
 
 test('old fishing activity state is migrated on restore', () => {

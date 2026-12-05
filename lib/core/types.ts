@@ -118,6 +118,7 @@ export type CoreEffect = { if?: CoreCondition } & (
   | { type: 'subtract_counter'; id: string; source: string; actor?: string }
   | { type: 'keep_items'; ids: readonly string[]; max?: Readonly<Record<string, number>>; actor?: string }
   | { type: 'roll_counter'; id: string; formula: string; actor?: string }
+  | { type: 'random_counter'; id: string; min: number; max: number; actor?: string }
   | { type: 'drop_best_weapon' }
   | { type: 'set_encounter'; id: string; count: number }
   | { type: 'add_encounter'; id: string; delta: number }
@@ -202,8 +203,8 @@ export type CoreSceneProp = {
 export type CoreDialogueReplyVariant = {
   /** Текст, который появится в ленте после выбора. */
   text: string;
-  /** Ответ собеседника, который добавляется к реплике. */
-  response?: string;
+  /** Ответ собеседника; массив означает случайный выбор. */
+  response?: string | readonly string[];
   responseActor?: string;
   responseEmotion?: string;
   effects?: readonly CoreEffect[];
@@ -216,8 +217,8 @@ export type CoreDialogueReply = {
   text: string;
   if?: CoreCondition;
   effects?: readonly CoreEffect[];
-  /** Ответ собеседника, который добавляется к реплике. */
-  response?: string;
+  /** Ответ собеседника; массив означает случайный выбор. */
+  response?: string | readonly string[];
   responseActor?: string;
   responseEmotion?: string;
   /** Случайный вариант ответа: выбирается в момент нажатия. */

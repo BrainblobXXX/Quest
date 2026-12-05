@@ -34,6 +34,9 @@ export type CombatStageProps = {
   enemy: CombatStageEnemy;
   assetBase?: string;
   enemyAsset?: string;
+  effectFrames?: readonly string[];
+  effectLabel?: string;
+  prebattle?: boolean;
   weaponTitle?: string;
   weaponIcon?: string;
   allies?: readonly CombatStageAlly[];

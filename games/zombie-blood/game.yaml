@@ -2,6 +2,9 @@ format: game/1
 id: zombie-blood
 title: Кровь зомби
 author: Ян Ливингстон
+genre: ужасы
+type: фэнтези-батл
+status: release
 entry: prolog
 presentation: classic
 initial:

@@ -286,11 +286,6 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
     const maxIntoxication = config.maxIntoxication ?? 5;
     const dayEnd = config.dayEnd ?? 1320;
     const dayOver = state.time >= dayEnd;
-    const totalBait = Object.values(state.baitCounts).reduce((sum, count) => sum + count, 0);
-    const baitExhausted = totalBait <= 0;
-    const hasSellableFish = state.inventoryFish.length > 0;
-    const canReturnShop = !dayOver && baitExhausted
-      && (state.money > 0 || hasSellableFish);
     const allFish = config.fish.length > 0
       && config.fish.every((fish) => state.inventoryFish.includes(fish.id));
     const actions: CoreActivityAction[] = [];
@@ -325,14 +320,6 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
       actions.push({ id: 'return-home-full', label: 'ВЕРНУТЬСЯ ДОМОЙ С ПОЛНЫМ САДКОМ', tone: 'primary', shortcut: 'A' });
     } else if ((state.phase === 'bait' || state.phase === 'result') && dayOver) {
       actions.push({ id: 'return-home-empty', label: 'ВЕРНУТЬСЯ ДОМОЙ С ТЕМ, ЧТО ЕСТЬ', tone: 'primary', shortcut: 'A' });
-    } else if ((state.phase === 'bait' || state.phase === 'result') && canReturnShop) {
-      actions.push(
-        { id: 'return-shop', label: 'ВЕРНУТЬСЯ В ЛАВКУ', tone: 'primary', shortcut: 'A' },
-        { id: 'return-home-empty', label: 'ВЕРНУТЬСЯ ДОМОЙ С ТЕМ, ЧТО ЕСТЬ', tone: 'secondary', shortcut: 'B' },
-      );
-      addConsumables();
-    } else if ((state.phase === 'bait' || state.phase === 'result') && baitExhausted) {
-      actions.push({ id: 'return-home-empty', label: 'УЙТИ ДОМОЙ', tone: 'primary', shortcut: 'A' });
     } else if (state.phase === 'bait') {
       for (const bait of config.baits) {
         actions.push({
@@ -343,6 +330,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
         });
       }
       addConsumables();
+      actions.push({ id: 'return-shop', label: 'УЙТИ В ЛАВКУ', tone: 'secondary', shortcut: 'C' });
     } else if (state.phase === 'cast') {
       actions.push({ id: 'cast', label: 'ЗАБРОСИТЬ УДОЧКУ', tone: 'primary', shortcut: 'A' });
     } else if (state.phase === 'bite') {
@@ -354,10 +342,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
         { id: 'net', label: `ВЗЯТЬ ПОДСАКОЙ · ${state.netUses ?? 0}`, tone: 'secondary', shortcut: 'C', disabled: !state.hasNet || (state.netUses ?? 0) <= 0 },
       );
     } else if (state.phase === 'result') {
-      actions.push(
-        { id: 'continue', label: 'ПРОДОЛЖИТЬ РЫБАЛКУ', tone: 'primary', shortcut: 'A' },
-        { id: 'finish', label: 'ЗАВЕРШИТЬ РЫБАЛКУ', tone: 'secondary', shortcut: 'B' },
-      );
+      actions.push({ id: 'continue', label: 'ПРОДОЛЖИТЬ РЫБАЛКУ', tone: 'primary', shortcut: 'A' });
     }
     const animation = state.animation ?? {
       kind: state.phase === 'result' ? 'net' : 'idle',
@@ -454,17 +439,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
           status: 'active',
         };
       }
-      if (event.type !== 'finish') return { state, effects: [], status: 'active' };
-      return {
-        state,
-        effects: state.caught > 0 && state.config.success
-          ? [{ type: 'goto', scene: state.config.success }]
-          : state.config.failure
-            ? [{ type: 'goto', scene: state.config.failure }]
-            : [],
-        status: 'completed',
-        outcome: { caught: state.caught },
-      };
+      return { state, effects: [], status: 'active' };
     }
 
     if (event.type === 'drink-beer') {
@@ -574,22 +549,6 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
         },
         effects: [],
         status: 'active',
-      };
-    }
-
-    if (event.type === 'finish') {
-      const maxFatigue = state.config.maxFatigue ?? 5;
-      const exhausted = state.fatigue >= maxFatigue || state.time >= (state.config.dayEnd ?? 1320);
-      if (!exhausted) return { state, effects: [], status: 'active' };
-      return {
-        state,
-        effects: state.caught > 0 && state.config.success
-          ? [{ type: 'goto', scene: state.config.success }]
-          : state.config.failure
-            ? [{ type: 'goto', scene: state.config.failure }]
-            : [],
-        status: 'completed',
-        outcome: { caught: state.caught },
       };
     }
 

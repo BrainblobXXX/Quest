@@ -3,6 +3,7 @@ hiddenCounters:
   - fishingTime
   - netDurability
   - sellerAttitude
+  - shopGreetingVariant
 assets:
   cover: assets/cover.jpg
   rod: assets/images/10-rod.jpg
@@ -106,7 +107,7 @@ scenes:
       background: assets/dialogue/backgrounds/fishing-shop.png
       cast:
         seller:
-          name: ПРОДАВЩИЦА
+          name: ГАЛЯ
           portraits:
             neutral: assets/dialogue/seller/idle.png
             smiling: assets/dialogue/seller/smiling.png
@@ -124,32 +125,38 @@ scenes:
           emotion: mistrustfully
           if:
             all:
-              - &a41
+              - &a46
                 all:
-                  - &a43
-                    counter:
-                      id: intoxication
-                      op: ">"
-                      value: 3
-                  - &a44
-                    any:
-                      - item:
-                          id: crucian
-                      - item:
-                          id: carp
-                      - item:
-                          id: roach
-                      - item:
-                          id: pike
-                      - item:
-                          id: rudd
-              - &a45
+                  - &a48
+                    all:
+                      - &a53
+                        counter:
+                          id: intoxication
+                          op: ">"
+                          value: 3
+                      - &a54
+                        any:
+                          - item:
+                              id: crucian
+                          - item:
+                              id: carp
+                          - item:
+                              id: roach
+                          - item:
+                              id: pike
+                          - item:
+                              id: rudd
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 1
+              - &a49
                 counter:
                   id: sellerAttitude
                   op: <
                   value: 0
           text: — О, с уловом! И уже навеселе. Главное, чтобы рыба не уплыла вместе с тобой.
-          choices: &a42
+          choices: &a47
             - id: reply-joke-normal
               label: Рассказать анекдот
               text: — Расскажу анекдот.
@@ -164,20 +171,12 @@ scenes:
                       op: <
                       value: 10
               random:
-                - &a1
-                  text: — Почему у продавца рыбы всегда хорошее настроение? — Потому что у него всё схвачено… и улов тоже.
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
-                  responseActor: seller
-                  responseEmotion: laugh
-                  effects:
-                    - type: add_counter
-                      id: sellerAttitude
-                      delta: 1
-                      min: -10
-                      max: 10
                 - &a2
-                  text: — Что сказал продавец, когда у него украли весы? — «Я этого не взвешивал».
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: — Почему у продавца рыбы всегда хорошее настроение? — Потому что у него всё схвачено… и улов тоже.
+                  response: &a1
+                    - — Ха! Неплохо. За такое можно и скидку сделать.
+                    - — Вот это шутка! Расскажешь ещё — угощу кофе.
+                    - — Ну, рыбак, насмешил. Ладно, скидка твоя.
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -187,8 +186,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a3
-                  text: — Почему рыболовный магазин никогда не закрывается? — Потому что у них всегда клюёт клиент.
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: — Что сказал продавец, когда у него украли весы? — «Я этого не взвешивал».
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -198,8 +197,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a4
-                  text: "— Продавец: «Вам червя или мотыля?» — «Мне бы что-нибудь, что не смотрит на меня с укором»."
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: — Почему рыболовный магазин никогда не закрывается? — Потому что у них всегда клюёт клиент.
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -209,8 +208,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a5
-                  text: "— В магазине табличка: «Рыба свежая». — А рядом другая: «Продавец тоже»."
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: "— Продавец: «Вам червя или мотыля?» — «Мне бы что-нибудь, что не смотрит на меня с укором»."
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -220,8 +219,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a6
-                  text: "— Продавец: «У нас всё по-честному». — «А почему ценник на подсаку висит вверх ногами?»"
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: "— В магазине табличка: «Рыба свежая». — А рядом другая: «Продавец тоже»."
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -231,8 +230,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a7
-                  text: — Почему продавцы рыбы не сплетничают? — Потому что всё сразу уплывает.
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: "— Продавец: «У нас всё по-честному». — «А почему ценник на подсаку висит вверх ногами?»"
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -242,8 +241,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a8
-                  text: "— Покупатель: «У вас есть рыба?» — «Есть, но она об этом ещё не знает»."
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: — Почему продавцы рыбы не сплетничают? — Потому что всё сразу уплывает.
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -253,8 +252,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a9
-                  text: "— Продавец: «Это самая лучшая наживка». — «А почему она шевелится?» — «Маркетинг»."
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: "— Покупатель: «У вас есть рыба?» — «Есть, но она об этом ещё не знает»."
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -264,8 +263,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a10
-                  text: "— В лавке очередь. Первый: «Мне червя». Второй: «И мне червя». Продавец: «А вы точно не братья?»"
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: "— Продавец: «Это самая лучшая наживка». — «А почему она шевелится?» — «Маркетинг»."
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -275,8 +274,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a11
-                  text: "— Почему рыбак никогда не жалуется на улов? — Потому что жаловаться некому: все уже ушли."
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: "— В лавке очередь. Первый: «Мне червя». Второй: «И мне червя». Продавец: «А вы точно не братья?»"
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -286,8 +285,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a12
-                  text: — Что говорит рыбак, когда у него клюёт? — «Тише, я работаю».
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: "— Почему рыбак никогда не жалуется на улов? — Потому что жаловаться некому: все уже ушли."
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -297,8 +296,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a13
-                  text: "— Рыбак поймал сапог и подумал: «Хоть какая-то обувь»."
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: — Что говорит рыбак, когда у него клюёт? — «Тише, я работаю».
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -308,8 +307,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a14
-                  text: — Почему рыбаки такие терпеливые? — Они тренировались на объяснении, почему рыбалка — это работа.
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: "— Рыбак поймал сапог и подумал: «Хоть какая-то обувь»."
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -319,8 +318,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a15
-                  text: "— Рыбак вернулся без рыбы. Жена: «Где улов?» — «Я его отпустил. Он был слишком маленький»."
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: — Почему рыбаки такие терпеливые? — Они тренировались на объяснении, почему рыбалка — это работа.
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -330,8 +329,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a16
-                  text: "— Два рыбака ждут клёва. Один: «У тебя есть план?» — «Есть. Ждать»."
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: "— Рыбак вернулся без рыбы. Жена: «Где улов?» — «Я его отпустил. Он был слишком маленький»."
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -341,8 +340,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a17
-                  text: — Что такое оптимизм? — Рыбак, который забрасывает удочку после двадцати пустых забросов.
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: "— Два рыбака ждут клёва. Один: «У тебя есть план?» — «Есть. Ждать»."
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -352,8 +351,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a18
-                  text: "— Рыбак на вопрос «как дела?»: «Клюёт, но осторожно»."
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: — Что такое оптимизм? — Рыбак, который забрасывает удочку после двадцати пустых забросов.
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -363,8 +362,8 @@ scenes:
                       min: -10
                       max: 10
                 - &a19
-                  text: — Почему рыба не клюёт? — Потому что она уже прочитала твои снасти.
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  text: "— Рыбак на вопрос «как дела?»: «Клюёт, но осторожно»."
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -374,8 +373,19 @@ scenes:
                       min: -10
                       max: 10
                 - &a20
+                  text: — Почему рыба не клюёт? — Потому что она уже прочитала твои снасти.
+                  response: *a1
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a21
                   text: "— Рыбак пришёл домой с пустым садком: «Зато я узнал, как не надо ловить»."
-                  response: — Ха! Неплохо. За такое можно и скидку сделать.
+                  response: *a1
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -402,7 +412,6 @@ scenes:
                       op: <
                       value: 10
               random:
-                - *a1
                 - *a2
                 - *a3
                 - *a4
@@ -422,196 +431,159 @@ scenes:
                 - *a18
                 - *a19
                 - *a20
-                - &a21
-                  text: — Почему рыбаки любят длинные удочки? — Чем длиннее, тем больше шансов дотянуться до чего-нибудь интересного.
-                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
-                  responseActor: seller
-                  responseEmotion: laugh
-                  effects:
-                    - type: add_counter
-                      id: sellerAttitude
-                      delta: 1
-                      min: -10
-                      max: 10
-                - &a22
-                  text: — Почему рыбаки любят длинные удочки? — Чем длиннее, тем больше шансов дотянуться до чего-нибудь интересного.
-                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
-                  responseActor: seller
-                  responseEmotion: angry
-                  effects:
-                    - type: add_counter
-                      id: sellerAttitude
-                      delta: -1
-                      min: -10
-                      max: 10
-                - &a23
-                  text: "— Продавщица: «Вам червяка побольше?» — «Лучше двух, но поменьше»."
-                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
-                  responseActor: seller
-                  responseEmotion: laugh
-                  effects:
-                    - type: add_counter
-                      id: sellerAttitude
-                      delta: 1
-                      min: -10
-                      max: 10
+                - *a21
                 - &a24
-                  text: "— Продавщица: «Вам червяка побольше?» — «Лучше двух, но поменьше»."
-                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  text: — Почему рыбаки любят длинные удочки? — Чем длиннее, тем больше шансов дотянуться до чего-нибудь интересного.
+                  response: &a22
+                    - — Ох, рыбак... игривое настроение. Но шутка хороша.
+                    - — Ну ты и нахал. Но мне понравилось.
+                    - — Смотрю, улов у тебя не только в садке.
                   responseActor: seller
-                  responseEmotion: angry
+                  responseEmotion: laugh
                   effects:
                     - type: add_counter
                       id: sellerAttitude
-                      delta: -1
+                      delta: 1
                       min: -10
                       max: 10
                 - &a25
-                  text: — Почему улов всегда маленький? — Потому что рыба тоже слышала про размеры.
-                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  text: — Почему рыбаки любят длинные удочки? — Чем длиннее, тем больше шансов дотянуться до чего-нибудь интересного.
+                  response: &a23
+                    - — Не по адресу шутишь. Ещё раз так — и без скидки.
+                    - — Вот это уже лишнее. Следи за языком.
+                    - "— Шутки у тебя, как крючок без наживки: пусто и обидно."
                   responseActor: seller
-                  responseEmotion: laugh
+                  responseEmotion: angry
                   effects:
                     - type: add_counter
                       id: sellerAttitude
-                      delta: 1
+                      delta: -1
                       min: -10
                       max: 10
                 - &a26
-                  text: — Почему улов всегда маленький? — Потому что рыба тоже слышала про размеры.
-                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  text: "— Продавщица: «Вам червяка побольше?» — «Лучше двух, но поменьше»."
+                  response: *a22
                   responseActor: seller
-                  responseEmotion: angry
+                  responseEmotion: laugh
                   effects:
                     - type: add_counter
                       id: sellerAttitude
-                      delta: -1
+                      delta: 1
                       min: -10
                       max: 10
                 - &a27
-                  text: "— Продавец: «Эта приманка работает безотказно». — «А если не клюнет?» — «Тогда это была не приманка, а ты»."
-                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  text: "— Продавщица: «Вам червяка побольше?» — «Лучше двух, но поменьше»."
+                  response: *a23
                   responseActor: seller
-                  responseEmotion: laugh
+                  responseEmotion: angry
                   effects:
                     - type: add_counter
                       id: sellerAttitude
-                      delta: 1
+                      delta: -1
                       min: -10
                       max: 10
                 - &a28
-                  text: "— Продавец: «Эта приманка работает безотказно». — «А если не клюнет?» — «Тогда это была не приманка, а ты»."
-                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  text: — Почему улов всегда маленький? — Потому что рыба тоже слышала про размеры.
+                  response: *a22
                   responseActor: seller
-                  responseEmotion: angry
+                  responseEmotion: laugh
                   effects:
                     - type: add_counter
                       id: sellerAttitude
-                      delta: -1
+                      delta: 1
                       min: -10
                       max: 10
                 - &a29
-                  text: "— Рыбак: «Я умею обращаться с леской». — «Главное, чтобы не с той, что на шее»."
-                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  text: — Почему улов всегда маленький? — Потому что рыба тоже слышала про размеры.
+                  response: *a23
                   responseActor: seller
-                  responseEmotion: laugh
+                  responseEmotion: angry
                   effects:
                     - type: add_counter
                       id: sellerAttitude
-                      delta: 1
+                      delta: -1
                       min: -10
                       max: 10
                 - &a30
-                  text: "— Рыбак: «Я умею обращаться с леской». — «Главное, чтобы не с той, что на шее»."
-                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  text: "— Продавец: «Эта приманка работает безотказно». — «А если не клюнет?» — «Тогда это была не приманка, а ты»."
+                  response: *a22
                   responseActor: seller
-                  responseEmotion: angry
+                  responseEmotion: laugh
                   effects:
                     - type: add_counter
                       id: sellerAttitude
-                      delta: -1
+                      delta: 1
                       min: -10
                       max: 10
                 - &a31
-                  text: "— Продавщица: «Возьмите подсак — он выдержит любую рыбу». — «А меня выдержит?»"
-                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  text: "— Продавец: «Эта приманка работает безотказно». — «А если не клюнет?» — «Тогда это была не приманка, а ты»."
+                  response: *a23
                   responseActor: seller
-                  responseEmotion: laugh
+                  responseEmotion: angry
                   effects:
                     - type: add_counter
                       id: sellerAttitude
-                      delta: 1
+                      delta: -1
                       min: -10
                       max: 10
                 - &a32
-                  text: "— Продавщица: «Возьмите подсак — он выдержит любую рыбу». — «А меня выдержит?»"
-                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  text: "— Рыбак: «Я умею обращаться с леской». — «Главное, чтобы не с той, что на шее»."
+                  response: *a22
                   responseActor: seller
-                  responseEmotion: angry
+                  responseEmotion: laugh
                   effects:
                     - type: add_counter
                       id: sellerAttitude
-                      delta: -1
+                      delta: 1
                       min: -10
                       max: 10
                 - &a33
-                  text: — Почему рыбаки врут про размер? — Потому что правда тоже не клюёт.
-                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  text: "— Рыбак: «Я умею обращаться с леской». — «Главное, чтобы не с той, что на шее»."
+                  response: *a23
                   responseActor: seller
-                  responseEmotion: laugh
+                  responseEmotion: angry
                   effects:
                     - type: add_counter
                       id: sellerAttitude
-                      delta: 1
+                      delta: -1
                       min: -10
                       max: 10
                 - &a34
-                  text: — Почему рыбаки врут про размер? — Потому что правда тоже не клюёт.
-                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  text: "— Продавщица: «Возьмите подсак — он выдержит любую рыбу». — «А меня выдержит?»"
+                  response: *a22
                   responseActor: seller
-                  responseEmotion: angry
+                  responseEmotion: laugh
                   effects:
                     - type: add_counter
                       id: sellerAttitude
-                      delta: -1
+                      delta: 1
                       min: -10
                       max: 10
                 - &a35
-                  text: "— Рыбак: «Я всю ночь ждал поклёвки». — «И кто же так и не клюнул?»"
-                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                  text: "— Продавщица: «Возьмите подсак — он выдержит любую рыбу». — «А меня выдержит?»"
+                  response: *a23
                   responseActor: seller
-                  responseEmotion: laugh
+                  responseEmotion: angry
                   effects:
                     - type: add_counter
                       id: sellerAttitude
-                      delta: 1
+                      delta: -1
                       min: -10
                       max: 10
                 - &a36
-                  text: "— Рыбак: «Я всю ночь ждал поклёвки». — «И кто же так и не клюнул?»"
-                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  text: — Почему рыбаки врут про размер? — Потому что правда тоже не клюёт.
+                  response: *a22
                   responseActor: seller
-                  responseEmotion: angry
+                  responseEmotion: laugh
                   effects:
                     - type: add_counter
                       id: sellerAttitude
-                      delta: -1
+                      delta: 1
                       min: -10
                       max: 10
                 - &a37
-                  text: "— В лавке: «У вас есть что-нибудь для поднятия настроения?» — «Есть, но рыба об этом не узнает»."
-                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
-                  responseActor: seller
-                  responseEmotion: laugh
-                  effects:
-                    - type: add_counter
-                      id: sellerAttitude
-                      delta: 1
-                      min: -10
-                      max: 10
-                - &a38
-                  text: "— В лавке: «У вас есть что-нибудь для поднятия настроения?» — «Есть, но рыба об этом не узнает»."
-                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  text: — Почему рыбаки врут про размер? — Потому что правда тоже не клюёт.
+                  response: *a23
                   responseActor: seller
                   responseEmotion: angry
                   effects:
@@ -620,9 +592,9 @@ scenes:
                       delta: -1
                       min: -10
                       max: 10
-                - &a39
-                  text: — Почему рыбаки любят тишину? — Чтобы не слышать, как другие хвастаются уловом.
-                  response: — Ох, рыбак... игривое настроение. Но шутка хороша.
+                - &a38
+                  text: "— Рыбак: «Я всю ночь ждал поклёвки». — «И кто же так и не клюнул?»"
+                  response: *a22
                   responseActor: seller
                   responseEmotion: laugh
                   effects:
@@ -631,9 +603,53 @@ scenes:
                       delta: 1
                       min: -10
                       max: 10
+                - &a39
+                  text: "— Рыбак: «Я всю ночь ждал поклёвки». — «И кто же так и не клюнул?»"
+                  response: *a23
+                  responseActor: seller
+                  responseEmotion: angry
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: -1
+                      min: -10
+                      max: 10
                 - &a40
+                  text: "— В лавке: «У вас есть что-нибудь для поднятия настроения?» — «Есть, но рыба об этом не узнает»."
+                  response: *a22
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a41
+                  text: "— В лавке: «У вас есть что-нибудь для поднятия настроения?» — «Есть, но рыба об этом не узнает»."
+                  response: *a23
+                  responseActor: seller
+                  responseEmotion: angry
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: -1
+                      min: -10
+                      max: 10
+                - &a42
                   text: — Почему рыбаки любят тишину? — Чтобы не слышать, как другие хвастаются уловом.
-                  response: — Не по адресу шутишь. Ещё раз так — и без скидки.
+                  response: *a22
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - &a43
+                  text: — Почему рыбаки любят тишину? — Чтобы не слышать, как другие хвастаются уловом.
+                  response: *a23
                   responseActor: seller
                   responseEmotion: angry
                   effects:
@@ -656,9 +672,6 @@ scenes:
                       op: <
                       value: 10
               random:
-                - *a21
-                - *a22
-                - *a23
                 - *a24
                 - *a25
                 - *a26
@@ -676,6 +689,9 @@ scenes:
                 - *a38
                 - *a39
                 - *a40
+                - *a41
+                - *a42
+                - *a43
             - id: reply-compliment
               label: Сделать комплимент
               text: — У вас сегодня отличная лавка и прекрасная компания.
@@ -684,145 +700,489 @@ scenes:
                   id: fatigue
                   op: <
                   value: 5
-              effects:
-                - type: add_counter
-                  id: sellerAttitude
-                  delta: 1
-                  min: -10
-                  max: 10
-              response: — Спасибо, рыбак. Приятно слышать.
-              responseActor: seller
-              responseEmotion: smiling
+              random:
+                - text: — У вас сегодня отличная лавка и прекрасная компания.
+                  response: &a44
+                    - — Спасибо, рыбак. Приятно слышать.
+                    - — О, комплимент от рыбака? Уже приятнее, чем улов.
+                    - — Вот бы все покупатели были такими вежливыми.
+                  responseActor: seller
+                  responseEmotion: smiling
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - text: — С такой продавщицей даже дождливый день кажется уютным.
+                  response: *a44
+                  responseActor: seller
+                  responseEmotion: smiling
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
+                - text: — Рыба у вас свежая, а улыбка — ещё свежее.
+                  response: *a44
+                  responseActor: seller
+                  responseEmotion: laugh
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: 1
+                      min: -10
+                      max: 10
             - id: reply-rude
               label: Нагрубить
               text: — Не ваше дело, что я поймал. Отойдите.
-              effects:
-                - type: add_counter
-                  id: sellerAttitude
-                  delta: -1
-                  min: -10
-                  max: 10
-              response: — Ну и грубиян. С тобой лучше не связываться.
-              responseActor: seller
-              responseEmotion: angry
-        - actor: seller
-          emotion: idle
-          if:
-            all:
-              - *a41
-              - &a47
-                counter:
-                  id: sellerAttitude
-                  op: ">="
-                  value: 0
-          text: — О, с уловом! И уже навеселе. Главное, чтобы рыба не уплыла вместе с тобой.
-          choices: *a42
-        - actor: seller
-          emotion: mistrustfully
-          if:
-            all:
-              - &a46
-                all:
-                  - *a43
-                  - &a51
-                    not: *a44
-              - *a45
-          text: — Опять без рыбы, да ещё и пьяный? Так дело не пойдёт, рыбак.
-          choices: *a42
+              random:
+                - text: — Не ваше дело, что я поймал. Отойдите.
+                  response: &a45
+                    - — Ну и грубиян. С тобой лучше не связываться.
+                    - — Грубишь? Тогда и скидки не жди.
+                    - — Язык как у ерша. Только колется, а толку нет.
+                  responseActor: seller
+                  responseEmotion: angry
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: -1
+                      min: -10
+                      max: 10
+                - text: — Меньше болтайте, больше взвешивайте.
+                  response: *a45
+                  responseActor: seller
+                  responseEmotion: angry
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: -1
+                      min: -10
+                      max: 10
+                - text: — Ваши советы оставьте для карасей.
+                  response: *a45
+                  responseActor: seller
+                  responseEmotion: angry
+                  effects:
+                    - type: add_counter
+                      id: sellerAttitude
+                      delta: -1
+                      min: -10
+                      max: 10
         - actor: seller
           emotion: idle
           if:
             all:
               - *a46
-              - *a47
-          text: — Опять без рыбы, да ещё и пьяный? Так дело не пойдёт, рыбак.
-          choices: *a42
+              - &a51
+                counter:
+                  id: sellerAttitude
+                  op: ">="
+                  value: 0
+          text: — О, с уловом! И уже навеселе. Главное, чтобы рыба не уплыла вместе с тобой.
+          choices: *a47
         - actor: seller
           emotion: mistrustfully
           if:
             all:
-              - &a48
+              - &a50
                 all:
-                  - &a49
-                    not: *a43
-                  - &a50
-                    counter:
-                      id: fatigue
-                      op: ">="
-                      value: 5
-                  - *a44
-              - *a45
-          text: — С уловом, но на тебе лица нет. Присядь, рыбак, а то уронишь садок.
-          choices: *a42
+                  - *a48
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 2
+              - *a49
+          text: — Смотрю, ты сегодня и рыбу поймал, и настроение. Только не урони садок.
+          choices: *a47
         - actor: seller
           emotion: idle
           if:
             all:
-              - *a48
-              - *a47
-          text: — С уловом, но на тебе лица нет. Присядь, рыбак, а то уронишь садок.
-          choices: *a42
+              - *a50
+              - *a51
+          text: — Смотрю, ты сегодня и рыбу поймал, и настроение. Только не урони садок.
+          choices: *a47
         - actor: seller
           emotion: mistrustfully
           if:
             all:
               - &a52
                 all:
-                  - *a49
-                  - *a50
-                  - *a51
-              - *a45
-          text: — Ты совсем вымотан, а садок пуст. Может, отдохнёшь, прежде чем снова забрасывать?
-          choices: *a42
+                  - *a48
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 3
+              - *a49
+          text: — Улов есть, а походка уже нет. Аккуратнее, рыбак.
+          choices: *a47
         - actor: seller
           emotion: idle
           if:
             all:
               - *a52
-              - *a47
-          text: — Ты совсем вымотан, а садок пуст. Может, отдохнёшь, прежде чем снова забрасывать?
-          choices: *a42
-        - actor: seller
-          emotion: mistrustfully
-          if:
-            all:
-              - &a53
-                all:
-                  - *a49
-                  - &a54
-                    not: *a50
-                  - *a44
-              - *a45
-          text: — С уловом! Вот это уже разговор. Показывай, что поймал.
-          choices: *a42
-        - actor: seller
-          emotion: idle
-          if:
-            all:
-              - *a53
-              - *a47
-          text: — С уловом! Вот это уже разговор. Показывай, что поймал.
-          choices: *a42
+              - *a51
+          text: — Улов есть, а походка уже нет. Аккуратнее, рыбак.
+          choices: *a47
         - actor: seller
           emotion: mistrustfully
           if:
             all:
               - &a55
                 all:
-                  - *a49
-                  - *a54
-                  - *a51
-              - *a45
-          text: — Сегодня без рыбы? Бывает. Зато живой и с деньгами — уже неплохо.
-          choices: *a42
+                  - &a56
+                    all:
+                      - *a53
+                      - &a65
+                        not: *a54
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 1
+              - *a49
+          text: — Опять без рыбы, да ещё и пьяный? Так дело не пойдёт, рыбак.
+          choices: *a47
         - actor: seller
           emotion: idle
           if:
             all:
               - *a55
-              - *a47
+              - *a51
+          text: — Опять без рыбы, да ещё и пьяный? Так дело не пойдёт, рыбак.
+          choices: *a47
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a57
+                all:
+                  - *a56
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 2
+              - *a49
+          text: — Ха, что, «Удочки не берем, из автобуса не выходим»?
+          choices: *a47
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a57
+              - *a51
+          text: — Ха, что, «Удочки не берем, из автобуса не выходим»?
+          choices: *a47
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a58
+                all:
+                  - *a56
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 3
+              - *a49
+          text: "— Гляжу, у настоящего рыбака клюет всегда: либо рыба, либо носом в салат."
+          choices: *a47
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a58
+              - *a51
+          text: "— Гляжу, у настоящего рыбака клюет всегда: либо рыба, либо носом в салат."
+          choices: *a47
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a59
+                all:
+                  - &a60
+                    all:
+                      - &a63
+                        not: *a53
+                      - &a64
+                        counter:
+                          id: fatigue
+                          op: ">="
+                          value: 5
+                      - *a54
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 1
+              - *a49
+          text: — С уловом, но на тебе лица нет. Присядь, рыбак, а то уронишь садок.
+          choices: *a47
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a59
+              - *a51
+          text: — С уловом, но на тебе лица нет. Присядь, рыбак, а то уронишь садок.
+          choices: *a47
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a61
+                all:
+                  - *a60
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 2
+              - *a49
+          text: — Рыба есть, а сил уже нет? Оставь садок здесь, пусть отдохнёт.
+          choices: *a47
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a61
+              - *a51
+          text: — Рыба есть, а сил уже нет? Оставь садок здесь, пусть отдохнёт.
+          choices: *a47
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a62
+                all:
+                  - *a60
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 3
+              - *a49
+          text: — С уловом тебя... и с таким лицом, будто это ты был на крючке.
+          choices: *a47
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a62
+              - *a51
+          text: — С уловом тебя... и с таким лицом, будто это ты был на крючке.
+          choices: *a47
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a66
+                all:
+                  - &a67
+                    all:
+                      - *a63
+                      - *a64
+                      - *a65
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 1
+              - *a49
+          text: — Ты совсем вымотан, а садок пуст. Может, отдохнёшь, прежде чем снова забрасывать?
+          choices: *a47
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a66
+              - *a51
+          text: — Ты совсем вымотан, а садок пуст. Может, отдохнёшь, прежде чем снова забрасывать?
+          choices: *a47
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a68
+                all:
+                  - *a67
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 2
+              - *a49
+          text: — Весь день на ногах, а рыба так и не клюнула? Присядь, не мучай себя.
+          choices: *a47
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a68
+              - *a51
+          text: — Весь день на ногах, а рыба так и не клюнула? Присядь, не мучай себя.
+          choices: *a47
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a69
+                all:
+                  - *a67
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 3
+              - *a49
+          text: — Без рыбы, зато с усталостью на весь улов. Отдохни, рыбак.
+          choices: *a47
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a69
+              - *a51
+          text: — Без рыбы, зато с усталостью на весь улов. Отдохни, рыбак.
+          choices: *a47
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a70
+                all:
+                  - &a71
+                    all:
+                      - *a63
+                      - &a74
+                        not: *a64
+                      - *a54
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 1
+              - *a49
+          text: — С уловом! Вот это уже разговор. Показывай, что поймал.
+          choices: *a47
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a70
+              - *a51
+          text: — С уловом! Вот это уже разговор. Показывай, что поймал.
+          choices: *a47
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a72
+                all:
+                  - *a71
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 2
+              - *a49
+          text: — О, уже с добычей! Показывай, чем река сегодня радовала.
+          choices: *a47
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a72
+              - *a51
+          text: — О, уже с добычей! Показывай, чем река сегодня радовала.
+          choices: *a47
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a73
+                all:
+                  - *a71
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 3
+              - *a49
+          text: — С уловом! Теперь можно и о цене поговорить.
+          choices: *a47
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a73
+              - *a51
+          text: — С уловом! Теперь можно и о цене поговорить.
+          choices: *a47
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a75
+                all:
+                  - &a76
+                    all:
+                      - *a63
+                      - *a74
+                      - *a65
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 1
+              - *a49
           text: — Сегодня без рыбы? Бывает. Зато живой и с деньгами — уже неплохо.
-          choices: *a42
+          choices: *a47
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a75
+              - *a51
+          text: — Сегодня без рыбы? Бывает. Зато живой и с деньгами — уже неплохо.
+          choices: *a47
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a77
+                all:
+                  - *a76
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 2
+              - *a49
+          text: — Без рыбы? Не беда. Главное, что сам вернулся.
+          choices: *a47
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a77
+              - *a51
+          text: — Без рыбы? Не беда. Главное, что сам вернулся.
+          choices: *a47
+        - actor: seller
+          emotion: mistrustfully
+          if:
+            all:
+              - &a78
+                all:
+                  - *a76
+                  - counter:
+                      id: shopGreetingVariant
+                      op: =
+                      value: 3
+              - *a49
+          text: — Пустой садок — тоже результат. Есть что исправить.
+          choices: *a47
+        - actor: seller
+          emotion: idle
+          if:
+            all:
+              - *a78
+              - *a51
+          text: — Пустой садок — тоже результат. Есть что исправить.
+          choices: *a47
         - speaker: РАССКАЗ
           text: Выберите, что взять с собой.
     choices:
@@ -5369,9 +5729,11 @@ scenes:
           - type: add_counter
             id: fishingTime
             delta: 15
-      - id: go-home
-        label: Уйти домой
-        to: home-empty
+    onEnter:
+      - type: random_counter
+        id: shopGreetingVariant
+        min: 1
+        max: 3
   river:
     id: river
     title: Берег

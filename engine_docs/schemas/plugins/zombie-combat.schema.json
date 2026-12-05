@@ -3,10 +3,6 @@
   "$id": "https://quest.local/schemas/plugins/zombie-combat.schema.json",
   "title": "Zombie combat config",
   "type": "object",
-  "required": [
-    "enemy",
-    "win"
-  ],
   "properties": {
     "enemy": {
       "type": "object",
@@ -144,6 +140,64 @@
     },
     "staminaPenaltyCounter": {
       "type": "string"
+    },
+    "prebattleOnly": {
+      "type": "boolean"
+    },
+    "prebattle": {
+      "type": "object",
+      "properties": {
+        "enemyName": {
+          "type": "string"
+        },
+        "enemyAsset": {
+          "type": "string"
+        },
+        "enemyCount": {
+          "type": "number"
+        },
+        "enemyCounter": {
+          "type": "string"
+        },
+        "staminaCounter": {
+          "type": "string"
+        },
+        "initialStamina": {
+          "type": "number"
+        },
+        "preDamage": {
+          "type": "string"
+        },
+        "preDamageKind": {
+          "enum": [
+            "grenade",
+            "browning",
+            "damage"
+          ]
+        },
+        "preDamageItem": {
+          "type": "string"
+        },
+        "preDamageOptional": {
+          "type": "boolean"
+        },
+        "preDamageFrames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "preStamina": {
+          "type": "number"
+        },
+        "nextScene": {
+          "type": "string"
+        },
+        "autoStartEffect": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

@@ -56,11 +56,11 @@ activity:
 Pre-actions выполняются последовательно перед основной activity:
 
 ```text
-zombie-prebattle → zombie-combat
+zombie-combat (prebattleOnly) → zombie-combat
 ```
 
 Очередь хранится в `CoreState.activityQueue` и сохраняется в сейве.
-Prebattle «Крови зомби» уже вынесен в отдельный `zombie-prebattle`.
+Предбой «Крови зомби» теперь режим `prebattleOnly` внутри `zombie-combat`.
 
 ## 3. Жизненный цикл
 

@@ -604,7 +604,17 @@
                 }
               },
               "response": {
-                "type": "string"
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
               },
               "random": {
                 "type": "array",
@@ -618,7 +628,17 @@
                       "type": "string"
                     },
                     "response": {
-                      "type": "string"
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     },
                     "effects": {
                       "type": "array",

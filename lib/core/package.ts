@@ -133,8 +133,8 @@ export function assemblePackage(rawManifest: unknown, rawStory: unknown): CorePa
 
 export function parsePackageYaml(gameYaml: string, storyYaml: string): CorePackageResult {
   try {
-    const gameRaw = parseYaml(gameYaml);
-    const storyRaw = parseYaml(storyYaml);
+    const gameRaw = parseYaml(gameYaml, { maxAliasCount: 100000 });
+    const storyRaw = parseYaml(storyYaml, { maxAliasCount: 100000 });
     const schemaErrors = validatePackageSchema(gameRaw, storyRaw);
     if (schemaErrors.length > 0) return { ok: false, errors: schemaErrors };
     return assemblePackage(gameRaw, storyRaw);

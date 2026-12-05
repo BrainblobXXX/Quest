@@ -127,7 +127,6 @@ export default function CoreGameScreen({
   const prevItems = useRef<Record<string, number> | null>(null);
   const prevStamina = useRef<number | null>(null);
   const prevSceneId = useRef<string | null>(null);
-  const prevActivityPlugin = useRef<string | null>(null);
   const [initial] = useState(() => {
     const saved = loadCoreSession(core.story, registry);
     const next = saved ?? createSession(core.story, undefined, registry);
@@ -153,16 +152,6 @@ export default function CoreGameScreen({
   useEffect(() => {
     setDialogueDeathStarted(false);
   }, [scene.id]);
-
-  useEffect(() => {
-    const current = session.state.activity?.pluginId ?? null;
-    const previous = prevActivityPlugin.current;
-    prevActivityPlugin.current = current;
-    if (previous !== 'zombie-prebattle' || current !== 'zombie-combat') return;
-    setSceneTransition(true);
-    const timer = window.setTimeout(() => setSceneTransition(false), 340);
-    return () => window.clearTimeout(timer);
-  }, [session.state.activity?.pluginId]);
 
   useEffect(() => {
     if (prevSceneId.current === null) {
@@ -307,19 +296,6 @@ export default function CoreGameScreen({
       icon: core.story.items?.[id]?.icon,
     }));
   const hasResolution = Boolean(view?.body.some((node) => node.type === 'resolution'));
-
-  useEffect(() => {
-    if (activity?.pluginId !== 'zombie-prebattle') return;
-    const container = scrollRef.current;
-    if (!container) return;
-    const reveal = () => { container.scrollTop = container.scrollHeight; };
-    const frame = window.requestAnimationFrame(reveal);
-    const timers = [120, 350, 700, 1200, 1800].map((delay) => window.setTimeout(reveal, delay));
-    return () => {
-      window.cancelAnimationFrame(frame);
-      for (const timer of timers) window.clearTimeout(timer);
-    };
-  }, [activity?.id, activity?.pluginId, activity?.state]);
 
   useEffect(() => {
     if (!activity) return;
@@ -512,6 +488,9 @@ export default function CoreGameScreen({
   const fishingShopChoices = isFishingShop ? optionsWithLetters : [];
   const dialogueShop = optionsWithLetters.filter((choice) => choice.id.startsWith('shop-'));
   const dialogueOther = optionsWithLetters.filter((choice) => !choice.id.startsWith('shop-') && !isFishingShop);
+  const isShopScene = scene.id === 'shop'
+    || Boolean(scene.dialogue && scene.choices?.some((choice) => choice.id.startsWith('shop-')));
+  const shopCompact = isShopScene && !isFishingShop && dialogueShop.length <= 3;
   const money = session.state.player.items.money?.count ?? 0;
   const dialogueChoices = scene.dialogue ? (
     session.state.status !== 'active' ? (
@@ -530,21 +509,6 @@ export default function CoreGameScreen({
       {isFishingShop && fishingShopChoices.length > 0 && (
         <div className="shop-panel core-dialogue-shop">
           <div className="shop-title">ЛАВКА · У ВАС {money} ₽</div>
-          <div className="shop-scroll-bar">
-            <button
-              type="button"
-              className="shop-scroll-btn"
-              aria-label="Прокрутить товары вверх"
-              onClick={() => shopScrollRef.current?.scrollBy({ top: -180, behavior: 'smooth' })}
-            >▲</button>
-            <span>ТОВАРЫ</span>
-            <button
-              type="button"
-              className="shop-scroll-btn"
-              aria-label="Прокрутить товары вниз"
-              onClick={() => shopScrollRef.current?.scrollBy({ top: 180, behavior: 'smooth' })}
-            >▼</button>
-          </div>
           <div
             ref={shopScrollRef}
             className="shop-trade-scroll"
@@ -774,9 +738,11 @@ export default function CoreGameScreen({
             onFinished={() => setDialogueDeathStarted(true)}
             counters={session.state.player.counters}
             state={session.state}
+            className={scene.id === 'shop' ? 'is-shop' : shopCompact ? 'is-shop-compact' : undefined}
             footer={scene.roll ? (
               <div className="choices core-dialogue-roll">
                 <SceneRoll
+                  key={scene.id}
                   formula={scene.roll.formula}
                   onRoll={(faces, total) => setSession((current) => dispatch(current, { type: 'roll', faces, total }))}
                   label={`1. БРОСИТЬ ${scene.roll.formula.toUpperCase()}`}
@@ -836,6 +802,7 @@ export default function CoreGameScreen({
         ) : scene.roll ? (
           <div className="choices">
             <SceneRoll
+              key={scene.id}
               formula={scene.roll.formula}
               onRoll={(faces, total) => setSession((current) => dispatch(current, { type: 'roll', faces, total }))}
               label={`1. БРОСИТЬ ${scene.roll.formula.toUpperCase()}`}

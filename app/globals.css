@@ -5445,31 +5445,6 @@ body {
 }
 
 /* Явная прокрутка списка товаров: колесо, свайп, стрелки и кнопки ▲/▼. */
-.shop-scroll-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 2px 0 4px;
-  color: #8a6a2f;
-  font-size: 9px;
-  letter-spacing: 1.2px;
-}
-.shop-scroll-btn {
-  min-width: 28px;
-  padding: 1px 7px;
-  border: 1px solid rgba(255, 176, 0, .3);
-  background: rgba(255, 176, 0, .06);
-  color: var(--amber);
-  font: inherit;
-  cursor: pointer;
-}
-.shop-scroll-btn:hover,
-.shop-scroll-btn:focus-visible {
-  outline: none;
-  border-color: rgba(255, 176, 0, .7);
-  background: rgba(255, 176, 0, .15);
-}
 .shop-trade-scroll {
   max-height: min(42vh, 330px);
   min-height: 96px;
@@ -5488,3 +5463,167 @@ body {
 .shop-trade-scroll::-webkit-scrollbar { width: 9px; }
 .shop-trade-scroll::-webkit-scrollbar-thumb { background: rgba(255, 176, 0, .5); }
 .shop-trade-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, .18); }
+
+/* Core-боевой режим: использует те же панели, что старый BattleScreen. */
+.core-battle-screen .battle-room { padding-bottom: 12px; }
+.core-battle-screen .core-view { margin: 0; }
+.battle-victory { color: #8ee36b; }
+.battle-defeat { color: #ff6b5c; }
+.core-battle-room .core-view-text { margin: 4px 0; }
+
+/* Лавка: не режем список фиксированной высотой диалога — страница прокручивается целиком. */
+.scene-scroll:has(.core-dialogue-stage.is-shop) {
+  overflow: hidden;
+  overflow-anchor: none;
+  mask-image: none;
+  -webkit-mask-image: none;
+  padding-bottom: 0;
+}
+.core-dialogue-stage.is-shop {
+  --dialogue-hero: clamp(150px, 20vh, 200px);
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.core-dialogue-stage.is-shop .core-dialogue-character {
+  flex: 0 0 auto;
+  height: var(--dialogue-hero);
+  min-height: 0;
+  padding-right: 7%;
+}
+.core-dialogue-stage.is-shop .core-dialogue-backdrop {
+  height: var(--dialogue-hero);
+}
+.core-dialogue-stage.is-shop .core-dialogue-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+.core-dialogue-stage.is-shop .core-dialogue-window {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.core-dialogue-stage.is-shop .core-dialogue-log {
+  flex: 0 1 auto;
+  max-height: 22%;
+  overflow-y: auto;
+}
+.core-dialogue-stage.is-shop .core-dialogue-actions {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: none;
+  min-height: 0;
+}
+.core-dialogue-stage.is-shop .core-dialogue-actions > .core-dialogue-choices-slot {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.core-dialogue-stage.is-shop .shop-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.core-dialogue-stage.is-shop .shop-trade-scroll {
+  flex: 1 1 auto;
+  min-height: 90px;
+  max-height: none;
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+}
+@media (max-width: 760px) {
+  .core-dialogue-stage.is-shop { --dialogue-hero: 150px; }
+  .core-dialogue-stage.is-shop .core-dialogue-character { height: var(--dialogue-hero); }
+  .core-dialogue-stage.is-shop .core-dialogue-log { max-height: 24%; }
+}
+
+/* Лавка: цепочка flex должна доходить до списка товаров, иначе он вылезает за сцену. */
+.core-dialogue-stage.is-shop .core-dialogue-actions > .core-dialogue-choices-slot,
+.core-dialogue-stage.is-shop .core-dialogue-actions > .core-dialogue-choices-slot > .core-dialogue-choices {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.core-dialogue-stage.is-shop .shop-trade-scroll {
+  min-height: 0;
+}
+
+/* Предбоевой эффект: кадры гранаты/Браунинга стоят в слоте игрока. */
+.combat-prebattle-effect .core-sprite {
+  margin: 0;
+  width: 100%;
+}
+.combat-prebattle-effect .core-sprite img {
+  width: 118px;
+  max-width: 100%;
+  height: 74px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(255, 140, 30, .3));
+}
+
+/* Предбоевой эффект сам является анимацией — не накладываем на него отдачу оружия. */
+.combat-player-block.is-shooting .combat-prebattle-effect {
+  animation: none;
+}
+
+/* В боевом режиме в шапке не должно быть статуса и кнопки выхода. */
+.core-battle-screen .battle-topbar .battle-progress,
+.core-battle-screen .battle-topbar .battle-effects-back {
+  display: none !important;
+}
+
+/* Если в лавке осталось мало товаров, диалог не держит пустую фиксированную высоту. */
+.scene-scroll:has(.core-dialogue-stage.is-shop-compact) {
+  overflow-y: auto;
+  overflow-anchor: none;
+  mask-image: none;
+  -webkit-mask-image: none;
+  padding-bottom: 16px;
+}
+.core-dialogue-stage.is-shop-compact {
+  --dialogue-hero: clamp(170px, 24vh, 230px);
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  overflow: visible;
+}
+.core-dialogue-stage.is-shop-compact .core-dialogue-character {
+  height: var(--dialogue-hero);
+  min-height: 0;
+}
+.core-dialogue-stage.is-shop-compact .core-dialogue-backdrop {
+  height: var(--dialogue-hero);
+}
+.core-dialogue-stage.is-shop-compact .core-dialogue-body,
+.core-dialogue-stage.is-shop-compact .core-dialogue-window,
+.core-dialogue-stage.is-shop-compact .core-dialogue-actions {
+  overflow: visible;
+  max-height: none;
+}
+.core-dialogue-stage.is-shop-compact .core-dialogue-window {
+  flex: none;
+}
+.core-dialogue-stage.is-shop-compact .core-dialogue-actions {
+  flex: none;
+}
+
+/* Предбой: без слота игрока и VS — только эффект и противник. */
+.combat-visual-prebattle {
+  justify-content: flex-end;
+}
+.combat-visual-prebattle .combat-enemy-block {
+  margin-left: auto;
+}

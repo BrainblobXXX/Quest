@@ -132,6 +132,11 @@ export type CoreViewNode =
       log: readonly string[];
       canMedkit?: boolean;
       enemyAsset?: string;
+      /** Кадры предбоевого эффекта (граната/Браунинг). */
+      effectFrames?: readonly string[];
+      effectLabel?: string;
+      /** Предбоевой эффект: без служебного слота игрока и VS. */
+      prebattle?: boolean;
       lastRoll?: { faces: readonly number[]; total: number; label: string; formula?: string };
       lastEnemyRoll?: { faces: readonly number[]; total: number; label: string; formula?: string };
       playerSound?: { id: string; src: string };

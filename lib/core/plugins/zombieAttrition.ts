@@ -2,7 +2,7 @@ import { rollFormula } from '../../rng';
 import { CORE_TIMING } from '../timing';
 import type { MechanicPlugin, PluginResult } from '../plugin';
 import type { CoreEffect } from '../types';
-import type { CoreViewNode, CoreViewModel } from '../view';
+import type { CoreActivityAction, CoreCombatNode, CoreViewModel } from '../view';
 
 export type ZombieAttritionChoice = {
   label: string;
@@ -92,72 +92,74 @@ export const zombieAttritionPlugin: MechanicPlugin<ZombieAttritionState, ZombieA
 
   view(state): CoreViewModel {
     const frames = prebattleFrames(state.config.animation);
-    const actions = state.phase === 'ready'
+    const isBrowning = state.config.animation === 'browning';
+    const effectLabel = isBrowning ? 'БРАУНИНГ' : 'ГРАНАТА';
+    const actions: CoreActivityAction[] = state.phase === 'ready'
       ? [
-          ...(state.hasItem ? [{ id: 'start', label: state.config.consume ? 'БРОСИТЬ ГРАНАТУ' : 'ПРИМЕНИТЬ ЭФФЕКТ', tone: 'primary' as const }] : []),
+          ...(state.hasItem ? [{ id: 'start', label: state.config.consume ? 'A. БРОСИТЬ ГРАНАТУ' : 'A. ПРИМЕНИТЬ ЭФФЕКТ', tone: 'primary' as const }] : []),
           ...((state.config.choices ?? []).map((choice, index) => ({ id: `go:${index}`, label: choice.label, tone: 'secondary' as const }))),
         ]
       : state.phase === 'result'
         ? [
             ...((state.config.choices ?? []).map((choice, index) => ({ id: `go:${index}`, label: choice.label, tone: 'secondary' as const }))),
-            ...(!state.config.choices?.length ? [{ id: 'finish', label: 'ПРОДОЛЖИТЬ', tone: 'primary' as const }] : []),
+            ...(!state.config.choices?.length ? [{ id: 'finish', label: 'A. ПРОДОЛЖИТЬ', tone: 'primary' as const }] : []),
           ]
         : [];
-    const body: CoreViewNode[] = [];
-    body.push({
-      type: 'activity',
-      presentation: 'generic',
-      layout: {
-        status: [
-          { label: 'ЗОМБИ', value: state.count },
-          ...(state.config.consume ? [{ label: 'ГРАНАТЫ', value: state.grenades ?? 0 }] : []),
-        ],
-        log: state.log.slice(-3),
-        ...(state.result && state.phase === 'rolling' ? {
-          dice: {
-            faces: state.result.faces,
-            total: state.result.total,
-            formula: state.config.formula,
-            label: 'УРОН',
-            actor: 'player' as const,
-          },
-        } : {}),
-        stage: {
-          kind: state.config.animation ?? 'grenade',
-          showPrimary: state.phase === 'ready' || state.phase === 'animation',
-          title: state.config.animation === 'grenade' ? 'ГРАНАТА' : 'ЭФФЕКТ',
-          frames,
-          animate: state.phase === 'animation',
-          loop: false,
-          secondary: {
-            asset: 'assets/zombies/zombies.json',
-            state: state.phase === 'result' && state.count <= 0 ? 'death' : 'passive',
-            loop: false,
-            label: 'ЗОМБИ',
-            count: state.count,
-          },
-        },
-        actions,
+    const phase: CoreCombatNode['phase'] = state.phase === 'rolling'
+      ? 'rolling'
+      : state.phase === 'animation'
+        ? 'enemy'
+        : state.phase === 'result'
+          ? (state.count <= 0 ? 'victory' : 'fight')
+          : 'fight';
+    const node: CoreCombatNode = {
+      type: 'combat',
+      id: 'combat-attrition',
+      prebattle: true,
+      phase,
+      round: 1,
+      stamina: 20,
+      maxStamina: 20,
+      enemy: {
+        name: 'ЗОМБИ',
+        count: state.count,
+        initialCount: state.config.count ?? state.count,
       },
-    });
-    if (state.phase === 'ready' && state.config.autoStart && state.hasItem) body.push({ type: 'auto', action: 'start', delayMs: 450 });
-    if (state.phase === 'rolling') body.push({ type: 'auto', action: 'animate', delayMs: CORE_TIMING.roll + CORE_TIMING.resultHold });
-    if (state.phase === 'result' && !(state.config.choices?.length) && (state.config.next || state.config.empty || state.count <= 0)) {
-      // Даём игроку увидеть обновлённую плашку зомби перед переходом.
-      body.push({ type: 'auto', action: 'finish', delayMs: 500 });
-    }
-    if (state.phase === 'animation') {
-      if (state.config.animation === 'grenade' || state.config.animation === 'browning') {
-        body.push({
-          type: 'sound',
+      weapons: [{
+        id: state.config.animation ?? 'grenade',
+        title: effectLabel,
+        damage: state.config.formula,
+        ...(isBrowning ? { icon: 'assets/weapons/submachine.png' } : { icon: 'assets/items/grenade.png' }),
+      }],
+      playerWeapon: effectLabel,
+      selectedWeaponId: state.config.animation ?? 'grenade',
+      enemyAsset: 'assets/zombies/zombies.json',
+      ...(frames.length ? { effectFrames: frames, effectLabel } : {}),
+      ...(state.phase === 'rolling' && state.result ? {
+        lastRoll: {
+          faces: state.result.faces,
+          total: state.result.total,
+          label: 'УРОН',
+          formula: state.config.formula,
+        },
+      } : {}),
+      ...(frames.length ? {
+        playerSound: {
           id: `attrition-sound-${state.phase}`,
-          src: `assets/sounds/effects/${state.config.animation === 'browning' ? 'machinegun' : 'grenade-throw'}.mp3`,
-          volume: state.config.animation === 'browning' ? 0.5 : 0.65,
-        });
-      }
-      body.push({ type: 'auto', action: 'resolve', delayMs: 2200 });
-    }
-    return { title: 'СТОЛКНОВЕНИЕ', presentation: 'generic', body };
+          src: `assets/sounds/effects/${isBrowning ? 'machinegun' : 'grenade-throw'}.mp3`,
+        },
+      } : {}),
+      log: state.log,
+      ...(actions.length ? { actions } : {}),
+      ...(state.phase === 'ready' && state.config.autoStart && state.hasItem
+        ? { autoAction: 'start', autoDelay: 450 }
+        : state.phase === 'rolling'
+          ? { autoAction: 'animate', autoDelay: CORE_TIMING.roll + CORE_TIMING.resultHold + 250 }
+          : state.phase === 'animation'
+            ? { autoAction: 'resolve', autoDelay: 3200 }
+            : {}),
+    };
+    return { title: 'ПЕРЕД БОЕМ', presentation: 'combat', body: [node] };
   },
 
   reduce(state, event, ctx): PluginResult<ZombieAttritionState> {
@@ -200,7 +202,6 @@ export const zombieAttritionPlugin: MechanicPlugin<ZombieAttritionState, ZombieA
         { type: 'log', text: `ДО БОЯ: ${rolled.text} → осталось ${count}.` },
         ...(state.config.counter ? [{ type: 'set_counter' as const, id: state.config.counter, value: count }] : []),
         ...(state.config.encounterId ? [{ type: 'set_encounter' as const, id: state.config.encounterId, count }] : []),
-        ...(state.config.consume ? [{ type: 'add_item' as const, id: state.config.consume, count: -1 }] : []),
       ];
       const choices = state.config.choices ?? [];
       if (!choices.length) {
@@ -224,7 +225,10 @@ export const zombieAttritionPlugin: MechanicPlugin<ZombieAttritionState, ZombieA
       if (!choice) return { state, effects: [], status: 'active' };
       return {
         state,
-        effects: [{ type: 'goto', scene: choice.to }],
+        effects: [
+          ...(state.config.consume ? [{ type: 'add_item' as const, id: state.config.consume, count: -1 }] : []),
+          { type: 'goto', scene: choice.to },
+        ],
         status: 'completed',
       };
     }
@@ -233,7 +237,10 @@ export const zombieAttritionPlugin: MechanicPlugin<ZombieAttritionState, ZombieA
       const target = state.count <= 0 ? state.config.empty ?? state.config.next : state.config.next;
       return {
         state,
-        effects: target ? [{ type: 'goto', scene: target }] : [],
+        effects: [
+          ...(state.config.consume ? [{ type: 'add_item' as const, id: state.config.consume, count: -1 }] : []),
+          ...(target ? [{ type: 'goto' as const, scene: target }] : []),
+        ],
         status: target ? 'completed' : 'active',
       };
     }

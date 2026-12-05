@@ -24,6 +24,7 @@ export function DialogueSceneView({
   onFinished,
   counters,
   state,
+  className,
 }: {
   dialogue: CoreDialogue;
   assetBase?: string;
@@ -38,6 +39,7 @@ export function DialogueSceneView({
   counters?: Readonly<Record<string, number>>;
   /** Состояние игры для условий в репликах и ответах. */
   state?: CoreState;
+  className?: string;
 }) {
   const [lineIndex, setLineIndex] = useState(0);
   const [charCount, setCharCount] = useState(0);
@@ -303,7 +305,7 @@ export function DialogueSceneView({
   };
 
   return (
-    <section className="core-dialogue-stage" aria-label="Диалог">
+    <section className={`core-dialogue-stage${className ? ` ${className}` : ''}`} aria-label="Диалог">
 
       <div
         className="core-dialogue-backdrop"
@@ -390,7 +392,10 @@ export function DialogueSceneView({
                       : undefined;
                     const effects = [...(reply.effects ?? []), ...(variant?.effects ?? [])];
                     if (effects.length) onEffectsRef.current?.(effects);
-                    const response = variant?.response ?? reply.response;
+                    const responseSource = variant?.response ?? reply.response;
+                    const response = Array.isArray(responseSource)
+                      ? responseSource[Math.min(responseSource.length - 1, Math.floor(Math.random() * responseSource.length))]
+                      : responseSource;
                     const responseEmotion = variant?.responseEmotion ?? reply.responseEmotion;
                     if (responseEmotion) {
                       setReplyReaction({

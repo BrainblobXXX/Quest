@@ -1,7 +1,7 @@
 import { rollFormula } from '../../rng';
 import type { MechanicPlugin, PluginResult } from '../plugin';
 import type { CoreEffect } from '../types';
-import type { CoreViewNode, CoreViewModel } from '../view';
+import type { CoreActivityAction, CoreCombatNode, CoreViewNode, CoreViewModel } from '../view';
 import { CORE_TIMING } from '../timing';
 
 export type ZombieWeapon = {
@@ -37,8 +37,38 @@ export type ZombieCombatConfig = {
   allies?: { id?: string; name: string; damage: string; weapon?: string; weaponTitle?: string; weaponIcon?: string }[];
   enemyAttackRoll?: string;
   initialStamina?: number;
+  /** Предбой как режим того же плагина. */
+  prebattleOnly?: boolean;
+  prebattle?: ZombiePrebattleConfig;
   damageModifierFlag?: string;
   damageModifier?: number;
+};
+
+export type ZombiePrebattleConfig = {
+  enemyName?: string;
+  enemyAsset?: string;
+  enemyCount?: number;
+  enemyCounter?: string;
+  staminaCounter?: string;
+  initialStamina?: number;
+  preDamage?: string;
+  preDamageKind?: 'grenade' | 'browning' | 'damage';
+  preDamageItem?: string;
+  preDamageOptional?: boolean;
+  preDamageFrames?: string[];
+  preStamina?: number;
+  nextScene?: string;
+  autoStartEffect?: boolean;
+};
+
+export type ZombiePrebattleState = {
+  config: ZombiePrebattleConfig;
+  phase: 'ready' | 'rolling' | 'animation' | 'result' | 'done';
+  result?: { rolls: number[]; bonus: number; total: number; text: string };
+  remaining?: number;
+  hasItem: boolean;
+  useItem: boolean;
+  log: string[];
 };
 
 export type ZombieCombatState = {
@@ -54,8 +84,11 @@ export type ZombieCombatState = {
   done: boolean;
   restoreStamina: number;
   animationState: 'passive' | 'attack';
-  phase: 'loadout' | 'fight' | 'rolling' | 'enemy' | 'dying' | 'victory' | 'defeat';
+  phase: 'prebattle' | 'loadout' | 'fight' | 'rolling' | 'enemy' | 'dying' | 'victory' | 'defeat';
+  prebattle?: ZombiePrebattleState;
   hasMedkit?: boolean;
+  /** сколько аптечек осталось в бою */
+  medkits?: number;
   autoMedkit?: boolean;
   lastRoll?: { faces: number[]; total: number; label: string; formula?: string };
   lastEnemyRoll?: { faces: number[]; total: number; label: string; formula?: string };
@@ -131,6 +164,199 @@ const WEAPON_SOUNDS: Record<string, string> = {
   submachine: 'sub-machine.mp3',
 };
 
+const PREBATTLE_FRAME_FALLBACK: Record<string, string[]> = {
+  grenade: [1, 2, 3, 4, 5].map((n) => `assets/effects/grenade/throw/grenade-0${n}.png`),
+  browning: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `assets/effects/browning/machinegun-${String(n).padStart(2, '0')}.png`),
+};
+
+function createPrebattleState(
+  config: ZombiePrebattleConfig,
+  ctx: Parameters<NonNullable<MechanicPlugin['createState']>>[1],
+): ZombiePrebattleState {
+  return {
+    config,
+    phase: config.autoStartEffect
+      ? (config.preDamage ? 'rolling' : 'animation')
+      : 'ready',
+    ...(config.preDamage ? { result: rollFormula(config.preDamage, ctx.rng) } : {}),
+    remaining: config.enemyCount,
+    hasItem: !config.preDamageItem || (ctx.items[config.preDamageItem]?.count ?? 0) > 0,
+    useItem: false,
+    log: [],
+  };
+}
+
+function medkitCount(state: ZombieCombatState): number {
+  return state.medkits ?? (state.hasMedkit ? 1 : 0);
+}
+
+function prebattleApplies(state: ZombiePrebattleState): boolean {
+  return Boolean(state.config.preDamage && (state.useItem || !state.config.preDamageOptional));
+}
+
+function prebattleViewModel(state: ZombiePrebattleState): CoreViewModel {
+  const config = state.config;
+  const remaining = state.remaining ?? config.enemyCount ?? 0;
+  const frames = config.preDamageFrames ?? (config.preDamageKind ? PREBATTLE_FRAME_FALLBACK[config.preDamageKind] : []);
+  const isBrowning = config.preDamageKind === 'browning';
+  const isGrenade = config.preDamageKind === 'grenade';
+  const effectLabel = isBrowning ? 'БРАУНИНГ' : isGrenade ? 'ГРАНАТА' : 'ПОДГОТОВКА';
+  const weaponTitle = config.preDamageItem ? 'ГРАНАТА' : isBrowning ? 'БРАУНИНГ' : 'ПОДГОТОВКА';
+  const weaponIcon = config.preDamageItem
+    ? 'assets/items/grenade.png'
+    : isBrowning
+      ? 'assets/weapons/submachine.png'
+      : undefined;
+  const actions: CoreActivityAction[] = [];
+  if (state.phase === 'ready') {
+    if (config.preDamageOptional) {
+      actions.push(
+        { id: 'use', label: 'A. БРОСИТЬ ГРАНАТУ', disabled: !state.hasItem, tone: 'primary' },
+        { id: 'skip', label: 'B. БЕЗ ГРАНАТЫ', tone: 'secondary' },
+      );
+    } else if (config.preDamageItem) {
+      actions.push({ id: 'use', label: 'A. БРОСИТЬ ГРАНАТУ', disabled: !state.hasItem, tone: 'primary' });
+    } else {
+      actions.push({ id: 'use', label: 'A. ПРОДОЛЖИТЬ', tone: 'primary' });
+    }
+  } else if (state.phase === 'result') {
+    actions.push({ id: 'finish', label: 'A. ПРОДОЛЖИТЬ', tone: 'primary' });
+  }
+
+  const phase: CoreCombatNode['phase'] = state.phase === 'rolling'
+    ? 'rolling'
+    : state.phase === 'animation'
+      ? 'enemy'
+      : state.phase === 'result'
+        ? (remaining <= 0 ? 'victory' : 'fight')
+        : 'fight';
+
+  const node: CoreCombatNode = {
+    type: 'combat',
+    id: 'combat-prebattle',
+    prebattle: true,
+    phase,
+    round: 1,
+    stamina: config.initialStamina ?? 20,
+    maxStamina: Math.max(config.initialStamina ?? 20, 20),
+    enemy: {
+      name: config.enemyName ?? 'ПРОТИВНИК',
+      count: remaining,
+      initialCount: config.enemyCount ?? remaining,
+    },
+    weapons: [{
+      id: config.preDamageKind ?? 'prebattle',
+      title: weaponTitle,
+      damage: config.preDamage ?? '',
+      ...(weaponIcon ? { icon: weaponIcon } : {}),
+    }],
+    playerWeapon: weaponTitle,
+    selectedWeaponId: config.preDamageKind ?? 'prebattle',
+    ...(config.enemyAsset ? { enemyAsset: config.enemyAsset } : {}),
+    ...(frames.length ? { effectFrames: frames, effectLabel } : {}),
+    ...(state.result && state.phase === 'rolling' ? {
+      lastRoll: {
+        faces: state.result.rolls,
+        total: state.result.total,
+        label: 'УРОН',
+        formula: config.preDamage,
+      },
+    } : {}),
+    ...(isBrowning || isGrenade ? {
+      playerSound: {
+        id: `prebattle-${config.preDamageKind}-${state.phase}`,
+        src: isBrowning ? 'assets/sounds/effects/machinegun.mp3' : 'assets/sounds/effects/grenade-throw.mp3',
+      },
+    } : {}),
+    log: state.log,
+    ...(actions.length ? { actions } : {}),
+    ...(state.phase === 'rolling' ? { autoAction: 'animate', autoDelay: CORE_TIMING.roll + CORE_TIMING.resultHold + 250 } : {}),
+    ...(state.phase === 'animation' ? { autoAction: 'resolve', autoDelay: 3200 } : {}),
+    ...(state.phase === 'result' ? {
+      nextEnemyCount: remaining,
+    } : {}),
+  };
+
+  return { title: 'ПЕРЕД БОЕМ', presentation: 'combat', body: [node] };
+}
+
+function reducePrebattle(
+  state: ZombieCombatState,
+  prebattle: ZombiePrebattleState,
+  event: PluginResult<ZombieCombatState> extends never ? never : Parameters<MechanicPlugin['reduce']>[1],
+  ctx: Parameters<MechanicPlugin['reduce']>[2],
+): PluginResult<ZombieCombatState> {
+  if (prebattle.phase === 'ready' && (event.type === 'use' || event.type === 'skip')) {
+    if (event.type === 'use' && prebattle.config.preDamageItem && !prebattle.hasItem) {
+      return { state, effects: [], status: 'active' };
+    }
+    const useItem = event.type === 'use';
+    const applies = Boolean(prebattle.config.preDamage && (useItem || !prebattle.config.preDamageOptional));
+    return {
+      state: {
+        ...state,
+        prebattle: {
+          ...prebattle,
+          useItem,
+          phase: applies
+            ? 'rolling'
+            : prebattle.config.preStamina
+              ? 'animation'
+              : 'result',
+          log: [...prebattle.log, useItem ? 'ПОДГОТОВКА: эффект.' : 'БЕЗ ЭФФЕКТА.'],
+        },
+      },
+      effects: [],
+      status: 'active',
+    };
+  }
+
+  if (prebattle.phase === 'rolling' && event.type === 'animate') {
+    return { state: { ...state, prebattle: { ...prebattle, phase: 'animation' } }, effects: [], status: 'active' };
+  }
+
+  if (prebattle.phase === 'animation' && event.type === 'resolve') {
+    const config = prebattle.config;
+    const effects: CoreEffect[] = [];
+    let enemyCount = config.enemyCount ?? 0;
+    const before = enemyCount;
+    if (prebattle.useItem && config.preDamageItem) {
+      effects.push({ type: 'add_item', id: config.preDamageItem, count: -1 });
+    }
+    if (prebattleApplies(prebattle)) {
+      const rolled = prebattle.result ?? rollFormula(config.preDamage!, ctx.rng);
+      enemyCount = Math.max(0, enemyCount - rolled.total);
+      effects.push({ type: 'log', text: `ДО БОЯ: ${rolled.text} → ${enemyCount}.` });
+    }
+    const killed = Math.max(0, before - enemyCount);
+    if (killed) effects.push({ type: 'add_counter', id: 'zombiesKilled', delta: killed });
+    if (config.enemyCounter) effects.push({ type: 'set_counter', id: config.enemyCounter, value: enemyCount });
+    if (config.preStamina) {
+      const stamina = Math.max(0, (ctx.counters[config.staminaCounter ?? 'stamina'] ?? config.initialStamina ?? 20) - config.preStamina);
+      effects.push({ type: 'set_counter', id: config.staminaCounter ?? 'stamina', value: stamina });
+    }
+    return {
+      state: { ...state, prebattle: { ...prebattle, phase: 'result', remaining: enemyCount } },
+      effects,
+      status: 'active',
+    };
+  }
+
+  if (prebattle.phase === 'result' && event.type === 'finish') {
+    return {
+      state: {
+        ...state,
+        prebattle: { ...prebattle, phase: 'done' },
+        ...(prebattle.config.nextScene ? {} : { phase: state.phase }),
+      },
+      effects: prebattle.config.nextScene ? [{ type: 'goto', scene: prebattle.config.nextScene }] : [],
+      status: 'completed',
+    };
+  }
+
+  return { state, effects: [], status: 'active' };
+}
+
 export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatConfig> = {
   manifest: {
     id: 'zombie-combat',
@@ -144,6 +370,10 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
 
   validate(config) {
     const errors: string[] = [];
+    if (config.prebattleOnly) {
+      if (!config.prebattle) errors.push('prebattle config is required in prebattleOnly mode');
+      return errors;
+    }
     if (!config.enemy?.name) errors.push('enemy.name is required');
     if (!config.enemy?.count || config.enemy.count < 1) errors.push('enemy.count must be >= 1');
     if (!config.win) errors.push('win is required');
@@ -151,20 +381,23 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
   },
 
   createState(config, ctx) {
+    const prebattleConfig = config.prebattleOnly ? config.prebattle : undefined;
+    const prebattle = prebattleConfig ? createPrebattleState(prebattleConfig, ctx) : undefined;
     const rawStamina = ctx.counters[config.staminaCounter ?? 'stamina'] ?? 20;
     const penalty = config.staminaPenaltyCounter
       ? Math.max(0, ctx.counters[config.staminaPenaltyCounter] ?? 0)
       : 0;
     const baseStamina = Math.max(0, rawStamina - penalty);
     const restoreStamina = ctx.initialCounters[config.staminaCounter ?? 'stamina'] ?? rawStamina;
-    const hasMedkit = (ctx.items.medkit?.count ?? 0) > 0;
+    const medkits = ctx.items.medkit?.count ?? 0;
+    const hasMedkit = medkits > 0;
     const autoMedkit = baseStamina <= 0 && hasMedkit;
     const stamina = autoMedkit ? Math.max(1, restoreStamina) : baseStamina;
     const encounterEnemies = config.encounterId ? ctx.encounters[config.encounterId]?.count : undefined;
     const counterEnemies = config.enemyCountCounter ? ctx.counters[config.enemyCountCounter] : undefined;
     const enemyCount = encounterEnemies !== undefined
       ? Math.max(0, encounterEnemies)
-      : counterEnemies !== undefined ? Math.max(0, counterEnemies) : config.enemy.count;
+      : counterEnemies !== undefined ? Math.max(0, counterEnemies) : (config.enemy?.count ?? prebattleConfig?.enemyCount ?? 0);
     const weaponList = config.weapons ?? defaultWeapons();
     const usableWeaponIds = weaponList
       .filter((weapon) => weapon.id === 'fists'
@@ -178,15 +411,16 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       maxStamina: config.maxStamina ?? Math.max(baseStamina, 20),
       enemyCount,
       initialEnemyCount: enemyCount,
-      ...(config.enemy.health !== undefined ? { enemyHealth: config.enemy.health, maxEnemyHealth: config.enemy.health } : {}),
+      ...(config.enemy?.health !== undefined ? { enemyHealth: config.enemy.health, maxEnemyHealth: config.enemy.health } : {}),
       round: 1,
       log: [
-        `${config.enemy.name}: ${config.enemy.count}.`,
+        `${config.enemy?.name ?? prebattleConfig?.enemyName ?? 'ПРОТИВНИК'}: ${enemyCount}.`,
         ],
       done: false,
       restoreStamina,
       animationState: 'passive',
-      phase: baseStamina <= 0 && !hasMedkit ? 'defeat' : 'loadout',
+      phase: prebattle ? 'prebattle' : baseStamina <= 0 && !hasMedkit ? 'defeat' : 'loadout',
+      ...(prebattle ? { prebattle } : {}),
       autoMedkit,
       hasMedkit,
       damageModifier: config.damageModifierFlag && (ctx.flags?.[config.damageModifierFlag] ?? false) ? (config.damageModifier ?? 0) : 0,
@@ -228,15 +462,21 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       ...(old.pending ? { pending: old.pending } : {}),
       ...(old.lastWeaponTitle ? { lastWeaponTitle: old.lastWeaponTitle } : {}),
       ...(old.hasMedkit !== undefined ? { hasMedkit: old.hasMedkit } : {}),
+      ...(old.medkits !== undefined
+        ? { medkits: old.medkits }
+        : old.hasMedkit !== undefined
+          ? { medkits: old.hasMedkit ? 1 : 0 }
+          : {}),
       ...(old.autoMedkit !== undefined ? { autoMedkit: old.autoMedkit } : {}),
     };
   },
 
   view(state): CoreViewModel {
+    if (state.phase === 'prebattle' && state.prebattle) return prebattleViewModel(state.prebattle);
     const config = state.config;
     // Защита для старых сохранений: 0 HP на выборе оружия — это поражение,
     // даже если phase остался loadout. С аптечкой оставляем loadout.
-    const phase = state.stamina <= 0 && state.phase === 'loadout' && !state.hasMedkit ? 'defeat' : state.phase;
+    const phase = (state.stamina <= 0 && state.phase === 'loadout' && !state.hasMedkit ? 'defeat' : state.phase) as CoreCombatNode['phase'];
     const allowed = config.allowedWeapons;
     const usableWeaponIds = state.usableWeaponIds ?? (config.weapons ?? defaultWeapons()).map((weapon) => weapon.id);
     const weapons = (config.weapons ?? defaultWeapons())
@@ -264,7 +504,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       actions.push({ id: 'start', label: `${String.fromCharCode(65 + weapons.length)}. НАЧАТЬ БОЙ`, tone: 'primary' });
     } else if (phase === 'fight') {
       actions.push({ id: 'attack', label: 'A. АТАКОВАТЬ', tone: 'primary' });
-      if (state.hasMedkit && state.stamina < state.restoreStamina) {
+      if (medkitCount(state) > 0 && state.stamina < state.restoreStamina) {
         actions.push({ id: 'use:medkit', label: 'B. АПТЕЧКА', tone: 'secondary' });
       }
       actions.push({ id: 'loadout', label: 'C. СМЕНИТЬ ОРУЖИЕ', tone: 'secondary' });
@@ -296,7 +536,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       ...(config.allies?.length ? { allies: config.allies } : {}),
       ...(state.lastAllyRolls?.length ? { allyRolls: state.lastAllyRolls } : {}),
       log: state.log,
-      ...(state.hasMedkit && state.stamina < state.restoreStamina ? { canMedkit: true } : {}),
+      ...(medkitCount(state) > 0 && state.stamina < state.restoreStamina ? { canMedkit: true } : {}),
       ...(config.enemyAsset ? { enemyAsset: config.enemyAsset } : {}),
       ...(state.pending ? { nextEnemyCount: state.pending.enemyCountAfter } : {}),
       ...(state.pending?.enemyHealthAfter !== undefined ? { nextEnemyHealth: state.pending.enemyHealthAfter } : {}),
@@ -321,6 +561,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
   },
 
   reduce(state, event, ctx): PluginResult<ZombieCombatState> {
+    if (state.phase === 'prebattle' && state.prebattle) return reducePrebattle(state, state.prebattle, event, ctx);
     if (state.phase === 'loadout') {
       if (event.type.startsWith('select:')) {
         const id = event.type.slice('select:'.length);
@@ -342,7 +583,8 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
             ...state,
             phase: 'fight',
             autoMedkit: false,
-            hasMedkit: (ctx.items.medkit?.count ?? 0) > 1,
+            medkits: Math.max(0, (ctx.items.medkit?.count ?? 0) - (state.autoMedkit ? 1 : 0)),
+            hasMedkit: (ctx.items.medkit?.count ?? 0) - (state.autoMedkit ? 1 : 0) > 0,
             ...(weapon ? { lastWeaponTitle: weapon.title } : {}),
           },
           effects: [
@@ -378,12 +620,13 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       };
     }
     if (event.type === 'use:medkit') {
-      if (state.phase !== 'fight' || !state.hasMedkit || state.stamina >= state.restoreStamina) {
+      const medkits = medkitCount(state);
+      if (state.phase !== 'fight' || medkits <= 0 || state.stamina >= state.restoreStamina) {
         return { state, effects: [], status: 'active' };
       }
       const nextStamina = Math.min(state.maxStamina, state.restoreStamina);
       return {
-        state: { ...state, stamina: nextStamina, hasMedkit: false, log: [...state.log, 'АПТЕЧКА: Выносливость восстановлена.'] },
+        state: { ...state, stamina: nextStamina, medkits: medkits - 1, hasMedkit: medkits > 1, log: [...state.log, 'АПТЕЧКА: Выносливость восстановлена.'] },
         effects: [
           { type: 'add_item', id: 'medkit', count: -1 },
           { type: 'set_counter', id: state.config.staminaCounter ?? 'stamina', value: nextStamina },
@@ -443,7 +686,8 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       const pending = state.pending;
       if (!pending) return { state, effects: [], status: 'active' };
       const rawStamina = Math.max(0, pending.counterStamina ?? state.stamina);
-      const autoMedkit = rawStamina <= 0 && Boolean(state.hasMedkit);
+      const medkits = medkitCount(state);
+      const autoMedkit = rawStamina <= 0 && medkits > 0;
       const stamina = autoMedkit ? Math.min(state.maxStamina, state.restoreStamina) : rawStamina;
       const healedLog = autoMedkit ? 'АПТЕЧКА: Выносливость восстановлена автоматически.' : '';
       const log = [
@@ -468,7 +712,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
           pending: undefined,
           lastEnemyAttack: false,
           done: stamina <= 0,
-          ...(autoMedkit ? { hasMedkit: false } : {}),
+          ...(autoMedkit ? { medkits: medkits - 1, hasMedkit: medkits > 1 } : {}),
         },
         effects,
         status: 'active',

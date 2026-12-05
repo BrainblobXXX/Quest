@@ -70,6 +70,16 @@ export function applyEffect(state: CoreState, effect: CoreEffect, items?: Readon
       }));
     }
 
+    case 'random_counter': {
+      const min = Math.min(effect.min, effect.max);
+      const max = Math.max(effect.min, effect.max);
+      const value = min + Math.floor(rng() * (max - min + 1));
+      return withActor(state, effect.actor, (actor) => ({
+        ...actor,
+        counters: { ...actor.counters, [effect.id]: value },
+      }));
+    }
+
     case 'keep_items':
       return withActor(state, effect.actor, (actor) => {
         const items: typeof actor.items = {};

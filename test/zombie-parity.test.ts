@@ -7,7 +7,6 @@ import {
   createSession,
   dispatch,
   zombieCombatPlugin,
-  zombiePrebattlePlugin,
 } from '../lib/core';
 import { parsePackageYaml } from '../lib/core/package';
 
@@ -20,9 +19,11 @@ const parsed = parsePackageYaml(
 test('all zombie combat scenes start through prebattle and reach combat', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
-  const registry = createPluginRegistry([zombiePrebattlePlugin, zombieCombatPlugin]);
+  const registry = createPluginRegistry([zombieCombatPlugin])
+  ;
   const scenes = Object.values(parsed.package.story.scenes).filter(
-    (scene) => scene.activity?.type === 'zombie-combat',
+    (scene) => scene.activity?.type === 'zombie-combat'
+      && (scene.activity.config as { prebattleOnly?: boolean } | undefined)?.prebattleOnly !== true,
   );
   assert.ok(scenes.length >= 30);
   for (const scene of scenes) {
@@ -36,10 +37,10 @@ test('all zombie combat scenes start through prebattle and reach combat', () => 
     };
     session = dispatch(session, { type: 'activity.start' });
     if (activity.preActions?.length) {
-      assert.equal(session.state.activity?.pluginId, 'zombie-prebattle', scene.id);
+      assert.equal(session.state.activity?.pluginId, 'zombie-combat', scene.id);
       session = dispatch(session, { type: 'activity.event', event: { type: 'use' } });
-      for (let step = 0; step < 4 && session.state.activity?.pluginId === 'zombie-prebattle'; step += 1) {
-        const phase = (session.state.activity.state as { phase?: string }).phase;
+      for (let step = 0; step < 4 && (session.state.activity?.state as { prebattle?: { phase?: string } } | undefined)?.prebattle; step += 1) {
+        const phase = (session.state.activity!.state as { prebattle?: { phase?: string } }).prebattle?.phase;
         if (phase === 'rolling') session = dispatch(session, { type: 'activity.event', event: { type: 'animate' } });
         else if (phase === 'animation') session = dispatch(session, { type: 'activity.event', event: { type: 'resolve' } });
         else if (phase === 'result') session = dispatch(session, { type: 'activity.event', event: { type: 'finish' } });

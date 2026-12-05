@@ -6,7 +6,7 @@ const gamePath = 'games/rybalka/game.yaml';
 const storyPath = 'games/rybalka/story.yaml';
 
 const game = YAML.parse(fs.readFileSync(gamePath, 'utf8')) as Record<string, any>;
-const story = YAML.parse(fs.readFileSync(storyPath, 'utf8')) as Record<string, any>;
+const story = YAML.parse(fs.readFileSync(storyPath, 'utf8'), { maxAliasCount: 100000 }) as Record<string, any>;
 const shop = story.scenes.shop;
 
 game.initial ??= {};
@@ -15,6 +15,7 @@ game.initial.counters.sellerAttitude = game.initial.counters.sellerAttitude ?? 0
 
 const hidden = new Set<string>(Array.isArray(story.hiddenCounters) ? story.hiddenCounters : []);
 hidden.add('sellerAttitude');
+hidden.add('shopGreetingVariant');
 story.hiddenCounters = [...hidden];
 
 const fishIds = ['crucian', 'carp', 'roach', 'pike', 'rudd'];
@@ -27,38 +28,107 @@ const notTired = { not: tired };
 const badRelation = { counter: { id: 'sellerAttitude', op: '<', value: 0 } };
 const goodRelation = { counter: { id: 'sellerAttitude', op: '>=', value: 0 } };
 
-const greetingByState: Array<{ condition: Record<string, unknown>; text: string }> = [
-  { condition: { all: [drunk, fishCond] }, text: '— О, с уловом! И уже навеселе. Главное, чтобы рыба не уплыла вместе с тобой.' },
-  { condition: { all: [drunk, noFish] }, text: '— Опять без рыбы, да ещё и пьяный? Так дело не пойдёт, рыбак.' },
-  { condition: { all: [notDrunk, tired, fishCond] }, text: '— С уловом, но на тебе лица нет. Присядь, рыбак, а то уронишь садок.' },
-  { condition: { all: [notDrunk, tired, noFish] }, text: '— Ты совсем вымотан, а садок пуст. Может, отдохнёшь, прежде чем снова забрасывать?' },
-  { condition: { all: [notDrunk, notTired, fishCond] }, text: '— С уловом! Вот это уже разговор. Показывай, что поймал.' },
-  { condition: { all: [notDrunk, notTired, noFish] }, text: '— Сегодня без рыбы? Бывает. Зато живой и с деньгами — уже неплохо.' },
+const greetingByState: Array<{ condition: Record<string, unknown>; text: string; variants?: string[] }> = [
+  {
+    condition: { all: [drunk, fishCond] },
+    text: '— О, с уловом! И уже навеселе. Главное, чтобы рыба не уплыла вместе с тобой.',
+    variants: [
+      '— О, с уловом! И уже навеселе. Главное, чтобы рыба не уплыла вместе с тобой.',
+      '— Смотрю, ты сегодня и рыбу поймал, и настроение. Только не урони садок.',
+      '— Улов есть, а походка уже нет. Аккуратнее, рыбак.',
+    ],
+  },
+  {
+    condition: { all: [drunk, noFish] },
+    text: '— Опять без рыбы, да ещё и пьяный? Так дело не пойдёт, рыбак.',
+    variants: [
+      '— Опять без рыбы, да ещё и пьяный? Так дело не пойдёт, рыбак.',
+      '— Ха, что, «Удочки не берем, из автобуса не выходим»?',
+      '— Гляжу, у настоящего рыбака клюет всегда: либо рыба, либо носом в салат.',
+    ],
+  },
+  {
+    condition: { all: [notDrunk, tired, fishCond] },
+    text: '— С уловом, но на тебе лица нет. Присядь, рыбак, а то уронишь садок.',
+    variants: [
+      '— С уловом, но на тебе лица нет. Присядь, рыбак, а то уронишь садок.',
+      '— Рыба есть, а сил уже нет? Оставь садок здесь, пусть отдохнёт.',
+      '— С уловом тебя... и с таким лицом, будто это ты был на крючке.',
+    ],
+  },
+  {
+    condition: { all: [notDrunk, tired, noFish] },
+    text: '— Ты совсем вымотан, а садок пуст. Может, отдохнёшь, прежде чем снова забрасывать?',
+    variants: [
+      '— Ты совсем вымотан, а садок пуст. Может, отдохнёшь, прежде чем снова забрасывать?',
+      '— Весь день на ногах, а рыба так и не клюнула? Присядь, не мучай себя.',
+      '— Без рыбы, зато с усталостью на весь улов. Отдохни, рыбак.',
+    ],
+  },
+  {
+    condition: { all: [notDrunk, notTired, fishCond] },
+    text: '— С уловом! Вот это уже разговор. Показывай, что поймал.',
+    variants: [
+      '— С уловом! Вот это уже разговор. Показывай, что поймал.',
+      '— О, уже с добычей! Показывай, чем река сегодня радовала.',
+      '— С уловом! Теперь можно и о цене поговорить.',
+    ],
+  },
+  {
+    condition: { all: [notDrunk, notTired, noFish] },
+    text: '— Сегодня без рыбы? Бывает. Зато живой и с деньгами — уже неплохо.',
+    variants: [
+      '— Сегодня без рыбы? Бывает. Зато живой и с деньгами — уже неплохо.',
+      '— Без рыбы? Не беда. Главное, что сам вернулся.',
+      '— Пустой садок — тоже результат. Есть что исправить.',
+    ],
+  },
 ];
 
-const greetingLines: Array<Record<string, any>> = greetingByState.flatMap(({ condition, text }) => [
-  {
-    actor: 'seller',
-    emotion: 'mistrustfully',
-    if: { all: [condition, badRelation] },
-    text,
-    choices: null,
-  },
-  {
-    actor: 'seller',
-    emotion: 'idle',
-    if: { all: [condition, goodRelation] },
-    text,
-    choices: null,
-  },
-]);
+const greetingLines: Array<Record<string, any>> = greetingByState.flatMap(({ condition, text, variants }) => {
+  const texts = variants ?? [text];
+  return texts.flatMap((variantText, variantIndex) => {
+    const variantCondition = variants
+      ? { counter: { id: 'shopGreetingVariant', op: '=', value: variantIndex + 1 } }
+      : undefined;
+    const stateCondition = variantCondition ? { all: [condition, variantCondition] } : condition;
+    return [
+      {
+        actor: 'seller',
+        emotion: 'mistrustfully',
+        if: { all: [stateCondition, badRelation] },
+        text: variantText,
+        choices: null,
+      },
+      {
+        actor: 'seller',
+        emotion: 'idle',
+        if: { all: [stateCondition, goodRelation] },
+        text: variantText,
+        choices: null,
+      },
+    ];
+  });
+});
 
 const clamp = { min: -10, max: 10 };
-const responseNormal = '— Ха! Неплохо. За такое можно и скидку сделать.';
-const responseDirtyGood = '— Ох, рыбак... игривое настроение. Но шутка хороша.';
-const responseDirtyBad = '— Не по адресу шутишь. Ещё раз так — и без скидки.';
+const responseNormal = [
+  '— Ха! Неплохо. За такое можно и скидку сделать.',
+  '— Вот это шутка! Расскажешь ещё — угощу кофе.',
+  '— Ну, рыбак, насмешил. Ладно, скидка твоя.',
+];
+const responseDirtyGood = [
+  '— Ох, рыбак... игривое настроение. Но шутка хороша.',
+  '— Ну ты и нахал. Но мне понравилось.',
+  '— Смотрю, улов у тебя не только в садке.',
+];
+const responseDirtyBad = [
+  '— Не по адресу шутишь. Ещё раз так — и без скидки.',
+  '— Вот это уже лишнее. Следи за языком.',
+  '— Шутки у тебя, как крючок без наживки: пусто и обидно.',
+];
 
-const jokeVariant = (text: string, delta: number, response: string, responseEmotion: string) => ({
+const jokeVariant = (text: string, delta: number, response: string[], responseEmotion: string) => ({
   text,
   response,
   responseActor: 'seller',
@@ -71,6 +141,65 @@ const dirtyJokes = DIRTY_JOKES.flatMap((text) => [
   jokeVariant(text, 1, responseDirtyGood, 'laugh'),
   jokeVariant(text, -1, responseDirtyBad, 'angry'),
 ]);
+
+const complimentResponses = [
+  '— Спасибо, рыбак. Приятно слышать.',
+  '— О, комплимент от рыбака? Уже приятнее, чем улов.',
+  '— Вот бы все покупатели были такими вежливыми.',
+];
+const rudeResponses = [
+  '— Ну и грубиян. С тобой лучше не связываться.',
+  '— Грубишь? Тогда и скидки не жди.',
+  '— Язык как у ерша. Только колется, а толку нет.',
+];
+
+const complimentVariants = [
+  {
+    text: '— У вас сегодня отличная лавка и прекрасная компания.',
+    response: complimentResponses,
+    responseActor: 'seller',
+    responseEmotion: 'smiling',
+    effects: [{ type: 'add_counter', id: 'sellerAttitude', delta: 1, ...clamp }],
+  },
+  {
+    text: '— С такой продавщицей даже дождливый день кажется уютным.',
+    response: complimentResponses,
+    responseActor: 'seller',
+    responseEmotion: 'smiling',
+    effects: [{ type: 'add_counter', id: 'sellerAttitude', delta: 1, ...clamp }],
+  },
+  {
+    text: '— Рыба у вас свежая, а улыбка — ещё свежее.',
+    response: complimentResponses,
+    responseActor: 'seller',
+    responseEmotion: 'laugh',
+    effects: [{ type: 'add_counter', id: 'sellerAttitude', delta: 1, ...clamp }],
+  },
+];
+
+const rudeVariants = [
+  {
+    text: '— Не ваше дело, что я поймал. Отойдите.',
+    response: rudeResponses,
+    responseActor: 'seller',
+    responseEmotion: 'angry',
+    effects: [{ type: 'add_counter', id: 'sellerAttitude', delta: -1, ...clamp }],
+  },
+  {
+    text: '— Меньше болтайте, больше взвешивайте.',
+    response: rudeResponses,
+    responseActor: 'seller',
+    responseEmotion: 'angry',
+    effects: [{ type: 'add_counter', id: 'sellerAttitude', delta: -1, ...clamp }],
+  },
+  {
+    text: '— Ваши советы оставьте для карасей.',
+    response: rudeResponses,
+    responseActor: 'seller',
+    responseEmotion: 'angry',
+    effects: [{ type: 'add_counter', id: 'sellerAttitude', delta: -1, ...clamp }],
+  },
+];
 
 const replies = [
   {
@@ -103,31 +232,26 @@ const replies = [
   {
     id: 'reply-compliment',
     label: 'Сделать комплимент',
-    text: '— У вас сегодня отличная лавка и прекрасная компания.',
+    text: complimentVariants[0].text,
     if: { counter: { id: 'fatigue', op: '<', value: 5 } },
-    effects: [{ type: 'add_counter', id: 'sellerAttitude', delta: 1, ...clamp }],
-    response: '— Спасибо, рыбак. Приятно слышать.',
-    responseActor: 'seller',
-    responseEmotion: 'smiling',
+    random: complimentVariants,
   },
   {
     id: 'reply-rude',
     label: 'Нагрубить',
-    text: '— Не ваше дело, что я поймал. Отойдите.',
-    effects: [{ type: 'add_counter', id: 'sellerAttitude', delta: -1, ...clamp }],
-    response: '— Ну и грубиян. С тобой лучше не связываться.',
-    responseActor: 'seller',
-    responseEmotion: 'angry',
+    text: rudeVariants[0].text,
+    random: rudeVariants,
   },
 ];
 
 for (const line of greetingLines) line.choices = replies;
 
+shop.onEnter = [{ type: 'random_counter', id: 'shopGreetingVariant', min: 1, max: 3 }];
 shop.dialogue = {
   background: 'assets/dialogue/backgrounds/fishing-shop.png',
   cast: {
     seller: {
-      name: 'ПРОДАВЩИЦА',
+      name: 'ГАЛЯ',
       portraits: {
         neutral: 'assets/dialogue/seller/idle.png',
         smiling: 'assets/dialogue/seller/smiling.png',
@@ -214,7 +338,6 @@ for (let attitude = -10; attitude <= 10; attitude += 1) {
 shop.choices = [
   ...tradeChoices,
   { id: 'to-river', label: 'На рыбалку', to: 'river', effects: [{ type: 'add_counter', id: 'fishingTime', delta: 15 }] },
-  { id: 'go-home', label: 'Уйти домой', to: 'home-empty' },
 ];
 
 fs.writeFileSync(gamePath, YAML.stringify(game, { lineWidth: 0 }), 'utf8');
