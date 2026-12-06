@@ -8,13 +8,13 @@ Core Kernel — чистый TypeScript-движок книги-игры:
 
 - читает пакет `game.yaml` + `story.yaml`;
 - строит `CoreStory`;
-- ведёт `CoreState`;
-- применяет выборы, условия, эффекты и броски;
+- ведёт `CoreState` и `CoreSession`;
+- выполняет выборы, условия, эффекты, броски и переходы;
 - запускает activity через plugin host;
-- сохраняет состояние;
-- не импортирует React, DOM или localStorage.
+- сохраняет и восстанавливает состояние;
+- не импортирует React, DOM, localStorage или браузерные API.
 
-UI — отдельный слой. Он получает `CoreViewModel` и рисует его.
+UI — отдельный слой: получает `CoreViewModel` и рисует его.
 
 ## 2. Слои
 
@@ -41,16 +41,19 @@ localStorage (quest:core:<id>)
 
 ## 3. Пакет
 
-`game.yaml`:
+### `game.yaml`
 
 - `format: game/1`;
 - `id`, `title`, `entry`, `author`;
-- `presentation`;
-- `revision`;
+- `presentation`, `revision`;
+- `genre`, `type`, `status`, `cover`;
 - `initial` (playerName, counters, items, flags);
 - `plugins`.
 
-`story.yaml`:
+`cover` — путь относительно пакета; его читает API библиотеки. Обложка не входит
+в `CoreStory` и не участвует в навигации.
+
+### `story.yaml`
 
 - `format: story/1`;
 - `hiddenCounters`;
@@ -63,110 +66,138 @@ localStorage (quest:core:<id>)
 
 Сцена:
 
-- `text`, `title`, `image`, `music`, `prop`;
-- `choices`, `next`, `roll`, `ending`;
+- `title`, `text`, `speaker`, `image`, `music`, `musicTracks`;
+- `prop` или `props`;
+- `dialogue`;
+- `choices`, `next`, `nextRoute`, `roll`, `ending`;
 - `onEnter`;
-- `activity`.
+- `activity`;
+- `deathEffect`, `openedProps`.
 
-## 4. Состояние
+`props` — массив объектов `{ id, image, opened?, alt?, label? }`. Дверные
+ассеты и остальная мебель используют один и тот же механизм.
+
+## 4. Состояние и команды
 
 `CoreState` содержит:
 
+- `version` (сейчас `2`);
 - player/party;
 - world counters;
-- flags;
-- clues;
-- quests;
+- flags, clues, quests;
 - time;
 - visited;
 - status;
 - story log;
-- pluginState;
-- active activity.
+- encounters;
+- `activity` / `activityQueue`;
+- `openedProps`, `initialCounters`, `sceneLogStart`.
 
-`CoreSession` добавляет story, seed, rng, events и registry.
+`CoreSession` добавляет story, rng, events и registry.
 
-## 5. Activity
+Основные команды `dispatch()`:
 
-Activity — временная механика:
+```text
+choose       — выбрать вариант
+advance      — перейти по next / nextRoute
+roll         — применить бросок сцены
+activity.start / activity.event
+effects      — применить готовый список эффектов
+goto         — диагностический/сюжетный переход
+restart
+```
+
+## 5. Activity и плагины
+
+Activity — временная механика, забирающая управление у story mode.
 
 ```text
 scene.activity → activity.start → active
 active → activity.event → active / completed
+completed → story scene / goto
 ```
 
-Плагин получает `PluginContext`:
+Встроенные плагины:
 
-- counters;
-- items;
-- flags;
-- rng;
-- getAssetUrl.
+| id | назначение |
+|---|---|
+| `check` | проверка с формулой и сложностью |
+| `fishing` | простая мини-игра рыбалки |
+| `duel` | дуэль |
+| `rybalka-fishing` | полноценная рыбалка «Рыбалки» |
+| `zombie-combat` | бой и режим `prebattleOnly` |
+| `zombie-attrition` | гранатный/браунинг-предбой между сценами |
 
-Плагин возвращает:
+`preActions` позволяют выполнить activity перед основной:
 
-- новое state;
-- `CoreEffect[]`;
-- статус;
-- outcome.
+```text
+zombie-combat (prebattleOnly) → zombie-combat
+```
 
-`logStart` отделяет activity-лог от story-лога.
+Очередь хранится в `activityQueue` и сохраняется.
 
-## 6. Presentation
+Подробнее: [ACTIVITY_API.md](ACTIVITY_API.md).
 
-Плагин объявляет `presentation`:
+## 6. Presentation и UI
 
-- `combat`;
-- `fishing`;
-- `generic`.
+Плагин объявляет `presentation`; UI-реестр `components/platform/activityRegistry.tsx`
+выбирает renderer.
 
-UI-реестр `components/platform/activityRegistry.tsx` выбирает renderer.
+Текущие renderer-профили:
+
+- `combat` → `CombatView`;
+- `fishing` → `GenericActivityView`;
+- `generic` → `GenericActivityView` (резервный профиль, сейчас нет активного
+  производителя).
+
 `CoreView` не импортирует конкретные боевые/рыболовные компоненты.
 
-`fishing` уже использует семантический `activity` layout.
-`combat` пока остаётся специализированным ViewModel-узлом, но его actions типизированы.
+Story UI:
+
+- `CoreGameScreen` — сюжетный режим;
+- `CoreBattleScreen` — боевой тренажёр на том же core-пакете;
+- `CoreView` — узлы ViewModel;
+- `DialogueSceneView` — диалоги;
+- `SceneProps`, `SceneImage`, `CoreItemChanges` — ассеты и предметы;
+- `useTypewriter` — общий typewriter истории и диалогов.
+
+Подробнее: [PRESENTATION.md](PRESENTATION.md), [STORY_UI.md](STORY_UI.md).
 
 ## 7. Книги
 
 Актуальные пакеты:
 
-- `games/rybalka` — fishing activity, 5 сцен;
-- `games/zombie-blood` — 411 сцен, combat, attrition, rolls, shop, stats.
+- `games/rybalka` — 8 сцен, рыбалка, лавка, диалоги;
+- `games/zombie-blood` — 414 сцен, бой, предбои, двери, диалоги, смерть.
 
-«Кровь зомби» — legacy-конвертация, «Рыбалка» — ручной пакет.
-Обе используют один runtime.
+Оба пакета используют один runtime. Легаси `quest2` в runtime отсутствует.
 
-## 8. UI
+## 8. Ассеты
 
-- `/` — ламповый интерфейс и story mode;
-- `CoreGameScreen` — story mode;
-- `CoreView` — generic nodes;
-- `ActivityPresentation` — presentation-профили;
-- `CombatView` — бой;
-- `FishingView` — рыбалка;
-- `/dev/studio` — Studio;
-- `/dev/sandbox` — sandbox.
+- предметы: `assets/items/`;
+- мебель и двери: `assets/furniture/`, `assets/furniture/doors/`;
+- иллюстрации сцен: `assets/images/`;
+- портреты/фоны диалогов: `assets/dialogue/`;
+- оружие: `assets/weapons/`;
+- звук: `assets/music/`, `assets/sounds/`;
+- обложка: `assets/cover.*`.
+
+Правила: [ASSETS.md](ASSETS.md).
 
 ## 9. Сохранения
 
-`CoreSave` хранит:
+`CoreSave` хранит формат, storyId, revision, state, seed и events.
+Ключ: `quest:core:<storyId>`.
 
-- format/version;
-- storyId;
-- storyRevision;
-- state;
-- seed;
-- events.
+При загрузке проверяются формат, storyId, revision и текущая сцена. Плагины
+могут реализовать `migrate`.
 
 Подробнее: [SAVE_MIGRATIONS.md](SAVE_MIGRATIONS.md).
 
-## 10. Ограничения
+## 10. Текущие ограничения
 
-- combat actions пока строковые;
-- encounter уже хранится в `CoreState.encounters`, но `horde` пока остаётся совместимым fallback;
-- prebattle живёт в combat-плагине;
-- нет asset manifest;
-- нет activity state migrations;
-- `roll_counter` использует не seed-контекст.
-
-Планы: [ROADMAP.md](ROADMAP.md), [PLATFORM_PLAN.md](PLATFORM_PLAN.md).
+- actions activity остаются строковыми (`attack:...`, `select:...`);
+- activity state version хранится, но отдельной общей migration-map нет;
+- sandbox-runtime есть, UI-страницы `/dev/studio` и `/dev/sandbox` удалены;
+- уникальные враги «Крови зомби» пока используют общий спрайт зомби;
+- не все сцены имеют иллюстрации — это опциональный слой.

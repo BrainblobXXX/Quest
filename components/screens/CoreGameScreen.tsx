@@ -18,6 +18,7 @@ import { MusicEffect } from '@/components/platform/MusicEffect';
 import { CoreView } from '@/components/platform/CoreView';
 import { HeaderIcon } from '@/components/platform/HeaderIcon';
 import { instructionForCore } from '@/lib/coreInstructions';
+import { useTypewriter } from '@/lib/useTypewriter';
 import { SceneProps } from '@/components/screens/SceneProp';
 import { CoreItemChanges, type CoreItemChange } from '@/components/platform/CoreItemChanges';
 import { VitalHud } from '@/components/platform/VitalHud';
@@ -76,20 +77,23 @@ function renderSceneText(
   options: readonly { id: string; letter?: string }[],
   onChoose: (id: string) => void,
   counters?: Readonly<Record<string, number>>,
+  visibleChars?: number,
+  interactive = true,
 ): ReactNode[] {
   const resolved = counters
     ? text.replace(/\{\{\s*([a-zA-Z0-9_-]+)\s*\}\}/g, (_, id: string) => String(counters[id] ?? 0))
     : text;
+  const visible = visibleChars === undefined ? resolved : resolved.slice(0, Math.max(0, visibleChars));
   const re = /\[([А-ЯЁA-Z])\]/g;
   const nodes: ReactNode[] = [];
   let last = 0;
   let index = 0;
   let match: RegExpExecArray | null;
-  while ((match = re.exec(resolved))) {
-    if (match.index > last) nodes.push(resolved.slice(last, match.index));
+  while ((match = re.exec(visible))) {
+    if (match.index > last) nodes.push(visible.slice(last, match.index));
     const letter = match[1];
     const choice = options.find((item) => item.letter === letter);
-    nodes.push(choice ? (
+    nodes.push(choice && interactive ? (
       <button
         key={`ref-${index}`}
         type="button"
@@ -105,7 +109,7 @@ function renderSceneText(
     index += 1;
     last = re.lastIndex;
   }
-  if (last < resolved.length) nodes.push(resolved.slice(last));
+  if (last < visible.length) nodes.push(visible.slice(last));
   return nodes;
 }
 
@@ -127,6 +131,10 @@ export default function CoreGameScreen({
   const prevItems = useRef<Record<string, number> | null>(null);
   const prevStamina = useRef<number | null>(null);
   const prevSceneId = useRef<string | null>(null);
+  const hitSceneRef = useRef<string | null>(null);
+  const sceneEntryPendingRef = useRef(false);
+  const damageFlashKeyRef = useRef<string | null>(null);
+  const hitFlashTimerRef = useRef<number | null>(null);
   const [initial] = useState(() => {
     const saved = loadCoreSession(core.story, registry);
     const next = saved ?? createSession(core.story, undefined, registry);
@@ -138,6 +146,9 @@ export default function CoreGameScreen({
   const [session, setSession] = useState<CoreSession>(initial.session);
   const [initialRolls, setInitialRolls] = useState(initial.rolls);
   const initialRoll = initialRolls[0];
+  const hudSceneRef = useRef<string | null>(null);
+  const lastCountersRef = useRef<Record<string, number>>(session.state.player.counters);
+  const sceneStartCountersRef = useRef<Record<string, number>>({ ...session.state.player.counters });
 
   useEffect(() => {
     if (initialRoll) audio.stopMusic();
@@ -148,6 +159,129 @@ export default function CoreGameScreen({
   }, []);
 
   const scene = currentScene(session);
+  const instruction = instructionForCore(core.story);
+  const vitalEntries = Object.entries(core.story.stats ?? {}).filter(([id, stat]) => stat.vital || stat.hud || id === 'stamina');
+  const vitalIds = new Set(vitalEntries.map(([id]) => id));
+  const activeEffects = Object.entries(core.story.effects ?? {}).filter(([id]) => session.state.flags[`effect_${id}`] === true);
+  const resolvedStoryText = useMemo(
+    () => (scene.dialogue
+      ? ''
+      : scene.text.replace(/\{\{\s*([a-zA-Z0-9_-]+)\s*\}\}/g, (_, id: string) => String(session.state.player.counters[id] ?? 0))),
+    [scene.dialogue, scene.text, session.state.player.counters],
+  );
+  const storyTypewriter = useTypewriter(resolvedStoryText, {
+    enabled: !scene.dialogue && !initialRoll,
+    speedMs: 24,
+    charsPerTick: 1,
+    resetKey: scene.id,
+  });
+  const storyTyping = !scene.dialogue && !storyTypewriter.done;
+  const storyTypingRef = useRef(storyTyping);
+  const storySkipRef = useRef(storyTypewriter.skip);
+  storyTypingRef.current = storyTyping;
+  const skipStoryText = useCallback(() => {
+    storyTypewriter.skip();
+    // После пропуска текста курсор исчезает, поэтому доводим сцену до низа,
+    // чтобы был виден весь абзац и появившиеся варианты действий.
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const container = scrollRef.current;
+        if (container) container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+      });
+    });
+  }, [storyTypewriter.skip]);
+  storySkipRef.current = skipStoryText;
+
+  if (hudSceneRef.current !== scene.id) {
+    sceneStartCountersRef.current = { ...lastCountersRef.current };
+    hudSceneRef.current = scene.id;
+  }
+  lastCountersRef.current = session.state.player.counters;
+
+  const normalizedStoryText = useMemo(
+    () => resolvedStoryText.toLocaleLowerCase('ru').replace(/ё/g, 'е'),
+    [resolvedStoryText],
+  );
+  const storyVisibleText = normalizedStoryText.slice(0, storyTypewriter.count);
+  const textMentions = (title: string) => {
+    const normalized = title.toLocaleLowerCase('ru').replace(/ё/g, 'е');
+    const stem = normalized.slice(0, Math.min(7, Math.max(4, normalized.length - 2)));
+    return normalizedStoryText.includes(stem);
+  };
+  const textReaches = (title: string) => {
+    if (!storyTyping) return true;
+    if (!textMentions(title)) return false;
+    const normalized = title.toLocaleLowerCase('ru').replace(/ё/g, 'е');
+    const stem = normalized.slice(0, Math.min(7, Math.max(4, normalized.length - 2)));
+    const at = normalizedStoryText.indexOf(stem);
+    return at >= 0 && storyVisibleText.length >= at + stem.length;
+  };
+  const displayedCounters = { ...session.state.player.counters };
+  const preEffectCounters = { ...sceneStartCountersRef.current };
+  for (const effect of scene.onEnter ?? []) {
+    if (effect.type === 'add_counter' && effect.id && !effect.if) {
+      preEffectCounters[effect.id] = (session.state.player.counters[effect.id] ?? 0) - effect.delta;
+    }
+  }
+  for (const [id, stat] of vitalEntries) {
+    // Если показатель в тексте не упоминается, его изменение уже произошло
+    // до сцены — показываем новое значение и эффект сразу.
+    if (textMentions(stat.title ?? id) && !textReaches(stat.title ?? id)) {
+      displayedCounters[id] = preEffectCounters[id] ?? displayedCounters[id] ?? 0;
+    }
+  }
+  const visibleItemChanges = storyTyping
+    ? itemChanges.filter((change) => textReaches(change.title))
+    : itemChanges;
+
+  const triggerHitFlash = () => {
+    setHitFlash(true);
+    if (hitFlashTimerRef.current !== null) window.clearTimeout(hitFlashTimerRef.current);
+    hitFlashTimerRef.current = window.setTimeout(() => {
+      hitFlashTimerRef.current = null;
+      setHitFlash(false);
+    }, 700);
+  };
+
+  useEffect(() => {
+    if (!storyTyping) return;
+    const frame = window.requestAnimationFrame(() => {
+      const caret = storyCaretRef.current;
+      const container = scrollRef.current;
+      if (!caret || !container) return;
+      const caretRect = caret.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
+      const bottomLimit = containerRect.bottom - 28;
+      const topLimit = containerRect.top + 12;
+      if (caretRect.bottom > bottomLimit) {
+        container.scrollTop += caretRect.bottom - bottomLimit;
+      } else if (caretRect.top < topLimit) {
+        container.scrollTop -= topLimit - caretRect.top;
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [storyTypewriter.count, storyTyping]);
+
+  useEffect(() => {
+    if (scene.dialogue || !storyTypewriter.done) return;
+    let frame = 0;
+    let timer = 0;
+    const revealChoices = () => {
+      const container = scrollRef.current;
+      if (!container) return;
+      if (container.scrollHeight <= container.clientHeight) return;
+      container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+    };
+    frame = window.requestAnimationFrame(() => {
+      frame = window.requestAnimationFrame(revealChoices);
+    });
+    // Кнопки вариантов появляются после последнего тика; даём layout время.
+    timer = window.setTimeout(revealChoices, 120);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [scene.dialogue, scene.id, storyTypewriter.done]);
 
   useEffect(() => {
     setDialogueDeathStarted(false);
@@ -179,11 +313,6 @@ export default function CoreGameScreen({
     if (!ref?.autoStart || session.state.activity) return;
     setSession((current) => dispatch(current, { type: 'activity.start' }));
   }, [scene.id, scene.activity, session.state.activity]);
-  const instruction = instructionForCore(core.story);
-  const vitalEntries = Object.entries(core.story.stats ?? {}).filter(([id, stat]) => stat.vital || stat.hud || id === 'stamina');
-  const vitalIds = new Set(vitalEntries.map(([id]) => id));
-  const activeEffects = Object.entries(core.story.effects ?? {}).filter(([id]) => session.state.flags[`effect_${id}`] === true);
-
   useEffect(() => {
     if (!initialRolls.length) saveCoreSession(session);
   }, [session, initialRolls.length]);
@@ -239,12 +368,30 @@ export default function CoreGameScreen({
   }, [session.state.player.items, session.state.scene, core.story.items]);
 
   useEffect(() => {
-    const stamina = session.state.player.counters.stamina;
-    if (prevStamina.current !== null && stamina < prevStamina.current) {
-      setHitFlash(true);
-      const timer = window.setTimeout(() => setHitFlash(false), 700);
+    const stamina = displayedCounters.stamina;
+    // На входе в сцену typewriter ещё может отдавать done от предыдущей сцены.
+    // Запоминаем стартовое значение и ждём первого тика новой сцены, иначе
+    // глитч урона срабатывает до упоминания Выносливости.
+    if (hitSceneRef.current !== scene.id) {
+      hitSceneRef.current = scene.id;
+      const staminaTitle = vitalEntries.find(([id]) => id === 'stamina')?.[1].title ?? 'stamina';
+      const mentioned = textMentions(staminaTitle);
+      sceneEntryPendingRef.current = !scene.dialogue && mentioned;
+      if (sceneEntryPendingRef.current) {
+        prevStamina.current = stamina;
+        return;
+      }
+      // Показатель не упомянут — урон уже случился, даём глитч на входе.
+    }
+    if (sceneEntryPendingRef.current) {
       prevStamina.current = stamina;
-      return () => window.clearTimeout(timer);
+      if (storyTyping || scene.dialogue) sceneEntryPendingRef.current = false;
+      return;
+    }
+    if (prevStamina.current !== null && stamina < prevStamina.current) {
+      triggerHitFlash();
+      prevStamina.current = stamina;
+      return;
     }
     if (prevStamina.current !== null && stamina > prevStamina.current) {
       setHealFlash(true);
@@ -253,7 +400,22 @@ export default function CoreGameScreen({
       return () => window.clearTimeout(timer);
     }
     prevStamina.current = stamina;
-  }, [session.state.player.counters.stamina]);
+  }, [displayedCounters.stamina, scene.id, scene.dialogue, storyTyping]);
+
+  const onEnterStaminaDelta = (scene.onEnter ?? []).reduce((sum, effect) =>
+    effect.type === 'add_counter' && effect.id === 'stamina' && !effect.if ? sum + effect.delta : sum, 0);
+  const staminaTitle = vitalEntries.find(([id]) => id === 'stamina')?.[1].title ?? 'stamina';
+  const staminaMentioned = textMentions(staminaTitle);
+
+  useEffect(() => {
+    if (scene.dialogue || onEnterStaminaDelta >= 0) return;
+    const visible = !staminaMentioned || (storyTyping && textReaches(staminaTitle));
+    if (!visible) return;
+    const key = `${scene.id}:${onEnterStaminaDelta}`;
+    if (damageFlashKeyRef.current === key) return;
+    damageFlashKeyRef.current = key;
+    triggerHitFlash();
+  }, [onEnterStaminaDelta, scene.dialogue, scene.id, staminaMentioned, staminaTitle, storyTypewriter.count, storyTyping]);
 
   const options = choices(session);
   const sceneChoices = scene.choices ?? [];
@@ -286,6 +448,7 @@ export default function CoreGameScreen({
     [plugin, activity],
   );
   const scrollRef = useRef<HTMLDivElement>(null);
+  const storyCaretRef = useRef<HTMLSpanElement | null>(null);
   const shopScrollRef = useRef<HTMLDivElement>(null);
   const inventory = Object.entries(session.state.player.items)
     .filter(([, item]) => item.count > 0)
@@ -396,6 +559,13 @@ export default function CoreGameScreen({
 
       // В диалоговом View клавиши обрабатывает сам DialogueSceneView.
       if (document.querySelector('.core-dialogue-stage')) return;
+
+      if (storyTypingRef.current && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        event.stopPropagation();
+        storySkipRef.current();
+        return;
+      }
 
       const root = document.querySelector('.core-lamp-screen');
       if (!root) return;
@@ -661,7 +831,7 @@ export default function CoreGameScreen({
             <VitalHud
               key={id}
               title={stat.title ?? id}
-              value={session.state.player.counters[id] ?? 0}
+              value={displayedCounters[id] ?? 0}
               max={stat.max}
               icon={stat.icon}
             />
@@ -759,19 +929,65 @@ export default function CoreGameScreen({
                 onZoom={() => setZoom(true)}
               />
             )}
-            <div className="scene-text">
+            <div
+              className={`scene-text${storyTyping ? ' is-typing' : ''}`}
+              onClick={storyTyping ? skipStoryText : undefined}
+              role={storyTyping ? 'button' : undefined}
+              tabIndex={storyTyping ? 0 : undefined}
+            >
               {scene.speaker && <div className="core-lamp-speaker">{scene.speaker.toUpperCase()}</div>}
-              <p>{renderSceneText(scene.text, optionsWithLetters, choose, session.state.player.counters)}</p>
+              <p>
+                {renderSceneText(
+                  scene.text,
+                  optionsWithLetters,
+                  choose,
+                  session.state.player.counters,
+                  storyTyping ? storyTypewriter.count : undefined,
+                  !storyTyping,
+                )}
+                {storyTyping && <span ref={storyCaretRef} className="story-caret" aria-hidden="true" />}
+              </p>
             </div>
           </>
         )}
         {(() => {
-          const props = scene.props?.length
+          const allProps = scene.props?.length
             ? scene.props
             : scene.prop
               ? [{ id: 'prop', image: scene.prop.image, alt: scene.prop.alt }]
               : [];
-          const opened = new Set(session.state.openedProps?.[scene.id] ?? []);
+          const normalize = (value: string) => value.toLocaleLowerCase('ru').replace(/ё/g, 'е');
+          const fullText = normalize(resolvedStoryText);
+          const visibleText = fullText.slice(0, storyTypewriter.count);
+          const isPropRevealed = (prop: { id?: string; label?: string; alt?: string }) => {
+            const isDoor = Boolean(prop.id?.startsWith('door-'));
+            // Для мебели открытое состояние наследуется; двери показываем только
+            // в том состоянии, которое описано в текущей сцене.
+            if (!isDoor && prop.id && prop.id !== 'prop' && Object.values(session.state.openedProps ?? {}).some((ids) => ids.includes(prop.id!))) {
+              return true;
+            }
+            if (!storyTyping) return true;
+            const names = [prop.label, prop.alt]
+              .filter((value): value is string => Boolean(value))
+              .map(normalize)
+              .sort((a, b) => b.length - a.length);
+            for (const name of names) {
+              const phraseAt = fullText.indexOf(name);
+              if (phraseAt >= 0) return visibleText.length >= phraseAt + name.length;
+              const tokens = name.split(/[^a-zа-я0-9]+/).filter((token) => token.length >= 4).sort((a, b) => b.length - a.length);
+              for (const token of tokens) {
+                // «дверь» должна находить «двери», «дверью», «дверца».
+                const stem = token.slice(0, Math.max(4, token.length - 1));
+                const tokenAt = fullText.indexOf(stem);
+                if (tokenAt >= 0) return visibleText.length >= tokenAt + stem.length;
+              }
+            }
+            return false;
+          };
+          const props = allProps.filter(isPropRevealed);
+          // Пропс мог быть открыт в предыдущей сцене; картинка open должна
+          // переживать переход, как и сам факт наследования.
+          const opened = new Set(Object.values(session.state.openedProps ?? {}).flat());
           return props.length > 0 ? (
             <SceneProps
               items={props.map((prop) => ({
@@ -783,9 +999,15 @@ export default function CoreGameScreen({
             />
           ) : null;
         })()}
-        {!scene.dialogue && <CoreItemChanges changes={itemChanges} assetBase={core.assetBase} foundLabel={scene.id === 'shop' ? 'КУПИЛ' : 'НАШЁЛ'} />}
+        {!scene.dialogue && <CoreItemChanges changes={visibleItemChanges} assetBase={core.assetBase} foundLabel={scene.id === 'shop' ? 'КУПИЛ' : 'НАШЁЛ'} />}
 
-        {!scene.dialogue && (activity && view ? (
+        {!scene.dialogue && (storyTyping ? (
+          <div className="choices story-typing-hint">
+            <button type="button" className="choice" onClick={skipStoryText}>
+              ▸ ПОКАЗАТЬ ТЕКСТ
+            </button>
+          </div>
+        ) : activity && view ? (
           <CoreView model={view as CoreViewModel} onAction={sendActivity} assetBase={core.assetBase} />
         ) : activity ? (
           <div className="core-lamp-note">Активность {activity.pluginId}</div>

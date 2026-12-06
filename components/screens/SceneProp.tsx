@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 /**
  * Предмет обстановки/эффект сцены.
  *
@@ -15,8 +17,9 @@ export type ScenePropItem = {
 };
 
 function PropImage({ item, src }: { item: ScenePropItem; src: string }) {
+  const style = { '--asset-src': `url(${JSON.stringify(src)})` } as CSSProperties;
   return (
-    <figure className="scene-prop" aria-label={item.label ?? item.alt}>
+    <figure className="scene-prop" aria-label={item.label ?? item.alt} style={style}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={item.alt ?? item.label ?? ''} draggable={false} decoding="async" />
     </figure>
@@ -30,9 +33,8 @@ export default function SceneProp({ src, alt }: { src: string; alt?: string }) {
 /** Несколько предметов в одном поле: слот + промежуток размером в слот. */
 export function SceneProps({ items }: { items: readonly ScenePropItem[] }) {
   if (items.length === 0) return null;
-  if (items.length === 1) return <PropImage item={items[0]} src={items[0].isOpen && items[0].opened ? items[0].opened : items[0].image} />;
   return (
-    <div className="scene-props">
+    <div className={`scene-props${items.length === 1 ? ' is-single' : ''}`}>
       {items.map((item) => (
         <div className="scene-prop-slot" key={item.id}>
           <PropImage item={item} src={item.isOpen && item.opened ? item.opened : item.image} />

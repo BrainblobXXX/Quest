@@ -187,6 +187,55 @@ test('scene 135 offers only the matching armor branch', () => {
   assert.deepEqual(choices, ['choice-0']);
 });
 
+test('door states match the scene description', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const door = (id: string) => (parsed.package.story.scenes[id].props ?? [])
+    .find((prop) => prop.image?.includes('/furniture/doors/'))?.image;
+  assert.match(door('386') ?? '', /wooden-door-closed\.png$/);
+  assert.match(door('223') ?? '', /janitors-door-closed\.png$/);
+  assert.match(door('265') ?? '', /one-meter-door-closed\.png$/);
+  assert.match(door('362') ?? '', /safe-in-wall-closed\.png$/);
+  assert.match(door('25') ?? '', /white-door-closed\.png$/);
+  assert.match(door('47') ?? '', /white-door-closed\.png$/);
+  assert.match(door('160') ?? '', /white-door-closed\.png$/);
+  assert.match(door('107') ?? '', /gate-door-closed\.png$/);
+  assert.match(door('66') ?? '', /white-door-locked\.png$/);
+  assert.match(door('129') ?? '', /white-door-closed\.png$/);
+  assert.equal(door('158'), undefined);
+  assert.equal(door('204'), undefined);
+  assert.equal(door('237'), undefined);
+  assert.equal(door('301'), undefined);
+  assert.equal(door('222'), undefined);
+  assert.equal(door('304'), undefined);
+});
+
+test('illustration and battle scenes do not duplicate doors', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  for (const scene of Object.values(parsed.package.story.scenes)) {
+    if (!scene.image && !scene.activity) continue;
+    const doors = (scene.props ?? []).filter((prop) =>
+      prop.id !== 'door-passage' && (prop.id?.startsWith('door-') || prop.image?.includes('/furniture/doors/')));
+    assert.deepEqual(doors, [], `scene ${scene.id} duplicates a door over ${scene.image ? 'illustration' : 'battle'}`);
+  }
+});
+
+test('door props use available furniture door assets', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  let count = 0;
+  for (const scene of Object.values(parsed.package.story.scenes)) {
+    for (const prop of [...(scene.props ?? []), ...(scene.prop ? [{ ...scene.prop, id: 'prop' }] : [])]) {
+      if (!prop.image?.includes('/furniture/doors/')) continue;
+      count += 1;
+      assert.match(prop.image, /\/furniture\/doors\/[a-z0-9-]+\.png$/);
+      assert.ok(readFileSync(resolve(root, prop.image)));
+    }
+  }
+  assert.ok(count >= 60);
+});
+
 test('zombie-blood has its own rules', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
@@ -285,11 +334,8 @@ test('mandatory grenade prebattle consumes item and preStamina resolves', () => 
 
   let staminaSession = createSession(parsed.package.story, 1, registry);
   staminaSession = dispatch(staminaSession, { type: 'goto', scene: '89' });
+  assert.equal(staminaSession.state.player.counters.stamina, 19);
   staminaSession = dispatch(staminaSession, { type: 'activity.start' });
-  assert.equal(staminaSession.state.activity?.pluginId, 'zombie-combat');
-  assert.equal((staminaSession.state.activity?.state as { prebattle?: { phase: string } }).prebattle?.phase, 'ready');
-  staminaSession = dispatch(staminaSession, { type: 'activity.event', event: { type: 'use' } });
-  staminaSession = completePrebattle(staminaSession);
   assert.equal(staminaSession.state.activity?.pluginId, 'zombie-combat');
   state = staminaSession.state.activity?.state as typeof state;
   assert.equal(state.phase, 'loadout');
@@ -424,6 +470,30 @@ test('once loot in scene 105 is granted only once', () => {
   assert.equal(session.state.player.items.ammo?.count, 1);
 });
 
+test('every openProp target exists in the destination scene', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  for (const scene of Object.values(parsed.package.story.scenes)) {
+    for (const choice of scene.choices ?? []) {
+      if (!choice.openProp || !choice.to) continue;
+      const destination = parsed.package.story.scenes[choice.to];
+      assert.ok(destination, `missing destination ${choice.to}`);
+      assert.ok(
+        (destination.props ?? []).some((prop) => prop.id === choice.openProp),
+        `${scene.id} opens ${choice.openProp}, but ${choice.to} has no such prop`,
+      );
+    }
+  }
+});
+
+test('dice result prose is not duplicated in scene text', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  for (const scene of Object.values(parsed.package.story.scenes)) {
+    assert.doesNotMatch(scene.text, /Если выпадет|Если выпало/i, `scene ${scene.id}`);
+  }
+});
+
 test('opened furniture prop persists across scene transitions', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
@@ -432,10 +502,10 @@ test('opened furniture prop persists across scene transitions', () => {
   session = dispatch(session, { type: 'goto', scene: '105' });
   session = dispatch(session, { type: 'choose', choiceId: 'choice-0' });
   assert.equal(session.state.scene, '272');
-  assert.deepEqual(session.state.openedProps?.['105'], ['coffer']);
+  assert.deepEqual(session.state.openedProps?.['105'], ['coffer', 'cello-case']);
   session = dispatch(session, { type: 'choose', choiceId: 'choice-0' });
   assert.equal(session.state.scene, '105');
-  assert.deepEqual(session.state.openedProps?.['272'], ['cello-case']);
+  assert.deepEqual(session.state.openedProps?.['272'], ['cello-case', 'coffer']);
 });
 
 test('story damage uses a medkit before death', () => {
@@ -546,13 +616,12 @@ test('scene 400 routes to 333 by kill count or note333, otherwise 165', () => {
   assert.equal(make(333, true), '333');
 });
 
-test('prebattle stamina loss to zero becomes defeat or auto-medkit', () => {
+test('stamina-only scenes lose stamina on entry, then die or use a medkit', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   const registry = createPluginRegistry([zombieCombatPlugin]);
   const run = (medkit: boolean) => {
     let session = createSession(parsed.package.story, 1, registry);
-    session = dispatch(session, { type: 'goto', scene: '168' });
     session = {
       ...session,
       state: {
@@ -564,15 +633,15 @@ test('prebattle stamina loss to zero becomes defeat or auto-medkit', () => {
         },
       },
     };
-    session = dispatch(session, { type: 'activity.start' });
-    session = dispatch(session, { type: 'activity.event', event: { type: 'use' } });
-    session = completePrebattle(session);
-    return session.state.activity?.state as { phase: string; stamina: number };
+    session = dispatch(session, { type: 'goto', scene: '168' });
+    return session;
   };
   const defeated = run(false);
-  assert.equal(defeated.phase, 'defeat');
-  assert.equal(defeated.stamina, 0);
+  assert.equal(defeated.state.status, 'lost');
+  assert.equal(defeated.state.player.counters.stamina, 0);
   const healed = run(true);
-  assert.equal(healed.phase, 'loadout');
-  assert.equal(healed.stamina, 20);
+  assert.equal(healed.state.status, 'active');
+  assert.equal(healed.state.player.counters.stamina, 20);
+  const afterStart = dispatch(healed, { type: 'activity.start' });
+  assert.equal((afterStart.state.activity?.state as { phase: string }).phase, 'loadout');
 });

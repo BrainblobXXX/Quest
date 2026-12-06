@@ -1,10 +1,10 @@
 # Документация Core Kernel
 
-Единая точка входа в документацию нового движка.
+Единая точка входа в документацию движка.
 
 ## Статус
 
-- формат: `game/1` + `story/1`;
+- формат пакета: `game/1` + `story/1`;
 - runtime: `lib/core`;
 - UI: `/` — ламповый story mode;
 - пакеты: `games/rybalka`, `games/zombie-blood`;
@@ -13,16 +13,24 @@
 
 ## Актуальные документы
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) — слои Core Kernel, пакет, activity, UI.
-- [ACTIVITY_API.md](ACTIVITY_API.md) — контракт механик и activity lifecycle.
-- [PRESENTATION.md](PRESENTATION.md) — presentation profiles и UI-registry.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — слои Core Kernel, пакет, activity и UI.
+- [ACTIVITY_API.md](ACTIVITY_API.md) — контракт механик и lifecycle activity.
+- [PRESENTATION.md](PRESENTATION.md) — presentation-профили и UI-реестр.
 - [SAVE_MIGRATIONS.md](SAVE_MIGRATIONS.md) — сохранения и версии.
-- [PLATFORM_PLAN.md](PLATFORM_PLAN.md) — план развития платформы.
-- [SANDBOX.md](SANDBOX.md) — sandbox activity.
+- [ASSETS.md](ASSETS.md) — правила путей и форматов ассетов.
+- [STORY_UI.md](STORY_UI.md) — typewriter, появление ассетов, эффекты и диалоги.
+- [PLATFORM_PLAN.md](PLATFORM_PLAN.md) — текущее состояние и backlog.
+- [SANDBOX.md](SANDBOX.md) — runtime Worker-sandbox без UI-страниц.
+- [DOOR_ILLUSTRATION_TRANSITIONS.md](DOOR_ILLUSTRATION_TRANSITIONS.md) — карта дверных сцен.
 - [schemas/](schemas/) — JSON Schema пакета.
 - [schemas/README.md](schemas/README.md) — как проверять схемы.
 
 ## Пакеты
 
-- [../games/rybalka](../games/rybalka) — рыбалка, 5 сцен;
-- [../games/zombie-blood](../games/zombie-blood) — «Кровь зомби», 411 сцен.
+- [../games/rybalka](../games/rybalka) — «Рыбалка», 8 сцен, activity `rybalka-fishing`.
+- [../games/zombie-blood](../games/zombie-blood) — «Кровь зомби», 414 сцен, `zombie-combat`, `zombie-attrition`, диалоги и двери.
+
+## Удалённые dev-страницы
+
+`/dev/studio` и `/dev/sandbox` удалены. Sandbox-runtime (`lib/core/async-activity.ts`,
+`lib/sandbox/*`) сохранён как библиотечный слой, но отдельных UI-маршрутов у него нет.

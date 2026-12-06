@@ -1,9 +1,16 @@
 # Architecture Decision Records
 
-- [ADR-001 — микроядро](../PLATFORM_PLAN.md#adr-001-микроядро)
-- [ADR-002 — формат пакета](../PLATFORM_PLAN.md#adr-002-формат-game-package)
-- [ADR-003 — плагины](../PLATFORM_PLAN.md#adr-003-плагины)
-- [ADR-004 — визуальная новелла](../PLATFORM_PLAN.md#adr-004-визуальная-новелла)
-- [ADR-005 — безопасность](../PLATFORM_PLAN.md#adr-005-безопасность-и-экосистема)
+- **ADR-001 — микроядро.** `lib/core` не импортирует React/DOM/localStorage;
+  состояние меняется командами; ядро запускается headless.
+- **ADR-002 — формат пакета.** `game.yaml` + `story.yaml` + `assets/`; метаданные,
+  сцены, activity и ассеты лежат в одном каталоге книги.
+- **ADR-003 — плагины.** Activity-механики возвращают `PluginResult` и
+  `CoreViewModel`; UI выбирает renderer по `presentation`.
+- **ADR-004 — визуальная новелла.** Диалоги — часть story UI, а не отдельный
+  activity-плагин; typewriter и случайные реплики общие для историй.
+- **ADR-005 — безопасность.** В обычной игре исполняются только встроенные
+  плагины. Worker-sandbox-runtime существует как библиотечный слой, но без
+  пользовательского UI.
 
-Полный контекст — [PLATFORM_PLAN.md](../PLATFORM_PLAN.md).
+Актуальная архитектура: [ARCHITECTURE.md](../ARCHITECTURE.md).
+Текущий backlog: [PLATFORM_PLAN.md](../PLATFORM_PLAN.md).

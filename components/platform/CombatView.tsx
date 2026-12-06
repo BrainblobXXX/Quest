@@ -147,8 +147,15 @@ export function CombatView({
     }
   }, [assetBase, node.weapons]);
 
-  const displayWeapon = node.playerWeapon ?? node.weapons.find((weapon) => weapon.id === node.selectedWeaponId)?.title;
-  const displayWeaponIcon = node.weapons.find((weapon) => weapon.title === displayWeapon)?.icon;
+  const selectedWeapon = node.weapons.find((weapon) => weapon.id === node.selectedWeaponId);
+  // В loadout показываем именно выбранное оружие, а не последнее
+  // использованное в предыдущем бою.
+  const displayWeapon = node.phase === 'loadout'
+    ? selectedWeapon?.title
+    : node.playerWeapon ?? selectedWeapon?.title;
+  const displayWeaponIcon = node.phase === 'loadout'
+    ? selectedWeapon?.icon
+    : node.weapons.find((weapon) => weapon.title === displayWeapon)?.icon ?? selectedWeapon?.icon;
 
   const allyLogPrefixes = (node.allies ?? []).map((ally) => `${ally.name}:`);
   const isAllyLog = (line: string) => allyLogPrefixes.some((prefix) => line.startsWith(prefix));

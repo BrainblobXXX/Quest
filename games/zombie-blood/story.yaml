@@ -219,7 +219,7 @@ scenes:
   "4":
     id: "4"
     title: Параграф 4
-    text: Вы подходите к краю крыши и хватаетесь за водосточную трубу, чтобы спуститься вниз. Когда начинаете спуск, зомби во дворе становятся чрезвычайно взволнованными. Они начинают громко визжать, охваченные неконтролируемой яростью. Вы начинаете сомневаться, что спуск во двор был такой уж хорошей идеей, и в этот момент видите, как Гингрич Юрр выходит из гаража, держа в руках винтовку с оптическим прицелом. Он очень раздосадован тем, что вы сбежали из своей камеры. Он прицеливается и стреляет. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Вы подходите к краю крыши и хватаетесь за водосточную трубу, чтобы спуститься вниз. Когда начинаете спуск, зомби во дворе становятся чрезвычайно взволнованными. Они начинают громко визжать, охваченные неконтролируемой яростью. Вы начинаете сомневаться, что спуск во двор был такой уж хорошей идеей, и в этот момент видите, как Гингрич Юрр выходит из гаража, держа в руках винтовку с оптическим прицелом. Он очень раздосадован тем, что вы сбежали из своей камеры. Он прицеливается и стреляет. Бросьте кубик.
     music: music/zombieblood-danger.mp3
     musicTracks: &a2
       - music/zombieblood-danger.mp3
@@ -235,7 +235,7 @@ scenes:
   "5":
     id: "5"
     title: Параграф 5
-    text: Вы осторожно пробираетесь между висящими тушами, направляясь в заднюю часть комнаты. Вы можете видеть, как ваше собственное дыхание замерзает в ледяном воздухе. Без предупреждения одна из висящих свиных туш качается в вашу сторону, подталкиваемая невидимой рукой. Вы на мгновение теряете равновесие, и в этот момент молодая женщина-зомби, одетая в рваный бежевый джемпер и рваные черные леггинсы, выскакивает из-за говяжьей туши, размахивая бензопилой. Может быть, это Эми? У вас нет времени думать об этом, зомби запускает свою бензопилу и нападает. Инициатива принадлежит ей. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Вы осторожно пробираетесь между висящими тушами, направляясь в заднюю часть комнаты. Вы можете видеть, как ваше собственное дыхание замерзает в ледяном воздухе. Без предупреждения одна из висящих свиных туш качается в вашу сторону, подталкиваемая невидимой рукой. Вы на мгновение теряете равновесие, и в этот момент молодая женщина-зомби, одетая в рваный бежевый джемпер и рваные черные леггинсы, выскакивает из-за говяжьей туши, размахивая бензопилой. Может быть, это Эми? У вас нет времени думать об этом, зомби запускает свою бензопилу и нападает. Инициатива принадлежит ей. Бросьте кубик.
     image: assets/images/5-1.jpg
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
@@ -283,6 +283,15 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "367"
+    props:
+      - id: door-elevator
+        image: assets/furniture/doors/lift-door-closed.png
+        alt: Дверь лифта (закрыта)
+        label: Дверь
+      - id: hatch
+        image: assets/furniture/doors/hatch-door-closed.png
+        alt: Люк в потолке
+        label: Люк
   "8":
     id: "8"
     title: Параграф 8
@@ -434,6 +443,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "220"
+    props:
+      - id: door-white
+        image: assets/furniture/doors/white-door-closed.png
+        alt: Белая дверь (закрыта)
+        label: Дверь
   "13":
     id: "13"
     title: Параграф 13
@@ -518,6 +532,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "350"
+    props:
+      - id: door-gate
+        image: assets/furniture/doors/gate-door-locked.png
+        alt: Ворота (заперта)
+        label: Ворота
   "15":
     id: "15"
     title: Параграф 15
@@ -549,6 +568,10 @@ scenes:
         image: assets/furniture/containers/metal-box-open.png
         alt: Открытый металлический ящик
         label: Металлический ящик
+      - id: door-garage
+        image: assets/furniture/doors/garage-door-open.png
+        alt: Ворота гаража (открыта)
+        label: Ворота гаража
     onEnter:
       - type: add_item
         id: grenade
@@ -646,6 +669,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "278"
+    props:
+      - id: door-cage
+        image: assets/furniture/doors/cage-door-closed.png
+        alt: Решётка (закрыта)
+        label: Решётка
   "19":
     id: "19"
     title: Параграф 19
@@ -891,6 +919,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "160"
+    props:
+      - id: door-white
+        image: assets/furniture/doors/white-door-closed.png
+        alt: Белая дверь (закрыта)
+        label: Дверь
   "26":
     id: "26"
     title: Параграф 26
@@ -940,6 +973,11 @@ scenes:
         - speaker: РАССКАЗ
           text: Вы машете им на прощание, обещая, что скоро в замке не останется ни одного зомби, и проходите обратно через распашные двери к двери в правой стене.
     next: "251"
+    props:
+      - id: door-double
+        image: assets/furniture/doors/double-door-locked.png
+        alt: Двойная дверь (заперта)
+        label: Дверь
   "28":
     id: "28"
     title: Параграф 28
@@ -992,6 +1030,11 @@ scenes:
           emotion: angry
           text: — Убейте их всех. Вы должны убить их всех! — звучит вам вслед голос Бориса.
     next: "157"
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Дверь (закрыта)
+        label: Дверь
   "29":
     id: "29"
     title: Параграф 29
@@ -1018,7 +1061,7 @@ scenes:
   "31":
     id: "31"
     title: Параграф 31
-    text: Вы уже готовы пройти через двери, когда слышите, как кто-то кричит вам сзади. Это голос, который вы узнаете. Затем вы слышите выстрел. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6
+    text: Вы уже готовы пройти через двери, когда слышите, как кто-то кричит вам сзади. Это голос, который вы узнаете. Затем вы слышите выстрел. Бросьте кубик.
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
     roll:
@@ -1030,6 +1073,11 @@ scenes:
         - min: 1
           max: 3
           to: "188"
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Дверь (закрыта)
+        label: Дверь
   "32":
     id: "32"
     title: Параграф 32
@@ -1064,6 +1112,15 @@ scenes:
             - not:
                 item:
                   id: number111_key
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-breakin.png
+        alt: Дверь (взломана)
+        label: Дверь
+      - id: door-passage
+        image: assets/furniture/doors/narrow-passage-open.png
+        alt: Узкий проход
+        label: Проход
   "33":
     id: "33"
     title: Параграф 33
@@ -1077,6 +1134,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "147"
+    props:
+      - id: door-elevator
+        image: assets/furniture/doors/lift-door-open.png
+        alt: Дверь лифта (открыта)
+        label: Дверь
   "34":
     id: "34"
     title: Параграф 34
@@ -1084,10 +1146,6 @@ scenes:
     music: music/zombieblood-tense.mp3
     musicTracks: *a5
     props:
-      - id: cardboard-boxes
-        image: assets/furniture/containers/cardboard-box-open.png
-        alt: Открытые картонные коробки
-        label: Картонные коробки
       - id: danger-box
         image: assets/furniture/containers/warning-box-closed.png
         alt: Чёрная металлическая коробка с надписью «Опасно»
@@ -1108,7 +1166,7 @@ scenes:
   "35":
     id: "35"
     title: Параграф 35
-    text: Вы роетесь в своих вещах, отчаянно ища ключ, в то время как Эми стреляет в зомби, чтобы удержать их на расстоянии. «Поторопись!» - кричит она во весь голос. В считанные секунды вы достаете ключ из сумки и открываете замок. Двойные створки распахиваются, и вы выбегаете наружу. Вместе с Эми вы мчитесь вниз по дороге так быстро, как только можете. Ваши легкие, кажется, вот-вот лопнут. Внезапно вы слышите рев автомобиля и визг шин. Вы оглядываетесь и видите спортивный автомобиль, мчащийся к вам. Это Гингрич Юрр на полной скорости ведет свой «Остин Хили». Один из его ученых сидит на пассажирском сиденье. Он высовывается из окна и начинает стрелять в вас из автомата. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Вы роетесь в своих вещах, отчаянно ища ключ, в то время как Эми стреляет в зомби, чтобы удержать их на расстоянии. «Поторопись!» - кричит она во весь голос. В считанные секунды вы достаете ключ из сумки и открываете замок. Двойные створки распахиваются, и вы выбегаете наружу. Вместе с Эми вы мчитесь вниз по дороге так быстро, как только можете. Ваши легкие, кажется, вот-вот лопнут. Внезапно вы слышите рев автомобиля и визг шин. Вы оглядываетесь и видите спортивный автомобиль, мчащийся к вам. Это Гингрич Юрр на полной скорости ведет свой «Остин Хили». Один из его ученых сидит на пассажирском сиденье. Он высовывается из окна и начинает стрелять в вас из автомата. Бросьте кубик.
     image: assets/images/35-1.jpg
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
@@ -1159,6 +1217,11 @@ scenes:
         label: Вариант В
         letter: В
         to: "163"
+    props:
+      - id: door-white
+        image: assets/furniture/doors/white-door-closed.png
+        alt: Белая дверь (закрыта)
+        label: Дверь
   "38":
     id: "38"
     title: Параграф 38
@@ -1181,6 +1244,11 @@ scenes:
         if:
           item:
             id: chainsaw
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Дверь (закрыта)
+        label: Дверь
   "39":
     id: "39"
     title: Параграф 39
@@ -1246,6 +1314,11 @@ scenes:
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
     next: "221"
+    props:
+      - id: mattress
+        image: assets/furniture/mattresses/mattress-floor.png
+        alt: Матрас на полу
+        label: Матрас
   "43":
     id: "43"
     title: Параграф 43
@@ -1411,6 +1484,15 @@ scenes:
                       id: shotgun
               - item:
                   id: submachine
+    props:
+      - id: suitcase
+        image: assets/furniture/bags/suitcase-old-closed.png
+        alt: Старый чемодан
+        label: Чемодан
+      - id: box
+        image: assets/furniture/containers/cardboard-box-closed.png
+        alt: Картонная коробка
+        label: Коробка
   "47":
     id: "47"
     title: Параграф 47
@@ -1424,14 +1506,17 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "129"
+    props:
+      - id: door-white
+        image: assets/furniture/doors/white-door-closed.png
+        alt: Белая дверь с вывеской «Ночной игровой клуб» (закрыта)
+        label: Дверь
   "48":
     id: "48"
     title: Параграф 48
     text: Двигаясь как можно незаметнее и все время оглядываясь по сторонам, вы проходите по уже знакомым вам комнатам замка. В западном крыле вы находите только трупы зомби, тут нет никаких признаков Юрра. Дверца небольшого стенного шкафа распахнута настежь. Вы заглядываете внутрь и находите аптечку. Внезапно вы слышите звук автомобильного двигателя. Вы смотрите в окно и видите, что двери гаража в восточном крыле открыты. С пистолетом в руке вы бежите во двор и направляетесь к гаражу.
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
-    prop:
-      image: assets/furniture/closets/locker-open.png
     onEnter:
       - type: add_item
         id: medkit
@@ -1444,10 +1529,18 @@ scenes:
         id: once_48_0
         value: true
     next: "369"
+    props:
+      - id: prop
+        image: assets/furniture/closets/locker-open.png
+        alt: Открытый шкафчик
+      - id: door-garage
+        image: assets/furniture/doors/garage-door-open.png
+        alt: Ворота гаража (открыта)
+        label: Ворота гаража
   "49":
     id: "49"
     title: Параграф 49
-    text: Граната отскакивает от пола в вашу сторону, и почти сразу же раздается оглушительный взрыв, который громким эхом разносится по коридору. Взрывная волна сбивает вас с ног и с силой швыряет к стене. Последствия взрыва усугубляются тем, что граната взрывается в узком коридоре. Дым, пыль и мусор заполняют воздух. Бросьте кубик. Если выпадет 1 или 2, если 3 или 4, если 5 или 6.
+    text: Граната отскакивает от пола в вашу сторону, и почти сразу же раздается оглушительный взрыв, который громким эхом разносится по коридору. Взрывная волна сбивает вас с ног и с силой швыряет к стене. Последствия взрыва усугубляются тем, что граната взрывается в узком коридоре. Дым, пыль и мусор заполняют воздух. Бросьте кубик.
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
     roll:
@@ -1511,11 +1604,21 @@ scenes:
         label: Сразиться с мужчинами
         letter: В
         to: "284"
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Дверь (закрыта)
+        label: Дверь
   "52":
     id: "52"
     title: Параграф 52
     text: Вы все время повторяете Эми, что все будет хорошо, но не можете убедить ее. Она умоляет вас отправиться вместе с ней на поиски помощи, утверждая, что было бы лучше, если бы власти послали сюда армию, чтобы разобраться с зомби. Вы отвечаете, что к тому времени, когда прибудет армия, может быть уже слишком поздно. Вы говорите, что вам пора возвращаться в замок, и предлагаете ей, идти вдоль опушки леса, следуя по дороге, но стараясь, чтобы никто ее не увидел. Вы машете рукой на прощание, говоря, что скоро увидитесь. Вам не потребуется много времени, чтобы вернуться в замок, где, к вашему великому удивлению, вы видите, что главные ворота все еще не заперты. Вы открываете одну из створок и незаметно проскальзываете внутрь, закрывая ее за собой. Вы поворачиваете налево, идете по южному крылу, а затем на север по западному к лестнице на стыке с северным крылом. Вы собираетесь спуститься по лестнице в подвал, когда замечаете телескоп, установленный на столе впереди.
     next: "230"
+    props:
+      - id: door-gate
+        image: assets/furniture/doors/gate-door-locked.png
+        alt: Ворота (заперта)
+        label: Ворота
   "53":
     id: "53"
     title: Параграф 53
@@ -1590,8 +1693,6 @@ scenes:
     id: "54"
     title: Параграф 54
     text: Вы заглядываете в дверь и осматриваете сцену опустошения. И мужская, и женская раздевалки были разрушены. Все зеркала разбиты, как и раковины. Скамейки расколоты и сломаны, как будто кто-то бил по ним кувалдой. Двери шкафчиков сорваны с петель, как и двери душевых кабин. Трубы оторваны от стены, и из них хлещет вода. Зомби, которые, скорее всего, уничтожили раздевалки, проделали очень хорошую работу. Если хотите заглянуть в открытые шкафчики - [А]. Если предпочитаете закрыть дверь и идти дальше - [Б].
-    prop:
-      image: assets/furniture/closets/locker-open.png
     choices:
       - id: choice-0
         label: Вариант А
@@ -1601,6 +1702,15 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "220"
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-breakin.png
+        alt: Дверь (взломана)
+        label: Дверь
+      - id: lockers
+        image: assets/furniture/closets/locker-open.png
+        alt: Открытый шкафчик
+        label: Шкафчик
   "55":
     id: "55"
     title: Параграф 55
@@ -1615,6 +1725,10 @@ scenes:
         image: assets/furniture/safes/safe-closed.png
         alt: Сейф под лестницей
         label: Сейф
+      - id: door-metal
+        image: assets/furniture/doors/metal-door-locked.png
+        alt: Металлическая дверь (заперта)
+        label: Дверь
     onEnter:
       - type: add_item
         id: money
@@ -1651,7 +1765,7 @@ scenes:
   "58":
     id: "58"
     title: Параграф 58
-    text: Гингрич Юрр отличный стрелок. Обычно он не промахивается мимо цели. Но, разозлившись, он поторопился с выстрелом. Пуля со свистом проходит мимо вашей головы, ударяясь в стену. Вы не теряете времени и лезете наверх обратно по водосточной трубе, чтобы забраться на крышу прежде, чем он успеет сделать второй выстрел. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Гингрич Юрр отличный стрелок. Обычно он не промахивается мимо цели. Но, разозлившись, он поторопился с выстрелом. Пуля со свистом проходит мимо вашей головы, ударяясь в стену. Вы не теряете времени и лезете наверх обратно по водосточной трубе, чтобы забраться на крышу прежде, чем он успеет сделать второй выстрел. Бросьте кубик.
     roll:
       formula: 1d6
       outcomes:
@@ -1743,6 +1857,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "31"
+    props:
+      - id: door-glass
+        image: assets/furniture/doors/glass-door-closed.png
+        alt: Стеклянная дверь (закрыта)
+        label: Дверь
   "63":
     id: "63"
     title: Параграф 63
@@ -1774,6 +1893,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "163"
+    props:
+      - id: door-white
+        image: assets/furniture/doors/white-door-closed.png
+        alt: Белая дверь (закрыта)
+        label: Дверь
   "65":
     id: "65"
     title: Параграф 65
@@ -1818,6 +1942,11 @@ scenes:
         label: Вариант В
         letter: В
         to: "388"
+    props:
+      - id: door-white
+        image: assets/furniture/doors/white-door-locked.png
+        alt: Белая дверь (заперта)
+        label: Дверь
   "67":
     id: "67"
     title: Параграф 67
@@ -1861,6 +1990,11 @@ scenes:
         id: gold_locket
         count: -1
     next: "230"
+    props:
+      - id: door-gate
+        image: assets/furniture/doors/gate-door-locked.png
+        alt: Ворота (заперта)
+        label: Ворота
   "69":
     id: "69"
     title: Параграф 69
@@ -2026,6 +2160,11 @@ scenes:
         label: Повернуть налево по коридору
         letter: Б
         to: "93"
+    props:
+      - id: door-metal
+        image: assets/furniture/doors/metal-door-open.png
+        alt: Металлическая дверь (открыта)
+        label: Дверь
   "74":
     id: "74"
     title: Параграф 74
@@ -2111,11 +2250,6 @@ scenes:
     text: Распашные двери ведут в ванную комнату с роскошной ванной, душем, раковиной и туалетом, хотя это все выполнено в довольно вульгарном ярком бананово-желтом цвете. Над раковиной зеркальный шкаф из нержавеющей стали. Вы открываете его, но не находите ничего, кроме зубной щетки и зубной пасты. Вдруг вы слышите, как открывается дверь спальни. Если хотите вернуться в спальню вооруженным и готовым к бою - [А]. Если предпочитаете спрятаться за занавеской душа - [Б].
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
-    props:
-      - id: mirror-cabinet
-        image: assets/furniture/closets/mirrored-cabinet-open.png
-        alt: Открытый зеркальный шкаф
-        label: Зеркальный шкаф
     choices:
       - id: choice-0
         label: Вариант А
@@ -2177,15 +2311,17 @@ scenes:
         label: Не звонить
         letter: Б
         to: "158"
+    props:
+      - id: door-secret
+        image: assets/furniture/doors/secret-door-closed.png
+        alt: Секретная дверь (закрыта)
+        label: Дверь
   "78":
     id: "78"
     title: Параграф 78
     text: Гвозди скрипят, когда вы снимаете крышку с ящика. Он полон мешков с песком и цементом. Вы достаете два из них и обнаруживаете под ними пластиковую коробку для завтрака. Плохая новость заключается в том, что в ней нет никакой пищи. Хорошая новость заключается в том, что внутри две ручные гранаты (2d6+1). Вы пристегиваете их к поясу очень довольный своей находкой. Они могут оказаться очень полезными в бою, но не забывайте вычеркивать их из своего списка снаряжения, когда их используете. Если хотите поднять крышку люка - [А]. Если хотите продолжить путь по коридору - [Б].
     music: music/zombieblood-tense.mp3
     musicTracks: *a5
-    prop:
-      image: assets/furniture/containers/wooden-crate-open-weathered.png
-      alt: Открытый деревянный ящик
     onEnter:
       - type: add_item
         id: grenade
@@ -2206,6 +2342,14 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "337"
+    props:
+      - id: prop
+        image: assets/furniture/containers/wooden-crate-open-weathered.png
+        alt: Открытый деревянный ящик
+      - id: door-hatch
+        image: assets/furniture/doors/hatch-door-closed.png
+        alt: Люк (закрыта)
+        label: Люк
   "79":
     id: "79"
     title: Параграф 79
@@ -2248,6 +2392,11 @@ scenes:
           not:
             item:
               id: crowbar
+    props:
+      - id: door-elevator
+        image: assets/furniture/doors/lift-door-closed.png
+        alt: Дверь лифта (закрыта)
+        label: Дверь
   "81":
     id: "81"
     title: Параграф 81
@@ -2284,11 +2433,6 @@ scenes:
     id: "84"
     title: Параграф 84
     text: "Дверь открывается в маленькую пахнущую плесенью каморку, которая используется для хранения вещей. Внутри отвратительно грязно, пол покрыт крысиным пометом, а по углам свисает паутина. В задней части комнаты стоят два больших пластиковых ящика для хранения вещей. Первый ящик полон старых газет и журналов. Во втором: старые книги, бумажник с двумя долларами внутри и маленькая картонная коробка, полная патронов. Вы кладете нужные вам вещи в сумку, прежде чем закрыть дверь и продолжить путь по коридору."
-    props:
-      - id: plastic-box
-        image: assets/furniture/containers/blue-bin-open.png
-        alt: Открытая пластиковая коробка для хранения
-        label: Пластиковая коробка
     onEnter:
       - type: add_item
         id: money
@@ -2348,6 +2492,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "160"
+    props:
+      - id: safe
+        image: assets/furniture/safes/safe-closed.png
+        alt: Сейф (закрыт)
+        label: Сейф
   "87":
     id: "87"
     title: Параграф 87
@@ -2363,7 +2512,7 @@ scenes:
   "88":
     id: "88"
     title: Параграф 88
-    text: Когда вы бежите через двор, раздается выстрел. Это снайперская винтовка Гингрича Юрра. Он стреляет в вас из окна второго этажа в западном крыле. Бросьте кубик. Если выпадет 1-4. Если выпадет 5 или 6.
+    text: Когда вы бежите через двор, раздается выстрел. Это снайперская винтовка Гингрича Юрра. Он стреляет в вас из окна второго этажа в западном крыле. Бросьте кубик.
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
     roll:
@@ -2381,21 +2530,8 @@ scenes:
     text: Дверь открывается, и вы видите маленький темный чулан. Когда вы тянетесь к выключателю, слюнявый одноглазый зомби выскакивает из-за груды ящиков, разбрасывая их во все стороны. Застигнутый врасплох, вы падаете на пол под натиском немертвой твари, которая с громким визгом бросается на вас. Потеряйте 1 очко Выносливости. Вы изо всех сил пытаетесь сбросить с себя тяжелого зомби и защитить себя, пока он пытается укусить вас зазубренными зараженными вирусом зубами, торчащими из его десен.
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
-    props: []
     activity:
       type: zombie-combat
-      preActions:
-        - type: zombie-combat
-          config:
-            prebattleOnly: true
-            prebattle:
-              enemyName: Зомби без оружия
-              enemyAsset: assets/zombies/zombies.json
-              enemyCount: 1
-              enemyCounter: pre-89-enemies
-              staminaCounter: stamina
-              initialStamina: 20
-              preStamina: 1
       config:
         enemy:
           name: Зомби без оружия
@@ -2459,14 +2595,16 @@ scenes:
         enemyCountCounter: pre-89-enemies
         damageModifierFlag: effect_concussion
         damageModifier: -4
+    onEnter:
+      - type: add_counter
+        id: stamina
+        delta: -1
   "90":
     id: "90"
     title: Параграф 90
     text: Вы берете медные гири с весов и, стоя как можно дальше от шкафа, чтобы не забрызгаться, изо всех сил бросаете их в банки. Раздается звон бьющегося стекла, и вы с удовлетворением наблюдаете, как кровь льется из разбитых банок на пол. Вы подходите к шкафу в задней части лаборатории и открываете дверцы, внутри научное оборудование. Но также вы находите в задней части шкафа две гранаты (2d6+1), коробку патронов и аптечку в металлической коробке. Удовлетворенный результатами своего саботажа, вы подходите к железной двери, запертой на висячий замок.
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
-    prop:
-      image: assets/furniture/closets/locker-open.png
     onEnter:
       - type: add_item
         id: grenade
@@ -2499,6 +2637,15 @@ scenes:
         id: once_90_2
         value: true
     next: "320"
+    props:
+      - id: door-glass
+        image: assets/furniture/doors/glass-door-breakin.png
+        alt: Стеклянная дверь (взломана)
+        label: Дверь
+      - id: cabinet
+        image: assets/furniture/closets/distressed-cabinet-open.png
+        alt: Открытый лабораторный шкаф
+        label: Шкаф
   "91":
     id: "91"
     title: Параграф 91
@@ -2516,8 +2663,6 @@ scenes:
     id: "92"
     title: Параграф 92
     text: Вы находите блузки, платья, футболки, джемперы и джинсы, висящие на вешалках внутри шкафа. На верхней полке несколько сумочек. Внутри одной из них вы находите видеокамеру, которая, по-видимому, в рабочем состоянии, но без батареи. Вы кладете ее в сумку и продолжаете поиски. Комод набит пододеяльниками, одеялами и подушками. В прикроватной тумбочке лежит заряженный пистолет (1d6+2), расческа, пустой кошелек, несколько писем, ручка и дневник. Если вы хотите прочитать письма и дневник - [А]. Если хотите пройти через распашные двери - [Б].
-    prop:
-      image: assets/furniture/closets/wardrobe-open.png
     onEnter:
       - type: add_item
         id: pistol
@@ -2548,6 +2693,19 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "222"
+    props:
+      - id: door-double
+        image: assets/furniture/doors/double-door-closed.png
+        alt: Двойная дверь (закрыта)
+        label: Дверь
+      - id: wardrobe
+        image: assets/furniture/closets/wardrobe-open.png
+        alt: Открытый шкаф
+        label: Шкаф
+      - id: nightstand
+        image: assets/furniture/tables/nightstand-open.png
+        alt: Открытая прикроватная тумбочка
+        label: Тумбочка
   "93":
     id: "93"
     title: Параграф 93
@@ -2567,7 +2725,7 @@ scenes:
   "94":
     id: "94"
     title: Параграф 94
-    text: Дрожа от страха, Эми роняет пистолет на пол, и он при ударе стреляет. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Дрожа от страха, Эми роняет пистолет на пол, и он при ударе стреляет. Бросьте кубик.
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
     roll:
@@ -2590,6 +2748,10 @@ scenes:
         image: assets/furniture/chests/locked-chest-closed.png
         alt: Большой дубовый сундук с замком
         label: Сундук
+      - id: door-wood
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Деревянная дверь (закрыта)
+        label: Дверь
     next: "226"
   "96":
     id: "96"
@@ -2728,11 +2890,6 @@ scenes:
         image: assets/furniture/bags/instrument-case-open.png
         alt: Открытый футляр для виолончели
         label: Футляр
-      - id: coffer
-        image: assets/furniture/chests/locked-chest-closed.png
-        opened: assets/furniture/chests/locked-chest-open.png
-        alt: Транспортный кофр
-        label: Кофр
     onEnter:
       - type: add_item
         id: submachine
@@ -2803,10 +2960,15 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "394"
+    props:
+      - id: door-gate
+        image: assets/furniture/doors/gate-door-closed.png
+        alt: Ворота (закрыты)
+        label: Ворота
   "108":
     id: "108"
     title: Параграф 108
-    text: Вынырнув из дыма и пыли, оставшиеся зомби перешагивают через своих павших товарищей и, шатаясь, идут к вам с воплями и криками. Они приближаются к вам, когда вы вытаскиваете чеку гранаты и пытаетесь бросить ее через головы переднего ряда зомби. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Вынырнув из дыма и пыли, оставшиеся зомби перешагивают через своих павших товарищей и, шатаясь, идут к вам с воплями и криками. Они приближаются к вам, когда вы вытаскиваете чеку гранаты и пытаетесь бросить ее через головы переднего ряда зомби. Бросьте кубик.
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
     roll:
@@ -2908,9 +3070,6 @@ scenes:
     id: "111"
     title: Параграф 111
     text: Дверца сейфа щелкает, открываясь, и вы обнаруживаете внутри небольшую стопку купюр, всего 45 долларов. Вы также находите набор ключей от машины, которые кладете в карман. Не найдя больше ничего интересного, вы покидаете игровую комнату и идете дальше по коридору.
-    prop:
-      image: assets/furniture/safes/safe-open.png
-      alt: Открытый сейф
     onEnter:
       - type: add_item
         id: money
@@ -2926,11 +3085,28 @@ scenes:
         id: once_111_1
         value: true
     next: "129"
+    props:
+      - id: safe
+        image: assets/furniture/safes/safe-open.png
+        alt: Сейф (открыт)
+        label: Сейф
   "112":
     id: "112"
     title: Параграф 112
     text: Вы медленно поднимаетесь по лестнице, пока ваша голова не оказывается на одном уровне с люком. Вы заглядываете на чердак. Темнота внутри пронизана лучами дневного света, проникающими сквозь трещины в черепице крыши. На раме люка есть выключатель, которым вы включаете лампочку под потолком. Пол из старых деревянных досок завален ящиками для хранения вещей, старыми чемоданами, ненужной мебелью, вещами. Все покрыто толстым слоем пыли. Если хотите подняться на чердак - [А]. Если предпочитаете спуститься вниз по лестнице и дойти до лифта в конце коридора - [Б].
-    props: []
+    props:
+      - id: door-elevator
+        image: assets/furniture/doors/lift-door-closed.png
+        alt: Дверь лифта (закрыта)
+        label: Дверь
+      - id: suitcase
+        image: assets/furniture/bags/suitcase-old-closed.png
+        alt: Старый чемодан
+        label: Чемодан
+      - id: hatch
+        image: assets/furniture/doors/hatch-door-open.png
+        alt: Открытый люк на чердак
+        label: Люк
     choices:
       - id: choice-0
         label: Вариант А
@@ -3116,6 +3292,11 @@ scenes:
     title: Параграф 120
     text: Вы пробегаете мимо двух железных дверей в правой стене и несетесь дальше по коридору так быстро, как только можете, пока не доберетесь до пожарной двери в конце прохода. Вы не останавливаетесь и толкаете ее.
     next: "172"
+    props:
+      - id: door-fire
+        image: assets/furniture/doors/fire-exit-door-closed.png
+        alt: Пожарная дверь (закрыта)
+        label: Дверь
   "121":
     id: "121"
     title: Параграф 121
@@ -3231,7 +3412,7 @@ scenes:
   "124":
     id: "124"
     title: Параграф 124
-    text: Вы делаете глубокий вдох и прыгаете, сгибая ноги, когда ударяетесь о матрас. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Вы делаете глубокий вдох и прыгаете, сгибая ноги, когда ударяетесь о матрас. Бросьте кубик.
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
     roll:
@@ -3265,6 +3446,11 @@ scenes:
           not:
             item:
               id: crowbar
+    props:
+      - id: door-fire
+        image: assets/furniture/doors/fire-exit-door-locked.png
+        alt: Пожарная дверь (заперта)
+        label: Дверь
   "126":
     id: "126"
     title: Параграф 126
@@ -3313,6 +3499,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "388"
+    props:
+      - id: door-white
+        image: assets/furniture/doors/white-door-closed.png
+        alt: Белая дверь (закрыта)
+        label: Дверь
   "130":
     id: "130"
     title: Параграф 130
@@ -3358,6 +3549,11 @@ scenes:
         label: Сразиться с мужчинами
         letter: В
         to: "284"
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Дверь (закрыта)
+        label: Дверь
   "132":
     id: "132"
     title: Параграф 132
@@ -3365,6 +3561,11 @@ scenes:
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
     next: "369"
+    props:
+      - id: door-garage
+        image: assets/furniture/doors/garage-door-open.png
+        alt: Ворота гаража (открыта)
+        label: Ворота гаража
   "133":
     id: "133"
     title: Параграф 133
@@ -3374,6 +3575,10 @@ scenes:
         image: assets/furniture/chests/locked-chest-closed.png
         alt: Дубовый сундук с замком
         label: Сундук
+      - id: door-secret
+        image: assets/furniture/doors/secret-door-locked.png
+        alt: Секретная дверь (заперта)
+        label: Дверь
     choices:
       - id: choice-0
         label: Вариант А
@@ -3440,8 +3645,6 @@ scenes:
     id: "136"
     title: Параграф 136
     text: Вы замечаете, что один из зомби сжимает в руке пистолет (1d6+2), держа его за ствол. Вы вытаскиваете его из пальцев монстра и обнаруживаете, что в обойме нет пуль, хотя пистолет, похоже, находится в полностью рабочем состоянии. Если у вас есть патроны, вы сможете стрелять из пистолета. Дальше по коридору вы видите большой деревянный ящик рядом с круглой крышкой люка в полу. Если хотите снять крышку с ящика - [А]. Если хотите попытаться поднять крышку люка - [Б]. Если предпочитаете идти дальше - [В].
-    prop:
-      image: assets/furniture/containers/wooden-crate-closed.png
     onEnter:
       - type: add_item
         id: pistol
@@ -3466,15 +3669,20 @@ scenes:
         label: Вариант В
         letter: В
         to: "337"
+    props:
+      - id: prop
+        image: assets/furniture/containers/wooden-crate-closed.png
+        alt: Большой деревянный ящик
+      - id: door-hatch
+        image: assets/furniture/doors/hatch-door-closed.png
+        alt: Люк (закрыта)
+        label: Люк
   "137":
     id: "137"
     title: Параграф 137
     text: Вы вываливаете на кровать содержимое ящиков письменного стола. Вы находите ручки, карандаши, чековые книжки, старые счета, писчую бумагу, марки и конверты, но ничего по-настоящему полезного. Вы открываете прикроватные тумбочки и находите в одной аптечку и две ручные гранаты (2d6+1) в другой. Вы задаетесь вопросом, сколько времени пройдет, прежде чем Юрр придет сюда со своими зомби. Если вы хотите продолжить поиски в спальне - [А]. Если хотите пройти через двойные двери - [Б]. Если хотите открыть большую дверь - [В].
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
-    prop:
-      image: assets/furniture/tables/desk-a.png
-      alt: Письменный стол
     onEnter:
       - type: add_item
         id: medkit
@@ -3509,6 +3717,14 @@ scenes:
         label: Вариант В
         letter: В
         to: "183"
+    props:
+      - id: prop
+        image: assets/furniture/tables/desk-a.png
+        alt: Письменный стол
+      - id: nightstand
+        image: assets/furniture/tables/nightstand-open.png
+        alt: Открытая прикроватная тумбочка
+        label: Тумбочка
   "138":
     id: "138"
     title: Параграф 138
@@ -3574,9 +3790,6 @@ scenes:
     id: "141"
     title: Параграф 141
     text: За матрасом есть узкий проход, настолько узкий, что вам придется идти боком, чтобы протиснуться по нему. Вы заглядываете в него, но там слишком темно. Если хотите протиснуться вдоль него - [А]. Если предпочитаете идти дальше - [Б].
-    prop:
-      image: assets/furniture/mattresses/mattress-floor.png
-      alt: Старый матрас, лежащий на полу
     choices:
       - id: choice-0
         label: Вариант А
@@ -3586,6 +3799,14 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "385"
+    props:
+      - id: prop
+        image: assets/furniture/mattresses/mattress-floor.png
+        alt: Старый матрас, лежащий на полу
+      - id: door-passage
+        image: assets/furniture/doors/narrow-passage-open.png
+        alt: Узкий проход
+        label: Проход
   "142":
     id: "142"
     title: Параграф 142
@@ -3597,6 +3818,10 @@ scenes:
         image: assets/furniture/clothing/ragged-clothes-a.png
         alt: Потрёпанная одежда зомби
         label: Одежда
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Дверь (закрыта)
+        label: Дверь
     choices:
       - id: choice-0
         label: Вариант А
@@ -3714,6 +3939,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "367"
+    props:
+      - id: door-hatch
+        image: assets/furniture/doors/hatch-door-open.png
+        alt: Люк (открыт)
+        label: Люк
   "147":
     id: "147"
     title: Параграф 147
@@ -3727,6 +3957,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "33"
+    props:
+      - id: door-elevator
+        image: assets/furniture/doors/lift-door-open.png
+        alt: Дверь лифта (открыта)
+        label: Дверь
   "148":
     id: "148"
     title: Параграф 148
@@ -3907,8 +4142,6 @@ scenes:
     text: Крышка крепко прибита гвоздями, а ящик слишком тяжел, чтобы поднять его и попытаться разбить. Если у вас есть лом -[А]. Если у вас нет лома, можете, либо попытаться поднять крышку люка – [Б], либо идти дальше по коридору - [В].
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
-    prop:
-      image: assets/furniture/containers/wooden-crate-closed.png
     choices:
       - id: choice-0
         label: Вариант А
@@ -3929,6 +4162,14 @@ scenes:
         label: Вариант В
         letter: В
         to: "337"
+    props:
+      - id: prop
+        image: assets/furniture/containers/wooden-crate-closed.png
+        alt: Большой деревянный ящик
+      - id: door-hatch
+        image: assets/furniture/doors/hatch-door-open.png
+        alt: Люк (взломан)
+        label: Люк
   "153":
     id: "153"
     title: Параграф 153
@@ -3964,7 +4205,7 @@ scenes:
   "156":
     id: "156"
     title: Параграф 156
-    text: Вы бежите назад, стреляя в маленькое круглое отверстие. Коридор наполняется пулями, рикошетящими от стен в быстрой перестрелке. Бросьте кубик. Если выпадет 1-4. Если выпадет 5 или 6.
+    text: Вы бежите назад, стреляя в маленькое круглое отверстие. Коридор наполняется пулями, рикошетящими от стен в быстрой перестрелке. Бросьте кубик.
     roll:
       formula: 1d6
       outcomes:
@@ -4087,6 +4328,11 @@ scenes:
         label: Вариант В
         letter: В
         to: "147"
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Деревянная дверь (закрыта)
+        label: Дверь
   "160":
     id: "160"
     title: Параграф 160
@@ -4102,6 +4348,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "252"
+    props:
+      - id: door-white
+        image: assets/furniture/doors/white-door-closed.png
+        alt: Белая дверь с табличкой «Музыкальная комната» (закрыта)
+        label: Дверь
   "161":
     id: "161"
     title: Параграф 161
@@ -4142,14 +4393,23 @@ scenes:
           not:
             item:
               id: gold_locket
+    props:
+      - id: door-passage
+        image: assets/furniture/doors/narrow-passage-open.png
+        alt: Узкий проход
+        label: Проход
   "162":
     id: "162"
     title: Параграф 162
     text: Замок открывается почти без усилий. Вы поднимаете крышку сундука и обнаруживаете, что внутри три отделения. Одно из них содержит два небольших аптечки. Во втором шесть коробок с патронами и столько же с патронами для дробовика. Третье содержит небольшой газовый баллон для походной печки. Вы берете то, что хотите, и смотрите по сторонам. Если хотите повернуть налево, чтобы открыть дверь в конце коридора - [А]. Если хотите повернуть направо, чтобы открыть другую дверь - [Б].
     props:
-      - id: oak-chest
-        image: assets/furniture/chests/locked-chest-open.png
-        alt: Взломанный дубовый сундук с замком
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-locked.png
+        alt: Дверь (заперта)
+        label: Дверь
+      - id: chest
+        image: assets/furniture/chests/banded-chest-open.png
+        alt: Открытый сундук
         label: Сундук
     onEnter:
       - type: add_item
@@ -4210,6 +4470,11 @@ scenes:
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
     next: "172"
+    props:
+      - id: door-fire
+        image: assets/furniture/doors/fire-exit-door-locked.png
+        alt: Пожарная дверь (заперта)
+        label: Дверь
   "165":
     id: "165"
     title: Параграф 165
@@ -4266,18 +4531,6 @@ scenes:
     musicTracks: *a2
     activity:
       type: zombie-combat
-      preActions:
-        - type: zombie-combat
-          config:
-            prebattleOnly: true
-            prebattle:
-              enemyName: Зомби с оружием
-              enemyAsset: assets/zombie-axe/zombie-axe.json
-              enemyCount: 2
-              enemyCounter: pre-168-enemies
-              staminaCounter: stamina
-              initialStamina: 20
-              preStamina: 4
       config:
         enemy:
           name: Зомби с оружием
@@ -4343,6 +4596,10 @@ scenes:
         enemyCountCounter: pre-168-enemies
         damageModifierFlag: effect_concussion
         damageModifier: -4
+    onEnter:
+      - type: add_counter
+        id: stamina
+        delta: -4
   "169":
     id: "169"
     title: Параграф 169
@@ -4369,11 +4626,6 @@ scenes:
     text: Это грязная работа, и вскоре вы весь покрываетесь угольной пылью. Вы как раз собираетесь бросить это дело, когда лопата натыкается на что-то твердое. Вы откидываете уголь в сторону, чтобы обнаружить старый пластиковый мешок, перевязанный нейлоновой бечевкой. Вы развязываете мешок и находите крюк-кошку, прикрепленный к длинной альпинистской веревки. Вы кладете его в сумку, думая, что он может понадобиться позже, и идете к двери, чтобы попытаться открыть ее ключом, висящим на крючке.
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
-    props:
-      - id: plastic-bag
-        image: assets/furniture/bags/sack-open.png
-        alt: Открытый пластиковый мешок
-        label: Мешок
     onEnter:
       - type: add_item
         id: climbing_rope
@@ -4418,6 +4670,11 @@ scenes:
     title: Параграф 173
     text: Вы поднимаетесь по железным перекладинам, пока не упираетесь в крышку люка в верхней части шахты. Вы нажимаете на нее и с облегчением видите, что она поднимается. Вылезаете из шахты и оказываетесь в маленькой комнате с голыми выкрашенными в белый цвет стенами. В одной стене белая дверь с ключом в замке. Ключ поворачивается, и дверь открывается в широкий коридор, точно такой же, как тот по которому вы шли, прежде чем спуститься в канализацию. Движение налево приведет вас туда, где вы уже были, поэтому решаете, пойти направо к лестничному пролету.
     next: "250"
+    props:
+      - id: door-hatch
+        image: assets/furniture/doors/hatch-door-open.png
+        alt: Люк (открыта)
+        label: Люк
   "174":
     id: "174"
     title: Параграф 174
@@ -4515,8 +4772,6 @@ scenes:
     id: "177"
     title: Параграф 177
     text: Вы идете по коридору к двери. Она абсолютно белая с посеребренной ручкой. Вы прижимаетесь к ней ухом, но не слышите никакого шума с другой стороны. Вооружившись и приготовившись к бою, вы медленно поворачиваете ручку, открываете дверь и осматриваете комнату. Это еще одна спальня, похожая по размерам на ту, что этажом выше. Центральное место занимает роскошная кровать с плюшевым матрасом и белым изголовьем. Рядом с ней прикроватная тумбочка, на которой стоит пластиковая настольная лампа с ярко-желтым абажуром. В спальне также есть белый шкаф и комод. В дальней стене выкрашенные в белый цвет распашные двери, которые, как вы предполагаете, ведут в ванную комнату. Вы выглядываете из окна и видите множество бесцельно бродящих вокруг зомби. Если хотите осмотреть мебель в спальне - [А]. Если хотите пройти через двери напротив - [Б].
-    prop:
-      image: assets/furniture/closets/wardrobe-closed.png
     choices:
       - id: choice-0
         label: Вариант А
@@ -4526,15 +4781,18 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "222"
+    props:
+      - id: prop
+        image: assets/furniture/closets/wardrobe-closed.png
+        alt: Закрытый шкаф
+      - id: nightstand
+        image: assets/furniture/tables/nightstand-closed.png
+        alt: Прикроватная тумбочка
+        label: Тумбочка
   "178":
     id: "178"
     title: Параграф 178
     text: В коробке лежит маленький перочинный ножик (1d6-2), 15 долларов и короткий кусок веревки. Вы берете то, что хотите, кладете вещи в сумку и перекидываете ее через плечо, прежде чем выйти из комнаты и направиться дальше по коридору.
-    props:
-      - id: metal-box
-        image: assets/furniture/containers/metal-box-open.png
-        alt: Открытая железная коробка
-        label: Железная коробка
     onEnter:
       - type: add_item
         id: money
@@ -4560,10 +4818,16 @@ scenes:
         id: once_178_2
         value: true
     next: "93"
+    props:
+      - id: metal-box
+        image: assets/furniture/containers/metal-box-closed.png
+        opened: assets/furniture/containers/metal-box-open.png
+        alt: Маленькая железная коробка под плитой
+        label: Железная коробка
   "179":
     id: "179"
     title: Параграф 179
-    text: Здесь слишком темно, чтобы вы могли видеть, сколько зомби находится в комнате, поэтому стреляете в приближающуюся толпу наугад. Они продолжают продвигаться вперед, не останавливаясь, даже, несмотря на то, что многие из них срезаны вашими пулями. Внезапно вы получаете удар по голове куском камня от зомби, который выпрыгивает из тени слева от вас. Потеряйте 3 очка Выносливости. Если вы еще живы, бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Здесь слишком темно, чтобы вы могли видеть, сколько зомби находится в комнате, поэтому стреляете в приближающуюся толпу наугад. Они продолжают продвигаться вперед, не останавливаясь, даже, несмотря на то, что многие из них срезаны вашими пулями. Внезапно вы получаете удар по голове куском камня от зомби, который выпрыгивает из тени слева от вас. Потеряйте 3 очка Выносливости. Если вы еще живы, бросьте кубик.
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
     onEnter:
@@ -4594,15 +4858,17 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "233"
+    props:
+      - id: door-metal
+        image: assets/furniture/doors/metal-door-locked.png
+        alt: Металлическая дверь (заперта)
+        label: Дверь
   "181":
     id: "181"
     title: Параграф 181
     text: "Вы вводите цифры, написанные на бумаге, и удовлетворенно улыбаетесь, когда дверца распахивается. Внутри сейфа вы находите 44 доллара, две коробки патронов, три коробки патронов для дробовика, гранату (2d6+1) и записную книжку. Вы листаете блокнот. Все страницы пусты, за исключением одной, на которой печатными буквами написано: «Напоминание - пароль: моя машина». Вы вырываете страницу из блокнота и прячете в карман. Довольный своей добычей, вы поднимаетесь обратно по лестнице в библиотеку и выходите обратно в коридор."
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
-    prop:
-      image: assets/furniture/safes/safe-open.png
-      alt: Открытый сейф
     onEnter:
       - type: add_item
         id: money
@@ -4638,6 +4904,11 @@ scenes:
         id: once_181_3
         value: true
     next: "160"
+    props:
+      - id: safe
+        image: assets/furniture/safes/safe-open.png
+        alt: Сейф (открыт)
+        label: Сейф
   "182":
     id: "182"
     title: Параграф 182
@@ -4674,9 +4945,6 @@ scenes:
     text: Вы оказываетесь в конце узкого коридора. Справа от вас окно, которое выходит во внутренний двор. Вы видите несколько зомби, бесцельно бродящих внизу. Пол в коридоре покрыт плюшевым ковром, а стены оклеены обоями с богатым цветочным рисунком. За дверью спальни стоит большая плетеная корзина. Если вы хотите поднять крышку корзины -[А]. Если предпочитаете идти дальше по коридору - [Б].
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
-    prop:
-      image: assets/furniture/containers/wicker-basket-closed.png
-      alt: Плетёная корзина
     choices:
       - id: choice-0
         label: Вариант А
@@ -4686,10 +4954,14 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "271"
+    props:
+      - id: prop
+        image: assets/furniture/containers/wicker-basket-closed.png
+        alt: Плетёная корзина
   "184":
     id: "184"
     title: Параграф 184
-    text: Один из зомби протягивает руку и ловит гранату в воздухе. Он смотрит на нее с любопытством, но продолжает идти к вам. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Один из зомби протягивает руку и ловит гранату в воздухе. Он смотрит на нее с любопытством, но продолжает идти к вам. Бросьте кубик.
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
     roll:
@@ -4862,7 +5134,7 @@ scenes:
   "191":
     id: "191"
     title: Параграф 191
-    text: Вы чувствуете прикосновение слюнявого рта к своей шее, и прежде чем успеваете что-то сделать, зомби кусает вас так сильно, как только может своими острыми зубами. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Вы чувствуете прикосновение слюнявого рта к своей шее, и прежде чем успеваете что-то сделать, зомби кусает вас так сильно, как только может своими острыми зубами. Бросьте кубик.
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
     roll:
@@ -4902,6 +5174,11 @@ scenes:
           not:
             item:
               id: grenade
+    props:
+      - id: door-secret
+        image: assets/furniture/doors/secret-door-breakin.png
+        alt: Секретная дверь (взломана)
+        label: Дверь
   "193":
     id: "193"
     title: Параграф 193
@@ -4913,6 +5190,10 @@ scenes:
         image: assets/furniture/tables/desk-a.png
         alt: Закрытый письменный стол
         label: Письменный стол
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-locked.png
+        alt: Дверь (заперта)
+        label: Дверь
     view: dialogue
     dialogue:
       cast:
@@ -5083,6 +5364,11 @@ scenes:
         if:
           item:
             id: chainsaw
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Дверь (закрыта)
+        label: Дверь
   "198":
     id: "198"
     title: Параграф 198
@@ -5225,10 +5511,15 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "385"
+    props:
+      - id: mattress
+        image: assets/furniture/mattresses/mattress-standing.png
+        alt: Старый матрас у стены
+        label: Матрас
   "203":
     id: "203"
     title: Параграф 203
-    text: Вы дергаете за шнур, и мотор бензопилы с ревом оживает. Вы вонзаете лезвие в деревянную дверь, прорезая круглое отверстие в дубовой панели, пила пробивает дверь как горячий нож масло. Но девушка, которой вы пытаетесь помочь, впадает в истерику, считая вас зомби. У нее есть пистолет, и она начинает беспорядочно стрелять в дверь, ошибочно полагая, что вы пытаетесь убить ее. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Вы дергаете за шнур, и мотор бензопилы с ревом оживает. Вы вонзаете лезвие в деревянную дверь, прорезая круглое отверстие в дубовой панели, пила пробивает дверь как горячий нож масло. Но девушка, которой вы пытаетесь помочь, впадает в истерику, считая вас зомби. У нее есть пистолет, и она начинает беспорядочно стрелять в дверь, ошибочно полагая, что вы пытаетесь убить ее. Бросьте кубик.
     roll:
       formula: 1d6
       outcomes:
@@ -5238,10 +5529,15 @@ scenes:
         - min: 1
           max: 3
           to: "154"
+    props:
+      - id: door-wood
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Деревянная дверь (закрыта)
+        label: Дверь
   "204":
     id: "204"
     title: Параграф 204
-    text: Вы медленно открываете дверь и заглядываете внутрь, чтобы посмотреть, кто так плохо играет на барабанах. Комната сплошные руины – разбитые гитары, тромбон, согнутый пополам, расплющенный саксофон и пианино на боку со всеми вырванными и разбросанными по полу клавишами и струнами. Среди груды сломанных инструментов и разорванных нотных страниц вы видите зомби, сидящего на табурете и колотящего по барабанам флейтой и молотком вместо барабанных палочек. Зомби, кажется, находится в трансе, его пустые глаза смотрят прямо сквозь вас, не обращая внимания ни на что. Внезапно обшивка малого барабана лопается, не выдержав удара молотка. Это заставляет зомби впадать в ярость, он громко вопит. Выйдя из транса, он замечает вас и тут же бросает в вас молоток. Бросьте кубик. Если выпадет 1-3. Если 4-6.
+    text: Вы медленно открываете дверь и заглядываете внутрь, чтобы посмотреть, кто так плохо играет на барабанах. Комната сплошные руины – разбитые гитары, тромбон, согнутый пополам, расплющенный саксофон и пианино на боку со всеми вырванными и разбросанными по полу клавишами и струнами. Среди груды сломанных инструментов и разорванных нотных страниц вы видите зомби, сидящего на табурете и колотящего по барабанам флейтой и молотком вместо барабанных палочек. Зомби, кажется, находится в трансе, его пустые глаза смотрят прямо сквозь вас, не обращая внимания ни на что. Внезапно обшивка малого барабана лопается, не выдержав удара молотка. Это заставляет зомби впадать в ярость, он громко вопит. Выйдя из транса, он замечает вас и тут же бросает в вас молоток. Бросьте кубик. Если 4-6.
     image: assets/images/204-1.jpg
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
@@ -5296,15 +5592,24 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "14"
+    props:
+      - id: door-gate
+        image: assets/furniture/doors/gate-door-closed.png
+        alt: Ворота (закрыта)
+        label: Ворота
   "208":
     id: "208"
     title: Параграф 208
     text: Некоторые из чемоданов содержат старую одежду и обувь, часть ее вашего размера, можете переодеться, если хотите. В другом - сломанная старая крикетная бита и несколько заплесневелых крикетных мячей. Еще один чемодан на нижней полке полон пластиковых солдат, моделей танков и декораций. Фигурки красиво раскрашены вручную, но покрыты пылью и давно забыты теми, кто когда-то играл ими в военные игры. Последний чемодан, который вы открываете, содержит что-то более полезное. Это аптечка. Вы берете аптечку и закрываешь дверь чулана. Если еще не делали этого, вы можете открыть дверь напротив - [А]. Если предпочитаете идти до конца коридора - [Б].
     props:
-      - id: suitcases
-        image: assets/furniture/bags/suitcase-plaid-open.png
-        alt: Открытые чемоданы
-        label: Чемоданы
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-breakin.png
+        alt: Дверь (взломана)
+        label: Дверь
+      - id: suitcase
+        image: assets/furniture/bags/suitcase-old-open.png
+        alt: Открытый чемодан
+        label: Чемодан
     onEnter:
       - type: add_item
         id: medkit
@@ -5436,6 +5741,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "337"
+    props:
+      - id: door-hatch
+        image: assets/furniture/doors/hatch-door-open.png
+        alt: Люк (открыта)
+        label: Люк
   "211":
     id: "211"
     title: Параграф 211
@@ -5471,11 +5781,6 @@ scenes:
     id: "213"
     title: Параграф 213
     text: Сундук не заперт. Вы поднимаете крышку и находите три коробки патронов, три коробки патронов для дробовика, пустую пластиковую бутылку и 15 долларов. Вы берете то, что вам нужно, и выходите из комнаты, направляясь дальше по коридору.
-    props:
-      - id: chest
-        image: assets/furniture/chests/locked-chest-open.png
-        alt: Открытый сундук
-        label: Сундук
     onEnter:
       - type: add_item
         id: money
@@ -5501,10 +5806,15 @@ scenes:
         id: once_213_2
         value: true
     next: "388"
+    props:
+      - id: chest
+        image: assets/furniture/chests/wooden-chest-closed.png
+        alt: Сундук
+        label: Сундук
   "214":
     id: "214"
     title: Параграф 214
-    text: Ученые застигнуты врасплох, когда вы врываетесь в двери и наставляете на них оружие. Они немедленно поднимают руки, чтобы сдаться. Вы говорите им, следовать мимо лифта и войти в первую камеру за ним. Когда проходите мимо лифта, ученый с бритой головой, как бы случайно, роняет свой планшет. Он наклоняется, чтобы поднять его, а потом резко выпрямляется и пытается всадить в вас шприц с зараженной кровью. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Ученые застигнуты врасплох, когда вы врываетесь в двери и наставляете на них оружие. Они немедленно поднимают руки, чтобы сдаться. Вы говорите им, следовать мимо лифта и войти в первую камеру за ним. Когда проходите мимо лифта, ученый с бритой головой, как бы случайно, роняет свой планшет. Он наклоняется, чтобы поднять его, а потом резко выпрямляется и пытается всадить в вас шприц с зараженной кровью. Бросьте кубик.
     roll:
       formula: 1d6
       outcomes:
@@ -5514,6 +5824,11 @@ scenes:
         - min: 1
           max: 3
           to: "353"
+    props:
+      - id: door-elevator
+        image: assets/furniture/doors/lift-door-closed.png
+        alt: Дверь лифта (закрыта)
+        label: Дверь
   "215":
     id: "215"
     title: Параграф 215
@@ -5604,8 +5919,6 @@ scenes:
     text: "Спальня большая и роскошно оформленная, с бордовыми обоями из флока. Огромная кровать сделана из темного дуба, ее толстые угловые стойки украшены резьбой в виде переплетающихся змей. На двух прикроватных тумбочках, также сделанных из дуба, стоят современные лампы с оранжевыми абажурами. Комната представляет собой собрание изысканного антиквариата: туалетный столик, стулья, шкаф, письменный стол с кожаной столешницей, подставка для растений, большое вращающееся зеркало, красивый комод XVIII века и несколько изящных статуэток на полке над мраморным камином. Вы смотрите в окно, вниз, во внутренний двор, и видите множество зомби, толпящихся вокруг, выглядящих сердитыми и растерянными. Гингрича Юрра нигде не видно. Есть большая дверь в стене спальни с левой стороны от кровати и двойные распашные двери в стене справа от кровати. Если вы хотите обыскать комнату - [А]. Если хотите пройти через двойные двери - [Б]. Если хотите открыть большую дверь - [В]."
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
-    prop:
-      image: assets/furniture/closets/wardrobe-closed.png
     choices:
       - id: choice-0
         label: Вариант А
@@ -5619,15 +5932,18 @@ scenes:
         label: Вариант В
         letter: В
         to: "183"
+    props:
+      - id: prop
+        image: assets/furniture/closets/wardrobe-closed.png
+        alt: Закрытый шкаф
+      - id: nightstand
+        image: assets/furniture/tables/nightstand-closed.png
+        alt: Прикроватная тумбочка
+        label: Тумбочка
   "222":
     id: "222"
     title: Параграф 222
     text: Вы входите в маленькую ванную комнату. Ничто не бросается в глаза, кроме маленького шкафчика с зеркальной дверцей, прикрепленной к стене над раковиной. Вы открываете его и с удовольствием находите несколько бинтов и аптечку. Вы возвращаетесь в спальню и замечаете, что ящик прикроватной тумбочки слегка приоткрыт. Ваше любопытство берет вверх, и вы открываете ящик. Если вы его еще не осматривали, то находите заряженный пистолет (1d6+2), расческу, пустой кошелек, несколько писем, ручку и дневник. Все письма адресованы девушке по имени Эми Флетчер. Они были написаны ее тетей Хелен из Нью-Йорка. В ранних письмах она писала о своем неодобрении по поводу того, что Эми собирается работать кухаркой у человека сомнительной репутации в замке в отдаленной части Румынии. Она спрашивает, хорошо ли устроилась Эми и когда она вернется домой в Нью-Йорк. Более поздние письма уже умоляют ее вернуться домой. По мере того как проходят месяцы, ее письма становятся все более паническими, тетя Хелен «ужасно беспокоится» о том, что Эми написала ей, например, о том, что видела «людей в белых халатах» и Гингрича Юрра, ведущих себя «очень странно», и слышала «ужасные крики», доносящиеся из подвала. Вы кладете письма на стол и уже собираетесь взять дневник, как вдруг слышите шум снаружи. Это звук шагов, идущих по коридору. Если вы хотите выяснить, кто это - [А]. Если хотите закрыть и запереть дверь спальни - [Б].
-    props:
-      - id: mirror-cabinet
-        image: assets/furniture/closets/mirrored-cabinet-open.png
-        alt: Открытый зеркальный шкафчик
-        label: Зеркальный шкафчик
     onEnter:
       - type: add_item
         id: medkit
@@ -5676,15 +5992,21 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "258"
+    props:
+      - id: mirrored-cabinet
+        image: assets/furniture/closets/mirrored-cabinet-open.png
+        alt: Открытый зеркальный шкафчик
+        label: Шкафчик
+      - id: nightstand
+        image: assets/furniture/tables/nightstand-open.png
+        alt: Открытая прикроватная тумбочка
+        label: Тумбочка
   "223":
     id: "223"
     title: Параграф 223
     text: Вы проходите мимо резного стола красного дерева, на котором стоит большая расписная ваза и две маленькие фарфоровые статуэтки. У вазы поразительный узор из переплетенных синих цветов, нарисованных на ней. Вы заглядываете в нее, но она пуста. В столе есть небольшой ящик. Вы открываете его и находите рулетку, очки для чтения, карманный румыно-английский словарь и калькулятор. Берете, что хотите, и идете дальше. Коридор резко поворачивает направо, и вскоре вы подходите к двери в правой стене, на который привинчена нарисованная от руки вывеска с надписью «Уборщики». Если хотите открыть дверь - [А]. Если предпочитаете идти дальше - [Б].
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
-    prop:
-      image: assets/furniture/tables/desk-a.png
-      alt: Резной стол красного дерева
     choices:
       - id: choice-0
         label: Вариант А
@@ -5694,6 +6016,14 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "311"
+    props:
+      - id: prop
+        image: assets/furniture/tables/desk-a.png
+        alt: Резной стол красного дерева
+      - id: door-generic
+        image: assets/furniture/doors/janitors-door-closed.png
+        alt: Дверь с вывеской «Уборщики» (закрыта)
+        label: Дверь
   "224":
     id: "224"
     title: Параграф 224
@@ -5736,6 +6066,11 @@ scenes:
           - car_keys
         max:
           medkit: 1
+    props:
+      - id: door-metal
+        image: assets/furniture/doors/metal-door-closed.png
+        alt: Металлическая дверь (закрыта)
+        label: Дверь
   "225":
     id: "225"
     title: Параграф 225
@@ -5754,6 +6089,10 @@ scenes:
         image: assets/furniture/chests/locked-chest-closed.png
         alt: Старинный дубовый сундук с замком
         label: Сундук
+      - id: door-wood
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Деревянная дверь (закрыта)
+        label: Дверь
     choices:
       - id: choice-0
         label: Вариант А
@@ -5829,6 +6168,11 @@ scenes:
         label: Попрощаться и уйти
         letter: Б
         to: "157"
+    props:
+      - id: door-white
+        image: assets/furniture/doors/white-door-locked.png
+        alt: Белая дверь (заперта)
+        label: Дверь
   "230":
     id: "230"
     title: Параграф 230
@@ -5907,14 +6251,17 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "343"
+    props:
+      - id: door-elevator
+        image: assets/furniture/doors/lift-door-closed.png
+        alt: Дверь лифта (закрыта)
+        label: Дверь
   "235":
     id: "235"
     title: Параграф 235
     text: Расправиться с двумя медлительными зомби было достаточно легко, но вы знаете, что если не найдете себе серьезное оружие, у вас не будет никаких шансов против орды живых мертвецов. Вы перешагиваете через тела, чтобы заглянуть в шкаф. Внутри вы находите небольшую металлическую коробку с зеленым крестом на крышке - это аптечка. Есть также две картонные коробки с патронами, которые вы кладете в сумку вместе с аптечкой. По крайней мере, теперь у вас есть боеприпасы, но нет огнестрельного оружия. Другого выхода из комнаты нет, поэтому вы возвращаетесь тем же путем, каким пришли.
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
-    prop:
-      image: assets/furniture/closets/wardrobe-open.png
     onEnter:
       - type: add_item
         id: medkit
@@ -5937,14 +6284,17 @@ scenes:
         id: once_235_1
         value: true
     next: "265"
+    props:
+      - id: wardrobe
+        image: assets/furniture/closets/wardrobe-open.png
+        alt: Открытый шкаф
+        label: Шкаф
   "236":
     id: "236"
     title: Параграф 236
     text: Вы молча бежите по коридорам с пистолетом в руке, пока не доберетесь до южного крыла. Вы обыскиваете все комнаты, но не находите никаких следов Гингрича Юрра. В одной комнате вы находите шкафчик, который удается открыть с помощью найденной на полу отвертки. Внутри вы находите обрез дробовика (1d6+4) и коробку патронов к нему. Внезапно вы слышите звук автомобильного двигателя. Вы смотрите в окно и видите, что двери гаража в восточном крыле открыты. С оружием наготове вы бежите во двор и направляетесь к гаражу.
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
-    prop:
-      image: assets/furniture/closets/locker-open.png
     onEnter:
       - type: add_item
         id: sawed_off
@@ -5967,6 +6317,14 @@ scenes:
         id: once_236_1
         value: true
     next: "369"
+    props:
+      - id: prop
+        image: assets/furniture/closets/locker-open.png
+        alt: Открытый шкафчик
+      - id: door-garage
+        image: assets/furniture/doors/garage-door-open.png
+        alt: Ворота гаража (открыта)
+        label: Ворота гаража
   "237":
     id: "237"
     title: Параграф 237
@@ -6014,8 +6372,6 @@ scenes:
     text: Быстрый поиск в гардеробе дает вам смену одежды и лабораторный халат, который вы запихиваете в свою сумку. Вы также находите 3 доллара и увеличительное стекло в ящике туалетного столика, которые можете оставить себе. Если хотите пройти через распашные двери - [А]. Если хотите открыть большую дверь - [Б].
     music: music/zombieblood-tense.mp3
     musicTracks: *a1
-    prop:
-      image: assets/furniture/closets/wardrobe-open.png
     onEnter:
       - type: add_item
         id: money
@@ -6167,6 +6523,11 @@ scenes:
         enemyAsset: assets/zombies/zombies.json
         damageModifierFlag: effect_concussion
         damageModifier: -4
+    props:
+      - id: door-passage
+        image: assets/furniture/doors/narrow-passage-open.png
+        alt: Узкий проход
+        label: Проход
   "245":
     id: "245"
     title: Параграф 245
@@ -6182,6 +6543,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "348"
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-locked.png
+        alt: Дверь (заперта)
+        label: Дверь
   "246":
     id: "246"
     title: Параграф 246
@@ -6237,6 +6603,11 @@ scenes:
           not:
             item:
               id: plate_armor
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Дверь (закрыта)
+        label: Дверь
   "249":
     id: "249"
     title: Параграф 249
@@ -6244,6 +6615,11 @@ scenes:
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
     next: "212"
+    props:
+      - id: door-double
+        image: assets/furniture/doors/double-door-locked.png
+        alt: Двойная дверь (заперта)
+        label: Дверь
   "250":
     id: "250"
     title: Параграф 250
@@ -6318,8 +6694,6 @@ scenes:
     id: "255"
     title: Параграф 255
     text: Когда вы подходите к двери, сильный запах горячей пищи наполняет ваши ноздри и пробуждает голод. Поглощенный мыслями о еде, вы вбегаете в маленькую, плохо освещенную комнату, это жилище Отто. Грязные простыни покрывают тонкий матрас на кованой железной кровати в углу, а у дальней стены стоит старая газовая плита, на которой кипит кастрюля с картошкой. Над плитой несколько плохо выкрашенных зеленых полок, прикрепленных к стене. Одна полка заставлена кухонными принадлежностями и посудой, а другая мешками с овощами, большинство из которых гнилые. На полу вы видите ярко-красную сумку, на которой витиеватыми буквами выведено слово «Хендрикс». Вы открываете сумку и обнаруживаете, что в ней нет ничего, кроме игральных костей, трех карандашей, нескольких монет, книги, в которой недостает половины страниц, и журнала об аккордеонах. Ничто из этого не представляет для вас интерес, и вы высыпаете содержимое на пол, но оставляете себе сумку. В середине комнаты стоит шаткий стол с белой пластиковой столешницей, на котором лежит книга в мягкой обложке и тарелка с недоеденным мясным рулетом и картошкой. Если вы хотите доесть трапезу Отто - [А]. Если предпочитаете выйти из комнаты и направиться дальше по коридору – [Б].
-    prop:
-      image: assets/furniture/bags/backpack-open.png
     choices:
       - id: choice-0
         label: Вариант А
@@ -6329,6 +6703,15 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "93"
+    props:
+      - id: door-metal
+        image: assets/furniture/doors/metal-door-closed.png
+        alt: Металлическая дверь (закрыта)
+        label: Дверь
+      - id: mattress
+        image: assets/furniture/mattresses/mattress-floor.png
+        alt: Тонкий матрас на кровати
+        label: Матрас
   "256":
     id: "256"
     title: Параграф 256
@@ -6438,6 +6821,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "318"
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Дверь (закрыта)
+        label: Дверь
   "259":
     id: "259"
     title: Параграф 259
@@ -6463,6 +6851,11 @@ scenes:
           not:
             item:
               id: grenade
+    props:
+      - id: mattress
+        image: assets/furniture/mattresses/mattress-floor.png
+        alt: Разорванный матрас
+        label: Матрас
   "260":
     id: "260"
     title: Параграф 260
@@ -6476,16 +6869,16 @@ scenes:
     text: Когда вы поднимаете крышку, вы слышите слабый щелчок, сопровождаемый быстрым тиканьем. Прежде чем успеваете среагировать, происходит взрыв. В чемодане была бомба, которая взорвалась прямо у вас перед носом. Потеряйте 10 очков Выносливости. Если вы все еще живы.
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
-    props:
-      - id: suitcase
-        image: assets/furniture/bags/suitcase-brown-open.png
-        alt: Открытый чемодан
-        label: Чемодан
     onEnter:
       - type: add_counter
         id: stamina
         delta: -10
     next: "106"
+    props:
+      - id: suitcase
+        image: assets/furniture/bags/suitcase-old-closed.png
+        alt: Чемодан с бомбой
+        label: Чемодан
   "262":
     id: "262"
     title: Параграф 262
@@ -6497,15 +6890,6 @@ scenes:
     id: "263"
     title: Параграф 263
     text: Большинство шкафчиков пусты, за исключением одного, в котором вы находите кожаный бумажник. В нем несколько квитанций, две клубные членские карточки, кредитка, 4 доллара и листок бумаги с числом 333, нацарапанным карандашом. Вы кладете в карман бумажник и листок бумаги, прежде чем выйти из комнаты.
-    props:
-      - id: locker
-        image: assets/furniture/closets/locker-open.png
-        alt: Открытый шкафчик
-        label: Шкафчик
-      - id: wallet
-        image: assets/furniture/bags/wallet-brown-open.png
-        alt: Кожаный бумажник
-        label: Бумажник
     onEnter:
       - type: add_item
         id: money
@@ -6572,6 +6956,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "202"
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/one-meter-door-closed.png
+        alt: Маленькая дверь (закрыта)
+        label: Дверь
   "266":
     id: "266"
     title: Параграф 266
@@ -6719,14 +7108,9 @@ scenes:
     text: Вы открываете защелки на кофре и поднимаете крышку. Вы очень рады, найдя внутри бронежилет и аптечку. Если вы еще не делали этого, можете открыть футляр для виолончели -[А]. Если вы предпочитаете выйти из комнаты и продолжить путь по коридору - [Б].
     props:
       - id: coffer
-        image: assets/furniture/chests/locked-chest-open.png
-        alt: Открытый транспортный кофр
+        image: assets/furniture/bags/suitcase-old-open.png
+        alt: Открытый транспортный кофр (временный ассет)
         label: Кофр
-      - id: cello-case
-        image: assets/furniture/bags/instrument-case-closed.png
-        opened: assets/furniture/bags/instrument-case-open.png
-        alt: Футляр для виолончели
-        label: Футляр
     onEnter:
       - type: add_item
         id: body_armor
@@ -6812,6 +7196,10 @@ scenes:
         image: assets/furniture/chests/locked-chest-closed.png
         alt: Большой дубовый сундук с замком
         label: Сундук
+      - id: door-wood
+        image: assets/furniture/doors/wooden-door-locked.png
+        alt: Деревянная дверь (заперта)
+        label: Дверь
     next: "226"
   "277":
     id: "277"
@@ -6826,6 +7214,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "249"
+    props:
+      - id: door-double
+        image: assets/furniture/doors/double-door-closed.png
+        alt: Двойная дверь (закрыта)
+        label: Дверь
   "278":
     id: "278"
     title: Параграф 278
@@ -6844,6 +7237,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "258"
+    props:
+      - id: door-white
+        image: assets/furniture/doors/white-door-locked.png
+        alt: Белая дверь (заперта)
+        label: Дверь
   "280":
     id: "280"
     title: Параграф 280
@@ -6948,6 +7346,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "14"
+    props:
+      - id: door-gate
+        image: assets/furniture/doors/gate-door-locked.png
+        alt: Ворота (заперта)
+        label: Ворота
   "284":
     id: "284"
     title: Параграф 284
@@ -6972,11 +7375,21 @@ scenes:
         label: Отступить к двери
         letter: Б
         to: "157"
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Дверь (закрыта)
+        label: Дверь
   "285":
     id: "285"
     title: Параграф 285
     text: Вы говорите Эми, чтобы она не волновалась и шутливо хвастаетесь, что теперь стали настоящим экспертов в истреблении зомби и легко расправитесь с оставшимися. Это немного приободрило ее. Вы говорите Эми, что ей пора идти, и предлагаете ей, выбравшись наружу, идти вдоль опушки леса, следуя по дороге, но стараясь, чтобы никто ее не увидел. Вы машете рукой на прощание, говоря, что скоро увидитесь. Эми уходит, а вы закрываете потайную дверь. Вы выходите из кладовой, поворачиваете налево, а затем идете на север по западному крылу к лестнице на стыке с северным крылом. Вы собираетесь спуститься по лестнице в подвал, когда замечаете телескоп, установленный на столе впереди.
     next: "230"
+    props:
+      - id: door-secret
+        image: assets/furniture/doors/secret-door-closed.png
+        alt: Секретная дверь (закрыта)
+        label: Дверь
   "286":
     id: "286"
     title: Параграф 286
@@ -6987,6 +7400,10 @@ scenes:
       - id: grave
         image: assets/furniture/grave.png
         alt: Могильный крест
+      - id: hatch
+        image: assets/furniture/doors/hatch-door-closed.png
+        alt: Люк (закрыт)
+        label: Люк
   "287":
     id: "287"
     title: Параграф 287
@@ -7052,7 +7469,7 @@ scenes:
   "290":
     id: "290"
     title: Параграф 290
-    text: Дверь не заперта и открывается в гостиную, которая полностью разгромлена. Светло-серый диван лежит вверх ногами, его льняное покрытие и подушки разорваны, наполнитель рассыпан по всему полу. Два кресла находятся в таком же состоянии, а белый пластиковый кофейный столик растоптан и расплющен. Все картины сорваны со стен, их рамы разбиты вдребезги и лежат на полу среди осколков стекла и керамики. Красный пластиковый радиоприемник засунут в цветочный горшок. Он все еще работает, на полную громкость вещая какую-то драму. Телевизор лежит на боку у дальней стены, из разбитого экрана торчит зонтик. Рядом с ним на кованой подставке стоит огромный прямоугольный аквариум, в передней стеклянной панели которого проделано отверстие, из которого все еще льется вода. Зомби подхватывает прыгающих по полу рыб и запихивает их в разинутую пасть. Вы как раз собираетесь напасть на зомби, когда второй, который прятался за дверью, прыгает вам на спину и пытается укусить за шею. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Дверь не заперта и открывается в гостиную, которая полностью разгромлена. Светло-серый диван лежит вверх ногами, его льняное покрытие и подушки разорваны, наполнитель рассыпан по всему полу. Два кресла находятся в таком же состоянии, а белый пластиковый кофейный столик растоптан и расплющен. Все картины сорваны со стен, их рамы разбиты вдребезги и лежат на полу среди осколков стекла и керамики. Красный пластиковый радиоприемник засунут в цветочный горшок. Он все еще работает, на полную громкость вещая какую-то драму. Телевизор лежит на боку у дальней стены, из разбитого экрана торчит зонтик. Рядом с ним на кованой подставке стоит огромный прямоугольный аквариум, в передней стеклянной панели которого проделано отверстие, из которого все еще льется вода. Зомби подхватывает прыгающих по полу рыб и запихивает их в разинутую пасть. Вы как раз собираетесь напасть на зомби, когда второй, который прятался за дверью, прыгает вам на спину и пытается укусить за шею. Бросьте кубик.
     image: assets/images/290-1.jpg
     roll:
       formula: 1d6
@@ -7067,11 +7484,6 @@ scenes:
     id: "291"
     title: Параграф 291
     text: Вы расстегиваете молнию на сумке и находите какую-то старую спортивную одежду - пару серых спортивных штанов, футболку и пару кроссовок. Все, кажется, вашего размера, можете надеть, если хотите. Но самое интересное, что находите в сумке, - это бейсбольная бита (1d6), которая может служить очень полезным оружием. Внезапно вы слышите скребущие звуки, доносящиеся из шкафа.
-    props:
-      - id: bag
-        image: assets/furniture/bags/messenger-bag-open.png
-        alt: Открытая сумка
-        label: Сумка
     onEnter:
       - type: add_item
         id: baseball_bat
@@ -7102,8 +7514,6 @@ scenes:
     text: Очень осторожно вы поднимаете крышку коробки и находите внутри гранату (2d6+1). Вы вздыхаете с облегчением, пристегиваете гранату к поясу и думаете, что делать дальше. Если еще не делали этого, можете открыть дверь напротив -[А]. Если предпочитаете идти до конца коридора - [Б].
     music: music/zombieblood-danger.mp3
     musicTracks: *a2
-    prop:
-      image: assets/furniture/containers/cardboard-box-open.png
     onEnter:
       - type: add_item
         id: grenade
@@ -7190,14 +7600,11 @@ scenes:
     title: Параграф 297
     text: "Вы открываете множество коробок, но не находите внутри ничего, кроме игр. Однако в стене вы видите дверцу небольшого сейфа, который раньше был спрятан за коробками с играми. На лицевой стороне сейфа написано: «Используйте латунный ключ», - очевидно, напоминание владельцу. Если у вас есть латунный ключ, обратитесь к параграфу с тем же номером, что и число на ключе. Если у вас нет латунного ключа, можете попытаться взломать сейф. Если у вас есть лом - [А]. Если вам нечем открыть сейф, вам придется выйти из комнаты и пойти дальше по коридору - [Б]. Если у вас есть латунный ключ — [В]."
     props:
-      - id: boxes
-        image: assets/furniture/containers/cardboard-box-open.png
-        alt: Открытые картонные коробки
-        label: Коробки
       - id: safe
         image: assets/furniture/safes/safe-closed.png
         alt: Небольшой сейф в стене
         label: Сейф
+        opened: assets/furniture/safes/safe-open.png
     choices:
       - id: choice-0
         label: Вариант А
@@ -7217,6 +7624,7 @@ scenes:
         if:
           item:
             id: brass_key
+        openProp: safe
   "298":
     id: "298"
     title: Параграф 298
@@ -7224,6 +7632,11 @@ scenes:
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
     next: "172"
+    props:
+      - id: door-fire
+        image: assets/furniture/doors/fire-exit-door-locked.png
+        alt: Пожарная дверь (заперта)
+        label: Дверь
   "299":
     id: "299"
     title: Параграф 299
@@ -7268,6 +7681,10 @@ scenes:
         image: assets/furniture/bags/messenger-bag-closed.png
         alt: Сумка
         label: Сумка
+      - id: door-sliding
+        image: assets/furniture/doors/sliding-wooden-door.png
+        alt: Раздвижная дверь (открыта)
+        label: Дверь
     choices:
       - id: choice-0
         label: Вариант А
@@ -7359,11 +7776,6 @@ scenes:
     id: "302"
     title: Параграф 302
     text: Корзина полна грязного белья, полотенец, простыней и наволочек. Вы высыпаете содержимое на пол и с удивлением обнаруживаете картонную коробку на дне корзины. Вы снимаете крышку и находите внутри коробки три ручные гранаты (2d6+1). Убедившись, что чеки надежно закреплены, вы кладете гранаты в сумку, и довольный находкой идете дальше по коридору.
-    props:
-      - id: basket
-        image: assets/furniture/containers/wicker-basket-open.png
-        alt: Открытая плетёная корзина
-        label: Корзина
     onEnter:
       - type: add_item
         id: grenade
@@ -7376,6 +7788,15 @@ scenes:
         id: once_302_0
         value: true
     next: "271"
+    props:
+      - id: basket
+        image: assets/furniture/containers/wicker-basket-open.png
+        alt: Открытая плетёная корзина
+        label: Корзина
+      - id: box
+        image: assets/furniture/containers/cardboard-box-open.png
+        alt: Открытая картонная коробка
+        label: Коробка
   "303":
     id: "303"
     title: Параграф 303
@@ -7450,8 +7871,6 @@ scenes:
     id: "304"
     title: Параграф 304
     text: Дверь открывается, и вы видите узкий шкаф, встроенный в стену. Внутри шкафа вы с радостью находите идеальный оружие против зомби - дробовик (1d6+5), четыре коробки патронов к нему и две коробки обычных патронов. Вы забираете все и быстро закрываете дверь, возвращая картину в исходное положение. Если хотите пойти налево по коридору - [А]. Если хотите пройти направо по коридору - [Б].
-    prop:
-      image: assets/furniture/closets/wardrobe-open.png
     onEnter:
       - type: add_item
         id: shotgun
@@ -7507,6 +7926,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "40"
+    props:
+      - id: door-fire
+        image: assets/furniture/doors/fire-exit-door-closed.png
+        alt: Пожарная дверь (закрыта)
+        label: Пожарная дверь
   "306":
     id: "306"
     title: Параграф 306
@@ -7544,6 +7968,11 @@ scenes:
     title: Параграф 309
     text: Ключ поворачивается в замке, и вы снова оказываетесь в широком коридоре, который ведет налево и направо. Вы запираете за собой дверь и думаете, в какую сторону идти. Впрочем, решение принято за вас. Кто-то идет вдоль правой стороны коридора.
     next: "109"
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Дверь (закрыта)
+        label: Дверь
   "310":
     id: "310"
     title: Параграф 310
@@ -7570,6 +7999,11 @@ scenes:
           not:
             item:
               id: grenade
+    props:
+      - id: door-white
+        image: assets/furniture/doors/white-door-closed.png
+        alt: Белая дверь (закрыта)
+        label: Дверь
   "311":
     id: "311"
     title: Параграф 311
@@ -7594,7 +8028,7 @@ scenes:
   "313":
     id: "313"
     title: Параграф 313
-    text: Вы стоите неподвижно в душе, ваше сердце бешено колотится. Вы слышите, как кто-то входит в ванную, громко фыркая, как свинья. Затем слышите, как с треском отрывают шкафчик со стены. Но вы не видите, как зомби швыряет его в занавеску для душа! Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Вы стоите неподвижно в душе, ваше сердце бешено колотится. Вы слышите, как кто-то входит в ванную, громко фыркая, как свинья. Затем слышите, как с треском отрывают шкафчик со стены. Но вы не видите, как зомби швыряет его в занавеску для душа! Бросьте кубик.
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
     prop:
@@ -7778,6 +8212,11 @@ scenes:
           not:
             item:
               id: keyring
+    props:
+      - id: door-metal
+        image: assets/furniture/doors/metal-door-breakin.png
+        alt: Металлическая дверь (взломана)
+        label: Дверь
   "321":
     id: "321"
     title: Параграф 321
@@ -7864,7 +8303,7 @@ scenes:
   "324":
     id: "324"
     title: Параграф 324
-    text: Когда опускаете выключатель вниз, вы слышите слабый щелчок. Вы активировали ловушку. Без предупреждения из незаметного отверстия в стене под выключателем вылетает маленький дротик. Бросьте кубик. Если выпадет 1-3. Если 4-6.
+    text: Когда опускаете выключатель вниз, вы слышите слабый щелчок. Вы активировали ловушку. Без предупреждения из незаметного отверстия в стене под выключателем вылетает маленький дротик. Бросьте кубик. Если 4-6.
     music: music/zombieblood-tense.mp3
     musicTracks: *a5
     roll:
@@ -8168,6 +8607,11 @@ scenes:
         label: Попрощаться и уйти
         letter: Б
         to: "157"
+    props:
+      - id: door-glass
+        image: assets/furniture/doors/glass-door-closed.png
+        alt: Стеклянная дверь (закрыта)
+        label: Дверь
   "330":
     id: "330"
     title: Параграф 330
@@ -8332,9 +8776,9 @@ scenes:
         alt: Футляр для виолончели
         label: Футляр
       - id: coffer
-        image: assets/furniture/chests/locked-chest-closed.png
-        opened: assets/furniture/chests/locked-chest-open.png
-        alt: Транспортный кофр
+        image: assets/furniture/bags/suitcase-old-closed.png
+        opened: assets/furniture/bags/suitcase-old-open.png
+        alt: Большой транспортный кофр (временный ассет)
         label: Кофр
     onEnter:
       - type: add_item
@@ -8359,12 +8803,12 @@ scenes:
     id: "336"
     title: Параграф 336
     text: В ящиках нет ничего, кроме журналов, книг и старых фотографий. На одной фотографии интеллигентного вида женщина с длинными темными волосами стоит перед частным самолетом. На обратной стороне фотографии написано имя – Тереза Кларк. Вы задаетесь вопросом, кто она такая и не превратилась ли она в зомби. Чемоданы пусты, но в одном находятся костюмы и реквизит, которые, должно быть, использовались для переодевания детьми, наверное, они уже давно повзрослели и покинули замок. Здесь есть клоунский костюм, ковбойская шляпа, полицейский шлем, костюм сказочной принцессы, шлем космонавта, матросская форма, несколько париков, накладные бороды и усы. Если вы хотите взять что-нибудь, берите. Торопясь покинуть место побоища, вы спешите к лифту в конце коридора.
-    props:
-      - id: suitcases
-        image: assets/furniture/bags/suitcase-old-open.png
-        alt: Открытые старые чемоданы
-        label: Чемоданы
     next: "367"
+    props:
+      - id: suitcase
+        image: assets/furniture/bags/suitcase-old-closed.png
+        alt: Пустой старый чемодан
+        label: Чемодан
   "337":
     id: "337"
     title: Параграф 337
@@ -8372,6 +8816,11 @@ scenes:
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
     next: "250"
+    props:
+      - id: door-white
+        image: assets/furniture/doors/white-door-locked.png
+        alt: Белая дверь (заперта)
+        label: Дверь
   "338":
     id: "338"
     title: Параграф 338
@@ -8543,6 +8992,11 @@ scenes:
           not:
             item:
               id: crowbar
+    props:
+      - id: door-elevator
+        image: assets/furniture/doors/lift-door-closed.png
+        alt: Дверь лифта (закрыта)
+        label: Дверь
   "344":
     id: "344"
     title: Параграф 344
@@ -8625,10 +9079,10 @@ scenes:
     title: Параграф 347
     text: "Дверь ведет в комнату без окон, в центре которой стоит круглый стол и шесть стульев. Все стены от пола до потолка уставлены полками, на которых полным-полно настольных игр, компьютерных игр, книг и даже 25 номеров старого игрового журнала со странным названием «Сова и ласка». На одной полке стоит ряд книг с характерными зелеными корешками и фантастически звучащими названиями вроде «Колдун Огненной горы», но на большинстве полок ряд за рядом стоят настольные игры. На высокой полке, между стопкой настольных игр и коробкой с надписью «Новости ночных игр», вы видите серебряный кубок с двумя ручками. Вы поднимаете трофей и видите, что на нем написано: «Кубок пагоды». На обратной стороне чашки в течение 27 лет были выгравированы шесть имен. Если вы хотите открыть некоторые из коробок с играми -[А]. Если предпочитаете выйти из комнаты и пройти дальше по коридору - [Б]."
     props:
-      - id: shelf
-        image: assets/furniture/shelves/wood-shelf.png
-        alt: Полки с настольными играми
-        label: Полки
+      - id: box
+        image: assets/furniture/containers/cardboard-box-closed.png
+        alt: Закрытая картонная коробка с настольными играми
+        label: Коробка
     choices:
       - id: choice-0
         label: Вариант А
@@ -8651,17 +9105,17 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "392"
+    props:
+      - id: door-glass
+        image: assets/furniture/doors/glass-door-locked.png
+        alt: Стеклянная дверь (заперта)
+        label: Дверь
   "349":
     id: "349"
     title: Параграф 349
     text: Быстрый обыск одежды зомби дает медный ключ и бумажник. На ключе выбито число 111. Бумажник пуст, если не считать треснувшего пластикового водительского удостоверения на имя Тома Уотсона. На карточке изображен улыбающийся круглолицый мужчина в очках и с черными волосами. Вы смотрите на фотографию в течение нескольких секунд, задаваясь вопросом, какая судьба привела его сюда, чтобы превратиться в зомби. Вы выбрасываете бумажник и осматриваете чулан. Здесь хранится всякий хлам, который вам не нужен. Вы кладете ключ в карман и идете дальше по коридору.
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
-    props:
-      - id: wallet
-        image: assets/furniture/bags/wallet-old-open.png
-        alt: Пустой бумажник с водительским удостоверением
-        label: Бумажник
     onEnter:
       - type: add_item
         id: number111_key
@@ -8674,6 +9128,11 @@ scenes:
         id: once_349_0
         value: true
     next: "311"
+    props:
+      - id: wallet
+        image: assets/furniture/bags/wallet-old-open.png
+        alt: Старый бумажник с водительским удостоверением
+        label: Бумажник
   "350":
     id: "350"
     title: Параграф 350
@@ -8702,6 +9161,7 @@ scenes:
     musicTracks: *a3
     prop:
       image: assets/furniture/closets/locker-open.png
+      alt: Открытый шкафчик
     onEnter:
       - type: add_item
         id: keyring
@@ -8785,10 +9245,15 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "31"
+    props:
+      - id: door-glass
+        image: assets/furniture/doors/glass-door-closed.png
+        alt: Стеклянная дверь (закрыта)
+        label: Дверь
   "356":
     id: "356"
     title: Параграф 356
-    text: Вы видите, что во дворе все еще полно зомби, и шепчете Эми, что разберетесь с ними после того, как поможете ей убежать. Вы крадетесь на цыпочках по коридору, пригибаясь, чтобы никто из них не увидел вас через окна. Вы доходите до конца коридора и поворачиваете направо в коридор восточного крыла. Вы проходите около пяти метров по коридору, когда внезапно раздается пронзительный сигнал тревоги, а затем за вашей спиной строчит автомат. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Вы видите, что во дворе все еще полно зомби, и шепчете Эми, что разберетесь с ними после того, как поможете ей убежать. Вы крадетесь на цыпочках по коридору, пригибаясь, чтобы никто из них не увидел вас через окна. Вы доходите до конца коридора и поворачиваете направо в коридор восточного крыла. Вы проходите около пяти метров по коридору, когда внезапно раздается пронзительный сигнал тревоги, а затем за вашей спиной строчит автомат. Бросьте кубик.
     music: music/zombieblood-calm.mp3
     musicTracks: *a3
     roll:
@@ -8940,6 +9405,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "4"
+    props:
+      - id: door-hatch
+        image: assets/furniture/doors/hatch-door-open.png
+        alt: Люк (открыт)
+        label: Люк
   "360":
     id: "360"
     title: Параграф 360
@@ -8973,7 +9443,7 @@ scenes:
   "361":
     id: "361"
     title: Параграф 361
-    text: Кто бы ни был на крыше, он очень силен и без труда поднимет вас, держа одно рукой за горло. Вы хватаете ртом воздух, дергаете ногами и изо всех сил пытаясь направить ствол оружия в потолок. Вы прицеливаетесь и стреляете, и тут же железная хватка на вашем горле слабеет. Вы падаете на пол чердака, тяжело приземляясь на спину. В то же самое время огромный зомби проламывает крышу, затем в падении проламывает гнилые доски чердака и падает в коридор внизу, увлекая вас за собой. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Кто бы ни был на крыше, он очень силен и без труда поднимет вас, держа одно рукой за горло. Вы хватаете ртом воздух, дергаете ногами и изо всех сил пытаясь направить ствол оружия в потолок. Вы прицеливаетесь и стреляете, и тут же железная хватка на вашем горле слабеет. Вы падаете на пол чердака, тяжело приземляясь на спину. В то же самое время огромный зомби проламывает крышу, затем в падении проламывает гнилые доски чердака и падает в коридор внизу, увлекая вас за собой. Бросьте кубик.
     roll:
       formula: 1d6
       outcomes:
@@ -8987,7 +9457,11 @@ scenes:
     id: "362"
     title: Параграф 362
     text: Дверь сейфа установлена вплотную к стене, и вы не можете поддеть ее с помощью лома. Вы пытаетесь разбить ломом стену, но у вас не получается выковырять из нее сейф, стена сложена из прочных кирпичей. Шум, который производите, в любую минуту может привлечь внимание кого-то или чего-то, и вы понимаете, что продолжать попытки взлома сейфа бесполезно. Не найдя ничего интересного, вы покидаете игровую комнату и идете дальше по коридору.
-    props: []
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/safe-in-wall-closed.png
+        alt: Дверь сейфа в стене (закрыта)
+        label: Дверь
     next: "129"
   "363":
     id: "363"
@@ -9062,7 +9536,7 @@ scenes:
   "364":
     id: "364"
     title: Параграф 364
-    text: Ученые застигнуты врасплох, когда вы наставляете на них оружие. Они немедленно поднимают руки, чтобы сдаться. Вы говорите им, следовать мимо лифта и войти в первую камеру за ним. Когда проходите мимо лифта, Розник, как бы случайно, роняет свой планшет. Он наклоняется, чтобы поднять его, а потом резко выпрямляется и пытается всадить в вас шприц с зараженной кровью. Бросьте кубик. Если выпадет 1-3. Если выпадет 4-6.
+    text: Ученые застигнуты врасплох, когда вы наставляете на них оружие. Они немедленно поднимают руки, чтобы сдаться. Вы говорите им, следовать мимо лифта и войти в первую камеру за ним. Когда проходите мимо лифта, Розник, как бы случайно, роняет свой планшет. Он наклоняется, чтобы поднять его, а потом резко выпрямляется и пытается всадить в вас шприц с зараженной кровью. Бросьте кубик.
     view: dialogue
     dialogue:
       background: assets/dialogue/backgrounds/corridor.png
@@ -9125,6 +9599,11 @@ scenes:
         id: stamina
         delta: -3
     next: "254"
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Дверь (закрыта)
+        label: Дверь
   "367":
     id: "367"
     title: Параграф 367
@@ -9134,18 +9613,6 @@ scenes:
     musicTracks: *a2
     activity:
       type: zombie-combat
-      preActions:
-        - type: zombie-combat
-          config:
-            prebattleOnly: true
-            prebattle:
-              enemyName: Зомби с оружием
-              enemyAsset: assets/zombie-axe/zombie-axe.json
-              enemyCount: 7
-              enemyCounter: pre-367-enemies
-              staminaCounter: stamina
-              initialStamina: 20
-              preStamina: 2
       config:
         enemy:
           name: Зомби с оружием
@@ -9209,6 +9676,10 @@ scenes:
         enemyCountCounter: pre-367-enemies
         damageModifierFlag: effect_concussion
         damageModifier: -4
+    onEnter:
+      - type: add_counter
+        id: stamina
+        delta: -2
   "368":
     id: "368"
     title: Параграф 368
@@ -9318,18 +9789,6 @@ scenes:
     text: Укус зомби болезненный (потеряйте 1 очко Выносливости), но его зубы не протыкают вашу кожу. Прежде чем он сможет заразить вас, укусив сильнее, вы хватаете его за руку, наклоняетесь вперед и перекидываете его через плечо. Он с глухим стуком падает спиной на сломанный кофейный столик и рычит от боли. Он медленно встает, и оба зомби приближаются к вам, чтобы атаковать.
     activity:
       type: zombie-combat
-      preActions:
-        - type: zombie-combat
-          config:
-            prebattleOnly: true
-            prebattle:
-              enemyName: Зомби без оружия
-              enemyAsset: assets/zombies/zombies.json
-              enemyCount: 2
-              enemyCounter: pre-371-enemies
-              staminaCounter: stamina
-              initialStamina: 20
-              preStamina: 1
       config:
         enemy:
           name: Зомби без оружия
@@ -9393,6 +9852,10 @@ scenes:
         enemyCountCounter: pre-371-enemies
         damageModifierFlag: effect_concussion
         damageModifier: -4
+    onEnter:
+      - type: add_counter
+        id: stamina
+        delta: -1
   "372":
     id: "372"
     title: Параграф 372
@@ -9418,6 +9881,11 @@ scenes:
           text: Эми уходит, а вы закрываете потайную дверь и выбираетесь из кладовой.
       background: assets/dialogue/backgrounds/forest-road.jpg
     next: "230"
+    props:
+      - id: door-secret
+        image: assets/furniture/doors/secret-door-closed.png
+        alt: Секретная дверь (закрыта)
+        label: Дверь
   "373":
     id: "373"
     title: Параграф 373
@@ -9468,18 +9936,6 @@ scenes:
     musicTracks: *a2
     activity:
       type: zombie-combat
-      preActions:
-        - type: zombie-combat
-          config:
-            prebattleOnly: true
-            prebattle:
-              enemyName: Зомби без оружия
-              enemyAsset: assets/zombies/zombies.json
-              enemyCount: 6
-              enemyCounter: pre-375-enemies
-              staminaCounter: stamina
-              initialStamina: 20
-              preStamina: 6
       config:
         enemy:
           name: Зомби без оружия
@@ -9543,6 +9999,10 @@ scenes:
         enemyCountCounter: pre-375-enemies
         damageModifierFlag: effect_concussion
         damageModifier: -4
+    onEnter:
+      - type: add_counter
+        id: stamina
+        delta: -6
   "376":
     id: "376"
     title: Параграф 376
@@ -9568,6 +10028,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "269"
+    props:
+      - id: door-fire
+        image: assets/furniture/doors/fire-exit-door-locked.png
+        alt: Пожарная дверь (заперта)
+        label: Дверь
   "378":
     id: "378"
     title: Параграф 378
@@ -9680,6 +10145,11 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "346"
+    props:
+      - id: door-white
+        image: assets/furniture/doors/white-door-closed.png
+        alt: Белая дверь (закрыта)
+        label: Дверь
   "381":
     id: "381"
     title: Параграф 381
@@ -9704,6 +10174,11 @@ scenes:
     music: music/zombieblood-tense.mp3
     musicTracks: *a5
     next: "40"
+    props:
+      - id: door-fire
+        image: assets/furniture/doors/fire-exit-door-locked.png
+        alt: Пожарная дверь (заперта)
+        label: Дверь
   "383":
     id: "383"
     title: Параграф 383
@@ -9733,6 +10208,11 @@ scenes:
     title: Параграф 385
     text: Коридор делает резкий поворот направо, ведет дальше около 50 метров и делает еще один поворот направо. Вскоре вы подходите к черной железной двери в правой стене. Она надежно заперта, и у вас нет ключа, который может открыть ее. Пока вы думаете о том, что делать дальше, решение принимают за вас.
     next: "109"
+    props:
+      - id: door-black-metal
+        image: assets/furniture/doors/black-metal-door-locked.png
+        alt: Чёрная железная дверь (заперта)
+        label: Дверь
   "386":
     id: "386"
     title: Параграф 386
@@ -9750,6 +10230,11 @@ scenes:
         label: Вариант В
         letter: В
         to: "113"
+    props:
+      - id: door-generic
+        image: assets/furniture/doors/wooden-door-closed.png
+        alt: Узкая деревянная дверь (закрыта)
+        label: Дверь
   "387":
     id: "387"
     title: Параграф 387
@@ -9817,7 +10302,6 @@ scenes:
     title: Параграф 391
     text: "Коридор заканчивается дверью. Вы можете услышать звук шагов за ней. Нет другого выхода, кроме как открыть дверь и встретиться лицом к лицу с кем бы то ни было. Вы глубоко вдыхаете, пинком открываете дверь и бросаетесь внутрь, чтобы обнаружить, что стоите в большой кладовой. Мужчина делает пометки в блокноте, осматривает тянущиеся от пола до потолка полки, которые в основном пусты. Ему около 30 лет, он довольно коренастый, с бритой головой, в оранжевом комбинезоне и черных ботинках. Похоже, его не беспокоит ваше неожиданное вторжение. «А, вы, должно быть, новый пленник. Я не ожидал увидеть вас здесь, - говорит он как бы между прочим. - Ни одно тело еще не сбежало из темницы Отто. Может быть, вы назовете мне хоть одну причину, по которой я не должен поднимать тревогу?» Прежде чем вы успеваете заговорить, мужчина улыбается и говорит: «Ответ, мой друг, - деньги. Покажи мне деньги! Кстати, меня зовут Борис». «А я Грегор», - произносит низкий голос слева. Вы оборачиваетесь и видите гораздо более пожилого мужчину с морщинистым лицом. На нем коричневая куртка и грязные старые кроссовки. По какой-то причине его макушка обмотана грязными бинтами. В стене напротив той, через которую вы вошли, есть дверь. Если вы хотите сделать рывок к этой двери - [А]. Если хотите остаться и поговорить с мужчинами - [Б]."
     image: assets/images/391-1.jpg
-    props: []
     choices:
       - id: choice-0
         label: Вариант А
@@ -9872,6 +10356,11 @@ scenes:
           not:
             item:
               id: brass_key
+    props:
+      - id: door-gate
+        image: assets/furniture/doors/gate-door-locked.png
+        alt: Ворота (заперта)
+        label: Ворота
   "395":
     id: "395"
     title: Параграф 395
@@ -9887,6 +10376,15 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "385"
+    props:
+      - id: door-black-metal
+        image: assets/furniture/doors/black-metal-door-closed.png
+        alt: Чёрная металлическая дверь (закрыта)
+        label: Дверь
+      - id: door-passage
+        image: assets/furniture/doors/narrow-passage-open.png
+        alt: Узкий проход
+        label: Проход
   "396":
     id: "396"
     title: Параграф 396
@@ -9929,6 +10427,12 @@ scenes:
         label: Вариант В
         letter: В
         to: "155"
+    props:
+      - id: trash-bin
+        image: assets/furniture/containers/yellow-bin-closed.png
+        opened: assets/furniture/containers/yellow-bin-open.png
+        alt: Жёлтый мусорный бак с кровавыми отпечатками
+        label: Мусорный бак
   "398":
     id: "398"
     title: Параграф 398

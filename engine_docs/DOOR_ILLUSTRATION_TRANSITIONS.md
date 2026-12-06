@@ -2,7 +2,15 @@
 
 Задача: собрать единый набор ассетов дверей для сцен-переходов книги.
 
-Сейчас в пакете **нет ни одного door-ассета**. В сценах двери описываются текстом, но не иллюстрируются. Этот список — ТЗ для художника и для будущих `prop`/`image` в сценах.
+Статус: подключены все основные семейства: white, metal, wooden, double,
+lift/elevator, fire, gate, garage, hatch, black-metal, glass, cage, secret,
+sliding и generic (деревянная). Дополнительно добавлены узкие проходы.
+Файлы лежат в `assets/furniture/doors/`; сцены используют `props`.
+
+Правила состояния: дверь показывается в состоянии, описанном в текущей сцене;
+унаследованного открытого состояния у дверей нет. `generic` использует
+деревянную дверь. `hatch breakin` использует `open`; `garage locked` и
+`hatch locked` пока используют `closed`.
 
 ## 1. Принцип
 
@@ -13,21 +21,24 @@
 - **состояние** — закрыта, открыта, заперта, взломана;
 - **размер/роль** — обычная дверь, двустворчатая, пожарная, потайная.
 
-Предлагаемая структура:
+Фактическая структура:
 
 ```text
-assets/doors/<type>/<state>.png
+assets/furniture/doors/<family>-door-<state>.png
 ```
 
 Например:
 
 ```text
-assets/doors/wood/closed.png
-assets/doors/wood/open.png
-assets/doors/metal/locked.png
-assets/doors/elevator/closed.png
-assets/doors/gate/open.png
+assets/furniture/doors/wooden-door-closed.png
+assets/furniture/doors/wooden-door-open.png
+assets/furniture/doors/metal-door-locked.png
+assets/furniture/doors/lift-door-closed.png
+assets/furniture/doors/gate-door-open.png
 ```
+
+Плюс отдельные `narrow-passage-<state>.png`, `secret-door-<state>.png`,
+`cage-door-<state>.png`, `glass-door-<state>.png`.
 
 ## 2. Базовый набор
 

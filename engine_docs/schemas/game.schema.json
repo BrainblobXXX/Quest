@@ -107,6 +107,9 @@
     },
     "type": {
       "type": "string"
+    },
+    "cover": {
+      "type": "string"
     }
   },
   "additionalProperties": false

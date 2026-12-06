@@ -5,7 +5,7 @@
 ```ts
 type CoreSave = {
   format: 'core-save/1';
-  version: number;
+  version: number;          // CORE_SAVE_VERSION = 2
   storyId: string;
   storyRevision?: string;
   state: unknown;
@@ -13,6 +13,8 @@ type CoreSave = {
   events?: CoreEvent[];
 };
 ```
+
+Ключ в `localStorage`: `quest:core:<storyId>`.
 
 `storyRevision` берётся из `game.yaml`:
 
@@ -24,45 +26,61 @@ revision: "1"
 
 `restoreSession` проверяет:
 
-- формат;
+- формат `core-save/1`;
 - `storyId`;
 - `storyRevision`, если он есть и в сейве, и в книге;
 - наличие текущей сцены.
 
-При несовпадении revision сейв не применяется.
+При несовпадении revision сейв не применяется; UI переходит к безопасному
+восстановлению/новой игре.
 
-## 3. Activity
+## 3. Версии состояния
+
+- `CORE_SAVE_VERSION = 2`;
+- `CORE_STATE_VERSION = 2`;
+- `CoreActivityState.stateVersion` хранит версию формы activity state;
+- `PluginManifest.stateVersion` задаёт целевую версию.
+
+`migrateState` приводит старое/частичное состояние к текущей версии. Если
+версия состояния выше текущей, выбрасывается `E_STATE_VERSION_FUTURE`.
+
+## 4. Activity
 
 Activity state сериализуется вместе с `CoreState`.
 
-`CoreActivityState.logStart` сохраняется, чтобы после загрузки можно было
-корректно отрезать лог activity от story-лога.
+`CoreActivityState.logStart` сохраняется, чтобы после загрузки корректно
+отрезать activity-лог от story-лога.
 
-`CoreActivityState.stateVersion` хранит версию формы activity state.
-`PluginManifest.stateVersion` задаёт целевую версию. При загрузке плагин
-получает `migrate` при изменении версии плагина или stateVersion.
+При восстановлении:
 
-## 4. Миграции
-
-`lib/core/migrations.ts` отвечает за версию `CoreState`.
-Плагины могут реализовать `migrate(state, fromVersion)`.
+1. плагин ищется по `pluginId` и `pluginVersion`;
+2. если версия изменилась или `stateVersion` старее — вызывается `plugin.migrate`;
+3. обновляются `pluginVersion` и `stateVersion`.
 
 ## 5. Реализованные миграции
 
-- fishing: добавляются `log`, `animation`, `hasNet`;
-- combat: добавляются `usableWeaponIds`, `selectedWeaponId`, `damageModifier`, `done`, `animationState`;
-- attrition: добавляются `count`, `phase`, `hasItem`, `log`.
+- **combat**: `usableWeaponIds`, `selectedWeaponId`, `damageModifier`, `done`,
+  `animationState`, `restoreStamina`, зависшие `rolling/enemy` без `pending`
+  переводятся в `fight`;
+- **rybalka-fishing**: `log`, `animation`, `hasNet`, `netUses`, consumable
+  counters, intoxication/time/money/inventoryFish;
+- **attrition**: `count`, `phase`, `hasItem`, `grenades`, `log`, `result`.
 
-## 6. Текущие ограничения
+## 6. Ограничения
 
-- нет отдельной версии activity state;
-- нет автоматической миграции старого `horde` в encounter;
-- `roll_counter` теперь получает RNG из `CoreSession`;
-- `restoreSession` вызывает `plugin.migrate` при смене `pluginVersion`; если точная старая версия не зарегистрирована, берётся последняя версия плагина.
-- старые сейвы без `logStart` могут сохранить activity-лог.
+- нет общей migration-map по всем старым версиям плагинов;
+- если точная старая версия плагина не зарегистрирована, берётся текущая;
+- старые сейвы без `logStart` могут сохранить activity-лог;
+- `openedProps` и счётчики, добавленные новыми сценами, не пересчитываются
+  задним числом.
 
-## 6. Следующий шаг
+## 7. Диагностика
 
-- `storyHash`;
-- migration map для конкретных версий плагинов;
-- миграция старых activity-логов.
+- `E_SAVE_FORMAT` — неизвестный формат;
+- `E_SAVE_STORY` — сейв от другой книги;
+- `E_SAVE_REVISION` — изменилась revision книги;
+- `E_SAVE_SCENE` — сцены из сейва больше нет;
+- `E_STATE_VERSION_FUTURE` — сейв новее движка.
+
+Для сброса проблемного сейва используется кнопка сброса прогресса или очистка
+`quest:core:<storyId>`.

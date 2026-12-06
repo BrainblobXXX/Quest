@@ -5233,45 +5233,45 @@ body {
 
 /* Story mode: найденные/потерянные предметы крупнее в 2 раза. */
 .core-lamp-screen .item-change {
-  width: 124px;
-  gap: 4px;
+  width: 93px;
+  gap: 3px;
 }
 .core-lamp-screen .item-change-icon {
-  width: 80px;
-  height: 80px;
+  width: 60px;
+  height: 60px;
 }
 .core-lamp-screen .item-change-name {
-  max-width: 124px;
+  max-width: 93px;
   max-height: 4.6em;
-  font-size: 18px;
+  font-size: 13.5px;
   line-height: 1.15;
 }
 .core-lamp-screen .item-change-count {
-  top: -8px;
+  top: -6px;
   right: 2px;
-  padding: 2px 6px;
-  font-size: 18px;
+  padding: 2px 5px;
+  font-size: 13.5px;
 }
 
-/* В диалоге уведомление компактнее, но тоже вдвое крупнее прежнего. */
+/* В диалоге уведомление компактнее, но тоже на 25% меньше. */
 .core-dialogue-items .item-change {
-  width: 92px;
-  gap: 4px;
+  width: 69px;
+  gap: 3px;
 }
 .core-dialogue-items .item-change-icon {
-  width: 52px;
-  height: 52px;
+  width: 39px;
+  height: 39px;
 }
 .core-dialogue-items .item-change-name {
-  max-width: 92px;
+  max-width: 69px;
   max-height: 4.6em;
-  font-size: 16px;
+  font-size: 12px;
   line-height: 1.15;
 }
 .core-dialogue-items .item-change-count {
-  top: -7px;
+  top: -5px;
   right: 1px;
-  font-size: 14px;
+  font-size: 10.5px;
 }
 
 /* 100 секторов шкалы рыбалки */
@@ -5678,4 +5678,168 @@ body {
     max-height: none;
     overflow: visible;
   }
+}
+
+/* Печать текста истории тем же курсором, что в диалоге. */
+.scene-text.is-typing {
+  cursor: pointer;
+  outline: none;
+}
+.story-caret {
+  display: inline-block;
+  width: 6px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -.12em;
+  background: var(--amber);
+  animation: dialogue-caret 800ms steps(2, end) infinite;
+}
+.story-typing-hint {
+  margin-top: 10px;
+  border-top: 1px dashed rgba(255, 176, 0, .25);
+}
+.story-typing-hint .choice {
+  color: #b08a3a;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+/* Появление ассетов: контур, затем заполнение снизу вверх. */
+@keyframes asset-fill-up {
+  0% { opacity: .1; clip-path: inset(100% 0 0 0); }
+  10% { opacity: 1; }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+@keyframes asset-outline {
+  0% { opacity: 0; }
+  10% { opacity: .9; }
+  72% { opacity: .65; }
+  100% { opacity: 0; }
+}
+.scene-prop,
+.scene-image { position: relative; }
+
+.scene-prop::before,
+.scene-image::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: var(--asset-src);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: brightness(0)
+    drop-shadow(0 0 1px rgba(255, 205, 120, .95))
+    drop-shadow(0 0 6px rgba(255, 150, 30, .4));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scene-prop img,
+.scene-image-zoom { position: relative; z-index: 1; }
+
+.scene-prop::before { animation: asset-outline 840ms ease-out both; }
+.scene-prop img { animation: asset-fill-up 840ms ease-out both; }
+.scene-props .scene-prop-slot:nth-child(2) .scene-prop::before,
+.scene-props .scene-prop-slot:nth-child(2) .scene-prop img { animation-delay: 90ms; }
+.scene-props .scene-prop-slot:nth-child(3) .scene-prop::before,
+.scene-props .scene-prop-slot:nth-child(3) .scene-prop img { animation-delay: 180ms; }
+.scene-props .scene-prop-slot:nth-child(4) .scene-prop::before,
+.scene-props .scene-prop-slot:nth-child(4) .scene-prop img { animation-delay: 270ms; }
+
+.scene-image::before { animation: asset-outline 960ms ease-out both; }
+.scene-image.is-ready img { animation: asset-fill-up 960ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-prop::before,
+  .scene-image::before,
+  .scene-prop img,
+  .scene-image.is-ready img {
+    animation: none;
+    clip-path: none;
+    opacity: 1;
+  }
+  .scene-prop::before,
+  .scene-image::before { opacity: 0; }
+}
+
+/* Один пропс не должен менять структуру при добавлении второго. */
+.scene-props.is-single {
+  gap: 0;
+  padding: 0;
+}
+.scene-props.is-single .scene-prop-slot {
+  width: auto;
+}
+
+/* Смена эмоции: старый портрет растворяется, новый проявляется одновременно. */
+.core-dialogue-portraits {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.core-dialogue-portraits img {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  will-change: opacity, transform;
+}
+.core-dialogue-portraits .is-leaving {
+  z-index: 1;
+  animation: dialogue-portrait-out 1.5s ease both;
+}
+.core-dialogue-portraits .is-entering {
+  z-index: 2;
+  animation: dialogue-portrait-in 1.5s ease both;
+}
+@keyframes dialogue-portrait-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-7px) scale(1.012); }
+}
+@keyframes dialogue-portrait-in {
+  from { opacity: 0; transform: translateY(7px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .core-dialogue-portraits .is-leaving { display: none; }
+  .core-dialogue-portraits .is-entering { animation: none; }
+}
+
+/* Найденные/потерянные предметы: тот же контур и заполнение снизу вверх. */
+.item-change-art {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+.item-change-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: var(--asset-src);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: brightness(0)
+    drop-shadow(0 0 1px rgba(255, 205, 120, .95))
+    drop-shadow(0 0 5px rgba(255, 150, 30, .38));
+  opacity: 0;
+  pointer-events: none;
+  animation: asset-outline 840ms ease-out both;
+}
+.item-change-art img {
+  position: relative;
+  z-index: 1;
+  animation: asset-fill-up 840ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .item-change-art::before { display: none; }
+  .item-change-art img { animation: none; clip-path: none; opacity: 1; }
 }

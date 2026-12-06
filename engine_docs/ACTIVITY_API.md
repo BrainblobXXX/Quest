@@ -4,9 +4,9 @@
 
 ## 1. Назначение
 
-Activity — это механика, которая временно забирает управление у story mode:
-бой, рыбалка, проверка, столкновение. Activity не рисует DOM и не импортирует
-React. Она возвращает `CoreViewModel`, а UI выбирает renderer.
+Activity — механика, которая временно забирает управление у story mode:
+бой, рыбалка, проверка, предбой. Activity не рисует DOM и не импортирует React.
+Она возвращает `CoreViewModel`, а UI выбирает renderer по `presentation`.
 
 ## 2. Контракт
 
@@ -31,6 +31,7 @@ type MechanicPlugin<TState, TConfig> = {
 type PluginManifest = {
   id: string;
   version: string;
+  stateVersion: number;
   apiVersion: string;
   kind: 'mechanic' | 'presentation';
   presentation?: string;
@@ -41,7 +42,20 @@ type PluginManifest = {
 
 `presentation` — id UI-профиля. Ядро его не интерпретирует.
 
-## 2.1. Pre-actions
+## 3. Встроенные механики
+
+| id | presentation | Режим |
+|---|---|---|
+| `check` | — | проверка |
+| `fishing` | `generic`/`fishing` | простая рыбалка |
+| `duel` | — | дуэль |
+| `rybalka-fishing` | `fishing` | полноценная рыбалка |
+| `zombie-combat` | `combat` | бой; `prebattleOnly` — предбой |
+| `zombie-attrition` | `combat` | гранатный/браунинг-предбой |
+
+`check`, `fishing`, `duel` возвращают обычные узлы ViewModel, а не activity-layout.
+
+## 4. Pre-actions
 
 `CoreActivityRef.preActions` — декларативный список преддействий:
 
@@ -49,20 +63,22 @@ type PluginManifest = {
 activity:
   type: zombie-combat
   preActions:
-    - type: grenade
-      optional: true
+    - type: zombie-combat
+      config:
+        prebattleOnly: true
 ```
 
-Pre-actions выполняются последовательно перед основной activity:
+Выполнение:
 
 ```text
-zombie-combat (prebattleOnly) → zombie-combat
+preAction → ... → main activity
 ```
 
 Очередь хранится в `CoreState.activityQueue` и сохраняется в сейве.
-Предбой «Крови зомби» теперь режим `prebattleOnly` внутри `zombie-combat`.
+Предбой «Крови зомби» — режим `prebattleOnly` внутри `zombie-combat`;
+отдельного плагина `zombie-prebattle` больше нет.
 
-## 3. Жизненный цикл
+## 5. Жизненный цикл
 
 ```text
 story scene
@@ -86,57 +102,75 @@ scene / goto
 - `logStart`.
 
 `logStart` фиксирует длину story-лога на старте activity. При завершении
-activity её служебный лог обрезается, чтобы боевые строки не оставались в
-story mode.
+activity служебный лог обрезается, чтобы боевые строки не оставались в story mode.
 
-## 4. ViewModel
+## 6. PluginContext
 
-Сейчас UI поддерживает:
+Плагин получает:
 
-- `activity` — семантический layout, уже используется рыбалкой;
-- `actions` с `shortcut`;
-- `text`;
-- `meter`;
-- `button`;
-- `sprite`;
-- `sound`;
-- `dice`;
-- `resolution`;
+- counters;
+- items;
+- flags;
+- encounters;
+- rng;
+- getAssetUrl/assetBase (где применимо).
+
+`reduce` возвращает `PluginResult`:
+
+```ts
+{
+  state: TState;
+  effects: CoreEffect[];
+  status: 'active' | 'completed' | 'cancelled';
+  outcome?: unknown;
+}
+```
+
+Эффекты применяются plugin host к `CoreState`; плагин не мутирует мир напрямую.
+
+## 7. ViewModel
+
+Activity возвращает `CoreViewModel`:
+
+```ts
+{
+  title: string;
+  presentation?: string;
+  body: CoreViewNode[];
+}
+```
+
+Поддерживаемые узлы:
+
+- `activity` — layout со `status`, `log`, `stage`, `actions`, `chance`, `stopChance`, `dice`;
+- `text`, `meter`, `button`;
+- `sprite`, `sound`;
+- `dice`, `resolution`;
 - `combat`;
-- `fishing`;
 - `auto`;
 - `versus`;
 - `column` / `row`.
 
-`CoreViewModel.presentation` указывает, какой renderer использовать.
-UI-реестр находится в `components/platform/activityRegistry.tsx`; core не
-импортирует `CombatView`/`FishingView`.
+`activity`-узел используется рыбалкой. `combat` — специализированный узел
+`CombatView`. Новый renderer выбирается по `presentation` в
+`components/platform/activityRegistry.tsx`.
 
-`activity`-узел содержит `status`, `log`, `stage`, `actions` и не требует нового
-`case` в `CoreView`. `combat` пока остаётся специализированным профилем.
-
-## 5. Логи
+## 8. Логи
 
 - story log — только повествование;
 - activity log — только текущая механика;
 - плагин не должен писать боевые строки в `CoreState.log`;
-- для собственного лога activity использует поле `state.log` и возвращает его
-  в ViewModel.
+- собственный лог activity хранится в `state.log` и возвращается во ViewModel.
 
-## 6. Текущие ограничения
+## 9. Sandbox-runtime
 
-- fishing уже использует generic `activity`, actions имеют shortcut;
-- combat пока использует специализированный `combat`-узел;
-- encounters уже в CoreState, но pre-actions ещё нет;
-- actions пока остаются строковыми (`attack:...`, `bait:...`);
-- нет общей схемы action descriptors;
-- `combat` и `fishing` пока остаются специализированными ViewModel-узлами;
-- presentation registry уже отделяет UI от ядра, но новые семантические layout
-  nodes ещё не введены.
+`AsyncActivityRuntime` (`lib/core/async-activity.ts`) и `lib/sandbox/*` позволяют
+исполнять activity в Worker. UI-страницы `/dev/studio` и `/dev/sandbox` удалены;
+sandbox остаётся библиотечным слоем для будущих инструментов.
 
-## 7. Следующий шаг
+## 10. Ограничения
 
-1. `CoreActivityLayout` (`status`, `log`, `stage`, `actions`, `chance`).
-2. `CoreActivityAction` с `shortcut`, `tone`, `disabled`.
-3. Generic `activity` node вместо частных `combat`/`fishing`.
-4. Renderer profiles: `generic`, `combat`, `fishing`, `map`.
+- actions activity остаются строковыми (`attack`, `select:...`, `bait:...`);
+- общей migration-map для activity state нет;
+- `zombie-combat` и `rybalka-fishing` используют специализированные ViewModel-узлы;
+- presentation `generic` есть в реестре, но активного производителя сейчас нет.

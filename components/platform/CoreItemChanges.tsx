@@ -1,5 +1,7 @@
 'use client';
 
+import type { CSSProperties } from 'react';
+
 export type CoreItemChange = {
   id: string;
   title: string;
@@ -25,9 +27,15 @@ export function CoreItemChanges({
       <div className="item-change-list">
         {items.map((change) => (
           <div className="item-change" key={change.id} title={`${change.title}${Math.abs(change.delta) > 1 ? ` ×${Math.abs(change.delta)}` : ''}`}>
-            {change.icon ? (
-              <img className="item-change-icon" src={`${assetBase}${change.icon.replace(/^\//, '')}`} alt="" draggable={false} loading="eager" decoding="async" />
-            ) : (
+            {change.icon ? (() => {
+              const src = `${assetBase}${change.icon.replace(/^\//, '')}`;
+              const style = { '--asset-src': `url(${JSON.stringify(src)})` } as CSSProperties;
+              return (
+                <span className="item-change-art" style={style}>
+                  <img className="item-change-icon" src={src} alt="" draggable={false} loading="eager" decoding="async" />
+                </span>
+              );
+            })() : (
               <span className="item-change-icon item-change-placeholder" aria-hidden="true" />
             )}
             <span className="item-change-name">{change.title}</span>

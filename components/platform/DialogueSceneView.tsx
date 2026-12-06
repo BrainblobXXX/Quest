@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { evaluateCondition, type CoreDialogue, type CoreDialogueLine, type CoreState } from '@/lib/core';
+import { useTypewriter } from '@/lib/useTypewriter';
 
 function resolveAsset(path: string | undefined, assetBase: string): string | undefined {
   if (!path) return undefined;
@@ -42,17 +43,19 @@ export function DialogueSceneView({
   className?: string;
 }) {
   const [lineIndex, setLineIndex] = useState(0);
-  const [charCount, setCharCount] = useState(0);
   const [finished, setFinished] = useState(false);
   const [resolvedReplies, setResolvedReplies] = useState<Record<number, string>>({});
   const [replyReaction, setReplyReaction] = useState<{ actor?: string; emotion?: string } | null>(null);
   const [replyReveal, setReplyReveal] = useState<{ lineIndex: number; text: string; charCount: number } | null>(null);
+  const [portraitLayers, setPortraitLayers] = useState<{
+    current: { actor: string; name: string; image?: string } | null;
+    leaving: { actor: string; name: string; image?: string } | null;
+  }>({ current: null, leaving: null });
   const logRef = useRef<HTMLDivElement | null>(null);
   const choicesRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const typingRef = useRef(false);
   const finishedRef = useRef(false);
-  const textRef = useRef('');
   const replyRevealRef = useRef<typeof replyReveal>(null);
   const advanceRef = useRef<() => void>(() => {});
   const onEffectsRef = useRef(onEffects);
@@ -67,18 +70,20 @@ export function DialogueSceneView({
     ? value.replace(/\{\{\s*([a-zA-Z0-9_-]+)\s*\}\}/g, (_, id: string) => String(counters[id] ?? 0))
     : value;
   const text = interpolate(line?.text ?? '');
+  const lineTypewriter = useTypewriter(text, { speedMs: 24, charsPerTick: 1, resetKey: lineIndex });
+  const charCount = lineTypewriter.count;
+  const skipLineRef = useRef(lineTypewriter.skip);
+  skipLineRef.current = lineTypewriter.skip;
   const availableReplies = (line?.choices ?? []).filter((reply) => !reply.if || !state || evaluateCondition(state, reply.if));
   const hasReplies = availableReplies.length > 0;
-  const lineTyping = charCount < text.length;
+  const lineTyping = !lineTypewriter.done;
   const typing = lineTyping || Boolean(replyReveal);
   const lastLine = lineIndex >= lines.length - 1;
   typingRef.current = typing;
   finishedRef.current = finished;
-  textRef.current = text;
 
   useEffect(() => {
     setLineIndex(0);
-    setCharCount(0);
     setFinished(false);
     setResolvedReplies({});
     setReplyReaction(null);
@@ -86,10 +91,6 @@ export function DialogueSceneView({
     appliedEffectsRef.current = new Set();
     finishedNotified.current = false;
   }, [dialogue]);
-
-  useEffect(() => {
-    setCharCount(0);
-  }, [lineIndex]);
 
   useEffect(() => {
     if (!line?.effects?.length || appliedEffectsRef.current.has(lineIndex)) return;
@@ -102,7 +103,6 @@ export function DialogueSceneView({
     if (replyReveal.charCount >= replyReveal.text.length) {
       const timer = window.setTimeout(() => {
         setResolvedReplies((current) => ({ ...current, [replyReveal.lineIndex]: replyReveal.text }));
-        setCharCount(0);
         setLineIndex((value) => value + 1);
         setReplyReveal(null);
       }, 220);
@@ -115,14 +115,6 @@ export function DialogueSceneView({
     }, 24);
     return () => window.clearTimeout(timer);
   }, [replyReveal]);
-
-  useEffect(() => {
-    if (!text || charCount >= text.length) return;
-    const timer = window.setTimeout(() => {
-      setCharCount((value) => Math.min(value + 1, text.length));
-    }, 24);
-    return () => window.clearTimeout(timer);
-  }, [charCount, text]);
 
   useEffect(() => {
     if (!hasReplies) return;
@@ -189,7 +181,7 @@ export function DialogueSceneView({
         event.stopImmediatePropagation();
         if (replyRevealRef.current) {
           setReplyReveal((current) => current ? { ...current, charCount: current.text.length } : current);
-        } else if (typingRef.current) setCharCount(textRef.current.length);
+        } else if (typingRef.current) skipLineRef.current();
         return;
       }
 
@@ -266,20 +258,34 @@ export function DialogueSceneView({
     return null;
   }, [assetBase, dialogue.cast, lineIndex, lines, replyReaction]);
 
+  useEffect(() => {
+    setPortraitLayers((previous) => {
+      if (previous.current?.image === portrait?.image) {
+        if (previous.current?.name === portrait?.name) return previous;
+        return { ...previous, current: portrait };
+      }
+      return { current: portrait, leaving: previous.current };
+    });
+    if (!portrait?.image) return;
+    const timer = window.setTimeout(() => {
+      setPortraitLayers((previous) => previous.current?.image === portrait.image
+        ? { ...previous, leaving: null }
+        : previous);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [portrait]);
+
   const advance = () => {
     if (replyRevealRef.current) {
       setReplyReveal((current) => current ? { ...current, charCount: current.text.length } : current);
       return;
     }
     if (lineTyping) {
-      setCharCount(text.length);
+      lineTypewriter.skip();
       return;
     }
     if (hasReplies) return;
     if (!lastLine) {
-      // Сбрасываем счётчик до отрисовки новой строки, иначе на кадр
-      // показывается текст следующей реплики с длиной предыдущей.
-      setCharCount(0);
       setLineIndex((value) => value + 1);
       return;
     }
@@ -287,6 +293,19 @@ export function DialogueSceneView({
   };
 
   advanceRef.current = advance;
+
+  // Автопродолжение: следующая реплика сама появляется после паузы.
+  // Если у текущей реплики есть выбор — ждём игрока.
+  // Если выбор будет в следующей реплике — переходим к ней сразу.
+  const nextLine = lines[lineIndex + 1];
+  const nextHasReplies = Boolean(nextLine?.choices?.some((reply) =>
+    !reply.if || !state || evaluateCondition(state, reply.if)));
+  useEffect(() => {
+    if (!lineTypewriter.done || typing || finished || hasReplies) return;
+    // Последняя реплика сразу открывает выбор/лавку/следующую сцену.
+    const timer = window.setTimeout(() => advanceRef.current(), !nextLine || nextHasReplies ? 0 : 1000);
+    return () => window.clearTimeout(timer);
+  }, [lineTypewriter.done, typing, finished, hasReplies, nextHasReplies, nextLine, lineIndex]);
 
   const speaker = line ? lineSpeaker(line, dialogue.cast) : 'РАССКАЗ';
   const stageBackground = useMemo(() => {
@@ -313,9 +332,26 @@ export function DialogueSceneView({
         aria-hidden="true"
       />
       <div className="core-dialogue-character" aria-hidden={!portrait}>
-        {portrait?.image ? (
-          <img src={portrait.image} alt={portrait.name} draggable={false} />
-        ) : null}
+        <div className="core-dialogue-portraits">
+          {portraitLayers.leaving?.image ? (
+            <img
+              className="is-leaving"
+              key={`leaving-${portraitLayers.leaving.actor}-${portraitLayers.leaving.image}`}
+              src={portraitLayers.leaving.image}
+              alt=""
+              draggable={false}
+            />
+          ) : null}
+          {portraitLayers.current?.image ? (
+            <img
+              className="is-entering"
+              key={`entering-${portraitLayers.current.actor}-${portraitLayers.current.image}`}
+              src={portraitLayers.current.image}
+              alt={portraitLayers.current.name}
+              draggable={false}
+            />
+          ) : null}
+        </div>
         {portrait && <span className="core-dialogue-name">{portrait.name.toUpperCase()}</span>}
       </div>
 

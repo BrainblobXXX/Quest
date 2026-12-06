@@ -2,26 +2,27 @@
 
 ## 1. Принцип
 
-Ядро не знает, как выглядит activity. Оно возвращает данные и `presentation`
-id. UI выбирает renderer.
+Ядро не знает, как выглядит activity. Оно возвращает `CoreViewModel` и
+`presentation`-id. UI выбирает renderer через `ActivityPresentation`.
 
 ```text
 plugin.view(state)
   → CoreViewModel { presentation, title, body }
-  → UI activityRegistry
-  → CombatView / FishingView / GenericActivityView
+  → components/platform/activityRegistry.tsx
+  → CombatView / GenericActivityView
 ```
 
 ## 2. Текущий реестр
 
 `components/platform/activityRegistry.tsx`:
 
-- `combat` → `CombatView`;
-- `fishing` → `GenericActivityView`;
-- `generic` → `GenericActivityView`.
+| presentation | Renderer | Кто использует |
+|---|---|---|
+| `combat` | `CombatView` | `zombie-combat`, `zombie-attrition` |
+| `fishing` | `GenericActivityView` | `rybalka-fishing` |
+| `generic` | `GenericActivityView` | резерв; активного производителя нет |
 
-`CoreView` не импортирует эти компоненты. Он передаёт узел в
-`ActivityPresentation`.
+`CoreView` не импортирует конкретные экраны.
 
 ## 3. Presentation id
 
@@ -34,47 +35,69 @@ manifest: {
 }
 ```
 
-и может дублироваться в `CoreViewModel.presentation`.
+и/или в `CoreViewModel.presentation`.
 
-## 4. Профили
+Если renderer не найден, activity не рисуется. Это ошибка конфигурации, а не
+повод добавлять ветку в `CoreView`.
 
-- `classic` — story mode без activity;
-- `combat` — двухколоночный бой;
-- `fishing` — двухколоночная рыбалка;
-- `visual-novel` — диалоговый профиль;
-- `map` — карта.
+## 4. `CombatView`
 
-## 5. Ограничение
+`CombatView` используется:
 
-Сейчас новые профили всё ещё требуют нового `CoreViewNode` типа. Следующий шаг:
-семантический `activity` layout и registry по `presentation`, без добавления
-`case` в `CoreView`.
+- обычным боем `zombie-combat`;
+- предбоем `zombie-combat` с `prebattleOnly`;
+- предбоем `zombie-attrition`;
+- боевым тренажёром `CoreBattleScreen`.
 
+Возможности:
 
-## Стандартные тайминги activity
+- `CombatStage`: игрок, союзники, противник;
+- спрайты `passive/attack/death`;
+- оружие, патроны, броня/HP;
+- лог, кубики, союзные броски;
+- `effectFrames` для гранаты/Браунинга;
+- предбоевой режим без слота игрока и VS;
+- плашки `× count`, `♥ health`, `БР armor`, скрывающиеся при смерти;
+- автоскролл лога после раскрытия строк союзника/суммы/брони.
 
-`lib/core/timing.ts` задаёт единые значения для UI-слоя:
+`lib/core/timing.ts` задаёт общие тайминги `CombatView` и `DiceView`.
+Предбоевые эффекты используют собственные задержки в `CombatView`.
 
-- `CORE_TIMING.roll` — бросок кубиков;
-- `rollTick` — смена граней;
-- `shot` / `enemyHit` — визуальные фазы;
-- `resolve` / `enemy` / `victory` — авто-переходы плагина.
+## 5. `GenericActivityView`
 
-`CombatView` использует `useCombatAnimation`, а не собственные таймеры.
-`DiceView` использует те же значения. Это позволяет другим мини-играм
-(рыбалка, проверки, будущие Fighting Fantasy) применять одинаковый ритм.
+Универсальный layout activity:
 
+- `status`;
+- `log`;
+- `chance` / `stopChance`;
+- `stage` с кадрами или одиночным спрайтом;
+- `actions`.
 
-## CombatStage
+Используется рыбалкой. `generic`-id оставлен как совместимый резерв.
 
-`components/platform/combat/CombatStage.tsx` — общая визуальная арена боя:
+## 6. Story mode
 
-- игрок;
-- выбранное оружие;
-- союзники;
-- противник;
-- кадры `passive/attack/death`;
-- `is-shooting` / `is-hit`.
+Сюжетный режим — не presentation activity:
 
-`CombatView` уже использует `CombatStage`. Следующий этап — подключить
-его в legacy `CombatPanel` как presentation-слой, не перенося боевые правила.
+- `CoreGameScreen` рисует сцены, выборы, props, изображения, инвентарь;
+- `DialogueSceneView` рисует диалоги;
+- `CoreView` рисует не-activity узлы ViewModel;
+- `CoreBattleScreen` запускает бой как отдельный режим.
+
+Typewriter и появление ассетов относятся к story UI, а не к presentation registry.
+Подробнее: [STORY_UI.md](STORY_UI.md).
+
+## 7. Как добавить профиль
+
+1. Задать новый `presentation` id в манифесте плагина.
+2. Вернуть `CoreViewModel` с этим id.
+3. Добавить renderer в `activityRegistry.tsx`.
+4. Не добавлять новый `case` в `CoreView`.
+5. Описать используется ли профиль в story mode или только в activity.
+
+## 8. Ограничения
+
+- `generic` не используется активными плагинами;
+- renderer-профили не подгружаются лениво;
+- у `CoreViewNode` пока есть частные узлы `combat` и `activity`;
+- `/dev/studio` и `/dev/sandbox` удалены.
