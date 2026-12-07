@@ -23,7 +23,6 @@ assets:
   portrait.jim.laugh: assets/dialogue/jim/laugh.png
   portrait.jim.proud: assets/dialogue/jim/proud.png
   portrait.jim.sad: assets/dialogue/jim/sad.png
-  portrait.jim.shocked: assets/dialogue/jim/shocked.png
   portrait.betsy.neutral: assets/dialogue/betsy/neutral.png
   portrait.betsy.smile: assets/dialogue/betsy/smile.png
   portrait.betsy.content: assets/dialogue/betsy/content.png
@@ -213,13 +212,12 @@ scenes:
             grin: assets/dialogue/jim/grin.png
             angry: assets/dialogue/jim/angry.png
             confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/neutral.png
+            thoughtful: assets/dialogue/jim/thoughtful.png
             horrified: assets/dialogue/jim/horrified.png
             rage: assets/dialogue/jim/rage.png
             laugh: assets/dialogue/jim/laugh.png
             proud: assets/dialogue/jim/proud.png
             sad: assets/dialogue/jim/sad.png
-            shocked: assets/dialogue/jim/shocked.png
       lines:
         - actor: jim
           emotion: grin
@@ -521,13 +519,12 @@ scenes:
             grin: assets/dialogue/jim/grin.png
             angry: assets/dialogue/jim/angry.png
             confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/neutral.png
+            thoughtful: assets/dialogue/jim/thoughtful.png
             horrified: assets/dialogue/jim/horrified.png
             rage: assets/dialogue/jim/rage.png
             laugh: assets/dialogue/jim/laugh.png
             proud: assets/dialogue/jim/proud.png
             sad: assets/dialogue/jim/sad.png
-            shocked: assets/dialogue/jim/shocked.png
       lines:
         - actor: jim
           emotion: neutral
@@ -881,13 +878,12 @@ scenes:
             grin: assets/dialogue/jim/grin.png
             angry: assets/dialogue/jim/angry.png
             confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/neutral.png
+            thoughtful: assets/dialogue/jim/thoughtful.png
             horrified: assets/dialogue/jim/horrified.png
             rage: assets/dialogue/jim/rage.png
             laugh: assets/dialogue/jim/laugh.png
             proud: assets/dialogue/jim/proud.png
             sad: assets/dialogue/jim/sad.png
-            shocked: assets/dialogue/jim/shocked.png
       lines:
         - actor: jim
           emotion: neutral
@@ -1316,13 +1312,12 @@ scenes:
             grin: assets/dialogue/jim/grin.png
             angry: assets/dialogue/jim/angry.png
             confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/neutral.png
+            thoughtful: assets/dialogue/jim/thoughtful.png
             horrified: assets/dialogue/jim/horrified.png
             rage: assets/dialogue/jim/rage.png
             laugh: assets/dialogue/jim/laugh.png
             proud: assets/dialogue/jim/proud.png
             sad: assets/dialogue/jim/sad.png
-            shocked: assets/dialogue/jim/shocked.png
       lines:
         - actor: jim
           emotion: neutral
@@ -1520,13 +1515,12 @@ scenes:
             grin: assets/dialogue/jim/grin.png
             angry: assets/dialogue/jim/angry.png
             confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/neutral.png
+            thoughtful: assets/dialogue/jim/thoughtful.png
             horrified: assets/dialogue/jim/horrified.png
             rage: assets/dialogue/jim/rage.png
             laugh: assets/dialogue/jim/laugh.png
             proud: assets/dialogue/jim/proud.png
             sad: assets/dialogue/jim/sad.png
-            shocked: assets/dialogue/jim/shocked.png
       lines:
         - actor: jim
           emotion: neutral
@@ -1848,13 +1842,12 @@ scenes:
             grin: assets/dialogue/jim/grin.png
             angry: assets/dialogue/jim/angry.png
             confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/neutral.png
+            thoughtful: assets/dialogue/jim/thoughtful.png
             horrified: assets/dialogue/jim/horrified.png
             rage: assets/dialogue/jim/rage.png
             laugh: assets/dialogue/jim/laugh.png
             proud: assets/dialogue/jim/proud.png
             sad: assets/dialogue/jim/sad.png
-            shocked: assets/dialogue/jim/shocked.png
       lines:
         - actor: jim
           emotion: neutral
@@ -1901,13 +1894,12 @@ scenes:
             grin: assets/dialogue/jim/grin.png
             angry: assets/dialogue/jim/angry.png
             confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/neutral.png
+            thoughtful: assets/dialogue/jim/thoughtful.png
             horrified: assets/dialogue/jim/horrified.png
             rage: assets/dialogue/jim/rage.png
             laugh: assets/dialogue/jim/laugh.png
             proud: assets/dialogue/jim/proud.png
             sad: assets/dialogue/jim/sad.png
-            shocked: assets/dialogue/jim/shocked.png
       lines:
         - actor: jim
           emotion: neutral
@@ -2176,13 +2168,12 @@ scenes:
             grin: assets/dialogue/jim/grin.png
             angry: assets/dialogue/jim/angry.png
             confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/neutral.png
+            thoughtful: assets/dialogue/jim/thoughtful.png
             horrified: assets/dialogue/jim/horrified.png
             rage: assets/dialogue/jim/rage.png
             laugh: assets/dialogue/jim/laugh.png
             proud: assets/dialogue/jim/proud.png
             sad: assets/dialogue/jim/sad.png
-            shocked: assets/dialogue/jim/shocked.png
       lines:
         - actor: jim
           emotion: neutral
@@ -2631,13 +2622,12 @@ scenes:
             grin: assets/dialogue/jim/grin.png
             angry: assets/dialogue/jim/angry.png
             confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/neutral.png
+            thoughtful: assets/dialogue/jim/thoughtful.png
             horrified: assets/dialogue/jim/horrified.png
             rage: assets/dialogue/jim/rage.png
             laugh: assets/dialogue/jim/laugh.png
             proud: assets/dialogue/jim/proud.png
             sad: assets/dialogue/jim/sad.png
-            shocked: assets/dialogue/jim/shocked.png
       lines:
         - actor: jim
           emotion: neutral
@@ -3011,13 +3001,12 @@ scenes:
             grin: assets/dialogue/jim/grin.png
             angry: assets/dialogue/jim/angry.png
             confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/neutral.png
+            thoughtful: assets/dialogue/jim/thoughtful.png
             horrified: assets/dialogue/jim/horrified.png
             rage: assets/dialogue/jim/rage.png
             laugh: assets/dialogue/jim/laugh.png
             proud: assets/dialogue/jim/proud.png
             sad: assets/dialogue/jim/sad.png
-            shocked: assets/dialogue/jim/shocked.png
         betsy:
           name: БЕТСИ-НА-ВСЕ-РУКИ-МАСТЕРИЦА
           portraits:
@@ -4528,18 +4517,16 @@ scenes:
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            source: id003
             neutral: assets/dialogue/jim/neutral.png
             grin: assets/dialogue/jim/grin.png
-            laugh: assets/dialogue/jim/laugh.png
-            rage: assets/dialogue/jim/rage.png
-            thoughtful: assets/dialogue/jim/neutral.png
-            confused: assets/dialogue/jim/confused.png
-            proud: assets/dialogue/jim/proud.png
-            horrified: assets/dialogue/jim/horrified.png
             angry: assets/dialogue/jim/angry.png
+            confused: assets/dialogue/jim/confused.png
+            thoughtful: assets/dialogue/jim/thoughtful.png
+            horrified: assets/dialogue/jim/horrified.png
+            rage: assets/dialogue/jim/rage.png
+            laugh: assets/dialogue/jim/laugh.png
+            proud: assets/dialogue/jim/proud.png
             sad: assets/dialogue/jim/sad.png
-            shocked: assets/dialogue/jim/shocked.png
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -5265,13 +5252,12 @@ scenes:
             grin: assets/dialogue/jim/grin.png
             angry: assets/dialogue/jim/angry.png
             confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/neutral.png
+            thoughtful: assets/dialogue/jim/thoughtful.png
             horrified: assets/dialogue/jim/horrified.png
             rage: assets/dialogue/jim/rage.png
             laugh: assets/dialogue/jim/laugh.png
             proud: assets/dialogue/jim/proud.png
             sad: assets/dialogue/jim/sad.png
-            shocked: assets/dialogue/jim/shocked.png
       lines:
         - actor: jim
           emotion: angry
@@ -6257,13 +6243,12 @@ scenes:
             grin: assets/dialogue/jim/grin.png
             angry: assets/dialogue/jim/angry.png
             confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/neutral.png
+            thoughtful: assets/dialogue/jim/thoughtful.png
             horrified: assets/dialogue/jim/horrified.png
             rage: assets/dialogue/jim/rage.png
             laugh: assets/dialogue/jim/laugh.png
             proud: assets/dialogue/jim/proud.png
             sad: assets/dialogue/jim/sad.png
-            shocked: assets/dialogue/jim/shocked.png
         sly:
           name: СЛЮЙ РАБОТОРГОВЕЦ
           portraits:
@@ -7017,13 +7002,12 @@ scenes:
             grin: assets/dialogue/jim/grin.png
             angry: assets/dialogue/jim/angry.png
             confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/neutral.png
+            thoughtful: assets/dialogue/jim/thoughtful.png
             horrified: assets/dialogue/jim/horrified.png
             rage: assets/dialogue/jim/rage.png
             laugh: assets/dialogue/jim/laugh.png
             proud: assets/dialogue/jim/proud.png
             sad: assets/dialogue/jim/sad.png
-            shocked: assets/dialogue/jim/shocked.png
         professor:
           name: ПРОФЕССОР ГЕЙСТЕСКРАНК
           portraits:
@@ -8805,18 +8789,16 @@ scenes:
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            source: id003
             neutral: assets/dialogue/jim/neutral.png
             grin: assets/dialogue/jim/grin.png
-            laugh: assets/dialogue/jim/laugh.png
-            rage: assets/dialogue/jim/rage.png
-            thoughtful: assets/dialogue/jim/neutral.png
-            confused: assets/dialogue/jim/confused.png
-            proud: assets/dialogue/jim/proud.png
-            horrified: assets/dialogue/jim/horrified.png
             angry: assets/dialogue/jim/angry.png
+            confused: assets/dialogue/jim/confused.png
+            thoughtful: assets/dialogue/jim/thoughtful.png
+            horrified: assets/dialogue/jim/horrified.png
+            rage: assets/dialogue/jim/rage.png
+            laugh: assets/dialogue/jim/laugh.png
+            proud: assets/dialogue/jim/proud.png
             sad: assets/dialogue/jim/sad.png
-            shocked: assets/dialogue/jim/shocked.png
       lines:
         - actor: duke
           emotion: charming
