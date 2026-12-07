@@ -354,6 +354,15 @@ export type CoreItemDef = {
   description?: string;
 };
 
+export type CoreBleeding = {
+  /** Счётчик оставшихся комнат. */
+  counter: string;
+  /** Сцена смерти, когда комнаты закончились. */
+  deathScene: string;
+  /** Предмет, автоматически расходуемый при находке. */
+  medkit?: string;
+};
+
 export type CoreStory = {
   format: 'story/1';
   id: string;
@@ -370,6 +379,7 @@ export type CoreStory = {
   encounters?: Readonly<Record<string, CoreEncounterDef>>;
   map?: CoreMap;
   items?: Record<string, CoreItemDef>;
+  bleeding?: CoreBleeding;
   plugins?: Record<string, Record<string, unknown>>;
   initial?: {
     playerName?: string;

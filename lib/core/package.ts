@@ -24,6 +24,7 @@ export type CoreStoryFile = {
   effects?: CoreStory['effects'];
   map?: CoreMap;
   items?: Record<string, CoreItemDef>;
+  bleeding?: import('./types').CoreBleeding;
   scenes: Record<string, CoreScene>;
 };
 
@@ -94,6 +95,9 @@ function readStory(raw: unknown): CoreStoryFile {
     ...(value.items && typeof value.items === 'object' && !Array.isArray(value.items)
       ? { items: value.items as Record<string, CoreItemDef> }
       : {}),
+    ...(value.bleeding && typeof value.bleeding === 'object' && !Array.isArray(value.bleeding)
+      ? { bleeding: value.bleeding as import('./types').CoreBleeding }
+      : {}),
     scenes: scenes as Record<string, CoreScene>,
   };
 }
@@ -120,6 +124,7 @@ export function assemblePackage(rawManifest: unknown, rawStory: unknown): CorePa
       ...(storyFile.effects ? { effects: storyFile.effects } : {}),
       ...(storyFile.map ? { map: storyFile.map } : {}),
       ...(storyFile.items ? { items: storyFile.items } : {}),
+      ...(storyFile.bleeding ? { bleeding: storyFile.bleeding } : {}),
       scenes: storyFile.scenes,
     };
     const errors = validateStory(story);

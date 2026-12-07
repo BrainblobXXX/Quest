@@ -112,6 +112,50 @@ export function createState(story: CoreStory): CoreState {
   };
 }
 
+/**
+ * Кровотечение: каждый новый переход тратит одну комнату. Найденная аптечка
+ * расходуется автоматически и снимает кровотечение.
+ */
+function applyBleeding(story: CoreStory, state: CoreState): CoreState {
+  const bleeding = story.bleeding;
+  if (!bleeding) return state;
+  const remainingBefore = state.player.counters[bleeding.counter] ?? 0;
+  if (remainingBefore <= 0) return state;
+
+  const medkitId = bleeding.medkit ?? 'medkit';
+  const medkits = state.player.items[medkitId]?.count ?? 0;
+  const counters = { ...state.player.counters };
+  const items = { ...state.player.items };
+  const log = [...state.log];
+
+  if (medkits > 0) {
+    if (medkits > 1) items[medkitId] = { ...items[medkitId], count: medkits - 1 };
+    else delete items[medkitId];
+    counters[bleeding.counter] = 0;
+    log.push('АПТЕЧКА: кровотечение остановлено автоматически.');
+    return { ...state, player: { ...state.player, counters, items }, log };
+  }
+
+  const remaining = Math.max(0, remainingBefore - 1);
+  counters[bleeding.counter] = remaining;
+  if (remaining > 0) {
+    log.push(remaining === 1
+      ? 'КРОВОТЕЧЕНИЕ: осталась 1 комната.'
+      : `КРОВОТЕЧЕНИЕ: осталось ${remaining} комнаты.`);
+    return { ...state, player: { ...state.player, counters }, log };
+  }
+
+  log.push('КРОВОТЕЧЕНИЕ: три комнаты истекли.');
+  return {
+    ...state,
+    scene: bleeding.deathScene,
+    status: 'lost',
+    sceneLogStart: log.length,
+    player: { ...state.player, counters },
+    log,
+  };
+}
+
 /** Войти в сцену и применить её onEnter. */
 export function enterScene(story: CoreStory, state: CoreState, id: string, rng: Rng = Math.random): CoreState {
   const scene = story.scenes[id];
@@ -123,7 +167,8 @@ export function enterScene(story: CoreStory, state: CoreState, id: string, rng: 
     visited: carried.visited[carried.visited.length - 1] === id ? carried.visited : [...carried.visited, id],
     sceneLogStart: carried.log.length,
   };
-  const next = applyEffects(entered, scene.onEnter, story.items, rng);
+  let next = applyEffects(entered, scene.onEnter, story.items, rng);
+  if (carried.scene !== id) next = applyBleeding(story, next);
   const vitalIds = Object.entries(story.stats ?? {})
     .filter(([, stat]) => stat.vital)
     .map(([statId]) => statId);

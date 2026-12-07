@@ -118,6 +118,7 @@ assets:
   bg_throne_room: assets/dialogue/backgrounds/throne-room.png
   bg_roof: assets/dialogue/backgrounds/roof.png
   bg_roc_nest: assets/dialogue/backgrounds/roc-nest.png
+  bg_rock_storm: assets/dialogue/backgrounds/rock-storm.png
 stats:
   belt_charges:
     title: Заряды пояса
@@ -383,6 +384,11 @@ scenes:
       cast:
         guard:
           name: СТРАЖНИК
+          portraits:
+            neutral: assets/dialogue/guard/neutral.png
+            angry: assets/dialogue/guard/angry.png
+            suspicious: assets/dialogue/guard/suspicious.png
+            rage: assets/dialogue/guard/rage.png
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -709,6 +715,12 @@ scenes:
       cast:
         robbin:
           name: РОББИН ГУТ
+          portraits:
+            neutral: assets/dialogue/robbin/neutral.png
+            angry: assets/dialogue/robbin/angry.png
+            smug: assets/dialogue/robbin/smug.png
+            excited: assets/dialogue/robbin/excited.png
+            defeated: assets/dialogue/robbin/defeated.png
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -942,7 +954,7 @@ scenes:
         letter: В
         to: '344'
     dialogue:
-      background: assets/dialogue/backgrounds/lab.png
+      background: assets/dialogue/backgrounds/dragon-hall.jpg
       cast:
         dragon:
           name: ДРАКОН
@@ -1063,7 +1075,7 @@ scenes:
     view: dialogue
     next: '18'
     dialogue:
-      background: assets/dialogue/backgrounds/castle-armory.jpg
+      background: assets/dialogue/backgrounds/throne-room.png
       cast:
         harry:
           name: ВОЛОСАТЫЙ ГАРРИ
@@ -1225,6 +1237,14 @@ scenes:
       cast:
         seydi:
           name: СЕЙДИ-САДИСТИК
+          portraits:
+            neutral: assets/dialogue/seydi/neutral.png
+            smile: assets/dialogue/seydi/smile.png
+            cruel: assets/dialogue/seydi/cruel.png
+            seductive: assets/dialogue/seydi/seductive.png
+            triumphant: assets/dialogue/seydi/triumphant.png
+            pleading: assets/dialogue/seydi/pleading.png
+            impatient: assets/dialogue/seydi/impatient.png
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -1396,6 +1416,12 @@ scenes:
       cast:
         robbin:
           name: РОББИН ГУТ
+          portraits:
+            neutral: assets/dialogue/robbin/neutral.png
+            angry: assets/dialogue/robbin/angry.png
+            smug: assets/dialogue/robbin/smug.png
+            excited: assets/dialogue/robbin/excited.png
+            defeated: assets/dialogue/robbin/defeated.png
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -1717,6 +1743,12 @@ scenes:
       cast:
         robbin:
           name: РОББИН ГУТ
+          portraits:
+            neutral: assets/dialogue/robbin/neutral.png
+            angry: assets/dialogue/robbin/angry.png
+            smug: assets/dialogue/robbin/smug.png
+            excited: assets/dialogue/robbin/excited.png
+            defeated: assets/dialogue/robbin/defeated.png
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -2504,6 +2536,14 @@ scenes:
       cast:
         robot:
           name: РОБОТ-СТРАЖНИК
+          portraits:
+            neutral: assets/dialogue/robot/neutral.png
+            angry: assets/dialogue/robot/angry.png
+            suspicious: assets/dialogue/robot/suspicious.png
+            rage: assets/dialogue/robot/rage.png
+            grateful: assets/dialogue/robot/grateful.png
+            sad: assets/dialogue/robot/sad.png
+            weeping: assets/dialogue/robot/weeping.png
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -2993,26 +3033,19 @@ scenes:
             rage: assets/dialogue/betsy/rage.png
             scared: assets/dialogue/betsy/scared.png
       lines:
-        - actor: jim
-          emotion: neutral
-          text: "Бой был жаркий, и твоя помощь пришлась кстати. Как только ты кусаешь громилу за коленку, он с воем бросается в лес. Ну хватит, хватит, ты уже выплюнул изо рта все волосы. Да и к тому же к тебе подходит Бетси. Она говорит:"
-          speaker: ДЖИМ ДИ ГРИЗ
+        - text: "Бой был жаркий, и твоя помощь пришлась кстати. Как только ты кусаешь громилу за коленку, он с воем бросается в лес. Ну хватит, хватит, ты уже выплюнул изо рта все волосы. Да и к тому же к тебе подходит Бетси. Она говорит:"
+          speaker: РАССКАЗ
+          hidePortrait: true
         - actor: betsy
           emotion: aggressive
           text: — Спасибо, сосунок! Но что бы новичок ни сделал, все равно он мой раб. Уразумел?
           speaker: БЕТСИ-НА-ВСЕ-РУКИ-МАСТЕРИЦА
-        - actor: jim
-          emotion: grin
-          text: Смеясь, она берется за конец цепи и тащит тебя по дороге дальше. Жалеешь, что выступил в схватке на ее стороне? Может, громила не оказался бы такой неблагодарной тварью, как Бетси? Но сделанного не вернешь…
-          speaker: ДЖИМ ДИ ГРИЗ
-        - actor: jim
-          emotion: thoughtful
-          text: Что это за шум в лесу? Кто это там? О, да это тот самый громила! Кажется, он опять готов сразиться с Бетси.
-          speaker: ДЖИМ ДИ ГРИЗ
-        - actor: jim
-          emotion: proud
-          text: Перед тобой новый выбор. Кому поможешь? Если громиле, то отправляйся на [А]. Если опять неблагодарной Бетси, то на [Б].
-          speaker: ДЖИМ ДИ ГРИЗ
+        - text: Смеясь, она берется за конец цепи и тащит тебя по дороге дальше. Жалеешь, что выступил в схватке на ее стороне? Может, громила не оказался бы такой неблагодарной тварью, как Бетси? Но сделанного не вернешь…
+          speaker: РАССКАЗ
+        - text: Что это за шум в лесу? Кто это там? О, да это тот самый громила! Кажется, он опять готов сразиться с Бетси.
+          speaker: РАССКАЗ
+        - text: Перед тобой новый выбор. Кому поможешь? Если громиле, то отправляйся на [А]. Если опять неблагодарной Бетси, то на [Б].
+          speaker: РАССКАЗ
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
@@ -3234,6 +3267,14 @@ scenes:
       cast:
         seydi:
           name: СЕЙДИ-САДИСТИК
+          portraits:
+            neutral: assets/dialogue/seydi/neutral.png
+            smile: assets/dialogue/seydi/smile.png
+            cruel: assets/dialogue/seydi/cruel.png
+            seductive: assets/dialogue/seydi/seductive.png
+            triumphant: assets/dialogue/seydi/triumphant.png
+            pleading: assets/dialogue/seydi/pleading.png
+            impatient: assets/dialogue/seydi/impatient.png
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -3425,10 +3466,18 @@ scenes:
               id: bow
     next: '125'
     dialogue:
-      background: assets/dialogue/backgrounds/cell.png
+      background: assets/dialogue/backgrounds/seydi-room.png
       cast:
         seydi:
           name: СЕЙДИ-САДИСТИК
+          portraits:
+            neutral: assets/dialogue/seydi/neutral.png
+            smile: assets/dialogue/seydi/smile.png
+            cruel: assets/dialogue/seydi/cruel.png
+            seductive: assets/dialogue/seydi/seductive.png
+            triumphant: assets/dialogue/seydi/triumphant.png
+            pleading: assets/dialogue/seydi/pleading.png
+            impatient: assets/dialogue/seydi/impatient.png
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -3519,6 +3568,14 @@ scenes:
       cast:
         roc:
           name: ПТИЦА РОК
+          portraits:
+            neutral: assets/dialogue/roc/neutral.png
+            amused: assets/dialogue/roc/amused.png
+            offended: assets/dialogue/roc/offended.png
+            sly: assets/dialogue/roc/sly.png
+            excited: assets/dialogue/roc/excited.png
+            sleepy: assets/dialogue/roc/sleepy.png
+            angry: assets/dialogue/roc/angry.png
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -3596,6 +3653,10 @@ scenes:
       cast:
         grunt:
           name: ДЕТИНА-ОРАНГУТАН
+          portraits:
+            neutral: assets/dialogue/grunt/neutral.png
+            cruel: assets/dialogue/grunt/cruel.png
+            gloating: assets/dialogue/grunt/gloating.jpg
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -3932,6 +3993,12 @@ scenes:
       cast:
         robbin:
           name: РОББИН ГУТ
+          portraits:
+            neutral: assets/dialogue/robbin/neutral.png
+            angry: assets/dialogue/robbin/angry.png
+            smug: assets/dialogue/robbin/smug.png
+            excited: assets/dialogue/robbin/excited.png
+            defeated: assets/dialogue/robbin/defeated.png
       lines:
         - speaker: РАССКАЗ
           text: Перед тобой одетый во всё зелёное высокий незнакомец. Он трясёт длинным луком.
@@ -3984,6 +4051,10 @@ scenes:
       cast:
         grunt:
           name: ДЕТИНА-ОРАНГУТАН
+          portraits:
+            neutral: assets/dialogue/grunt/neutral.png
+            cruel: assets/dialogue/grunt/cruel.png
+            gloating: assets/dialogue/grunt/gloating.jpg
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -4370,6 +4441,14 @@ scenes:
       cast:
         seydi:
           name: СЕЙДИ-САДИСТИК
+          portraits:
+            neutral: assets/dialogue/seydi/neutral.png
+            smile: assets/dialogue/seydi/smile.png
+            cruel: assets/dialogue/seydi/cruel.png
+            seductive: assets/dialogue/seydi/seductive.png
+            triumphant: assets/dialogue/seydi/triumphant.png
+            pleading: assets/dialogue/seydi/pleading.png
+            impatient: assets/dialogue/seydi/impatient.png
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -4622,10 +4701,27 @@ scenes:
             laugh: assets/dialogue/arbutnot/laugh.png
         seydi:
           name: СЕЙДИ-САДИСТИК
+          portraits:
+            neutral: assets/dialogue/seydi/neutral.png
+            smile: assets/dialogue/seydi/smile.png
+            cruel: assets/dialogue/seydi/cruel.png
+            seductive: assets/dialogue/seydi/seductive.png
+            triumphant: assets/dialogue/seydi/triumphant.png
+            pleading: assets/dialogue/seydi/pleading.png
+            impatient: assets/dialogue/seydi/impatient.png
         robbin:
           name: РОББИН ГУТ
+          portraits:
+            neutral: assets/dialogue/robbin/neutral.png
+            angry: assets/dialogue/robbin/angry.png
+            smug: assets/dialogue/robbin/smug.png
+            excited: assets/dialogue/robbin/excited.png
+            defeated: assets/dialogue/robbin/defeated.png
         duke:
           name: ГЕРЦОГ ГРОАНН
+          portraits:
+            charming: assets/dialogue/duke/charming.png
+            treacherous: assets/dialogue/duke/treacherous.png
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -4848,6 +4944,10 @@ scenes:
       cast:
         grunt:
           name: ДЕТИНА-ОРАНГУТАН
+          portraits:
+            neutral: assets/dialogue/grunt/neutral.png
+            cruel: assets/dialogue/grunt/cruel.png
+            gloating: assets/dialogue/grunt/gloating.jpg
       lines:
         - actor: grunt
           emotion: neutral
@@ -5258,7 +5358,7 @@ scenes:
     view: dialogue
     next: '156'
     dialogue:
-      background: assets/dialogue/backgrounds/castle-armory.jpg
+      background: assets/dialogue/backgrounds/forest-crossroads.png
       cast:
         harry:
           name: ВОЛОСАТЫЙ ГАРРИ
@@ -5695,6 +5795,14 @@ scenes:
       cast:
         roc:
           name: ПТИЦА РОК
+          portraits:
+            neutral: assets/dialogue/roc/neutral.png
+            amused: assets/dialogue/roc/amused.png
+            offended: assets/dialogue/roc/offended.png
+            sly: assets/dialogue/roc/sly.png
+            excited: assets/dialogue/roc/excited.png
+            sleepy: assets/dialogue/roc/sleepy.png
+            angry: assets/dialogue/roc/angry.png
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -5736,6 +5844,7 @@ scenes:
         - speaker: РАССКАЗ
           text: |-
             Птица засыпает. Ты проползаешь к её шее и поворачиваешь голову, направляя полёт. Остаётся выбрать башню.
+      background: assets/dialogue/backgrounds/rock-storm.png
     roll:
       formula: 1d2
       outcomes:
@@ -5768,7 +5877,7 @@ scenes:
     view: dialogue
     next: '85'
     dialogue:
-      background: assets/dialogue/backgrounds/lab.png
+      background: assets/dialogue/backgrounds/dragon-hall.jpg
       cast:
         dragon:
           name: ДРАКОН
@@ -6077,6 +6186,11 @@ scenes:
       cast:
         guard:
           name: СТРАЖНИК
+          portraits:
+            neutral: assets/dialogue/guard/neutral.png
+            angry: assets/dialogue/guard/angry.png
+            suspicious: assets/dialogue/guard/suspicious.png
+            rage: assets/dialogue/guard/rage.png
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -6551,10 +6665,15 @@ scenes:
       Ты в комнате с двумя дверями, из-за них доносятся приглушенные крики толпы, перед тобой стоит дрожащий старик. Прислушайся, что он говорит сдавленным голосом. — Салют тебе, осужденный на скорую смерть! Выйдя на арену, помни, что умираешь во славу великолепной Сейди-Садистик! Ты спрашиваешь, почему он сам не торопится умереть во славу великолепной Сейди-Садистик, и старик поспешно отвечает: — Я бы с превеликим удовольствием, но посмертные почести… Боюсь, пока я к ним не готов. — Он плавно переводит разговор в другое, более безопасное русло: — Обрати внимание, над одной дверью надпись «ЛЬВЫ», над другой — «ВОЛКИ». Ты сам кузнец своей судьбы, так что отправляйся через любую. Ты надменно интересуешься, какое оружие тебе полагается. Смотритель отвечает: — У меня лишь одно оружие, и оно твое. Покопавшись в складках грязной тоги, он достает большущее птичье перо и с гордым видом протягивает его тебе. Ты изумлен до такой степени, что молча принимаешь перо из старческих рук. По-моему, нет смысла откладывать решение своей судьбы. Выбирай, пойдешь ли ты на арену через дверь с надписью «ЛЬВЫ» на [А]. Или с надписью «ВОЛКИ», тогда — на [Б].
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/cell.png
+      background: assets/dialogue/backgrounds/castle-armory.jpg
       cast:
         keeper:
           name: СМОТРИТЕЛЬ АРЕНЫ
+          portraits:
+            neutral: assets/dialogue/keeper/neutral.png
+            scared: assets/dialogue/keeper/scared.png
+            cunning: assets/dialogue/keeper/cunning.png
+            sly: assets/dialogue/keeper/sly.png
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -6791,6 +6910,14 @@ scenes:
       cast:
         robot:
           name: РОБОТ-СТРАЖНИК
+          portraits:
+            neutral: assets/dialogue/robot/neutral.png
+            angry: assets/dialogue/robot/angry.png
+            suspicious: assets/dialogue/robot/suspicious.png
+            rage: assets/dialogue/robot/rage.png
+            grateful: assets/dialogue/robot/grateful.png
+            sad: assets/dialogue/robot/sad.png
+            weeping: assets/dialogue/robot/weeping.png
       lines:
         - speaker: РАССКАЗ
           text: Ты подходишь к воротам. Над головой — тяжёлая арка, за спиной — пыльная дорога.
@@ -7330,6 +7457,10 @@ scenes:
       cast:
         warden:
           name: НАЧАЛЬНИК СТРАЖИ
+          portraits:
+            neutral: assets/dialogue/warden/neutral.png
+            cruel: assets/dialogue/warden/cruel.png
+            gloating: assets/dialogue/grunt/gloating.jpg
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -7435,6 +7566,14 @@ scenes:
       cast:
         seydi:
           name: СЕЙДИ-САДИСТИК
+          portraits:
+            neutral: assets/dialogue/seydi/neutral.png
+            smile: assets/dialogue/seydi/smile.png
+            cruel: assets/dialogue/seydi/cruel.png
+            seductive: assets/dialogue/seydi/seductive.png
+            triumphant: assets/dialogue/seydi/triumphant.png
+            pleading: assets/dialogue/seydi/pleading.png
+            impatient: assets/dialogue/seydi/impatient.png
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -7483,6 +7622,10 @@ scenes:
       cast:
         grunt:
           name: ДЕТИНА-ОРАНГУТАН
+          portraits:
+            neutral: assets/dialogue/grunt/neutral.png
+            cruel: assets/dialogue/grunt/cruel.png
+            gloating: assets/dialogue/grunt/gloating.jpg
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -7612,6 +7755,10 @@ scenes:
       cast:
         grunt:
           name: ДЕТИНА-ОРАНГУТАН
+          portraits:
+            neutral: assets/dialogue/grunt/neutral.png
+            cruel: assets/dialogue/grunt/cruel.png
+            gloating: assets/dialogue/grunt/gloating.jpg
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -8058,7 +8205,7 @@ scenes:
     view: dialogue
     next: '309'
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/jungle.png
       cast:
         boar:
           name: ГИГАНТСКИЙ КАБАН
@@ -8210,6 +8357,12 @@ scenes:
       cast:
         robbin:
           name: РОББИН ГУТ
+          portraits:
+            neutral: assets/dialogue/robbin/neutral.png
+            angry: assets/dialogue/robbin/angry.png
+            smug: assets/dialogue/robbin/smug.png
+            excited: assets/dialogue/robbin/excited.png
+            defeated: assets/dialogue/robbin/defeated.png
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -8492,6 +8645,14 @@ scenes:
       cast:
         robot:
           name: РОБОТ-ГИГАНТ
+          portraits:
+            neutral: assets/dialogue/robot/neutral.png
+            angry: assets/dialogue/robot/angry.png
+            suspicious: assets/dialogue/robot/suspicious.png
+            rage: assets/dialogue/robot/rage.png
+            grateful: assets/dialogue/robot/grateful.png
+            sad: assets/dialogue/robot/sad.png
+            weeping: assets/dialogue/robot/weeping.png
         small_robot:
           name: МАЛЕНЬКИЙ РОБОТ
       lines:
@@ -8638,6 +8799,9 @@ scenes:
       cast:
         duke:
           name: ГЕРЦОГ ГРОАНН
+          portraits:
+            charming: assets/dialogue/duke/charming.png
+            treacherous: assets/dialogue/duke/treacherous.png
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
@@ -8750,12 +8914,20 @@ scenes:
       Солнце жарит нестерпимо, ноги твои поминутно спотыкаются о грубые булыжники, впившаяся в запястья веревка вызывает жгучую боль. Перед тобой бредет безобразного вида громила и непрерывно дергает веревку, к которой привязаны и другие пленники; его брат-близнец дышит тебе в затылок, наступая на пятки. Да, прогулка не из приятных. Но не кляни меня, не я причина твоих злоключений. И знай, новобранец, что я всей душой с тобой. Ваша маленькая процессия останавливается, и ты вместе с пленниками садишься на землю у обочины. Кошмарного вида громила — тот, что шел впереди, — заговаривает с тобой: — Надеюсь, нечестивец, ты помолился лживым богам, в которых веришь? Ведь твоя жизнь подходит к концу… Он назвал тебя нечестивцем! Посмотрел бы лучше на себя! Но не обращай внимания на оскорбление — для схватки слишком жарко. Лучше выясни, о чем он толкует. — С арены Сейди-Садистик еще никто не возвращался живым. В какой дыре ты обитал последние годы, что впервые слышишь о Сейди-Садистик? Ты объясняешь, что прибыл на эту планету совсем недавно. — Вот как, ты новичок! Тем хуже для тебя. Кстати, за что тебя сослали? Ты отвечаешь. — Многочисленные убийства с использованием лучевого и атомного оружия?.. — переспрашивает здоровяк и, получив утвердительный ответ, бледнеет и отодвигается. Молодец, новобранец, действуй так и впредь. Я тоже считаю, что безобидная ложь облегчает жизнь. Ты спрашиваешь у громилы, кто такая Сейди-Садистик. С минуту потаращив на тебя глаза, он хрипло рассказывает: — Сейди-Садистик, сир, как следует из ее клички, очень жестокая девица. Она возглавляет банду Сынов Садизма, и под каблучком ее туфельки весь этот район планеты. Своими бандитами она управляет, пользуясь старым верным методом кнута и пряника. Следы побоев вы заметите на спине любого из наших стражников. — А пряник? — спрашиваешь ты. — Пряник — это пиво и цирк. Как в древнем Риме, только хлеб она заменила пивом. А зрелища… Как только мы доберемся до арены, то ты станешь их участником и увидишь все, как говорится, изнутри. К вам подходит громила-охранник, взмахивает плеткой, и прежде чем она опускается, вы уже на ногах. Ваше скорбное путешествие к цирку продолжается. Вскоре впереди появляются приземистые серые здания. Ты вместе с остальными пленниками проходишь в мрачные ворота и оказываешься в темном зале без окон с низким потолком; помещение освещает лишь едва тлеющие факелы на стенах. Ворота за вашими спинами захлопываются, страж разрезает веревки. Но вы окружены стражниками, вооруженными мечами, и бежать не можете. На пустую бочку в середине зала влезает толстяк (судя по обилию блестящих железяк на кожаной куртке — начальник стражи). Толстяк говорит: — Запомните: здесь у вас столько же прав, сколько у крыс. С этой минуты ваша жизнь в руках Сейди-Садистик. Услышав это имя, твои товарищи по несчастью глухо стонут, и ты вторишь им, но стражники взмахивают плетками, и вы замолкаете. — Молчать, свиньи! — кричит толстяк. — Через минуту вы выйдете на арену, где вас ждет смерть. — Всех?.. — глухо выдыхает толпа рабов. — Статистика утверждает, что в живых остается лишь один из девяноста девяти тысяч девятисот девяноста девяти, — с явным удовольствием объясняет толстяк. — Так умрите же с улыбкой! А теперь выбирайте арену. Ну, пошли. А ну быстро через ту дверь в конце зала.
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/cell.png
+      background: assets/dialogue/backgrounds/forest-road.png
       cast:
         grunt:
           name: ГРОМИЛА-КОНВОИР
+          portraits:
+            neutral: assets/dialogue/grunt/neutral.png
+            cruel: assets/dialogue/grunt/cruel.png
+            gloating: assets/dialogue/grunt/gloating.jpg
         warden:
           name: НАЧАЛЬНИК СТРАЖИ
+          portraits:
+            neutral: assets/dialogue/warden/neutral.png
+            cruel: assets/dialogue/warden/cruel.png
+            gloating: assets/dialogue/grunt/gloating.jpg
         sly:
           name: СЛЮЙ РАБОТОРГОВЕЦ
           portraits:
@@ -9001,7 +9173,7 @@ scenes:
     view: dialogue
     next: '298'
     dialogue:
-      background: assets/dialogue/backgrounds/lab.png
+      background: assets/dialogue/backgrounds/dragon-hall.jpg
       cast:
         dragon:
           name: ДРАКОН

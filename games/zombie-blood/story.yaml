@@ -1,6 +1,7 @@
 format: story/1
 hiddenCounters:
   - zombiesKilled
+  - bleed_rooms
 effects:
   concussion:
     title: Контузия
@@ -2911,6 +2912,10 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "25"
+        effects:
+          - type: set_counter
+            id: bleed_rooms
+            value: 3
   "107":
     id: "107"
     title: Параграф 107
@@ -5127,9 +5132,9 @@ scenes:
             item:
               id: grenade
     props:
-      - id: door-secret
-        image: assets/furniture/doors/secret-door-breakin.png
-        alt: Секретная дверь (взломана)
+      - id: door-white
+        image: assets/furniture/doors/white-door-breakin.png
+        alt: Белая дверь (взломана)
         label: Дверь
   "193":
     id: "193"
@@ -6798,11 +6803,6 @@ scenes:
         id: stamina
         delta: -10
     next: "106"
-    props:
-      - id: suitcase
-        image: assets/furniture/bags/suitcase-old-closed.png
-        alt: Чемодан с бомбой
-        label: Чемодан
   "262":
     id: "262"
     title: Параграф 262
@@ -10575,3 +10575,7 @@ scenes:
       - id: grave
         image: assets/furniture/grave.png
         alt: Могильный крест
+bleeding:
+  counter: bleed_rooms
+  deathScene: 218_death
+  medkit: medkit

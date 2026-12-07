@@ -148,6 +148,25 @@
       "additionalProperties": {
         "$ref": "#/$defs/scene"
       }
+    },
+    "bleeding": {
+      "type": "object",
+      "required": [
+        "counter",
+        "deathScene"
+      ],
+      "properties": {
+        "counter": {
+          "type": "string"
+        },
+        "deathScene": {
+          "type": "string"
+        },
+        "medkit": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false,
