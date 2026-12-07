@@ -11,11 +11,11 @@ const gameText = fs.readFileSync(path.join(root, 'game.yaml'), 'utf8');
 const storyText = fs.readFileSync(path.join(root, 'story.yaml'), 'utf8');
 const parsed = parsePackageYaml(gameText, storyText);
 
-test('steel-rat is a playable alpha package', () => {
+test('steel-rat is a playable beta package', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   assert.equal(parsed.package.manifest.id, 'steel-rat');
-  assert.match(gameText, /^status: alpha$/m);
+  assert.match(gameText, /^status: beta$/m);
   assert.ok(parsed.package.story.scenes[parsed.package.manifest.entry]);
   assert.equal(Object.keys(parsed.package.story.scenes).length, 352);
   assert.ok(parsed.package.story.scenes.prolog.dialogue);

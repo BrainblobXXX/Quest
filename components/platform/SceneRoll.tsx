@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { DiceView } from './DiceView';
 import { rollDie } from '@/lib/rng';
+import { CORE_TIMING } from '@/lib/core/timing';
 import { audio } from '@/lib/audio';
 
 function diceCount(formula: string): number {
@@ -30,13 +31,20 @@ export function SceneRoll({
   const [roll, setRoll] = useState<{ faces: number[]; total: number } | null>(null);
   const committed = useRef(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const commitRef = useRef<() => void>(() => undefined);
 
   useEffect(() => {
     if (!roll) return;
     const frame = window.requestAnimationFrame(() => {
-      cardRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      cardRef.current?.scrollIntoView({ block: 'nearest', behavior: 'auto' });
     });
-    return () => window.cancelAnimationFrame(frame);
+    // Страховка для мобильных браузеров: даже если onHidden/анимация
+    // задержались, бросок не должен оставить игрока на замершем экране.
+    const fallback = window.setTimeout(() => commitRef.current(), CORE_TIMING.roll + 600 + 1200);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(fallback);
+    };
   }, [roll]);
 
   const start = () => {
@@ -51,6 +59,7 @@ export function SceneRoll({
     committed.current = true;
     onRoll(roll.faces, roll.total);
   };
+  commitRef.current = commit;
 
   if (!roll) {
     return (
@@ -61,7 +70,7 @@ export function SceneRoll({
   }
 
   return (
-    <div className="scene-roll-inline" ref={cardRef} onPointerDown={commit}>
+    <div className="scene-roll-inline" ref={cardRef} onClick={commit}>
       <DiceView
         actor="player"
         faces={roll.faces}

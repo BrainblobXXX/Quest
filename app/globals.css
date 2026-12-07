@@ -5783,6 +5783,7 @@ body {
   min-height: 0;
 }
 .core-dialogue-portraits img {
+  --portrait-opacity: 1;
   position: absolute;
   right: 0;
   bottom: 0;
@@ -5854,6 +5855,7 @@ body {
 
 /* Дальняя связь: портрет Джима проявляется голубым полупрозрачным фильтром. */
 .core-dialogue-portraits img.is-remote {
+  --portrait-opacity: .84;
   opacity: .84;
   filter:
     grayscale(.18)
@@ -6275,5 +6277,46 @@ body {
   .core-dialogue-stage.is-shop-compact .shop-trade-scroll {
     max-height: none;
     overflow: visible;
+  }
+}
+
+
+/* Мобильный crossfade: меньше перерисовок и без прыжка opacity в конце. */
+@media (max-width: 760px) {
+  .core-dialogue-character img {
+    filter: none;
+  }
+  .core-dialogue-portraits img.is-remote {
+    /* Тяжёлая цепочка фильтров на каждом кадре анимации вызывает jank
+       на телефонах; оставляем лёгкий холодный оттенок. */
+    filter: grayscale(.12) sepia(.16) hue-rotate(154deg) saturate(1.35);
+  }
+  .core-dialogue-portraits img {
+    will-change: opacity;
+  }
+}
+
+/* Дальние портреты: отдельные keyframes без CSS-переменных.
+   Так transition не зависит от поддержки custom properties в keyframes. */
+@keyframes dialogue-portrait-out-remote {
+  from { opacity: .84; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-7px) scale(1.012); }
+}
+@keyframes dialogue-portrait-in-remote {
+  from { opacity: 0; transform: translateY(7px) scale(.99); }
+  to { opacity: .84; transform: translateY(0) scale(1); }
+}
+.core-dialogue-portraits img.is-remote.is-leaving {
+  animation-name: dialogue-portrait-out-remote;
+}
+.core-dialogue-portraits img.is-remote.is-entering {
+  animation-name: dialogue-portrait-in-remote;
+}
+@media (prefers-reduced-motion: reduce) {
+  .core-dialogue-portraits img.is-remote.is-leaving {
+    animation: dialogue-portrait-out-remote 1.5s ease both !important;
+  }
+  .core-dialogue-portraits img.is-remote.is-entering {
+    animation: dialogue-portrait-in-remote 1.5s ease both !important;
   }
 }

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { evaluateCondition, type CoreDialogue, type CoreDialogueLine, type CoreState } from '@/lib/core';
 import { useTypewriter } from '@/lib/useTypewriter';
-import { preloadImage, preloadImages } from '@/lib/preload';
+import { configurePreloadCache, preloadImage, preloadImages } from '@/lib/preload';
 
 function resolveAsset(path: string | undefined, assetBase: string, assetVersion?: string): string | undefined {
   if (!path) return undefined;
@@ -307,14 +307,22 @@ export function DialogueSceneView({
   }, [assetBase, dialogue.cast, lineIndex, lines, replyReaction]);
 
   useEffect(() => {
+    configurePreloadCache({ version: assetVersion });
     const sources = new Set<string>();
     const add = (value: string | undefined) => {
       const src = resolveAsset(value, assetBase, assetVersion);
       if (src) sources.add(src);
     };
-    add(dialogue.background);
+    // Сначала текущая и следующая эмоции, только потом остальная сцена.
+    if (portrait?.image) void preloadImage(portrait.image, { priority: 'critical' });
+    const next = lines[lineIndex + 1];
+    if (next?.actor) {
+      const member = dialogue.cast?.[next.actor];
+      const nextSrc = resolveAsset(member?.portraits?.[next.emotion ?? 'neutral'] ?? member?.portraits?.neutral, assetBase, assetVersion);
+      if (nextSrc) void preloadImage(nextSrc, { priority: 'high' });
+    }
+    // Фоны намеренно не декодируем в JS: им достаточно HTTP-кэша.
     for (const item of lines) {
-      add(item.background);
       for (const object of dialogue.objects ?? []) add(item.objectImages?.[object.id] ?? object.image);
       if (!item.actor) continue;
       const member = dialogue.cast?.[item.actor];
@@ -328,15 +336,15 @@ export function DialogueSceneView({
         }
       }
     }
-    void preloadImages([...sources]);
-  }, [assetBase, assetVersion, dialogue, lines]);
+    void preloadImages([...sources], { priority: 'normal' });
+  }, [assetBase, assetVersion, dialogue, lines, lineIndex, portrait?.image]);
 
   useEffect(() => {
     const next = lines[lineIndex + 1];
     if (!next?.actor) return;
     const member = dialogue.cast?.[next.actor];
     const src = resolveAsset(member?.portraits?.[next.emotion ?? 'neutral'] ?? member?.portraits?.neutral, assetBase, assetVersion);
-    if (src) void preloadImage(src);
+    if (src) void preloadImage(src, { priority: 'high' });
   }, [assetBase, assetVersion, dialogue.cast, lineIndex, lines]);
 
   useEffect(() => {
@@ -397,10 +405,13 @@ export function DialogueSceneView({
     !reply.if || !state || evaluateCondition(state, reply.if)));
   useEffect(() => {
     if (!lineTypewriter.done || typing || finished || hasReplies) return;
+    // Не обрываем crossfade портрета следующей репликой: ждём, пока
+    // переход эмоции завершится, и только потом запускаем паузу чтения.
+    if (portraitLayers.transitioning) return;
     // Последняя реплика сразу открывает выбор/лавку/следующую сцену.
     const timer = window.setTimeout(() => advanceRef.current(), !nextLine || nextHasReplies ? 0 : 1000);
     return () => window.clearTimeout(timer);
-  }, [lineTypewriter.done, typing, finished, hasReplies, nextHasReplies, nextLine, lineIndex]);
+  }, [lineTypewriter.done, typing, finished, hasReplies, nextHasReplies, nextLine, lineIndex, portraitLayers.transitioning]);
 
   const speaker = line ? lineSpeaker(line, dialogue.cast) : 'РАССКАЗ';
   const isRemotePortrait = (actor?: string) => Boolean(dialogue.remote && actor === 'jim');
