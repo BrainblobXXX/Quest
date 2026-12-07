@@ -104,6 +104,20 @@ assets:
   audio_music_calm: assets/sounds/music/steelrat-calm.mp3
   audio_music_danger: assets/sounds/music/steelrat-danger.mp3
   audio_music_tense: assets/sounds/music/steelrat-tense.mp3
+  item.matter_transmitter.icon: assets/items/matter_transmitter.png
+  item.sleep_grenade.icon: assets/items/sleep_grenade.png
+  item.nose_filter.icon: assets/items/nose_filter.png
+  item.chainmail.icon: assets/items/chainmail.png
+  item.helmet.icon: assets/items/helmet.png
+  item.bow.icon: assets/items/bow.png
+  item.morning_star.icon: assets/items/morning_star.png
+  item.feather.icon: assets/items/feather.png
+  item.ruby.icon: assets/items/ruby.png
+  item.staff.icon: assets/items/staff.png
+  item.invisible_belt.icon: assets/items/invisible_belt.png
+  bg_throne_room: assets/dialogue/backgrounds/throne-room.png
+  bg_roof: assets/dialogue/backgrounds/roof.png
+  bg_roc_nest: assets/dialogue/backgrounds/roc-nest.png
 stats:
   belt_charges:
     title: Заряды пояса
@@ -125,6 +139,7 @@ items:
   matter_transmitter:
     title: Передатчик материи
     description: Портативный передатчик; работает, только когда герой держит профессора за руку.
+    icon: assets/items/matter_transmitter.png
   smoke_grenade:
     title: Дымовая граната
     description: Дымовая граната из экипировки полевого агента.
@@ -132,9 +147,11 @@ items:
   sleep_grenade:
     title: Граната с сонным газом
     description: «Лимонка» с сонным газом.
+    icon: assets/items/sleep_grenade.png
   nose_filter:
     title: Фильтры в нос
     description: Фильтры, спасающие от собственного сонного газа.
+    icon: assets/items/nose_filter.png
   knife:
     title: Перочинный нож
     description: Перочинный нож агента.
@@ -150,27 +167,35 @@ items:
   chainmail:
     title: Кольчуга
     description: Тяжёлая кольчуга из нержавеющей стали.
+    icon: assets/items/chainmail.png
   helmet:
     title: Шлем
     description: Медный шлем с красивым красным пером.
+    icon: assets/items/helmet.png
   bow:
     title: Лук
     description: Лук и колчан со стрелами, выданные Сейди-Садистик.
+    icon: assets/items/bow.png
   morning_star:
     title: «Утренняя звезда»
     description: Шипастая палица на рукояти.
+    icon: assets/items/morning_star.png
   feather:
     title: Птичье перо
     description: Большущее птичье перо, выданное смотрителем арены.
+    icon: assets/items/feather.png
   ruby:
     title: Рубин Джунглей
     description: Оправленный в золото рубин размером с куриное яйцо.
+    icon: assets/items/ruby.png
   staff:
     title: Посох
     description: Посох, срезанный в придорожных кустах.
+    icon: assets/items/staff.png
   invisible_belt:
     title: Невидимый пояс
     description: Волшебный ремень с тремя зарядами невидимости.
+    icon: assets/items/invisible_belt.png
 scenes:
   prolog:
     id: prolog
@@ -439,6 +464,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: gas
   '11':
     id: '11'
     title: Глава 11
@@ -1017,6 +1043,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: knockout
   '36':
     id: '36'
     title: Глава 36
@@ -2390,6 +2417,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: net
   '72':
     id: '72'
     title: Глава 72
@@ -2671,6 +2699,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: knockout
   '82':
     id: '82'
     title: Глава 82
@@ -3171,6 +3200,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: gas
   '100':
     id: '100'
     title: Глава 100
@@ -3518,7 +3548,7 @@ scenes:
             — А, впрочем, почему бы и нет? Швырни один фрукт в воздух, я его поймаю на лету, остальные съем по дороге.
         - speaker: РАССКАЗ
           text: Птица проглатывает фрукт, берёт тебя за шиворот, сажает на спину и взлетает.
-      background: assets/dialogue/backgrounds/jungle.png
+      background: assets/dialogue/backgrounds/roc-nest.png
     next: '199'
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
@@ -3603,6 +3633,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: stun
   '117':
     id: '117'
     title: Глава 117
@@ -3729,6 +3760,7 @@ scenes:
             — Голубчик Гарри, ты, как всегда, думаешь только о собственном желудке. Отдай этого смертного мне. Он будет добровольцем в смертельно опасном опыте.
         - speaker: РАССКАЗ
           text: Профессор поворачивается к тебе, и в его глазах вспыхивает безумный огонёк.
+      background: assets/dialogue/backgrounds/throne-room.png
     roll:
       formula: 1d2
       outcomes:
@@ -4530,6 +4562,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: knockout
   '154':
     id: '154'
     title: Глава 154
@@ -4880,6 +4913,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: net
   '165':
     id: '165'
     title: Глава 165
@@ -6209,6 +6243,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: knockout
   '219':
     id: '219'
     title: Глава 219
@@ -6414,6 +6449,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: gas
   '232':
     id: '232'
     title: Глава 232
@@ -6496,6 +6532,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: knockout
   '238':
     id: '238'
     title: Глава 238
@@ -6894,6 +6931,7 @@ scenes:
           emotion: thoughtful
           speaker: ДЖИМ ДИ ГРИЗ
           text: Что ж, диспозиция понятна. Если, презрев опасность, бросишься на профессора, то ты — на [А]. Если остановишься в нерешительности, то на [Б].
+      background: assets/dialogue/backgrounds/roof.png
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
@@ -6939,6 +6977,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: knockout
   '259':
     id: '259'
     title: Глава 259
@@ -7014,6 +7053,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: knockout
   '263':
     id: '263'
     title: Глава 263
@@ -7528,6 +7568,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: knockout
   '284':
     id: '284'
     title: Глава 284
@@ -7910,6 +7951,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: gas
   '301':
     id: '301'
     title: Глава 301
@@ -8156,6 +8198,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: knockout
   '311':
     id: '311'
     title: Глава 311
@@ -8315,6 +8358,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: knockout
   '321':
     id: '321'
     title: Глава 321
@@ -8937,6 +8981,7 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    stateEffect: knockout
   '346':
     id: '346'
     title: Глава 346

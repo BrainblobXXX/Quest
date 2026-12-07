@@ -317,6 +317,16 @@
             "poison",
             "bleed"
           ]
+        },
+        "stateEffect": {
+          "type": "string",
+          "enum": [
+            "gas",
+            "knockout",
+            "stun",
+            "net",
+            "dizzy"
+          ]
         }
       },
       "additionalProperties": false

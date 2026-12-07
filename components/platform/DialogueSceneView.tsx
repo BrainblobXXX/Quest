@@ -409,7 +409,6 @@ export function DialogueSceneView({
             />
           ) : null}
         </div>
-        {portrait && <span className="core-dialogue-name">{portrait.name.toUpperCase()}</span>}
       </div>
 
       {dialogue.objects?.length ? (
@@ -440,7 +439,6 @@ export function DialogueSceneView({
       <div className={`core-dialogue-body${finished ? ' is-finished' : ''}`} ref={bodyRef}>
         <div className={`core-dialogue-window${finished ? ' is-finished' : ''}${!finished ? ' is-clickable' : ''}`} onClick={handleDialogueClick}>
         <div className="core-dialogue-head">
-          <span>{speaker.toUpperCase()}</span>
           <span className="core-dialogue-progress">{Math.min(lineIndex + 1, lines.length)} / {lines.length}</span>
         </div>
         <div className="core-dialogue-log" ref={logRef} aria-live="polite">

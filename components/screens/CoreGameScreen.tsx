@@ -29,6 +29,7 @@ import { SceneRoll } from '@/components/platform/SceneRoll';
 import { MapView } from '@/components/platform/MapView';
 import { DialogueSceneView } from '@/components/platform/DialogueSceneView';
 import { DeathEffect } from '@/components/platform/DeathEffect';
+import { StateEffect } from '@/components/platform/StateEffect';
 
 function activityState(session: CoreSession): Record<string, unknown> | undefined {
   return session.state.activity?.state as Record<string, unknown> | undefined;
@@ -891,6 +892,9 @@ export default function CoreGameScreen({
       {scene.deathEffect && (!scene.dialogue || dialogueDeathStarted) && (
         <DeathEffect key={`${scene.id}-death`} kind={scene.deathEffect} />
       )}
+      {scene.stateEffect && (
+        <StateEffect key={`${scene.id}-state`} kind={scene.stateEffect} />
+      )}
       <div className={`core-scene-transition${sceneTransition ? ' is-active' : ''}`} aria-hidden="true" />
       {hitFlash && <div className="combat-hit-flash is-hit core-hit-flash" aria-hidden="true" />}
       {healFlash && <div className="combat-heal-flash is-hit core-hit-flash" aria-hidden="true" />}
@@ -1102,7 +1106,7 @@ export default function CoreGameScreen({
             />
           ) : null;
         })()}
-        {!scene.dialogue && <CoreItemChanges changes={visibleSceneItemChanges} assetBase={core.assetBase} foundLabel={scene.id === 'shop' ? 'КУПИЛ' : 'НАШЁЛ'} />}
+        {!scene.dialogue && <CoreItemChanges changes={visibleSceneItemChanges} assetBase={core.assetBase} foundLabel={scene.id === 'shop' ? 'КУПИЛ' : activity?.pluginId.includes('fishing') ? 'ПОЙМАЛ' : 'НАШЁЛ'} />}
 
         {!scene.dialogue && (storyTyping ? (
           <div className="choices story-typing-hint">

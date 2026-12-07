@@ -4296,7 +4296,7 @@ body {
 }
 .core-dialogue-head {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   padding-bottom: 5px;
   color: var(--amber);
@@ -6072,4 +6072,136 @@ body {
   width: 0;
   height: 0;
   display: none;
+}
+
+/* Мобильный диалог: фиксированная сцена, скролл только внутри ленты. */
+@media (max-width: 760px) {
+  .scene-scroll:has(.core-dialogue-stage:not(.is-shop):not(.is-shop-compact)) {
+    overflow: hidden;
+    padding-bottom: 0;
+    overscroll-behavior: none;
+  }
+  .core-dialogue-stage:not(.is-shop):not(.is-shop-compact) {
+    display: grid;
+    grid-template-rows: minmax(120px, 30%) minmax(0, 1fr);
+    height: 72vh;
+    height: 72dvh;
+    max-height: calc(100dvh - 170px);
+    overflow: hidden;
+  }
+  .core-dialogue-stage:not(.is-shop):not(.is-shop-compact) .core-dialogue-character {
+    height: auto;
+    min-height: 0;
+  }
+  .core-dialogue-stage:not(.is-shop):not(.is-shop-compact) .core-dialogue-backdrop {
+    height: 100%;
+  }
+  .core-dialogue-stage:not(.is-shop):not(.is-shop-compact) .core-dialogue-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+    padding: 0 2% 8px;
+  }
+  .core-dialogue-stage:not(.is-shop):not(.is-shop-compact) .core-dialogue-window {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .core-dialogue-stage:not(.is-shop):not(.is-shop-compact) .core-dialogue-log {
+    flex: 1 1 auto;
+    min-height: 54px;
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+  .core-dialogue-stage:not(.is-shop):not(.is-shop-compact) .core-dialogue-actions {
+    flex: 0 0 auto;
+    max-height: 42%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Эффекты состояний SteelRat: газ, вырубание, оглушение, сеть, головокружение. */
+.state-effect {
+  position: fixed;
+  inset: 0;
+  z-index: 8500;
+  pointer-events: none;
+  animation: state-effect-fade var(--state-duration) ease-out both;
+}
+.state-gas {
+  background:
+    radial-gradient(ellipse at 50% 55%, rgba(150, 255, 120, .20), transparent 42%),
+    radial-gradient(ellipse at 50% 50%, transparent 35%, rgba(35, 100, 45, .34) 100%);
+  backdrop-filter: blur(2px) saturate(.8);
+}
+.state-gas::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(ellipse at 25% 60%, rgba(180, 255, 130, .20), transparent 35%),
+    radial-gradient(ellipse at 75% 35%, rgba(80, 190, 90, .18), transparent 40%);
+  animation: state-gas-drift calc(var(--state-duration) * .8) ease-out both;
+}
+.state-knockout {
+  background: radial-gradient(circle at 50% 50%, transparent 8%, rgba(0, 0, 0, .55) 42%, #000 100%);
+  animation: state-knockout var(--state-duration) ease-in both;
+}
+.state-stun {
+  background:
+    radial-gradient(circle at 50% 50%, transparent 18%, rgba(255, 220, 120, .2) 48%, rgba(0, 0, 0, .62) 100%);
+  animation: state-stun var(--state-duration) ease-out both;
+}
+.state-net {
+  background:
+    repeating-linear-gradient(35deg, transparent 0 13px, rgba(220, 180, 110, .26) 14px 16px, transparent 17px 30px),
+    repeating-linear-gradient(-35deg, transparent 0 13px, rgba(220, 180, 110, .2) 14px 16px, transparent 17px 30px),
+    radial-gradient(circle, transparent 30%, rgba(0, 0, 0, .72) 100%);
+  animation: state-net var(--state-duration) ease-out both;
+}
+.state-dizzy {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 230, 150, .12), transparent 20%, rgba(0, 0, 0, .58) 100%);
+  animation: state-dizzy var(--state-duration) ease-in-out both;
+}
+@keyframes state-effect-fade {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes state-gas-drift {
+  from { transform: translateX(-8%) scale(.95); opacity: .2; }
+  to { transform: translateX(8%) scale(1.08); opacity: .9; }
+}
+@keyframes state-knockout {
+  0% { opacity: 0; transform: scale(1.2); }
+  22% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(.92); }
+}
+@keyframes state-stun {
+  0% { opacity: 0; transform: scale(1.15) rotate(-2deg); }
+  20% { opacity: 1; transform: scale(1) rotate(0); }
+  100% { opacity: 0; transform: scale(.96) rotate(1deg); }
+}
+@keyframes state-net {
+  0% { opacity: 0; transform: scale(1.25); }
+  25% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(.94); }
+}
+@keyframes state-dizzy {
+  0% { opacity: 0; transform: scale(.9) rotate(0deg); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.08) rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .state-effect { animation-duration: .5s; }
+  .state-effect::after { animation: none; }
 }

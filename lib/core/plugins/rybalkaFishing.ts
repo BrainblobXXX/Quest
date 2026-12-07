@@ -365,7 +365,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
           title: animation.title,
           detail: animation.detail,
           ...(STAGE_ANIMATIONS[animation.kind] ?? {}),
-          ...(animation.kind === 'fight' ? { sound: 'assets/sounds/sfx/pull.mp3' } : {}),
+          ...(['fish', 'escape'].includes(animation.kind) ? { sound: 'assets/sounds/sfx/pull.mp3' } : {}),
         },
         ...(pending
           ? {

@@ -415,3 +415,37 @@ no watermark, no border, no frame.
   `dialogue.background` у сцен из таблицы;
 - [ ] добавить новые `bg.*` в `story.yaml.assets`;
 - [ ] прогнать `core:validate`.
+
+---
+
+## 18. roof — крыша замка
+
+**Сцены:** 255 (погоня за профессором; также подходит для 231) · **Файл:** `assets/dialogue/backgrounds/roof.jpg`
+
+**Описание.** Ночь или холодный рассвет над крышей древнего замка. Широкий
+пустой скат из тёмной влажной черепицы уходит в глубину кадра; справа и слева —
+каменные парапеты с выщербленными зубцами. На крыше стоят высокие дымоходы,
+погнутая железная антенна и флюгер, между ними натянуты провода. Слева открыт
+люк с тёплым жёлтым светом изнутри — оттуда только что выбрались. Вдалеке, за
+парапетом, — мрачная пустошь планеты-тюрьмы, скалы и низкие облака; в небе
+холодный синий сумрак с янтарной полосой у горизонта. Ветер гонит пыль и
+обрывки ткани по черепице. На переднем плане — пустое место для героев.
+Композиция: широкая, с сильной перспективой, много свободного неба и крыши.
+Без персонажей, без текста, без оружия и без крови.
+
+```text
+Wide empty rooftop of an ancient alien castle at cold dusk, dark wet clay tiles
+stretching into depth, weathered stone parapets with broken merlons, tall brick
+chimneys, bent iron antenna, weather vane and taut wires, an open trapdoor on the
+left spilling warm amber light from below, distant prison-planet wasteland beyond
+the parapet, jagged rocks and low clouds, cold blue sky with a thin amber horizon,
+wind-blown dust and torn cloth, strong perspective, cinematic atmospheric haze,
+empty stage in the foreground for characters.
+Style: dark fantasy graphic-novel background, pencil and ink with muted watercolor
+washes, fine cross-hatching, aged paper texture, cinematic volumetric lighting,
+desaturated earthy palette with cold blue shadows and warm amber window light, high
+detail, wide 16:9 composition, empty stage for dialogue, no characters, no people,
+no text, no logos, no watermark, no border, no frame.
+```
+
+**Leonardo short:** `ancient castle rooftop at cold dusk, wet dark tiles, broken stone parapets, chimneys, bent antenna and weather vane, wires, open trapdoor with warm amber light, distant prison wasteland, low clouds, cold blue sky with amber horizon, wind, empty foreground, dark fantasy pencil and ink, 16:9`

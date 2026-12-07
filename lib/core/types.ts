@@ -277,6 +277,8 @@ export type CoreSceneNextRoute = {
   fallback: string;
 };
 
+export type CoreStateEffect = 'gas' | 'knockout' | 'stun' | 'net' | 'dizzy';
+
 export type CoreDeathEffect =
   | 'infection'
   | 'gunshot'
@@ -314,6 +316,8 @@ export type CoreScene = {
   ending?: boolean | CoreEnding;
   /** Процедурный glitch-эффект смерти. */
   deathEffect?: CoreDeathEffect;
+  /** Немедленный эффект состояния: газ, удар, сеть, головокружение. */
+  stateEffect?: CoreStateEffect;
   onEnter?: readonly CoreEffect[];
   activity?: CoreActivityRef;
 };
