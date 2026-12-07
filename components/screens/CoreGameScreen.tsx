@@ -42,8 +42,10 @@ function formatClock(minutes: number): string {
   return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
 }
 
-function assetUrl(base: string, path: string): string {
-  return /^(https?:|data:|\/)/.test(path) ? path : `${base}${path.replace(/^\//, '')}`;
+function assetUrl(base: string, path: string, version?: string): string {
+  const url = /^(https?:|data:|\/)/.test(path) ? path : `${base}${path.replace(/^\//, '')}`;
+  if (!version || /^(https?:|data:)/.test(url) || /[?&]v=/.test(url)) return url;
+  return `${url}${url.includes('?') ? '&' : '?'}v=${encodeURIComponent(version)}`;
 }
 
 const LETTERS = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ';
@@ -122,6 +124,7 @@ export default function CoreGameScreen({
   core: LoadedCoreGame;
   onExit: () => void;
 }) {
+  const assetVersion = core.assetVersion ?? core.story.revision ?? core.id;
   const [hitFlash, setHitFlash] = useState(false);
   const [healFlash, setHealFlash] = useState(false);
   const [inventoryOpen, setInventoryOpen] = useState(false);
@@ -355,7 +358,7 @@ export default function CoreGameScreen({
     for (const item of Object.values(core.story.items ?? {})) {
       if (!item.icon) continue;
       const image = new Image();
-      image.src = assetUrl(core.assetBase, item.icon);
+      image.src = assetUrl(core.assetBase, item.icon, assetVersion);
     }
   }, [core.assetBase, core.story.items]);
 
@@ -735,7 +738,7 @@ export default function CoreGameScreen({
 
   useEffect(() => {
     if (scene.id !== 'shop' || itemChanges.length === 0) return;
-    audio.sfx(assetUrl(core.assetBase, 'assets/sounds/sfx/cash-register.mp3'), 0.6);
+    audio.sfx(assetUrl(core.assetBase, 'assets/sounds/sfx/cash-register.mp3', assetVersion), 0.6);
   }, [core.assetBase, itemChanges, scene.id]);
 
   const isFishingShop = scene.id === 'shop' && core.story.id === 'rybalka';
@@ -794,7 +797,7 @@ export default function CoreGameScreen({
                 >
                   <span className="shop-offer">
                     {icon ? (
-                      <img className="shop-offer-icon" src={assetUrl(core.assetBase, icon)} alt="" draggable={false} />
+                      <img className="shop-offer-icon" src={assetUrl(core.assetBase, icon, assetVersion)} alt="" draggable={false} />
                     ) : (
                       <span className="shop-offer-icon shop-offer-placeholder" aria-hidden="true" />
                     )}
@@ -823,7 +826,7 @@ export default function CoreGameScreen({
                 >
                   <span className="shop-offer">
                     {icon ? (
-                      <img className="shop-offer-icon" src={assetUrl(core.assetBase, icon)} alt="" draggable={false} />
+                      <img className="shop-offer-icon" src={assetUrl(core.assetBase, icon, assetVersion)} alt="" draggable={false} />
                     ) : (
                       <span className="shop-offer-icon shop-offer-placeholder" aria-hidden="true" />
                     )}
@@ -899,8 +902,8 @@ export default function CoreGameScreen({
       {hitFlash && <div className="combat-hit-flash is-hit core-hit-flash" aria-hidden="true" />}
       {healFlash && <div className="combat-heal-flash is-hit core-hit-flash" aria-hidden="true" />}
       <MusicEffect
-        src={scene.music ? assetUrl(core.assetBase, scene.music) : undefined}
-        {...(scene.musicTracks?.length ? { tracks: scene.musicTracks.map((track) => assetUrl(core.assetBase, track)) } : {})}
+        src={scene.music ? assetUrl(core.assetBase, scene.music, assetVersion) : undefined}
+        {...(scene.musicTracks?.length ? { tracks: scene.musicTracks.map((track) => assetUrl(core.assetBase, track, assetVersion)) } : {})}
       />
       <div className="title-line core-lamp-title">
         <button
@@ -988,7 +991,7 @@ export default function CoreGameScreen({
           ) : inventory.map((item) => (
             <div className="inventory-row core-lamp-inventory-row" key={item.id}>
               <span>
-                {item.icon && <img className="core-lamp-item-icon" src={assetUrl(core.assetBase, item.icon)} alt="" draggable={false} />}
+                {item.icon && <img className="core-lamp-item-icon" src={assetUrl(core.assetBase, item.icon, assetVersion)} alt="" draggable={false} />}
                 {item.title.toUpperCase()}
               </span>
               <span className="count">{item.count}</span>
@@ -1003,6 +1006,7 @@ export default function CoreGameScreen({
             key={scene.id}
             dialogue={scene.dialogue}
             assetBase={core.assetBase}
+            assetVersion={assetVersion}
             choices={dialogueChoices}
             items={<CoreItemChanges key={visibleDialogueItemChanges.map((change) => `${change.id}:${change.delta}`).join('|')} changes={visibleDialogueItemChanges} assetBase={core.assetBase} foundLabel={scene.id === 'shop' ? 'КУПИЛ' : 'НАШЁЛ'} />}
             onEffects={(effects) => setSession((current) => dispatch(current, { type: 'effects', effects }))}
@@ -1031,7 +1035,7 @@ export default function CoreGameScreen({
           <>
             {scene.image && (
               <SceneImage
-                src={assetUrl(core.assetBase, scene.image)}
+                src={assetUrl(core.assetBase, scene.image, assetVersion)}
                 alt={scene.title}
                 onZoom={() => setZoom(true)}
               />
@@ -1099,8 +1103,8 @@ export default function CoreGameScreen({
             <SceneProps
               items={props.map((prop) => ({
                 ...prop,
-                image: assetUrl(core.assetBase, prop.image),
-                opened: prop.opened ? assetUrl(core.assetBase, prop.opened) : undefined,
+                image: assetUrl(core.assetBase, prop.image, assetVersion),
+                opened: prop.opened ? assetUrl(core.assetBase, prop.opened, assetVersion) : undefined,
                 isOpen: opened.has(prop.id),
               }))}
             />
@@ -1196,7 +1200,7 @@ export default function CoreGameScreen({
 
       {zoom && scene.image && typeof document !== 'undefined' && createPortal(
         <div className="lightbox" role="dialog" aria-modal="true" aria-label={scene.title} onClick={() => setZoom(false)}>
-          <img src={assetUrl(core.assetBase, scene.image)} alt={scene.title} />
+          <img src={assetUrl(core.assetBase, scene.image, assetVersion)} alt={scene.title} />
           <div className="lightbox-caption">{scene.title} · нажмите, чтобы закрыть</div>
         </div>,
         document.body,

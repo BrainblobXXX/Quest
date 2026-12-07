@@ -1,4 +1,6 @@
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, stat, readdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 import { contentType, resolveInGames } from '@/lib/server/games';
 
 /**
@@ -11,8 +13,42 @@ import { contentType, resolveInGames } from '@/lib/server/games';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
+async function fileTreeVersion(dir: string): Promise<string> {
+  const hash = createHash('sha1');
+  const walk = async (current: string, prefix: string): Promise<void> => {
+    const entries = await readdir(current, { withFileTypes: true });
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      const next = join(current, entry.name);
+      const relative = `${prefix}/${entry.name}`;
+      if (entry.isDirectory()) {
+        await walk(next, relative);
+      } else if (entry.isFile()) {
+        const info = await stat(next);
+        hash.update(`${relative}:${info.size}:${Math.floor(info.mtimeMs)}`);
+      }
+    }
+  };
+  await walk(dir, '');
+  return hash.digest('hex').slice(0, 20);
+}
+
 export async function GET(request: Request, ctx: { params: Promise<{ path: string[] }> }) {
   const { path } = await ctx.params;
+
+  // Версия ассетов книги: меняется при добавлении/замене файлов и позволяет
+  // безопасно отдавать URL с ?v= как immutable.
+  if (path.length === 2 && path[1] === '__version') {
+    const dir = resolveInGames([path[0]]);
+    if (!dir) return new Response('не найдено', { status: 404 });
+    try {
+      const version = await fileTreeVersion(join(dir, 'assets'));
+      return Response.json({ version }, { headers: { 'Cache-Control': 'no-store' } });
+    } catch {
+      return new Response('не найдено', { status: 404 });
+    }
+  }
+
   const file = resolveInGames(path);
   if (!file) return new Response('не найдено', { status: 404 });
 
@@ -33,9 +69,14 @@ export async function GET(request: Request, ctx: { params: Promise<{ path: strin
     'Accept-Ranges': 'bytes',
     'ETag': etag,
     'Last-Modified': lastModified,
-    // Тексты меняются постоянно — их не кэшируем. Бинарные ассеты
-    // сохраняются браузером, но каждый раз перепроверяются по ETag.
-    'Cache-Control': isText ? 'no-store' : 'public, max-age=0, must-revalidate',
+    // Тексты меняются постоянно — их не кэшируем. Версионированные
+    // бинарные URL можно кэшировать навсегда, а неверсионированные держим
+    // недолго, чтобы обновления ассетов не застревали.
+    'Cache-Control': isText
+      ? 'no-store'
+      : new URL(request.url).searchParams.has('v')
+        ? 'public, max-age=31536000, immutable'
+        : 'public, max-age=300, stale-while-revalidate=86400',
   });
 
   const ifNoneMatch = request.headers.get('if-none-match');

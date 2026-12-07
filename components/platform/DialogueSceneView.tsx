@@ -3,10 +3,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { evaluateCondition, type CoreDialogue, type CoreDialogueLine, type CoreState } from '@/lib/core';
 import { useTypewriter } from '@/lib/useTypewriter';
+import { preloadImage, preloadImages } from '@/lib/preload';
 
-function resolveAsset(path: string | undefined, assetBase: string): string | undefined {
+function resolveAsset(path: string | undefined, assetBase: string, assetVersion?: string): string | undefined {
   if (!path) return undefined;
-  return /^(?:https?:|data:|\/)/.test(path) ? path : `${assetBase}${path.replace(/^\//, '')}`;
+  const url = /^(?:https?:|data:|\/)/.test(path) ? path : `${assetBase}${path.replace(/^\//, '')}`;
+  if (!assetVersion || /^(?:https?:|data:)/.test(url) || /[?&]v=/.test(url)) return url;
+  return `${url}${url.includes('?') ? '&' : '?'}v=${encodeURIComponent(assetVersion)}`;
 }
 
 function renderDialogueText(value: string, onChoose?: (letter: string) => void): ReactNode[] {
@@ -45,6 +48,7 @@ function lineSpeaker(line: CoreDialogueLine, cast: CoreDialogue['cast']): string
 export function DialogueSceneView({
   dialogue,
   assetBase = '',
+  assetVersion,
   choices,
   items,
   onEffects,
@@ -58,6 +62,8 @@ export function DialogueSceneView({
 }: {
   dialogue: CoreDialogue;
   assetBase?: string;
+  /** Версия assets/ для cache-busting. */
+  assetVersion?: string;
   choices?: ReactNode;
   items?: ReactNode;
   onEffects?: (effects: readonly import('@/lib/core').CoreEffect[]) => void;
@@ -270,7 +276,7 @@ export function DialogueSceneView({
         return {
           actor,
           name: member.name,
-          image: resolveAsset(member.portraits[replyReaction.emotion], assetBase),
+          image: resolveAsset(member.portraits[replyReaction.emotion], assetBase, assetVersion),
         };
       }
     }
@@ -282,7 +288,7 @@ export function DialogueSceneView({
       return {
         actor: item.actor,
         name: member?.name ?? item.actor,
-        image: resolveAsset(member?.portraits?.[emotion] ?? member?.portraits?.neutral, assetBase),
+        image: resolveAsset(member?.portraits?.[emotion] ?? member?.portraits?.neutral, assetBase, assetVersion),
       };
     }
     // Не заглядываем в будущие реплики: иначе первой строке без актёра
@@ -294,11 +300,44 @@ export function DialogueSceneView({
       return {
         actor,
         name: member.name,
-        image: resolveAsset(member.portraits?.neutral, assetBase),
+        image: resolveAsset(member.portraits?.neutral, assetBase, assetVersion),
       };
     }
     return null;
   }, [assetBase, dialogue.cast, lineIndex, lines, replyReaction]);
+
+  useEffect(() => {
+    const sources = new Set<string>();
+    const add = (value: string | undefined) => {
+      const src = resolveAsset(value, assetBase, assetVersion);
+      if (src) sources.add(src);
+    };
+    add(dialogue.background);
+    for (const item of lines) {
+      add(item.background);
+      for (const object of dialogue.objects ?? []) add(item.objectImages?.[object.id] ?? object.image);
+      if (!item.actor) continue;
+      const member = dialogue.cast?.[item.actor];
+      add(member?.portraits?.[item.emotion ?? 'neutral'] ?? member?.portraits?.neutral);
+      for (const reply of item.choices ?? []) {
+        const variants = reply.random?.length ? reply.random : [reply];
+        for (const variant of variants) {
+          const actor = variant.responseActor ?? reply.responseActor;
+          const emotion = variant.responseEmotion ?? reply.responseEmotion;
+          if (actor && emotion) add(dialogue.cast?.[actor]?.portraits?.[emotion]);
+        }
+      }
+    }
+    void preloadImages([...sources]);
+  }, [assetBase, assetVersion, dialogue, lines]);
+
+  useEffect(() => {
+    const next = lines[lineIndex + 1];
+    if (!next?.actor) return;
+    const member = dialogue.cast?.[next.actor];
+    const src = resolveAsset(member?.portraits?.[next.emotion ?? 'neutral'] ?? member?.portraits?.neutral, assetBase, assetVersion);
+    if (src) void preloadImage(src);
+  }, [assetBase, assetVersion, dialogue.cast, lineIndex, lines]);
 
   useEffect(() => {
     setPortraitLayers((previous) => {
@@ -385,7 +424,7 @@ export function DialogueSceneView({
 
       <div
         className="core-dialogue-backdrop"
-        style={stageBackground ? { backgroundImage: `url(${resolveAsset(stageBackground, assetBase)})` } : undefined}
+        style={stageBackground ? { backgroundImage: `url(${resolveAsset(stageBackground, assetBase, assetVersion)})` } : undefined}
         aria-hidden="true"
       />
       <div className="core-dialogue-character" aria-hidden={!portrait}>
@@ -406,6 +445,9 @@ export function DialogueSceneView({
               src={portraitLayers.current.image}
               alt={portraitLayers.current.name}
               draggable={false}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
             />
           ) : null}
         </div>
@@ -426,7 +468,7 @@ export function DialogueSceneView({
             <div className="core-dialogue-object" key={object.id}>
               <div className="core-dialogue-object-slot">
                 {image ? (
-                  <img src={resolveAsset(image, assetBase)} alt={object.name} draggable={false} />
+                  <img src={resolveAsset(image, assetBase, assetVersion)} alt={object.name} draggable={false} />
                 ) : null}
               </div>
               <span className="core-dialogue-object-name">{object.name}</span>

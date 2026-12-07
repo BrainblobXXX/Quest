@@ -7,6 +7,8 @@ export type LoadedCoreGame = {
   title: string;
   story: CoreStory;
   assetBase: string;
+  /** Версия assets/ для cache-busting (?v=). */
+  assetVersion: string;
 };
 
 /** Загрузить пакет нового формата. null — если game.yaml нет или это старый формат. */
@@ -29,10 +31,22 @@ export async function loadCoreGame(id: string): Promise<LoadedCoreGame | null> {
   const parsed = parsePackageYaml(gameText, await storyResponse.text());
   if (!parsed.ok) throw new Error(`E_CORE_PACKAGE: ${parsed.errors.join('; ')}`);
 
+  let assetVersion = parsed.package.story.revision ?? id;
+  try {
+    const versionResponse = await fetch(`${dir}/__version`, { cache: 'no-store' });
+    if (versionResponse.ok) {
+      const payload = await versionResponse.json() as { version?: unknown };
+      if (typeof payload.version === 'string' && payload.version) assetVersion = payload.version;
+    }
+  } catch {
+    // версия не критична: без неё ассеты просто кэшируются на 5 минут
+  }
+
   return {
     id,
     title: parsed.package.manifest.title,
     story: parsed.package.story,
     assetBase: `${dir}/`,
+    assetVersion,
   };
 }
