@@ -3,10 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CoinFace, DieFace } from '@/components/screens/Dice';
 import { CORE_TIMING } from '@/lib/core/timing';
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+import { audio } from '@/lib/audio';
 
 export function DiceView({
   faces,
@@ -20,6 +17,7 @@ export function DiceView({
   formula,
   controlled = false,
   rollingOverride,
+  sound,
 }: {
   faces: readonly number[];
   total?: number;
@@ -32,8 +30,10 @@ export function DiceView({
   formula?: string;
   controlled?: boolean;
   rollingOverride?: boolean;
+  /** Звук, который играет вместе с началом анимации. */
+  sound?: string;
 }) {
-  const [rolling, setRolling] = useState(!prefersReducedMotion());
+  const [rolling, setRolling] = useState(true);
   const sides = Math.max(2, Number(/d(\d+)/i.exec(formula ?? '')?.[1] ?? 6));
   const isCoin = /^1d2$/i.test((formula ?? '').replace(/\s+/g, ''));
   const [hidden, setHidden] = useState(false);
@@ -56,13 +56,8 @@ export function DiceView({
         }, hideAfterMs);
       }
     };
-    if (prefersReducedMotion()) {
-      setShown(faces);
-      setRolling(false);
-      finish();
-      return () => { if (hideTimer !== null) window.clearTimeout(hideTimer); };
-    }
     setRolling(true);
+    if (sound) audio.sfx(sound, 0.85);
     const started = performance.now();
     const timer = window.setInterval(() => {
       const elapsed = performance.now() - started;
@@ -79,7 +74,7 @@ export function DiceView({
       window.clearInterval(timer);
       if (hideTimer !== null) window.clearTimeout(hideTimer);
     };
-  }, [faces, hideAfterMs, controlled]);
+  }, [faces, hideAfterMs, controlled, sound]);
   if (hidden) return null;
   const isRolling = rollingOverride ?? rolling;
   const shownFaces = controlled ? faces : shown;

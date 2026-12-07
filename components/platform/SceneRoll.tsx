@@ -42,11 +42,7 @@ export function SceneRoll({
   const start = () => {
     if (roll) return;
     const faces = Array.from({ length: diceCount(formula) }, () => rollDie(diceSides(formula)));
-    const sound = /^1d2$/i.test(formula.replace(/\s+/g, ''))
-      ? 'assets/sounds/effects/coin-flip.mp3'
-      : 'assets/sounds/effects/dice-roll.mp3';
     audio.click();
-    audio.sfx(`${assetBase}${sound}`, 0.85);
     setRoll({ faces, total: faces.reduce((sum, value) => sum + value, 0) });
   };
 
@@ -72,6 +68,7 @@ export function SceneRoll({
         total={roll.total}
         formula={formula}
         label="БРОСОК"
+        sound={`${assetBase}${/^1d2$/i.test(formula.replace(/\s+/g, '')) ? 'assets/sounds/effects/coin-flip.mp3' : 'assets/sounds/effects/dice-roll.mp3'}`}
         hideAfterMs={600}
         onHidden={commit}
       />

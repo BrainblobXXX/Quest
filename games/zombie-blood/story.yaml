@@ -1107,10 +1107,6 @@ scenes:
         image: assets/furniture/doors/wooden-door-breakin.png
         alt: Дверь (взломана)
         label: Дверь
-      - id: door-passage
-        image: assets/furniture/doors/narrow-passage-open.png
-        alt: Узкий проход
-        label: Проход
   "33":
     id: "33"
     title: Параграф 33
@@ -3768,10 +3764,6 @@ scenes:
       - id: prop
         image: assets/furniture/mattresses/mattress-floor.png
         alt: Старый матрас, лежащий на полу
-      - id: door-passage
-        image: assets/furniture/doors/narrow-passage-open.png
-        alt: Узкий проход
-        label: Проход
   "142":
     id: "142"
     title: Параграф 142
@@ -6469,11 +6461,6 @@ scenes:
         enemyAsset: assets/zombies/zombies.json
         damageModifierFlag: effect_concussion
         damageModifier: -4
-    props:
-      - id: door-passage
-        image: assets/furniture/doors/narrow-passage-open.png
-        alt: Узкий проход
-        label: Проход
   "245":
     id: "245"
     title: Параграф 245
@@ -10303,10 +10290,6 @@ scenes:
         image: assets/furniture/doors/black-metal-door-closed.png
         alt: Чёрная металлическая дверь (закрыта)
         label: Дверь
-      - id: door-passage
-        image: assets/furniture/doors/narrow-passage-open.png
-        alt: Узкий проход
-        label: Проход
   "396":
     id: "396"
     title: Параграф 396

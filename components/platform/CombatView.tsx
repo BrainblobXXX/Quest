@@ -207,7 +207,7 @@ export function CombatView({
               </div>
             ))}
             {node.lastRoll && (
-              <DiceView actor="player" faces={node.lastRoll.faces} total={node.lastRoll.total} label={node.lastRoll.label} formula={node.lastRoll.formula} hideAfterMs={CORE_TIMING.resultHold} onHidden={() => {
+              <DiceView actor="player" sound={assetUrl(assetBase, 'assets/sounds/effects/dice-roll.mp3')} faces={node.lastRoll.faces} total={node.lastRoll.total} label={node.lastRoll.label} formula={node.lastRoll.formula} hideAfterMs={CORE_TIMING.resultHold} onHidden={() => {
                   setDiceVisible(false);
                   sequenceRef.current?.abort();
                   const controller = new AbortController();
@@ -239,12 +239,13 @@ export function CombatView({
                 }} />
             )}
             {node.lastEnemyRoll && (
-              <DiceView actor="enemy" faces={node.lastEnemyRoll.faces} total={node.lastEnemyRoll.total} label={node.lastEnemyRoll.label} formula={node.lastEnemyRoll.formula} hideAfterMs={CORE_TIMING.resultHold} onHidden={() => setEnemyDiceVisible(false)} />
+              <DiceView actor="enemy" sound={assetUrl(assetBase, 'assets/sounds/effects/dice-roll.mp3')} faces={node.lastEnemyRoll.faces} total={node.lastEnemyRoll.total} label={node.lastEnemyRoll.label} formula={node.lastEnemyRoll.formula} hideAfterMs={CORE_TIMING.resultHold} onHidden={() => setEnemyDiceVisible(false)} />
             )}
             {allyRollIndex !== null && allyRolls[allyRollIndex] && (
               <DiceView
                 key={`ally-${allyRollIndex}-${node.round}`}
                 actor="ally"
+                sound={assetUrl(assetBase, 'assets/sounds/effects/dice-roll.mp3')}
                 name={allyRolls[allyRollIndex].name}
                 faces={allyRolls[allyRollIndex].faces}
                 total={allyRolls[allyRollIndex].total}

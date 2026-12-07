@@ -5811,8 +5811,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   /* Не отключаем смену эмоций полностью: на мобильных системный
      reduce-motion иначе оставляет диалог без визуального перехода. */
-  .core-dialogue-portraits .is-leaving { display: block; animation-duration: .7s; }
-  .core-dialogue-portraits .is-entering { animation-duration: .7s; }
+  .core-dialogue-portraits .is-leaving {
+    display: block;
+    animation: dialogue-portrait-out 1.5s ease both !important;
+  }
+  .core-dialogue-portraits .is-entering {
+    animation: dialogue-portrait-in 1.5s ease both !important;
+  }
 }
 
 /* Найденные/потерянные предметы: тот же контур и заполнение снизу вверх. */
@@ -5921,7 +5926,9 @@ body {
   .core-coin-side { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .core-coin.is-tossing .core-coin-inner { animation: none; }
+  .core-coin.is-tossing .core-coin-inner {
+    animation: core-coin-toss 520ms linear infinite !important;
+  }
 }
 
 /* Отсылки [А]/[Б] в диалоговой ленте — те же цвета, что в обычном тексте. */
@@ -6094,7 +6101,8 @@ body {
     min-height: 0;
   }
   .core-dialogue-stage:not(.is-shop):not(.is-shop-compact) .core-dialogue-backdrop {
-    height: 100%;
+    bottom: auto;
+    height: 30%;
   }
   .core-dialogue-stage:not(.is-shop):not(.is-shop-compact) .core-dialogue-body {
     display: flex;
@@ -6204,4 +6212,68 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .state-effect { animation-duration: .5s; }
   .state-effect::after { animation: none; }
+}
+
+/* Мобильная лавка: фиксированная сцена, прокрутка только нижней области. */
+@media (max-width: 760px) {
+  .scene-scroll:has(.core-dialogue-stage.is-shop),
+  .scene-scroll:has(.core-dialogue-stage.is-shop-compact) {
+    overflow: hidden;
+    padding-bottom: 0;
+    overscroll-behavior: none;
+  }
+  .core-dialogue-stage.is-shop,
+  .core-dialogue-stage.is-shop-compact {
+    display: grid;
+    grid-template-rows: minmax(140px, 30%) minmax(0, 1fr);
+    height: 72vh;
+    height: 72dvh;
+    max-height: calc(100dvh - 170px);
+    min-height: 0;
+    overflow: hidden;
+  }
+  .core-dialogue-stage.is-shop .core-dialogue-character,
+  .core-dialogue-stage.is-shop-compact .core-dialogue-character {
+    height: auto;
+    min-height: 0;
+  }
+  .core-dialogue-stage.is-shop .core-dialogue-backdrop,
+  .core-dialogue-stage.is-shop-compact .core-dialogue-backdrop {
+    bottom: auto;
+    height: 30%;
+  }
+  .core-dialogue-stage.is-shop .core-dialogue-body,
+  .core-dialogue-stage.is-shop-compact .core-dialogue-body {
+    display: block;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 2% 8px;
+    touch-action: pan-y;
+  }
+  .core-dialogue-stage.is-shop .core-dialogue-window,
+  .core-dialogue-stage.is-shop-compact .core-dialogue-window {
+    flex: none;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+  }
+  .core-dialogue-stage.is-shop .core-dialogue-log,
+  .core-dialogue-stage.is-shop-compact .core-dialogue-log {
+    flex: none;
+    max-height: none;
+    overflow: visible;
+  }
+  .core-dialogue-stage.is-shop .core-dialogue-actions,
+  .core-dialogue-stage.is-shop-compact .core-dialogue-actions {
+    flex: none;
+    max-height: none;
+    overflow: visible;
+  }
+  .core-dialogue-stage.is-shop .shop-trade-scroll,
+  .core-dialogue-stage.is-shop-compact .shop-trade-scroll {
+    max-height: none;
+    overflow: visible;
+  }
 }
