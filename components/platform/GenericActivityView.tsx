@@ -71,7 +71,7 @@ export function GenericActivityView({ node, onAction, assetBase }: { node: CoreA
           {layout.stage?.showPrimary !== false && (
             <div className="generic-stage-primary">
               {layout.stage?.frames?.length ? (
-                <SpriteView frames={layout.stage.frames} fps={layout.stage.fps ?? 10} assetBase={assetBase} loop={layout.stage.loop !== false} animate={layout.stage.animate !== false} durationMs={layout.stage.durationMs} />
+                <SpriteView frames={layout.stage.frames} fps={layout.stage.fps ?? 10} assetBase={assetBase} loop={layout.stage.loop !== false} animate={layout.stage.animate !== false} durationMs={layout.stage.durationMs} sound={layout.stage.sound} />
               ) : layout.stage?.asset ? (
                 <SpriteView asset={layout.stage.asset} state={layout.stage.state ?? 'passive'} fps={layout.stage.fps ?? 7} assetBase={assetBase} loop={layout.stage.loop !== false} durationMs={layout.stage.durationMs} />
               ) : (

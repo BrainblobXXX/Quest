@@ -23,6 +23,8 @@ export type CoreActivityStage = {
   animate?: boolean;
   durationMs?: number;
   fps?: number;
+  /** Звук, который запускается вместе с началом анимации. */
+  sound?: string;
   flight?: boolean;
   label?: string;
   count?: number;

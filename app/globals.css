@@ -4256,6 +4256,7 @@ body {
 }
 .core-dialogue-name {
   position: absolute;
+  z-index: 6;
   right: 9%;
   bottom: 3px;
   padding: 1px 5px;
@@ -5808,8 +5809,10 @@ body {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .core-dialogue-portraits .is-leaving { display: none; }
-  .core-dialogue-portraits .is-entering { animation: none; }
+  /* Не отключаем смену эмоций полностью: на мобильных системный
+     reduce-motion иначе оставляет диалог без визуального перехода. */
+  .core-dialogue-portraits .is-leaving { display: block; animation-duration: .7s; }
+  .core-dialogue-portraits .is-entering { animation-duration: .7s; }
 }
 
 /* Найденные/потерянные предметы: тот же контур и заполнение снизу вверх. */
@@ -6054,4 +6057,19 @@ body {
 .core-dice-faces,
 .combat-dice-live {
   overflow: visible;
+}
+
+/* Диалог: прокрутка без видимой полосы, чтобы она не мигала при новых строках. */
+.core-dialogue-body,
+.core-dialogue-log,
+.core-dialogue-actions {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.core-dialogue-body::-webkit-scrollbar,
+.core-dialogue-log::-webkit-scrollbar,
+.core-dialogue-actions::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }

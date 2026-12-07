@@ -10,9 +10,9 @@ import { audio } from '@/lib/audio';
  */
 export function MusicEffect({ src, tracks }: { src?: string; tracks?: readonly string[] }) {
   useEffect(() => {
-    if (!src || typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return;
     if (tracks && tracks.length > 1) audio.playMusicPlaylist(tracks, 1.2);
-    else audio.playMusic(src, 1.2);
+    else if (src) audio.playMusic(src, 1.2);
   }, [src, tracks]);
   return null;
 }

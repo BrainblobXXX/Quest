@@ -365,6 +365,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
           title: animation.title,
           detail: animation.detail,
           ...(STAGE_ANIMATIONS[animation.kind] ?? {}),
+          ...(animation.kind === 'fight' ? { sound: 'assets/sounds/sfx/pull.mp3' } : {}),
         },
         ...(pending
           ? {
@@ -390,9 +391,6 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
     }
     if (state.phase === 'escape') {
       body.push({ type: 'auto', action: 'escape-done', delayMs: 1100 });
-    }
-    if (state.phase === 'chance' && state.pendingChance?.kind === 'catch') {
-      body.push({ type: 'sound', id: 'fishing-reel-sound', src: 'assets/sounds/sfx/reel.mp3', volume: 0.7 });
     }
     if (state.phase === 'result' && state.lastCatchMethod === 'net') {
       body.push({ type: 'sound', id: 'fishing-net-sound', src: 'assets/sounds/sfx/net.mp3', volume: 0.7 });

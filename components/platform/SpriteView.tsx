@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { audio } from '@/lib/audio';
 
 const assetCache = new Map<string, SpriteAsset>();
 
@@ -46,6 +47,7 @@ export function SpriteView({
   loop = true,
   durationMs,
   animate = true,
+  sound,
 }: {
   asset?: string;
   frames?: readonly string[];
@@ -56,11 +58,13 @@ export function SpriteView({
   loop?: boolean;
   durationMs?: number;
   animate?: boolean;
+  sound?: string;
 }) {
   const [frames, setFrames] = useState<string[]>([]);
   const [frame, setFrame] = useState(0);
   const [failed, setFailed] = useState(false);
   const [loadedKey, setLoadedKey] = useState('');
+  const playedSoundRef = useRef('');
 
   useEffect(() => {
     let cancelled = false;
@@ -111,6 +115,14 @@ export function SpriteView({
       .catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; };
   }, [asset, assetBase, state, directFrames]);
+
+  useEffect(() => {
+    if (!sound || frames.length === 0) return;
+    const key = `${sound}:${frames.join('|')}`;
+    if (playedSoundRef.current === key) return;
+    playedSoundRef.current = key;
+    audio.sfx(/^(https?:|data:|\/)/.test(sound) ? sound : `${assetBase}${sound.replace(/^\//, '')}`, 0.8);
+  }, [sound, frames, assetBase]);
 
   useEffect(() => {
     if (frames.length <= 1 || !animate) return;

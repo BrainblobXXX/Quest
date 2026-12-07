@@ -1016,6 +1016,7 @@ export default function CoreGameScreen({
                 <SceneRoll
                   key={scene.id}
                   formula={scene.roll.formula}
+                  assetBase={core.assetBase}
                   onRoll={(faces, total) => setSession((current) => dispatch(current, { type: 'roll', faces, total }))}
                   label={`1. БРОСИТЬ ${scene.roll.formula.toUpperCase()}`}
                 />
@@ -1128,6 +1129,7 @@ export default function CoreGameScreen({
             <SceneRoll
               key={scene.id}
               formula={scene.roll.formula}
+              assetBase={core.assetBase}
               onRoll={(faces, total) => setSession((current) => dispatch(current, { type: 'roll', faces, total }))}
               label={`1. БРОСИТЬ ${scene.roll.formula.toUpperCase()}`}
             />
