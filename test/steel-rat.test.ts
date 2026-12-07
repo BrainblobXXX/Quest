@@ -1,0 +1,188 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import path from 'node:path';
+import test from 'node:test';
+import { advance, createSession } from '../lib/core';
+import { parsePackageYaml } from '../lib/core/package';
+
+const root = path.join(process.cwd(), 'games', 'steel-rat');
+const gameText = fs.readFileSync(path.join(root, 'game.yaml'), 'utf8');
+const storyText = fs.readFileSync(path.join(root, 'story.yaml'), 'utf8');
+const parsed = parsePackageYaml(gameText, storyText);
+
+test('steel-rat is a playable alpha package', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.equal(parsed.package.manifest.id, 'steel-rat');
+  assert.match(gameText, /^status: alpha$/m);
+  assert.ok(parsed.package.story.scenes[parsed.package.manifest.entry]);
+  assert.equal(Object.keys(parsed.package.story.scenes).length, 352);
+  assert.ok(parsed.package.story.scenes.prolog.dialogue);
+  assert.equal(parsed.package.story.scenes['30'].view, 'dialogue');
+  assert.equal(parsed.package.story.scenes['30'].dialogue?.lines.length, 10);
+  assert.ok(parsed.package.story.scenes['30'].dialogue?.lines.every((line) => line.actor === 'jim'));
+  assert.equal(parsed.package.story.scenes['42'].view, 'dialogue');
+  assert.equal(parsed.package.story.scenes['42'].dialogue?.remote, true);
+  assert.equal(parsed.package.story.scenes['62'].view, 'dialogue');
+  assert.equal(parsed.package.story.scenes['62'].dialogue?.remote, true);
+  assert.equal(parsed.package.story.scenes['149'].dialogue?.remote, true);
+  assert.equal(parsed.package.story.scenes['330'].dialogue?.remote, true);
+  assert.equal(parsed.package.story.scenes['prolog'].dialogue?.remote, undefined);
+});
+
+test('labyrinth map is declared and active from scene 253', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const map = parsed.package.story.map;
+  assert.ok(map);
+  assert.equal(map.title, 'КАРТА ЛАБИРИНТА');
+  assert.ok(map.activeScenes?.includes('253'));
+  assert.ok((map.locations?.length ?? 0) >= 20);
+  assert.ok((map.connections?.length ?? 0) > 0);
+});
+
+test('scene 83 sends an unarmed player to the loss ending', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const story = parsed.package.story;
+  const session = createSession(story);
+  const base = {
+    ...session.state,
+    scene: '83',
+    visited: ['83'],
+    player: { ...session.state.player, items: {} },
+  };
+  assert.equal(advance(story, base).target, '349');
+  const armed = {
+    ...base,
+    player: { ...base.player, items: { sleep_grenade: { count: 1 } } },
+  };
+  assert.equal(advance(story, armed).target, '170');
+});
+
+test('every grenade spending onEnter is guarded', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  for (const [id, scene] of Object.entries(parsed.package.story.scenes)) {
+    for (const effect of scene.onEnter ?? []) {
+      if (effect.type !== 'add_item' || effect.count >= 0) continue;
+      if (effect.id !== 'smoke_grenade' && effect.id !== 'sleep_grenade') continue;
+      assert.ok(effect.if, `${id}: ${effect.id} spending has no condition`);
+    }
+  }
+});
+
+test('SteelRat declares its win and loss endings', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.equal(parsed.package.story.scenes['338'].ending, 'won');
+  for (const id of ['162', '236', '288', '349']) {
+    assert.equal(parsed.package.story.scenes[id].ending, 'lost');
+  }
+  const fail = parsed.package.story.scenes['64'].choices?.find((choice) => choice.to === '349');
+  assert.ok(fail);
+  assert.ok(fail.if);
+});
+
+test('every dialogue choice has a clickable tag in the dialogue text', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  for (const [id, scene] of Object.entries(parsed.package.story.scenes)) {
+    if (!scene.dialogue || !scene.choices?.length) continue;
+    const text = scene.dialogue.lines.map((line) => line.text).join(' ');
+    for (const choice of scene.choices) {
+      if (choice.letter) assert.ok(text.includes(`[${choice.letter}]`), `${id}: [${choice.letter}]`);
+    }
+  }
+});
+
+test('every dialogue scene has a valid continuation', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const scenes = parsed.package.story.scenes;
+  for (const [id, scene] of Object.entries(scenes)) {
+    if (!scene.dialogue) continue;
+    assert.ok(
+      scene.next || scene.choices?.length || scene.roll || scene.ending || scene.activity,
+      `dialogue ${id} has no continuation`,
+    );
+    for (const choice of scene.choices ?? []) assert.ok(choice.to && scenes[choice.to], `${id} -> ${choice.to}`);
+    if (scene.next) assert.ok(scenes[scene.next], `${id} -> ${scene.next}`);
+    for (const outcome of scene.roll?.outcomes ?? []) assert.ok(scenes[outcome.to], `${id} -> roll ${outcome.to}`);
+  }
+});
+
+test('Jim never uses the sad portrait', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  for (const scene of Object.values(parsed.package.story.scenes)) {
+    for (const line of scene.dialogue?.lines ?? []) {
+      if (line.actor === 'jim') assert.notEqual(line.emotion, 'sad');
+    }
+  }
+});
+
+test('grenade spending choices require the grenade', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  for (const [id, scene] of Object.entries(parsed.package.story.scenes)) {
+    const choices = [
+      ...(scene.choices ?? []),
+      ...(scene.dialogue?.lines ?? []).flatMap((line) => line.choices ?? []),
+    ];
+    for (const choice of choices) {
+      for (const effect of choice.effects ?? []) {
+        if (effect.type !== 'add_item' || effect.count >= 0) continue;
+        if (effect.id !== 'smoke_grenade' && effect.id !== 'sleep_grenade') continue;
+        const condition = choice.if as { item?: { id?: string; min?: number } } | undefined;
+        assert.equal(condition?.item?.id, effect.id, `${id}: ${effect.id} without item check`);
+        assert.ok((condition?.item?.min ?? 0) >= 1, `${id}: ${effect.id} requires min 1`);
+      }
+    }
+  }
+});
+
+test('no cast member has visually identical portraits on different paths', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const casts = new Map<string, Record<string, string>>();
+  for (const scene of Object.values(parsed.package.story.scenes)) {
+    for (const [actor, member] of Object.entries(scene.dialogue?.cast ?? {})) {
+      if (!casts.has(actor)) casts.set(actor, member.portraits ?? {});
+    }
+  }
+  for (const [actor, portraits] of casts) {
+    const byHash = new Map<string, Set<string>>();
+    for (const portrait of Object.values(portraits)) {
+      const file = path.join(root, portrait);
+      if (!fs.existsSync(file)) continue;
+      const hash = crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex');
+      const paths = byHash.get(hash) ?? new Set<string>();
+      paths.add(portrait);
+      byHash.set(hash, paths);
+    }
+    for (const paths of byHash.values()) {
+      assert.ok(paths.size <= 1, `${actor}: same image on different paths ${[...paths].join(', ')}`);
+    }
+  }
+});
+
+test('steel-rat references only existing package assets', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const refs = new Set<string>();
+  const walk = (value: unknown) => {
+    if (typeof value === 'string') {
+      if (value.startsWith('assets/')) refs.add(value);
+      return;
+    }
+    if (Array.isArray(value)) return value.forEach(walk);
+    if (value && typeof value === 'object') return Object.values(value).forEach(walk);
+  };
+  walk(parsed.package.manifest);
+  walk(parsed.package.story);
+  for (const ref of refs) {
+    assert.ok(fs.existsSync(path.join(root, ref)), `missing asset ${ref}`);
+  }
+});

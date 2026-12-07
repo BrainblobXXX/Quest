@@ -1,7 +1,7 @@
 /**
  * Общая грань кубика.
  *
- * - d2 (монетка) рисуется отдельно в GameScreen;
+ * - d2 (монетка) рисуется отдельно как CoinFace;
  * - значения d6 — точками;
  * - d7…d20 — силуэтом d20 с числом.
  */
@@ -44,6 +44,30 @@ export function DieFace({
       {Array.from({ length: 9 }, (_, index) => (
         <span key={index} className={`combat-die-pip${active.includes(index + 1) ? ' on' : ''}`} />
       ))}
+    </span>
+  );
+}
+
+
+/** Монетка для d2: две стороны, переворот во время броска. */
+export function CoinFace({
+  value,
+  rolling = false,
+}: {
+  value: number;
+  rolling?: boolean;
+}) {
+  const heads = value !== 2;
+  return (
+    <span
+      className={`core-coin${heads ? ' is-heads' : ' is-tails'}${rolling ? ' is-tossing' : ''}`}
+      role="img"
+      aria-label={`Монета: ${heads ? 'орёл' : 'решка'}`}
+    >
+      <span className="core-coin-inner">
+        <span className="core-coin-side core-coin-heads">ОРЁЛ</span>
+        <span className="core-coin-side core-coin-tails">РЕШКА</span>
+      </span>
     </span>
   );
 }

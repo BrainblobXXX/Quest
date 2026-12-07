@@ -9,6 +9,10 @@ function diceCount(formula: string): number {
   return Math.max(1, Math.min(6, Number(/^(\d+)d/i.exec(formula)?.[1] ?? 1)));
 }
 
+function diceSides(formula: string): number {
+  return Math.max(2, Number(/d(\d+)/i.exec(formula)?.[1] ?? 6));
+}
+
 /** Компактный бросок сцены в том же виде, что и бросок игрока в бою. */
 export function SceneRoll({
   formula,
@@ -35,7 +39,7 @@ export function SceneRoll({
 
   const start = () => {
     if (roll) return;
-    const faces = Array.from({ length: diceCount(formula) }, () => rollDie(6));
+    const faces = Array.from({ length: diceCount(formula) }, () => rollDie(diceSides(formula)));
     audio.click();
     setRoll({ faces, total: faces.reduce((sum, value) => sum + value, 0) });
   };

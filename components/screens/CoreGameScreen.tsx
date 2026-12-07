@@ -26,6 +26,7 @@ import { CoreInitialRoll } from '@/components/platform/CoreInitialRoll';
 import { SceneImage } from '@/components/platform/SceneImage';
 import { preloadSprite } from '@/components/platform/SpriteView';
 import { SceneRoll } from '@/components/platform/SceneRoll';
+import { MapView } from '@/components/platform/MapView';
 import { DialogueSceneView } from '@/components/platform/DialogueSceneView';
 import { DeathEffect } from '@/components/platform/DeathEffect';
 
@@ -124,11 +125,15 @@ export default function CoreGameScreen({
   const [healFlash, setHealFlash] = useState(false);
   const [inventoryOpen, setInventoryOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [dialogueProgress, setDialogueProgress] = useState<{ text: string; done: boolean }>({ text: '', done: false });
   const [zoom, setZoom] = useState(false);
   const [itemChanges, setItemChanges] = useState<CoreItemChange[]>([]);
   const [sceneTransition, setSceneTransition] = useState(false);
   const [dialogueDeathStarted, setDialogueDeathStarted] = useState(false);
   const prevItems = useRef<Record<string, number> | null>(null);
+  const sceneItemSnapshotRef = useRef<Record<string, number>>({});
+  const sceneItemSnapshotIdRef = useRef<string | null>(null);
   const prevStamina = useRef<number | null>(null);
   const prevSceneId = useRef<string | null>(null);
   const hitSceneRef = useRef<string | null>(null);
@@ -159,8 +164,24 @@ export default function CoreGameScreen({
   }, []);
 
   const scene = currentScene(session);
+  if (sceneItemSnapshotIdRef.current !== scene.id) {
+    const currentItems: Record<string, number> = {};
+    for (const [id, item] of Object.entries(session.state.player.items)) {
+      if (item.count > 0) currentItems[id] = item.count;
+    }
+    sceneItemSnapshotRef.current = prevItems.current ? { ...prevItems.current } : currentItems;
+    sceneItemSnapshotIdRef.current = scene.id;
+  }
+  const map = core.story.map;
+  const mapActive = Boolean(map?.activeScenes?.includes(scene.id));
   const instruction = instructionForCore(core.story);
-  const vitalEntries = Object.entries(core.story.stats ?? {}).filter(([id, stat]) => stat.vital || stat.hud || id === 'stamina');
+  const statVisible = ([, stat]: [string, { hiddenUntilItem?: string; hiddenUntilVisited?: readonly string[] }]) => {
+    if (stat.hiddenUntilItem && (session.state.player.items[stat.hiddenUntilItem]?.count ?? 0) <= 0) return false;
+    if (stat.hiddenUntilVisited?.length && !stat.hiddenUntilVisited.some((sceneId) => session.state.visited.includes(sceneId))) return false;
+    return true;
+  };
+  const vitalEntries = Object.entries(core.story.stats ?? {}).filter(([id, stat]) =>
+    (stat.vital || stat.hud || id === 'stamina') && statVisible([id, stat]));
   const vitalIds = new Set(vitalEntries.map(([id]) => id));
   const activeEffects = Object.entries(core.story.effects ?? {}).filter(([id]) => session.state.flags[`effect_${id}`] === true);
   const resolvedStoryText = useMemo(
@@ -339,6 +360,7 @@ export default function CoreGameScreen({
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+    setDialogueProgress({ text: '', done: false });
   }, [session.state.scene]);
 
   useEffect(() => {
@@ -450,14 +472,74 @@ export default function CoreGameScreen({
   const scrollRef = useRef<HTMLDivElement>(null);
   const storyCaretRef = useRef<HTMLSpanElement | null>(null);
   const shopScrollRef = useRef<HTMLDivElement>(null);
-  const inventory = Object.entries(session.state.player.items)
-    .filter(([, item]) => item.count > 0)
-    .map(([id, item]) => ({
-      id,
-      count: item.count,
-      title: core.story.items?.[id]?.title ?? id.toUpperCase(),
-      icon: core.story.items?.[id]?.icon,
-    }));
+  const sceneAddedItemIds = new Set(
+    (scene.onEnter ?? []).flatMap((effect) => {
+      if (effect.type === 'add_item' || effect.type === 'set_item') {
+        return effect.count > 0 ? [effect.id] : [];
+      }
+      return [];
+    }),
+  );
+  const itemAliases: Record<string, readonly string[]> = {
+    smoke_grenade: ['дымов', 'гранат'],
+    sleep_grenade: ['сонн', 'лимонк', 'гранат'],
+    nose_filter: ['фильтр'],
+    knife: ['нож'],
+    medkit: ['аптечк'],
+    matter_transmitter: ['передатчик'],
+    invisible_belt: ['пояс', 'ремень'],
+    ruby: ['рубин'],
+    sword: ['меч'],
+    bow: ['лук'],
+    staff: ['посох'],
+    chainmail: ['кольчуг'],
+    helmet: ['шлем'],
+    morning_star: ['палиц', 'утренн'],
+    feather: ['перо'],
+  };
+  const itemMentioned = (id: string, title: string) => {
+    const text = (scene.dialogue ? dialogueProgress.text : storyVisibleText)
+      .toLocaleLowerCase('ru').replace(/ё/g, 'е');
+    if (scene.dialogue && dialogueProgress.done) return true;
+    const terms = itemAliases[id] ?? [];
+    if (terms.some((term) => text.includes(term))) return true;
+    const normalized = title.toLocaleLowerCase('ru').replace(/ё/g, 'е');
+    const stem = normalized.slice(0, Math.min(7, Math.max(4, normalized.length - 2)));
+    return text.includes(stem);
+  };
+  const inventory = [
+    ...Object.entries(session.state.player.items)
+      .filter(([, item]) => item.count > 0)
+      .filter(([id, item]) => !sceneAddedItemIds.has(id) || itemMentioned(id, core.story.items?.[id]?.title ?? id.toUpperCase()))
+      .map(([id, item]) => {
+        const snapshotCount = sceneItemSnapshotRef.current[id] ?? 0;
+        const count = !itemMentioned(id, core.story.items?.[id]?.title ?? id.toUpperCase()) && snapshotCount > item.count
+          ? snapshotCount
+          : item.count;
+        return {
+          id,
+          count,
+          title: core.story.items?.[id]?.title ?? id.toUpperCase(),
+          icon: core.story.items?.[id]?.icon,
+        };
+      }),
+    ...Object.entries(sceneItemSnapshotRef.current)
+      .filter(([id, count]) => count > 0 && (session.state.player.items[id]?.count ?? 0) <= 0)
+      .filter(([id]) => !itemMentioned(id, core.story.items?.[id]?.title ?? id.toUpperCase()))
+      .map(([id, count]) => ({
+        id: `removed-${id}`,
+        count,
+        title: core.story.items?.[id]?.title ?? id.toUpperCase(),
+        icon: core.story.items?.[id]?.icon,
+      })),
+  ];
+  const visibleDialogueItemChanges = itemChanges.filter((change) =>
+    !scene.dialogue
+    || (!sceneAddedItemIds.has(change.id) && change.delta >= 0)
+    || itemMentioned(change.id, change.title));
+  const visibleSceneItemChanges = scene.dialogue
+    ? visibleDialogueItemChanges
+    : itemChanges.filter((change) => !sceneAddedItemIds.has(change.id) || itemMentioned(change.id, change.title));
   const hasResolution = Boolean(view?.body.some((node) => node.type === 'resolution'));
 
   useEffect(() => {
@@ -532,13 +614,14 @@ export default function CoreGameScreen({
       if (document.querySelector('.settings-overlay')) return;
       // Проверяем фактические слои, а не только state: клавиша может прийти
       // до коммита React после открытия модалки.
-      const modalOpen = Boolean(document.querySelector('.rules-modal'));
+      const modalOpen = Boolean(document.querySelector('.rules-modal, .map-modal'));
       const lightboxOpen = Boolean(document.querySelector('.lightbox'));
-      if (modalOpen || lightboxOpen || rulesOpen || zoom) {
+      if (modalOpen || lightboxOpen || rulesOpen || mapOpen || zoom) {
         if (event.key === 'Escape' || event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
           event.stopPropagation();
           setRulesOpen(false);
+          setMapOpen(false);
           setZoom(false);
         }
         return;
@@ -624,7 +707,7 @@ export default function CoreGameScreen({
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [rulesOpen, zoom, inventoryOpen]);
+  }, [rulesOpen, mapOpen, zoom, inventoryOpen]);
 
   const sendActivity = useCallback((action: string) => {
     setSession((current) => dispatch(current, { type: 'activity.event', event: { type: action } }));
@@ -769,7 +852,7 @@ export default function CoreGameScreen({
       {!isFishingShop && dialogueShop.length === 0 && dialogueOther.length === 0 && !scene.roll && (
         <div className="choices core-dialogue-regular">
           <button type="button" className="choice" onClick={() => setSession((current) => dispatch(current, { type: 'advance' }))}>
-            1. {scene.ending ? 'ЗАВЕРШИТЬ' : 'ДАЛЕЕ'}
+            1. {scene.ending === 'lost' ? 'ПОРАЖЕНИЕ' : scene.ending ? 'ЗАВЕРШИТЬ' : 'ДАЛЕЕ'}
           </button>
         </div>
       )}
@@ -857,7 +940,10 @@ export default function CoreGameScreen({
           )}
           {Object.entries(session.state.player.counters)
             .filter(([id]) => !core.story.hiddenCounters?.includes(id) && !vitalIds.has(id) && !id.startsWith('pre-'))
-            .filter(([id]) => core.story.stats?.[id]?.show !== false)
+            .filter(([id]) => {
+              const stat = core.story.stats?.[id];
+              return stat?.show !== false && statVisible([id, stat ?? {}]);
+            })
             .map(([id, value]) => {
               const stat = core.story.stats?.[id];
               return (
@@ -868,6 +954,17 @@ export default function CoreGameScreen({
               );
             })}
         </span>
+        {mapActive && (
+          <button
+            type="button"
+            className={`map-toggle${mapOpen ? ' is-open' : ''}`}
+            onClick={() => { setMapOpen((value) => !value); setInventoryOpen(false); }}
+            aria-label="Открыть карту лабиринта"
+            title="Карта"
+          >
+            КАРТА
+          </button>
+        )}
         <button
           type="button"
           className={`inventory-toggle${inventoryOpen ? ' is-open' : ''}`}
@@ -903,9 +1000,14 @@ export default function CoreGameScreen({
             dialogue={scene.dialogue}
             assetBase={core.assetBase}
             choices={dialogueChoices}
-            items={<CoreItemChanges key={itemChanges.map((change) => `${change.id}:${change.delta}`).join('|')} changes={itemChanges} assetBase={core.assetBase} foundLabel={scene.id === 'shop' ? 'КУПИЛ' : 'НАШЁЛ'} />}
+            items={<CoreItemChanges key={visibleDialogueItemChanges.map((change) => `${change.id}:${change.delta}`).join('|')} changes={visibleDialogueItemChanges} assetBase={core.assetBase} foundLabel={scene.id === 'shop' ? 'КУПИЛ' : 'НАШЁЛ'} />}
             onEffects={(effects) => setSession((current) => dispatch(current, { type: 'effects', effects }))}
             onFinished={() => setDialogueDeathStarted(true)}
+            onChooseLetter={(letter) => {
+              const option = optionsWithLetters.find((choice) => choice.letter === letter);
+              if (option) choose(option.id);
+            }}
+            onTextProgress={(text, done) => setDialogueProgress({ text, done })}
             counters={session.state.player.counters}
             state={session.state}
             className={scene.id === 'shop' ? 'is-shop' : shopCompact ? 'is-shop-compact' : undefined}
@@ -999,7 +1101,7 @@ export default function CoreGameScreen({
             />
           ) : null;
         })()}
-        {!scene.dialogue && <CoreItemChanges changes={visibleItemChanges} assetBase={core.assetBase} foundLabel={scene.id === 'shop' ? 'КУПИЛ' : 'НАШЁЛ'} />}
+        {!scene.dialogue && <CoreItemChanges changes={visibleSceneItemChanges} assetBase={core.assetBase} foundLabel={scene.id === 'shop' ? 'КУПИЛ' : 'НАШЁЛ'} />}
 
         {!scene.dialogue && (storyTyping ? (
           <div className="choices story-typing-hint">
@@ -1047,7 +1149,7 @@ export default function CoreGameScreen({
         ) : session.state.status === 'active' && scene.ending ? (
           <div className="choices">
             <button type="button" className="choice" onClick={() => setSession((current) => dispatch(current, { type: 'advance' }))}>
-              1. ЗАВЕРШИТЬ
+              1. {scene.ending === 'lost' ? 'ПОРАЖЕНИЕ' : 'ЗАВЕРШИТЬ'}
             </button>
           </div>
         ) : session.state.status === 'active' ? (
@@ -1110,6 +1212,21 @@ export default function CoreGameScreen({
               </button>
             </div>
             <div className="rules-body">{instruction.text}</div>
+          </div>
+        </div>,
+        document.body,
+      )}
+
+      {mapOpen && mapActive && typeof document !== 'undefined' && createPortal(
+        <div className="map-modal" role="dialog" aria-modal="true" aria-label={map?.title ?? 'Карта'} onClick={() => setMapOpen(false)}>
+          <div className="map-dialog" onClick={(event) => event.stopPropagation()}>
+            <div className="rules-head">
+              <span>{(map?.title ?? 'КАРТА').toUpperCase()}</span>
+              <button type="button" className="rules-close" onClick={() => setMapOpen(false)} aria-label="Закрыть карту">
+                ЗАКРЫТЬ
+              </button>
+            </div>
+            <MapView map={map} currentScene={scene.id} visitedScenes={session.state.visited} assetBase={core.assetBase} />
           </div>
         </div>,
         document.body,

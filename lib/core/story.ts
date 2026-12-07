@@ -179,7 +179,8 @@ export function advance(story: CoreStory, state: CoreState, rng: Rng = Math.rand
   if (scene.roll) throw new CoreStoryError('E_ROLL_REQUIRED', 'scene roll must be resolved');
   if (scene.nextRoute) {
     const route = scene.nextRoute;
-    const enough = (state.player.counters[route.counter] ?? 0) >= route.min;
+    const enough = route.counter !== undefined
+      && (state.player.counters[route.counter] ?? 0) >= (route.min ?? 0);
     const hasItem = !route.item || (state.player.items[route.item]?.count ?? 0) > 0;
     const target = enough || hasItem ? route.target : route.fallback;
     const next = enterScene(story, state, target, rng);
@@ -189,7 +190,7 @@ export function advance(story: CoreStory, state: CoreState, rng: Rng = Math.rand
     const next = enterScene(story, state, scene.next, rng);
     return { state: next, target: scene.next };
   }
-  if (scene.ending) return { state: { ...state, status: 'won' } };
+  if (scene.ending) return { state: { ...state, status: scene.ending === 'lost' ? 'lost' : 'won' } };
   throw new CoreStoryError('E_NO_ADVANCE', `scene ${scene.id} has no advance`);
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { DieFace } from '@/components/screens/Dice';
+import { CoinFace, DieFace } from '@/components/screens/Dice';
 import { CORE_TIMING } from '@/lib/core/timing';
 
 function prefersReducedMotion(): boolean {
@@ -34,6 +34,8 @@ export function DiceView({
   rollingOverride?: boolean;
 }) {
   const [rolling, setRolling] = useState(!prefersReducedMotion());
+  const sides = Math.max(2, Number(/d(\d+)/i.exec(formula ?? '')?.[1] ?? 6));
+  const isCoin = /^1d2$/i.test((formula ?? '').replace(/\s+/g, ''));
   const [hidden, setHidden] = useState(false);
   const [shown, setShown] = useState<readonly number[]>(faces);
   const doneRef = useRef(onDone);
@@ -71,7 +73,7 @@ export function DiceView({
         finish();
         return;
       }
-      setShown(Array.from({ length: faces.length }, () => 1 + Math.floor(Math.random() * 6)));
+      setShown(Array.from({ length: faces.length }, () => 1 + Math.floor(Math.random() * sides)));
     }, CORE_TIMING.rollTick);
     return () => {
       window.clearInterval(timer);
@@ -88,7 +90,11 @@ export function DiceView({
           <span>{actor === 'player' ? 'ИГРОК' : actor === 'enemy' ? (name ?? 'ПРОТИВНИК') : (name ?? 'СОЮЗНИК')}</span>
         </div>
         <div className="combat-dice-live">
-          <span className="combat-dice-faces">{shownFaces.map((face, index) => <DieFace value={face} key={index} />)}</span>
+          <span className="combat-dice-faces">
+            {isCoin
+              ? <CoinFace value={shownFaces[0] ?? 1} rolling={isRolling} />
+              : shownFaces.map((face, index) => <DieFace value={face} key={index} />)}
+          </span>
           <span className="combat-roll-formula">{formula} {isRolling ? '…' : `= ${total ?? ''}`}</span>
         </div>
       </div>
@@ -98,7 +104,9 @@ export function DiceView({
     <div className={`core-dice${rolling ? ' is-rolling' : ''}`} aria-label={label ?? 'Бросок кубика'}>
       {label && <span className="core-dice-label">{label}</span>}
       <div className="core-dice-faces">
-        {shown.map((face, index) => <DieFace value={face} key={index} />)}
+        {isCoin
+          ? <CoinFace value={shown[0] ?? 1} rolling={rolling} />
+          : shown.map((face, index) => <DieFace value={face} key={index} />)}
       </div>
       <span className="core-dice-total">{rolling ? '…' : total !== undefined ? `= ${total}` : ''}</span>
     </div>

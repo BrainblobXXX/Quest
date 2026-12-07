@@ -486,6 +486,16 @@ test('every openProp target exists in the destination scene', () => {
   }
 });
 
+test('dialogue scenes do not carry scene props', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  for (const scene of Object.values(parsed.package.story.scenes)) {
+    if (!scene.dialogue) continue;
+    assert.deepEqual(scene.props ?? [], [], `dialogue scene ${scene.id} has furniture props`);
+  }
+  assert.equal(parsed.package.story.scenes['255'].props, undefined);
+});
+
 test('dice result prose is not duplicated in scene text', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;

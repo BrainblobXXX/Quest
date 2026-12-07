@@ -187,6 +187,10 @@ export type CoreStatDef = {
   /** Показывать как яркий показатель HUD, не делая его смертельным. */
   hud?: boolean;
   show?: boolean;
+  /** Не показывать показатель, пока у игрока нет этого предмета. */
+  hiddenUntilItem?: string;
+  /** Не показывать показатель, пока не посещена одна из этих сцен. */
+  hiddenUntilVisited?: readonly string[];
   /** Иконка важного показателя в HUD. */
   icon?: 'heart' | 'money' | 'fatigue' | 'beer';
 };
@@ -256,6 +260,8 @@ export type CoreDialogueObject = {
 
 export type CoreDialogue = {
   background?: string;
+  /** Диалог идёт по дальней/внутримозговой связи: портрет собеседника маскируется. */
+  remote?: boolean;
   cast?: Readonly<Record<string, CoreDialogueCastMember>>;
   /** Объекты слева от диалога: ноутбук, телефон и т.п. */
   objects?: readonly CoreDialogueObject[];
@@ -263,8 +269,9 @@ export type CoreDialogue = {
 };
 
 export type CoreSceneNextRoute = {
-  counter: string;
-  min: number;
+  /** Счётчик для проверки; можно не указывать, если переход только по предмету. */
+  counter?: string;
+  min?: number;
   item?: string;
   target: string;
   fallback: string;
@@ -279,6 +286,8 @@ export type CoreDeathEffect =
   | 'beast'
   | 'poison'
   | 'bleed';
+
+export type CoreEnding = 'won' | 'lost';
 
 export type CoreScene = {
   id: string;
@@ -302,7 +311,7 @@ export type CoreScene = {
   /** Динамический переход: counter >= min ИЛИ есть item → target, иначе fallback. */
   nextRoute?: CoreSceneNextRoute;
   roll?: CoreRoll;
-  ending?: boolean;
+  ending?: boolean | CoreEnding;
   /** Процедурный glitch-эффект смерти. */
   deathEffect?: CoreDeathEffect;
   onEnter?: readonly CoreEffect[];
@@ -318,10 +327,19 @@ export type CoreMapLocation = {
   detail?: string;
 };
 
+export type CoreMapConnection = {
+  from: string;
+  to: string;
+  label?: string;
+};
+
 export type CoreMap = {
   title?: string;
   background?: string;
+  /** Сцены, в которых карта доступна. */
+  activeScenes?: readonly string[];
   locations: readonly CoreMapLocation[];
+  connections?: readonly CoreMapConnection[];
 };
 
 export type CoreItemDef = {

@@ -7,7 +7,7 @@
 - формат пакета: `game/1` + `story/1`;
 - runtime: `lib/core`;
 - UI: `/` — ламповый story mode;
-- пакеты: `games/rybalka`, `games/zombie-blood`;
+- пакеты: `games/rybalka`, `games/zombie-blood`, `games/steel-rat` (alpha);
 - тесты: `npx tsx --test test/*.test.ts`;
 - проверка пакета: `npm run core:validate -- <game-id>`.
 
@@ -29,6 +29,7 @@
 
 - [../games/rybalka](../games/rybalka) — «Рыбалка», 8 сцен, activity `rybalka-fishing`.
 - [../games/zombie-blood](../games/zombie-blood) — «Кровь зомби», 414 сцен, `zombie-combat`, `zombie-attrition`, диалоги и двери.
+- [../games/steel-rat](../games/steel-rat) — «Стань стальной крысой!», alpha, 352 сцены, диалоги, броски, 5 концовок.
 
 ## Удалённые dev-страницы
 

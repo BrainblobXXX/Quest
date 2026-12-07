@@ -26,6 +26,13 @@ export function useTypewriter(text: string, options: Options = {}) {
   const [count, setCount] = useState(0);
   const timerRef = useRef<number | null>(null);
   const finishedRef = useRef(false);
+  const activeResetRef = useRef(resetKey);
+  const activeTextRef = useRef(text);
+  const freshLine = activeResetRef.current !== resetKey || activeTextRef.current !== text;
+  if (freshLine) {
+    activeResetRef.current = resetKey;
+    activeTextRef.current = text;
+  }
 
   useEffect(() => {
     finishedRef.current = false;
@@ -68,17 +75,19 @@ export function useTypewriter(text: string, options: Options = {}) {
   }, [text, speedMs, charsPerTick, enabled, resetKey, commaPauseMs, periodPauseMs]);
 
   const skip = useCallback(() => {
+    activeResetRef.current = resetKey;
+    activeTextRef.current = text;
     finishedRef.current = true;
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
     setCount(text.length);
-  }, [text.length]);
-  const visible = Math.min(count, text.length);
+  }, [resetKey, text, text.length]);
+  const visible = freshLine ? 0 : Math.min(count, text.length);
   return {
     count: visible,
-    done: !enabled || visible >= text.length,
+    done: freshLine ? (!enabled || !text) : (!enabled || visible >= text.length),
     skip,
   };
 }

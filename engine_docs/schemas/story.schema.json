@@ -101,6 +101,15 @@
           },
           "hud": {
             "type": "boolean"
+          },
+          "hiddenUntilItem": {
+            "type": "string"
+          },
+          "hiddenUntilVisited": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -234,7 +243,18 @@
           "$ref": "#/$defs/roll"
         },
         "ending": {
-          "type": "boolean"
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "won",
+                "lost"
+              ]
+            }
+          ]
         },
         "onEnter": {
           "type": "array",
@@ -264,8 +284,6 @@
         "nextRoute": {
           "type": "object",
           "required": [
-            "counter",
-            "min",
             "target",
             "fallback"
           ],
@@ -532,6 +550,34 @@
             },
             "additionalProperties": false
           }
+        },
+        "activeScenes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "connections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
         }
       },
       "additionalProperties": false
@@ -747,6 +793,10 @@
             },
             "additionalProperties": false
           }
+        },
+        "remote": {
+          "type": "boolean",
+          "description": "Диалог идёт по дальней связи; портрет собеседника показывается с голубым фильтром."
         }
       },
       "additionalProperties": false

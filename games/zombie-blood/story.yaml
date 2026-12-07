@@ -973,11 +973,6 @@ scenes:
         - speaker: РАССКАЗ
           text: Вы машете им на прощание, обещая, что скоро в замке не останется ни одного зомби, и проходите обратно через распашные двери к двери в правой стене.
     next: "251"
-    props:
-      - id: door-double
-        image: assets/furniture/doors/double-door-locked.png
-        alt: Двойная дверь (заперта)
-        label: Дверь
   "28":
     id: "28"
     title: Параграф 28
@@ -1030,11 +1025,6 @@ scenes:
           emotion: angry
           text: — Убейте их всех. Вы должны убить их всех! — звучит вам вслед голос Бориса.
     next: "157"
-    props:
-      - id: door-generic
-        image: assets/furniture/doors/wooden-door-closed.png
-        alt: Дверь (закрыта)
-        label: Дверь
   "29":
     id: "29"
     title: Параграф 29
@@ -1604,11 +1594,6 @@ scenes:
         label: Сразиться с мужчинами
         letter: В
         to: "284"
-    props:
-      - id: door-generic
-        image: assets/furniture/doors/wooden-door-closed.png
-        alt: Дверь (закрыта)
-        label: Дверь
   "52":
     id: "52"
     title: Параграф 52
@@ -1990,11 +1975,6 @@ scenes:
         id: gold_locket
         count: -1
     next: "230"
-    props:
-      - id: door-gate
-        image: assets/furniture/doors/gate-door-locked.png
-        alt: Ворота (заперта)
-        label: Ворота
   "69":
     id: "69"
     title: Параграф 69
@@ -2160,11 +2140,6 @@ scenes:
         label: Повернуть налево по коридору
         letter: Б
         to: "93"
-    props:
-      - id: door-metal
-        image: assets/furniture/doors/metal-door-open.png
-        alt: Металлическая дверь (открыта)
-        label: Дверь
   "74":
     id: "74"
     title: Параграф 74
@@ -2311,11 +2286,6 @@ scenes:
         label: Не звонить
         letter: Б
         to: "158"
-    props:
-      - id: door-secret
-        image: assets/furniture/doors/secret-door-closed.png
-        alt: Секретная дверь (закрыта)
-        label: Дверь
   "78":
     id: "78"
     title: Параграф 78
@@ -3549,11 +3519,6 @@ scenes:
         label: Сразиться с мужчинами
         letter: В
         to: "284"
-    props:
-      - id: door-generic
-        image: assets/furniture/doors/wooden-door-closed.png
-        alt: Дверь (закрыта)
-        label: Дверь
   "132":
     id: "132"
     title: Параграф 132
@@ -4393,11 +4358,6 @@ scenes:
           not:
             item:
               id: gold_locket
-    props:
-      - id: door-passage
-        image: assets/furniture/doors/narrow-passage-open.png
-        alt: Узкий проход
-        label: Проход
   "162":
     id: "162"
     title: Параграф 162
@@ -5185,15 +5145,6 @@ scenes:
     text: Страх и тоска на лице Эми, медленно исчезают, и она с облегчением выдыхает и говорит, что все еще не может до конца поверить, что вы здесь, чтобы помочь ей сбежать. Вы рассказываете ей о том, как были похищены и привезены в замок для превращения в зомби. Вы объясняете, как вам удалось сбежать, и как пробирались по замку, убивая зомби на каждом шагу. «Гингрича Юрра надо остановить! Единственный способ — это убить всех его зомби», - настойчиво говорит Эми. Вы отвечаете, что она не первая, кто это говорит, и рассказываете историю бедного Бориса. Вы говорите ей, чтобы она не волновалась, и обещаете вытащить ее из замка живой -и все еще человеком! Эми удается слегка улыбнуться, она говорит, что нужно спешить, так как сегодняшняя заваруха наверняка спровоцирует извращенный ум Гингрича Юрра на решение превратить себя в зомби и натравить свою армию нежити на мир. Вы оглядываете комнату и видите, что это офис, который, по словам Эми, используется Юрром. На дальней стене несколько полок, заполненных коробками с папками и книгами. В середине этой стены есть дверь, а перед ней письменный стол и офисное кресло. В центре комнаты стоит стол для совещаний с восемью стульями. Если хотите заглянуть в ящики письменного стола - [А]. Если хотите открыть дверь в задней части офиса - [Б].
     music: music/zombieblood-tense.mp3
     musicTracks: *a5
-    props:
-      - id: desk
-        image: assets/furniture/tables/desk-a.png
-        alt: Закрытый письменный стол
-        label: Письменный стол
-      - id: door-generic
-        image: assets/furniture/doors/wooden-door-locked.png
-        alt: Дверь (заперта)
-        label: Дверь
     view: dialogue
     dialogue:
       cast:
@@ -6168,11 +6119,6 @@ scenes:
         label: Попрощаться и уйти
         letter: Б
         to: "157"
-    props:
-      - id: door-white
-        image: assets/furniture/doors/white-door-locked.png
-        alt: Белая дверь (заперта)
-        label: Дверь
   "230":
     id: "230"
     title: Параграф 230
@@ -6703,15 +6649,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: "93"
-    props:
-      - id: door-metal
-        image: assets/furniture/doors/metal-door-closed.png
-        alt: Металлическая дверь (закрыта)
-        label: Дверь
-      - id: mattress
-        image: assets/furniture/mattresses/mattress-floor.png
-        alt: Тонкий матрас на кровати
-        label: Матрас
   "256":
     id: "256"
     title: Параграф 256
@@ -7375,11 +7312,6 @@ scenes:
         label: Отступить к двери
         letter: Б
         to: "157"
-    props:
-      - id: door-generic
-        image: assets/furniture/doors/wooden-door-closed.png
-        alt: Дверь (закрыта)
-        label: Дверь
   "285":
     id: "285"
     title: Параграф 285
@@ -8607,11 +8539,6 @@ scenes:
         label: Попрощаться и уйти
         letter: Б
         to: "157"
-    props:
-      - id: door-glass
-        image: assets/furniture/doors/glass-door-closed.png
-        alt: Стеклянная дверь (закрыта)
-        label: Дверь
   "330":
     id: "330"
     title: Параграф 330
@@ -9881,11 +9808,6 @@ scenes:
           text: Эми уходит, а вы закрываете потайную дверь и выбираетесь из кладовой.
       background: assets/dialogue/backgrounds/forest-road.jpg
     next: "230"
-    props:
-      - id: door-secret
-        image: assets/furniture/doors/secret-door-closed.png
-        alt: Секретная дверь (закрыта)
-        label: Дверь
   "373":
     id: "373"
     title: Параграф 373

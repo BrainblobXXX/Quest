@@ -9,6 +9,33 @@ function resolveAsset(path: string | undefined, assetBase: string): string | und
   return /^(?:https?:|data:|\/)/.test(path) ? path : `${assetBase}${path.replace(/^\//, '')}`;
 }
 
+function renderDialogueText(value: string, onChoose?: (letter: string) => void): ReactNode[] {
+  const re = /\[([А-ЯЁA-Z])\]/g;
+  const nodes: ReactNode[] = [];
+  let last = 0;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(value))) {
+    if (match.index > last) nodes.push(value.slice(last, match.index));
+    const letter = match[1];
+    nodes.push(onChoose ? (
+      <button
+        key={`ref-${match.index}`}
+        type="button"
+        className="choice-ref"
+        data-variant={letter}
+        onClick={() => onChoose(letter)}
+      >
+        [{letter}]
+      </button>
+    ) : (
+      <span key={`ref-${match.index}`} className="choice-ref" data-variant={letter}>[{letter}]</span>
+    ));
+    last = re.lastIndex;
+  }
+  if (last < value.length) nodes.push(value.slice(last));
+  return nodes;
+}
+
 function lineSpeaker(line: CoreDialogueLine, cast: CoreDialogue['cast']): string {
   if (line.speaker) return line.speaker;
   if (line.actor) return cast?.[line.actor]?.name ?? line.actor;
@@ -26,6 +53,8 @@ export function DialogueSceneView({
   counters,
   state,
   className,
+  onChooseLetter,
+  onTextProgress,
 }: {
   dialogue: CoreDialogue;
   assetBase?: string;
@@ -41,6 +70,9 @@ export function DialogueSceneView({
   /** Состояние игры для условий в репликах и ответах. */
   state?: CoreState;
   className?: string;
+  onChooseLetter?: (letter: string) => void;
+  /** Видимый текст диалога и признак завершения — для отложенного показа предметов. */
+  onTextProgress?: (text: string, done: boolean) => void;
 }) {
   const [lineIndex, setLineIndex] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -50,7 +82,8 @@ export function DialogueSceneView({
   const [portraitLayers, setPortraitLayers] = useState<{
     current: { actor: string; name: string; image?: string } | null;
     leaving: { actor: string; name: string; image?: string } | null;
-  }>({ current: null, leaving: null });
+    transitioning: boolean;
+  }>({ current: null, leaving: null, transitioning: false });
   const logRef = useRef<HTMLDivElement | null>(null);
   const choicesRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
@@ -60,11 +93,16 @@ export function DialogueSceneView({
   const advanceRef = useRef<() => void>(() => {});
   const onEffectsRef = useRef(onEffects);
   onEffectsRef.current = onEffects;
+  const onTextProgressRef = useRef(onTextProgress);
+  onTextProgressRef.current = onTextProgress;
   const appliedEffectsRef = useRef(new Set<number>());
   const finishedNotified = useRef(false);
 
   const [initialState] = useState(() => state);
-  const lines = dialogue.lines.filter((item) => !item.if || !initialState || evaluateCondition(initialState, item.if));
+  const lines = useMemo(
+    () => dialogue.lines.filter((item) => !item.if || !initialState || evaluateCondition(initialState, item.if)),
+    [dialogue.lines, initialState],
+  );
   const line = lines[lineIndex];
   const interpolate = (value: string) => counters
     ? value.replace(/\{\{\s*([a-zA-Z0-9_-]+)\s*\}\}/g, (_, id: string) => String(counters[id] ?? 0))
@@ -142,7 +180,9 @@ export function DialogueSceneView({
     const frame = window.requestAnimationFrame(() => {
       const log = logRef.current;
       if (log) log.scrollTop = log.scrollHeight;
-      choicesRef.current?.querySelector<HTMLButtonElement>('.choice')?.focus({ preventScroll: true });
+      const target = choicesRef.current?.querySelector<HTMLButtonElement>('.choice')
+        ?? document.querySelector<HTMLButtonElement>('.core-dialogue-actions .choice');
+      target?.focus({ preventScroll: true });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [finished]);
@@ -193,7 +233,9 @@ export function DialogueSceneView({
         }
         return;
       }
-      const buttons = Array.from(choicesRef.current?.querySelectorAll<HTMLButtonElement>('.choice') ?? []);
+      const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(
+        '.core-dialogue-actions .choice:not(:disabled)',
+      )).filter((button) => button.offsetParent !== null);
       if (!buttons.length) return;
 
       if (event.key === 'ArrowDown' || event.key === 'ArrowRight' || event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
@@ -261,15 +303,21 @@ export function DialogueSceneView({
   useEffect(() => {
     setPortraitLayers((previous) => {
       if (previous.current?.image === portrait?.image) {
-        if (previous.current?.name === portrait?.name) return previous;
-        return { ...previous, current: portrait };
+        // Та же эмоция/картинка — никакого crossfade, даже если предыдущий
+        // переход ещё не успел завершиться.
+        return { ...previous, current: portrait, leaving: null, transitioning: false };
       }
-      return { current: portrait, leaving: previous.current };
+      // Анимируем только реальную смену картинки, не каждую новую реплику.
+      return {
+        current: portrait,
+        leaving: previous.current,
+        transitioning: Boolean(previous.current?.image && portrait?.image),
+      };
     });
     if (!portrait?.image) return;
     const timer = window.setTimeout(() => {
       setPortraitLayers((previous) => previous.current?.image === portrait.image
-        ? { ...previous, leaving: null }
+        ? { ...previous, leaving: null, transitioning: false }
         : previous);
     }, 1500);
     return () => window.clearTimeout(timer);
@@ -294,6 +342,14 @@ export function DialogueSceneView({
 
   advanceRef.current = advance;
 
+  useEffect(() => {
+    const completed = lines.slice(0, lineIndex).map((item, index) =>
+      interpolate(resolvedReplies[index] ?? item.text)).join(' ');
+    const current = text.slice(0, charCount);
+    const visible = `${completed} ${current} ${replyReveal?.text.slice(0, replyReveal.charCount) ?? ''}`.trim();
+    onTextProgressRef.current?.(visible, finished && !typing);
+  }, [lines, lineIndex, text, charCount, resolvedReplies, replyReveal, finished, typing]);
+
   // Автопродолжение: следующая реплика сама появляется после паузы.
   // Если у текущей реплики есть выбор — ждём игрока.
   // Если выбор будет в следующей реплике — переходим к ней сразу.
@@ -308,6 +364,7 @@ export function DialogueSceneView({
   }, [lineTypewriter.done, typing, finished, hasReplies, nextHasReplies, nextLine, lineIndex]);
 
   const speaker = line ? lineSpeaker(line, dialogue.cast) : 'РАССКАЗ';
+  const isRemotePortrait = (actor?: string) => Boolean(dialogue.remote && actor === 'jim');
   const stageBackground = useMemo(() => {
     for (let index = lineIndex; index >= 0; index -= 1) {
       const background = lines[index]?.background;
@@ -333,9 +390,9 @@ export function DialogueSceneView({
       />
       <div className="core-dialogue-character" aria-hidden={!portrait}>
         <div className="core-dialogue-portraits">
-          {portraitLayers.leaving?.image ? (
+          {portraitLayers.transitioning && portraitLayers.leaving?.image ? (
             <img
-              className="is-leaving"
+              className={`is-leaving${isRemotePortrait(portraitLayers.leaving.actor) ? ' is-remote' : ''}`}
               key={`leaving-${portraitLayers.leaving.actor}-${portraitLayers.leaving.image}`}
               src={portraitLayers.leaving.image}
               alt=""
@@ -344,7 +401,7 @@ export function DialogueSceneView({
           ) : null}
           {portraitLayers.current?.image ? (
             <img
-              className="is-entering"
+              className={[portraitLayers.transitioning ? 'is-entering' : '', isRemotePortrait(portraitLayers.current.actor) ? 'is-remote' : ''].filter(Boolean).join(' ') || undefined}
               key={`entering-${portraitLayers.current.actor}-${portraitLayers.current.image}`}
               src={portraitLayers.current.image}
               alt={portraitLayers.current.name}
@@ -390,18 +447,18 @@ export function DialogueSceneView({
           {lines.slice(0, lineIndex).map((item, index) => {
             const itemSpeaker = lineSpeaker(item, dialogue.cast);
             const previousSpeaker = index > 0 ? lineSpeaker(lines[index - 1], dialogue.cast) : null;
-            const showName = itemSpeaker !== speaker && itemSpeaker !== previousSpeaker;
+            const showName = itemSpeaker !== previousSpeaker;
             return (
               <div className="core-dialogue-entry" key={`${item.actor ?? item.speaker ?? 'narrator'}-${index}`}>
                 {showName && <span className="core-dialogue-entry-name">{itemSpeaker.toUpperCase()}</span>}
-                <p>{interpolate(resolvedReplies[index] ?? item.text)}</p>
+                <p>{renderDialogueText(interpolate(resolvedReplies[index] ?? item.text), onChooseLetter)}</p>
               </div>
             );
           })}
           {line && (
             <div className="core-dialogue-entry is-current">
               <p>
-                {text.slice(0, charCount)}
+                {renderDialogueText(text.slice(0, charCount), onChooseLetter)}
                 {lineTyping && <span className="core-dialogue-caret" aria-hidden="true" />}
               </p>
             </div>
