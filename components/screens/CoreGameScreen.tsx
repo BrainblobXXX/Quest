@@ -48,6 +48,32 @@ function assetUrl(base: string, path: string, version?: string): string {
   return `${url}${url.includes('?') ? '&' : '?'}v=${encodeURIComponent(version)}`;
 }
 
+function deathSoundUrl(base: string, version: string, kind: string): string | undefined {
+  const file = kind === 'gunshot'
+    ? 'assets/sounds/weapons/pistol.mp3'
+    : kind === 'infection' || kind === 'poison' || kind === 'bleed'
+      ? 'assets/sounds/effects/infection.mp3'
+      : kind === 'explosion'
+        ? 'assets/sounds/effects/explosion.mp3'
+        : kind === 'fall'
+          ? 'assets/sounds/effects/fall.mp3'
+          : kind === 'beast'
+            ? 'assets/sounds/enemies/dog.mp3'
+            : kind === 'vehicle'
+              ? 'assets/sounds/effects/head_bunp.mp3'
+              : undefined;
+  return file ? assetUrl(base, file, version) : undefined;
+}
+
+function stateSoundUrl(base: string, version: string, kind: string): string | undefined {
+  const file = kind === 'gas'
+    ? 'assets/sounds/effects/gas.mp3'
+    : kind === 'knockout' || kind === 'stun'
+      ? 'assets/sounds/effects/head_bunp.mp3'
+      : undefined;
+  return file ? assetUrl(base, file, version) : undefined;
+}
+
 const LETTERS = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ';
 function letterAt(index: number): string {
   return LETTERS[index] ?? String(index + 1);
@@ -341,6 +367,24 @@ export default function CoreGameScreen({
   useEffect(() => {
     if (!initialRolls.length) saveCoreSession(session);
   }, [session, initialRolls.length]);
+
+  useEffect(() => {
+    // Прогреваем звуки эффектов, чтобы удар/взрыв/газ стартовали вместе
+    // с визуальной маской, а не после загрузки mp3.
+    for (const file of [
+      'assets/sounds/effects/infection.mp3',
+      'assets/sounds/effects/explosion.mp3',
+      'assets/sounds/effects/fall.mp3',
+      'assets/sounds/effects/gas.mp3',
+      'assets/sounds/effects/head_bunp.mp3',
+      'assets/sounds/enemies/dog.mp3',
+      'assets/sounds/weapons/pistol.mp3',
+    ]) {
+      const clip = new Audio(assetUrl(core.assetBase, file, assetVersion));
+      clip.preload = 'auto';
+      clip.load();
+    }
+  }, [assetVersion, core.assetBase]);
 
   useEffect(() => {
     // Прогреваем спрайты противников до первого боя.
@@ -893,10 +937,10 @@ export default function CoreGameScreen({
   return (
     <div className={`core-lamp-screen${hitFlash ? ' is-hit' : ''}${healFlash ? ' is-healed' : ''}`}>
       {scene.deathEffect && (!scene.dialogue || dialogueDeathStarted) && (
-        <DeathEffect key={`${scene.id}-death`} kind={scene.deathEffect} />
+        <DeathEffect key={`${scene.id}-death`} kind={scene.deathEffect} soundSrc={deathSoundUrl(core.assetBase, assetVersion, scene.deathEffect)} />
       )}
       {scene.stateEffect && (
-        <StateEffect key={`${scene.id}-state`} kind={scene.stateEffect} />
+        <StateEffect key={`${scene.id}-state`} kind={scene.stateEffect} soundSrc={stateSoundUrl(core.assetBase, assetVersion, scene.stateEffect)} />
       )}
       <div className={`core-scene-transition${sceneTransition ? ' is-active' : ''}`} aria-hidden="true" />
       {hitFlash && <div className="combat-hit-flash is-hit core-hit-flash" aria-hidden="true" />}

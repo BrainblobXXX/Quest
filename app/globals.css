@@ -3665,7 +3665,7 @@ body {
 }
 
 /* Core package inside the lamp UI */
-.core-lamp-screen { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.core-lamp-screen { position: relative; height: 100%; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .core-lamp-hud { margin-left: auto; display: flex; gap: 8px; color: #8a6a2f; font-size: 9px; letter-spacing: .5px; }
 .core-lamp-scroll { min-height: 0; }
 .core-lamp-speaker { margin-bottom: 6px; color: #ffd27a; font-weight: 700; letter-spacing: 1px; }
@@ -4812,7 +4812,7 @@ body {
 
 /* Scanline wipe между сценами: плавный GPU-сдвиг шторки сверху вниз. */
 .core-scene-transition {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 130;
   pointer-events: none;
@@ -4869,7 +4869,7 @@ body {
 
 /* ── процедурные glitch-смерти ─────────────────────────────── */
 .death-effect {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 145;
   overflow: hidden;
@@ -6140,7 +6140,9 @@ body {
 
 /* Эффекты состояний SteelRat: газ, вырубание, оглушение, сеть, головокружение. */
 .state-effect {
-  position: fixed;
+  /* Маска должна совпадать с рамкой игрового экрана, а не с viewport:
+     на мобильном viewport включает адресную строку/отступы браузера. */
+  position: absolute;
   inset: 0;
   z-index: 8500;
   pointer-events: none;

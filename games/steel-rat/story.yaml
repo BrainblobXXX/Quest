@@ -118,6 +118,9 @@ assets:
   bg_roof: assets/dialogue/backgrounds/roof.png
   bg_roc_nest: assets/dialogue/backgrounds/roc-nest.png
   bg_rock_storm: assets/dialogue/backgrounds/rock-storm.png
+  portrait.seydi.ragged.neutral: assets/dialogue/seydi/ragged/neutral.png
+  portrait.seydi.ragged.confused: assets/dialogue/seydi/ragged/confused.png
+  portrait.seydi.ragged.pleading: assets/dialogue/seydi/ragged/pleading.png
 stats:
   belt_charges:
     title: Заряды пояса
@@ -2139,6 +2142,7 @@ scenes:
     text: |-
       С поэзией мы разобрались, ты оказался прав, но лес по-прежнему мрачен и неприветлив. Не торопись, внимательно смотри по сторонам; неизвестно, какие создания скрываются в чаще. Вот так сюрприз! Дорога перед тобой разбегается в четырех направлениях. Надеюсь, ты не забыл свою задачу? Ты направляешься в Гроаннсвилль, чтобы выяснить, где находится безумный профессор Гейстескранк. Но по какой дороге двигаться? Вопрос, как говорится, не в бровь, а в глаз. Не спрашивай меня. Я, как и ты, впервые на этой негостеприимной планете. Чу… Слышишь? По-моему, приближаются чьи-то шаги? Так и есть, сюда кто-то идет. Спрячься в придорожных кустах и выясни, кто это. Ну, это всего лишь опирающийся на посох старик. А не срезать ли и тебе посох? Вокруг полно подходящих веток. Достань нож, нажми на кнопку. Прекрасная сталь, правда? Если ты, срезав посох и убрав нож в карман, выйдешь навстречу старику, то двигайся на [А]
       Если, демонстрируя, что ты вооружен, выйдешь с раскрытым ножом в руке, то отправляйся на [Б].
+      Если хочешь просто пройти мимо старика, не заговаривая с ним, — [В].
     view: dialogue
     choices:
       - id: choice-0
@@ -2157,6 +2161,10 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '146'
+      - id: choice-2
+        label: Вариант В
+        letter: В
+        to: "290"
     dialogue:
       remote: true
       background: assets/dialogue/backgrounds/forest-crossroads.png
@@ -2261,6 +2269,8 @@ scenes:
           text: |-
             Если ты, срезав посох и убрав нож в карман, выйдешь навстречу старику, то двигайся на [А]
             Если, демонстрируя, что ты вооружен, выйдешь с раскрытым ножом в руке, то отправляйся на [Б].
+        - speaker: РАССКАЗ
+          text: Если ты просто пройдёшь мимо старика, не заговаривая с ним, — [В].
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
@@ -4036,7 +4046,7 @@ scenes:
     view: dialogue
     next: '190'
     dialogue:
-      background: assets/dialogue/backgrounds/tavern.png
+      background: assets/dialogue/backgrounds/forest-crossroads.png
       cast:
         grunt:
           name: ДЕТИНА-ОРАНГУТАН
@@ -4689,13 +4699,14 @@ scenes:
         seydi:
           name: СЕЙДИ-САДИСТИК
           portraits:
-            neutral: assets/dialogue/seydi/neutral.png
+            neutral: assets/dialogue/seydi/ragged/neutral.png
             smile: assets/dialogue/seydi/smile.png
             cruel: assets/dialogue/seydi/cruel.png
             seductive: assets/dialogue/seydi/seductive.png
             triumphant: assets/dialogue/seydi/triumphant.png
-            pleading: assets/dialogue/seydi/pleading.png
+            pleading: assets/dialogue/seydi/ragged/pleading.png
             impatient: assets/dialogue/seydi/impatient.png
+            confused: assets/dialogue/seydi/ragged/confused.png
         robbin:
           name: РОББИН ГУТ
           portraits:
