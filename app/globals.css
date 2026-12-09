@@ -6569,3 +6569,78 @@ body {
   transform: translateX(-50%);
   margin-bottom: 2px;
 }
+
+/* ── тихий фон тактического вида ─────────────────────────── */
+.tactical-panel {
+  position: relative;
+  isolation: isolate;
+}
+.tactical-panel::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 4px;
+  background:
+    radial-gradient(ellipse at 24% 18%, rgba(112, 103, 48, .10), transparent 52%),
+    radial-gradient(ellipse at 82% 76%, rgba(46, 76, 42, .12), transparent 58%),
+    radial-gradient(ellipse at 50% 50%, rgba(70, 52, 22, .08), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255, 240, 190, .012) 0 1px, transparent 1px 4px);
+  opacity: .9;
+  animation: tactical-backdrop-drift 28s ease-in-out infinite alternate;
+}
+.tactical-panel > .combat-layout {
+  position: relative;
+  z-index: 1;
+}
+.tactical-map {
+  background:
+    radial-gradient(ellipse at 32% 24%, rgba(78, 104, 54, .10), transparent 58%),
+    radial-gradient(ellipse at 76% 82%, rgba(111, 87, 35, .07), transparent 62%),
+    #0b0f08;
+}
+@keyframes tactical-backdrop-drift {
+  0% { transform: translate3d(-4px, 2px, 0) scale(1); opacity: .72; }
+  50% { transform: translate3d(5px, -3px, 0) scale(1.015); opacity: .92; }
+  100% { transform: translate3d(-2px, 3px, 0) scale(1.01); opacity: .8; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tactical-panel::before { animation: none; }
+}
+
+/* Усиленный, но всё ещё тёмный фон тактической сцены. */
+.tactical-panel::before {
+  background:
+    radial-gradient(ellipse at 22% 22%, rgba(100, 128, 62, .22), transparent 42%),
+    radial-gradient(ellipse at 82% 78%, rgba(132, 92, 36, .18), transparent 48%),
+    radial-gradient(ellipse at 48% 55%, rgba(32, 78, 54, .20), transparent 62%),
+    repeating-linear-gradient(0deg, rgba(255, 240, 190, .018) 0 1px, transparent 1px 4px);
+  filter: blur(2px);
+  opacity: .95;
+}
+.tactical-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 15% 30%, rgba(180, 158, 92, .10) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 22%, rgba(180, 158, 92, .08) 0 1px, transparent 2px),
+    radial-gradient(circle at 62% 84%, rgba(180, 158, 92, .07) 0 1px, transparent 2px);
+  background-size: 83px 71px, 127px 97px, 109px 113px;
+  animation: tactical-dust 34s linear infinite;
+}
+.tactical-map {
+  box-shadow:
+    inset 0 0 70px rgba(0, 0, 0, .85),
+    inset 0 0 130px rgba(122, 96, 40, .10);
+}
+@keyframes tactical-dust {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 83px 71px, -127px 97px, 109px -113px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tactical-panel::after { animation: none; }
+}
