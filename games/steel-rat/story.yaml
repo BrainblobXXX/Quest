@@ -121,6 +121,11 @@ assets:
   portrait.seydi.ragged.neutral: assets/dialogue/seydi/ragged/neutral.png
   portrait.seydi.ragged.confused: assets/dialogue/seydi/ragged/confused.png
   portrait.seydi.ragged.pleading: assets/dialogue/seydi/ragged/pleading.png
+  portrait_bruiser_neutral: assets/dialogue/bruiser/neutral.png
+  portrait_bruiser_angry: assets/dialogue/bruiser/angry.png
+  portrait_bruiser_suspicious: assets/dialogue/bruiser/suspicious.png
+  portrait_bruiser_cruel: assets/dialogue/bruiser/cruel.png
+  portrait_bruiser_scared: assets/dialogue/bruiser/scared.png
 stats:
   belt_charges:
     title: Заряды пояса
@@ -2062,7 +2067,7 @@ scenes:
       - id: choice-2
         label: Без гранат — не выйдет
         letter: В
-        to: "349"
+        to: "349_missing_grenade"
         if:
           all:
             - not:
@@ -2142,7 +2147,6 @@ scenes:
     text: |-
       С поэзией мы разобрались, ты оказался прав, но лес по-прежнему мрачен и неприветлив. Не торопись, внимательно смотри по сторонам; неизвестно, какие создания скрываются в чаще. Вот так сюрприз! Дорога перед тобой разбегается в четырех направлениях. Надеюсь, ты не забыл свою задачу? Ты направляешься в Гроаннсвилль, чтобы выяснить, где находится безумный профессор Гейстескранк. Но по какой дороге двигаться? Вопрос, как говорится, не в бровь, а в глаз. Не спрашивай меня. Я, как и ты, впервые на этой негостеприимной планете. Чу… Слышишь? По-моему, приближаются чьи-то шаги? Так и есть, сюда кто-то идет. Спрячься в придорожных кустах и выясни, кто это. Ну, это всего лишь опирающийся на посох старик. А не срезать ли и тебе посох? Вокруг полно подходящих веток. Достань нож, нажми на кнопку. Прекрасная сталь, правда? Если ты, срезав посох и убрав нож в карман, выйдешь навстречу старику, то двигайся на [А]
       Если, демонстрируя, что ты вооружен, выйдешь с раскрытым ножом в руке, то отправляйся на [Б].
-      Если хочешь просто пройти мимо старика, не заговаривая с ним, — [В].
     view: dialogue
     choices:
       - id: choice-0
@@ -2161,10 +2165,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '146'
-      - id: choice-2
-        label: Вариант В
-        letter: В
-        to: "290"
     dialogue:
       remote: true
       background: assets/dialogue/backgrounds/forest-crossroads.png
@@ -2269,8 +2269,6 @@ scenes:
           text: |-
             Если ты, срезав посох и убрав нож в карман, выйдешь навстречу старику, то двигайся на [А]
             Если, демонстрируя, что ты вооружен, выйдешь с раскрытым ножом в руке, то отправляйся на [Б].
-        - speaker: РАССКАЗ
-          text: Если ты просто пройдёшь мимо старика, не заговаривая с ним, — [В].
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
@@ -2466,13 +2464,21 @@ scenes:
     id: '73'
     title: Глава 73
     text: |-
-      Тропа вьется среди холмов, вокруг мрачные джунгли, из чащи доносятся таинственные звонки. Но ты ничего не боишься, идешь себе, помахивая мечом и весело насвистывая. Почему ты остановился? Вижу, вижу. Тропу перед тобой пересекает образованный землетрясением разлом. Трещина в земле слишком широка, чтобы перепрыгнуть, и слишком глубока, чтобы спуститься вниз. Как поступишь? Учти, что возвращение назад — пустая трата времени. Да, теперь и я вижу узенькую тропку, которая взбирается на холм справа от тебя. Что ж, следуй по тропке.
+      Тропа вьется среди холмов, вокруг мрачные джунгли, из чащи доносятся таинственные звонки. Но ты ничего не боишься, идешь себе, помахивая мечом и весело насвистывая. Почему ты остановился? Вижу, вижу. Тропу перед тобой пересекает образованный землетрясением разлом. Трещина в земле слишком широка, чтобы перепрыгнуть, и слишком глубока, чтобы спуститься вниз. Как поступишь? Учти, что возвращение назад — пустая трата времени. Да, теперь и я вижу узенькую тропку, которая взбирается на холм справа от тебя. Что ж, следуй по тропке. Если взберёшься по тропке — [А]. Если решишь встретить верзилу — [Б].
     view: classic
-    next: '313'
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    choices:
+      - id: choice-0
+        label: Продолжить путь
+        letter: А
+        to: "313"
+      - id: choice-1
+        label: Свернуть к верзиле
+        letter: Б
+        to: "290"
   '74':
     id: '74'
     title: Глава 74
@@ -2760,7 +2766,7 @@ scenes:
     nextRoute:
       item: sleep_grenade
       target: "170"
-      fallback: "349"
+      fallback: "349_missing_grenade"
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
@@ -4048,45 +4054,47 @@ scenes:
     dialogue:
       background: assets/dialogue/backgrounds/forest-crossroads.png
       cast:
-        grunt:
-          name: ДЕТИНА-ОРАНГУТАН
+        bruiser:
+          name: ВЕРЗИЛА
           portraits:
-            neutral: assets/dialogue/grunt/neutral.png
-            cruel: assets/dialogue/grunt/cruel.png
-            gloating: assets/dialogue/grunt/gloating.jpg
+            neutral: assets/dialogue/bruiser/neutral.png
+            angry: assets/dialogue/bruiser/angry.png
+            suspicious: assets/dialogue/bruiser/suspicious.png
+            cruel: assets/dialogue/bruiser/cruel.png
+            scared: assets/dialogue/bruiser/scared.png
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Хочешь получить информацию задарма?
-        - actor: grunt
-          emotion: neutral
-          speaker: ГРОМИЛА
+        - actor: bruiser
+          emotion: angry
+          speaker: ВЕРЗИЛА
           text: — ревет верзила.
-        - actor: grunt
-          emotion: neutral
-          speaker: ГРОМИЛА
+        - actor: bruiser
+          emotion: cruel
+          speaker: ВЕРЗИЛА
           text: — За такую наглость я бы пришил тебя на месте, да, убив сегодня уже двоих, порядком утомился.
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Воспользуйся моей добротой, купи интересующие тебя сведения, а заодно и собственную жизнь!
-        - actor: grunt
-          emotion: neutral
-          speaker: ГРОМИЛА
+        - actor: bruiser
+          emotion: suspicious
+          speaker: ВЕРЗИЛА
           text: Цена смехотворная — всего-то серебряная монета!
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Блуждая по древним руинам, ты тоже утомился, и оттого, улыбаясь, протягиваешь ему монету.
-        - actor: grunt
-          emotion: neutral
-          speaker: ГРОМИЛА
+        - actor: bruiser
+          emotion: suspicious
+          speaker: ВЕРЗИЛА
           text: "Верзила, с подозрением взвесив монету на руке, прячет ее в карман и говорит: — Я видел ободранного старикана там, на дороге."
-        - actor: grunt
+        - actor: bruiser
           emotion: neutral
-          speaker: ГРОМИЛА
+          speaker: ВЕРЗИЛА
           text: — Он тычет пальцем куда-то себе за спину.
-        - actor: grunt
+        - actor: bruiser
           emotion: neutral
-          speaker: ГРОМИЛА
+          speaker: ВЕРЗИЛА
           text: — Парни Сейди-Садистик волокли его на арену.
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -4224,10 +4232,6 @@ scenes:
           item:
             id: sleep_grenade
             min: 1
-        effects:
-          - type: add_item
-            id: sleep_grenade
-            count: -1
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
@@ -5156,7 +5160,7 @@ scenes:
           text: — Если так, то, благородный юноша, отправляйся. И удачи тебе!
     onEnter:
       - type: goto
-        scene: "349"
+        scene: "349_missing_grenade"
         if:
           not:
             item:
@@ -5620,7 +5624,7 @@ scenes:
     view: classic
     onEnter:
       - type: goto
-        scene: "349"
+        scene: "349_missing_grenade"
         if:
           not:
             all:
@@ -5767,21 +5771,21 @@ scenes:
     id: '198'
     title: Глава 198
     text: |-
-      Тебе пришлось нелегко, но ты справился. Знай же, я горжусь тобой! И не бубни под нос, что одним достается вся работа, другие только языком трепать горазды. Учти, я слышу твои проклятия, и они, может статься, весьма пагубно отразятся на твоем личном деле. Так-то лучше. А теперь малость пробегись вдоль берега — быстро обсохнешь и согреешься. Но кто это? Очередной громила! Да, согласен, у него устрашающий вид, но и у тебя видок тоже, будь здоров! По-моему, самое время подбросить Двусторонний Определитель Случайных Процессов и выяснить свою дальнейшую судьбу. Если выпадет орел, то ты на [А]. Если решка, то на [Б].
+      Тебе пришлось нелегко, но ты справился. Знай же, я горжусь тобой! И не бубни под нос, что одним достается вся работа, другие только языком трепать горазды. Учти, я слышу твои проклятия, и они, может статься, весьма пагубно отразятся на твоем личном деле. Так-то лучше. А теперь малость пробегись вдоль берега — быстро обсохнешь и согреешься. Но кто это? Очередной громила! Да, согласен, у него устрашающий вид, но и у тебя видок тоже, будь здоров! По-моему, самое время подбросить Двусторонний Определитель Случайных Процессов и выяснить свою дальнейшую судьбу. Если выпадет орёл — один исход, если решка — другой.
     view: classic
-    choices:
-      - id: choice-0
-        label: Вариант А
-        letter: А
-        to: '28'
-      - id: choice-1
-        label: Вариант Б
-        letter: Б
-        to: '196'
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+    roll:
+      formula: 1d2
+      outcomes:
+        - min: 1
+          max: 1
+          to: "28"
+        - min: 2
+          max: 2
+          to: "196"
   '199':
     id: '199'
     title: Глава 199
@@ -9288,6 +9292,12 @@ scenes:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
       - assets/sounds/music/steelrat-tense.mp3
+  349_missing_grenade:
+    id: 349_missing_grenade
+    title: Без гранаты
+    view: classic
+    text: "Ты лихорадочно шаришь по карманам, но нужной гранаты нет. Без неё нечего противопоставить громилам: они окружают тебя и сбивают с ног. Ты не успеваешь ничего сделать."
+    next: "349"
 map:
   title: КАРТА ЛАБИРИНТА
   activeScenes:

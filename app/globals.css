@@ -6322,3 +6322,250 @@ body {
     animation: dialogue-portrait-in-remote 1.5s ease both !important;
   }
 }
+
+/* ── тактическая арена ───────────────────────────────────── */
+.tactical-panel { margin-top: 12px; }
+.tactical-stage {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0;
+}
+.tactical-map {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  border: 1px solid rgba(201, 162, 74, .45);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(67, 84, 42, .38), transparent 62%),
+    #120e08;
+  box-shadow: inset 0 0 32px rgba(0, 0, 0, .8);
+  overflow: hidden;
+}
+.tactical-grid { display: block; width: 100%; height: 100%; overflow: visible; }
+.tactical-hex {
+  fill: rgba(40, 49, 27, .72);
+  stroke: rgba(136, 151, 86, .5);
+  stroke-width: 1.4;
+  cursor: default;
+  transition: fill 240ms ease, stroke 240ms ease;
+}
+.tactical-hex:nth-child(3n) { fill: rgba(47, 57, 31, .72); }
+.tactical-hex.is-reachable {
+  fill: rgba(138, 111, 35, .52);
+  stroke: rgba(255, 196, 82, .8);
+  cursor: pointer;
+}
+.tactical-hex.is-reachable:hover { fill: rgba(196, 145, 39, .7); }
+.tactical-hex.is-active { stroke: rgba(195, 235, 145, .9); stroke-width: 2; }
+.tactical-unit {
+  position: absolute;
+  z-index: 3;
+  width: 14%;
+  min-width: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transform: translate(-50%, -82%);
+  transition: left 840ms ease, top 840ms ease;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .65));
+}
+.tactical-unit img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  animation: tactical-bob 3.6s ease-in-out infinite;
+}
+.tactical-unit.is-walking img { animation-duration: .9s; }
+.tactical-unit-name {
+  color: #c8e6a0;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 2px #000;
+  white-space: nowrap;
+}
+.tactical-unit-placeholder {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(195, 235, 145, .8);
+  border-radius: 50%;
+  color: #c8e6a0;
+  background: rgba(34, 47, 22, .9);
+  font-size: 22px;
+}
+@keyframes tactical-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@media (max-width: 720px) {
+  .tactical-stage { order: -1; padding: 0; }
+  .tactical-map { max-width: none; }
+  .tactical-panel .combat-log { max-height: 28vh; overflow-y: auto; }
+  .tactical-unit { width: 16%; min-width: 38px; }
+}
+
+/* ── тактический каст ────────────────────────────────────── */
+.tactical-phase {
+  color: #8fae68;
+  letter-spacing: .5px;
+}
+.tactical-phase.is-busy { color: #ffd27a; }
+.tactical-actions .tactical-action-icon {
+  width: 24px;
+  height: 24px;
+  margin-right: 6px;
+  object-fit: contain;
+  vertical-align: -4px;
+}
+.tactical-hex.is-targetable {
+  fill: rgba(145, 49, 32, .48);
+  stroke: rgba(255, 121, 72, .9);
+  cursor: crosshair;
+}
+.tactical-hex.is-targetable:hover { fill: rgba(218, 82, 42, .65); }
+.tactical-hex.is-cast-target {
+  fill: rgba(255, 149, 48, .75);
+  stroke: #ffe2a0;
+  animation: tactical-target-pulse 840ms ease-in-out infinite alternate;
+}
+.tactical-unit.is-casting img {
+  filter: drop-shadow(0 0 8px rgba(255, 176, 64, .95));
+}
+.tactical-spell {
+  position: absolute;
+  z-index: 5;
+  width: 14%;
+  min-width: 36px;
+  height: auto;
+  transform: translate(-50%, -50%);
+  left: var(--spell-start-x);
+  top: var(--spell-start-y);
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px rgba(255, 124, 32, .95));
+  animation: tactical-spell-flight 1400ms cubic-bezier(.2, .55, .7, 1) forwards;
+}
+@keyframes tactical-spell-flight {
+  0% { left: var(--spell-start-x); top: var(--spell-start-y); opacity: .2; transform: translate(-50%, -50%) scale(.6); }
+  15% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { left: var(--spell-end-x); top: var(--spell-end-y); opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+}
+@keyframes tactical-target-pulse {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 720px) {
+  /* Тактическая карта — сверху, лог и действия под ней. */
+  .tactical-panel .combat-layout-with-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tactical-panel .tactical-stage { order: 2; }
+  .tactical-panel .combat-main { order: 1; width: 100%; }
+  .tactical-panel .tactical-log {
+    height: 22vh;
+    max-height: 22vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* ── превью заклинаний ───────────────────────────────────── */
+.tactical-spell-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 8px 0 4px;
+  padding: 7px 8px;
+  border: 1px dashed rgba(201, 162, 74, .38);
+  background: rgba(20, 13, 5, .4);
+}
+.tactical-spell-preview-label {
+  color: #9d7c36;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+.tactical-spell-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tactical-spell-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #d8b25a;
+  font-size: 11px;
+  letter-spacing: .5px;
+}
+.tactical-spell-chip.is-selected { color: #ffd27a; }
+.tactical-spell-chip img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border: 1px solid rgba(201, 162, 74, .4);
+  background: rgba(0, 0, 0, .35);
+}
+.tactical-spell-chip small { color: #8b6a2d; font-size: 9px; }
+.tactical-wall {
+  position: absolute;
+  z-index: 5;
+  width: 13%;
+  min-width: 35px;
+  height: auto;
+  transform: translate(-50%, -72%);
+  pointer-events: none;
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .7));
+  animation: tactical-wall-rise 1400ms cubic-bezier(.2, .7, .4, 1) both;
+}
+@keyframes tactical-wall-rise {
+  0% { opacity: 0; transform: translate(-50%, -45%) scale(.55); }
+  35% { opacity: 1; transform: translate(-50%, -78%) scale(1.06); }
+  100% { opacity: 1; transform: translate(-50%, -72%) scale(1); }
+}
+
+/* Десктоп: тактическая карта получает 70% ширины, интерфейс — 30%. */
+@media (min-width: 761px) {
+  .tactical-panel .combat-layout-with-visual {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .tactical-panel .tactical-map { max-width: 100%; }
+  .tactical-panel .combat-log {
+    height: auto;
+    max-height: 20vh;
+    overflow-y: auto;
+  }
+}
+
+/* Лог тактики не должен менять высоту и дёргать scroll-контейнер. */
+.tactical-panel,
+.tactical-panel .combat-main,
+.tactical-panel .tactical-log {
+  overflow-anchor: none;
+}
+
+/* Клавиатурный курсор тактической карты */
+.tactical-keyboard:focus { outline: none; }
+.tactical-keyboard:focus-visible {
+  outline: 1px solid rgba(255, 210, 122, .65);
+  outline-offset: 2px;
+}
+.tactical-hex.is-cursor {
+  stroke: #fff1c2;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px rgba(255, 221, 140, .9));
+}
+
+/* Имя тактического юнита — над спрайтом, а не под гексом. */
+.tactical-unit-name {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 2px;
+}

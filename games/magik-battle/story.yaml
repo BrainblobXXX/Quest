@@ -1,0 +1,69 @@
+format: story/1
+assets:
+  char.mage: assets/characters/mage/mage_idle_1.png
+scenes:
+  intro:
+    id: intro
+    title: Пролог
+    view: classic
+    text: |-
+      Ты — маг, заброшенный на древнюю арену. Здесь нет врагов и нет спешки.
+      Есть только ты, каменные гексы и четыре шага за ход.
+      Пришло время научиться двигаться.
+    next: training
+  training:
+    id: training
+    title: Тактическая тренировка
+    view: classic
+    text: |-
+      Перед тобой поле из десяти на десять гексов. Выбери подсвеченный гекс,
+      чтобы маг прошёл к нему. Каждый ход у тебя четыре шага.
+    activity:
+      type: tactical
+      autoStart: true
+      config:
+        width: 10
+        height: 10
+        start:
+          q: 4
+          r: 4
+        movesPerTurn: 4
+        unitName: МАГ
+        exitScene: outro
+        frames:
+          idle:
+            - assets/characters/mage/mage_idle_1.png
+            - assets/characters/mage/mage_idle_2.png
+            - assets/characters/mage/mage_idle_3.png
+            - assets/characters/mage/mage_idle_4.png
+          walk:
+            - assets/characters/mage/mage_walk_1.png
+            - assets/characters/mage/mage_walk_2.png
+            - assets/characters/mage/mage_walk_3.png
+            - assets/characters/mage/mage_walk_4.png
+          cast:
+            - assets/characters/mage/cast/mage_cast_1.png
+            - assets/characters/mage/cast/mage_cast_2.png
+            - assets/characters/mage/cast/mage_cast_3.png
+            - assets/characters/mage/cast/mage_cast_4.png
+        spells:
+          - id: fireball
+            title: ОГНЕННЫЙ ШАР
+            range: 5
+            icon: assets/spells/fireball.png
+            projectile: assets/spells/fireball.png
+            visual: projectile
+          - id: stonewall
+            title: КАМЕННАЯ СТЕНА
+            range: 4
+            icon: assets/spells/stonewall.png
+            projectile: assets/spells/stonewall.png
+            visual: wall
+  outro:
+    id: outro
+    title: Конец тренировки
+    view: classic
+    text: |-
+      Маг остановился и осмотрел пройденный путь. Пока это только тренировка,
+      но первый шаг по гексагональной арене сделан.
+    ending: won

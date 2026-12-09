@@ -1,0 +1,14 @@
+format: game/1
+id: magik-battle
+title: Магическая битва
+author: DSH
+genre: тактика
+type: мини-игра
+status: alpha
+revision: '1'
+entry: intro
+presentation: classic
+initial:
+  playerName: Маг
+  counters: {}
+  items: {}

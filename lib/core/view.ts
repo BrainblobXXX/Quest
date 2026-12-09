@@ -151,6 +151,41 @@ export type CoreViewNode =
       actions?: readonly CoreActivityAction[];
     }
   | {
+      type: 'tactical';
+      id: string;
+      title?: string;
+      width: number;
+      height: number;
+      phase: 'move' | 'select-spell' | 'select-target' | 'casting' | 'spell-flying';
+      unit: {
+        id: string;
+        name: string;
+        q: number;
+        r: number;
+        frames?: { idle?: readonly string[]; walk?: readonly string[]; cast?: readonly string[] };
+      };
+      reachable: readonly { q: number; r: number }[];
+      targetable: readonly { q: number; r: number }[];
+      spells: readonly {
+        id: string;
+        title: string;
+        range: number;
+        icon?: string;
+        projectile?: string;
+        visual?: 'projectile' | 'wall';
+      }[];
+      selectedSpellId?: string;
+      activeSpellId?: string;
+      castTarget?: { q: number; r: number };
+      castKey?: number;
+      walls: readonly { q: number; r: number }[];
+      movesLeft: number;
+      movesPerTurn: number;
+      turn: number;
+      log: readonly string[];
+      actions: readonly CoreActivityAction[];
+    }
+  | {
       type: 'dice';
       faces: readonly number[];
       total?: number;
@@ -168,6 +203,7 @@ export type CoreViewNode =
 export type CoreResolutionNode = Extract<CoreViewNode, { type: 'resolution' }>;
 export type CoreCombatNode = Extract<CoreViewNode, { type: 'combat' }>;
 export type CoreActivityNode = Extract<CoreViewNode, { type: 'activity' }>;
+export type CoreTacticalNode = Extract<CoreViewNode, { type: 'tactical' }>;
 
 export type CoreViewModel = {
   /** presentation profile id для UI-registry. */

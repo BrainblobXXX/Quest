@@ -18,7 +18,7 @@ export function CoreView({
   onAction: (action: string) => void;
   assetBase?: string;
 }) {
-  const combat = model.body.some((node) => node.type === 'activity' || node.type === 'combat');
+  const combat = model.body.some((node) => node.type === 'activity' || node.type === 'combat' || node.type === 'tactical');
   const resolutionIndex = model.body.findIndex((node) => node.type === 'resolution');
   const resolution = resolutionIndex >= 0
     ? (model.body[resolutionIndex] as CoreResolutionNode)
@@ -102,6 +102,7 @@ function CoreNode({
       return <AutoAction action={node.action} delayMs={node.delayMs} onAction={onAction} />;
     case 'activity':
     case 'combat':
+    case 'tactical':
       return <ActivityPresentation node={node} onAction={onAction} assetBase={assetBase} />;
     case 'sound':
       return <SoundEffect src={/^(https?:|data:|\/)/.test(node.src) ? node.src : `${assetBase}${node.src.replace(/^\//, '')}`} volume={node.volume} delayMs={node.delayMs} />;

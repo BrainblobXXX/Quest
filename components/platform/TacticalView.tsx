@@ -1,0 +1,337 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { CoreTacticalNode } from '@/lib/core';
+
+const HEX_SIZE = 34;
+const SQRT3 = Math.sqrt(3);
+const ISO_Y = 0.72;
+/** Свободная полоса над полем: высокий спрайт на верхнем ряду не обрезается. */
+const HEX_TOP_PAD = HEX_SIZE * 2;
+const HEX_SIDE_PAD = HEX_TOP_PAD * 0.25;
+const HEX_BOTTOM_PAD = HEX_TOP_PAD * 0.25;
+const CAST_FRAME_MS = 300;
+const SPELL_FLIGHT_MS = 1400;
+
+const PHASE_TEXT: Record<CoreTacticalNode['phase'], string> = {
+  move: 'ВЫБЕРИТЕ ГЕКС ДЛЯ ПЕРЕМЕЩЕНИЯ',
+  'select-spell': 'ВЫБЕРИТЕ ЗАКЛИНАНИЕ',
+  'select-target': 'ВЫБЕРИТЕ ЦЕЛЬ',
+  casting: 'МАГ ЧИТАЕТ ЗАКЛИНАНИЕ',
+  'spell-flying': 'ЗАКЛИНАНИЕ ЛЕТИТ К ЦЕЛИ',
+};
+
+function mapMetrics(width: number, height: number) {
+  return {
+    width: HEX_SIZE * 1.5 * (width - 1) + HEX_SIZE * 2 + HEX_SIDE_PAD * 2,
+    height: (HEX_SIZE * SQRT3 * (height - 0.5) + HEX_SIZE * SQRT3) * ISO_Y + HEX_TOP_PAD + HEX_BOTTOM_PAD,
+  };
+}
+
+function hexCenter(q: number, r: number) {
+  // odd-q offset: нечётные колонки сдвинуты на полгекса вниз.
+  return {
+    x: HEX_SIZE * 1.5 * q + HEX_SIZE + HEX_SIDE_PAD,
+    y: (HEX_SIZE * SQRT3 * (r + (q & 1) / 2) + HEX_SIZE * SQRT3 / 2) * ISO_Y + HEX_TOP_PAD,
+  };
+}
+
+function hexPoints(q: number, r: number): string {
+  const center = hexCenter(q, r);
+  // Flat-top гекс: именно под такую форму рассчитаны axial-центры выше.
+  const points = [
+    [HEX_SIZE, 0],
+    [HEX_SIZE / 2, HEX_SIZE * SQRT3 / 2],
+    [-HEX_SIZE / 2, HEX_SIZE * SQRT3 / 2],
+    [-HEX_SIZE, 0],
+    [-HEX_SIZE / 2, -HEX_SIZE * SQRT3 / 2],
+    [HEX_SIZE / 2, -HEX_SIZE * SQRT3 / 2],
+  ];
+  return points.map(([x, y]) => `${center.x + x},${center.y + y * ISO_Y}`).join(' ');
+}
+
+function assetUrl(base: string, path: string): string {
+  if (/^(https?:|data:|\/)/.test(path)) return path;
+  return `${base}${path.replace(/^\//, '')}`;
+}
+
+function sameHex(a: { q: number; r: number }, b: { q: number; r: number }) {
+  return a.q === b.q && a.r === b.r;
+}
+
+export function TacticalView({
+  node,
+  onAction,
+  assetBase,
+}: {
+  node: CoreTacticalNode;
+  onAction: (action: string) => void;
+  assetBase: string;
+}) {
+  const metrics = useMemo(() => mapMetrics(node.width, node.height), [node.height, node.width]);
+  const [walking, setWalking] = useState(false);
+  const [frame, setFrame] = useState(0);
+  const [castFrame, setCastFrame] = useState(0);
+  const preloadedRef = useRef<string>('');
+  const logRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [cursor, setCursor] = useState({ q: node.unit.q, r: node.unit.r });
+
+  const idleFrames = node.unit.frames?.idle ?? [];
+  const walkFrames = node.unit.frames?.walk ?? [];
+  const castFrames = node.unit.frames?.cast ?? [];
+  const casting = node.phase === 'casting';
+  const frames = casting ? castFrames : walking ? walkFrames : idleFrames;
+  const activeSpell = node.spells.find((spell) => spell.id === node.activeSpellId)
+    ?? node.spells.find((spell) => spell.id === node.selectedSpellId);
+
+  // Прогреваем все кадры заранее: иначе первый каст начинается с пустого кадра.
+  useEffect(() => {
+    const paths = [
+      ...idleFrames,
+      ...walkFrames,
+      ...castFrames,
+      ...node.spells.flatMap((spell) => [spell.icon, spell.projectile].filter(Boolean) as string[]),
+    ];
+    const key = paths.join('|');
+    if (key === preloadedRef.current) return;
+    preloadedRef.current = key;
+    for (const path of paths) {
+      const image = new Image();
+      image.src = assetUrl(assetBase, path);
+    }
+  }, [assetBase, castFrames, idleFrames, node.spells, walkFrames]);
+
+  useEffect(() => {
+    setFrame(0);
+    setCastFrame(0);
+  }, [node.phase]);
+
+  useEffect(() => {
+    if (casting) return;
+    if (frames.length < 2) return;
+    const timer = window.setInterval(
+      () => setFrame((value) => (value + 1) % frames.length),
+      walking ? 240 : 520,
+    );
+    return () => window.clearInterval(timer);
+  }, [casting, frames.length, walking]);
+
+  useEffect(() => {
+    if (!casting || castFrames.length < 2) return;
+    const timer = window.setInterval(
+      () => setCastFrame((value) => Math.min(value + 1, castFrames.length - 1)),
+      CAST_FRAME_MS,
+    );
+    return () => window.clearInterval(timer);
+  }, [casting, castFrames.length]);
+
+  // Каст завершился — только теперь появляется снаряд.
+  useEffect(() => {
+    if (!casting) return;
+    const duration = Math.max(700, (castFrames.length || 1) * CAST_FRAME_MS);
+    const timer = window.setTimeout(() => onAction('cast-done'), duration);
+    return () => window.clearTimeout(timer);
+  }, [casting, castFrames.length, onAction]);
+
+  useEffect(() => {
+    if (node.phase !== 'spell-flying') return;
+    const timer = window.setTimeout(() => onAction('spell-done'), SPELL_FLIGHT_MS);
+    return () => window.clearTimeout(timer);
+  }, [node.phase, onAction]);
+
+  const moveTo = (q: number, r: number) => {
+    setCursor({ q, r });
+    if (node.phase === 'select-target') {
+      if (!node.targetable.some((cell) => sameHex(cell, { q, r }))) return;
+      onAction(`cast:${q}:${r}`);
+      return;
+    }
+    if (node.phase !== 'move') return;
+    if (!node.reachable.some((cell) => sameHex(cell, { q, r }))) return;
+    setWalking(true);
+    onAction(`move:${q}:${r}`);
+    window.setTimeout(() => setWalking(false), 1300);
+  };
+
+  useEffect(() => {
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [node.log]);
+
+  useEffect(() => {
+    setCursor({ q: node.unit.q, r: node.unit.r });
+    if (node.phase !== 'move' && node.phase !== 'select-target') return;
+    const frame = window.requestAnimationFrame(() => {
+      gridRef.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [node.phase, node.unit.q, node.unit.r]);
+
+  const handleGridKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (node.phase !== 'move' && node.phase !== 'select-target') return;
+    const arrows: Record<string, { q: number; r: number }> = {
+      ArrowLeft: { q: -1, r: 0 },
+      ArrowRight: { q: 1, r: 0 },
+      ArrowUp: { q: 0, r: -1 },
+      ArrowDown: { q: 0, r: 1 },
+    };
+    const delta = arrows[event.key];
+    if (delta) {
+      event.preventDefault();
+      event.stopPropagation();
+      setCursor((current) => ({
+        q: Math.min(node.width - 1, Math.max(0, current.q + delta.q)),
+        r: Math.min(node.height - 1, Math.max(0, current.r + delta.r)),
+      }));
+      return;
+    }
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      event.stopPropagation();
+      const allowed = node.phase === 'move' ? node.reachable : node.targetable;
+      if (allowed.some((cell) => sameHex(cell, cursor))) moveTo(cursor.q, cursor.r);
+      return;
+    }
+    if (event.key === 'Escape' && node.phase === 'select-target') {
+      event.preventDefault();
+      event.stopPropagation();
+      onAction('cancel-cast');
+    }
+  };
+
+  const unit = hexCenter(node.unit.q, node.unit.r);
+  const castTarget = node.castTarget ? hexCenter(node.castTarget.q, node.castTarget.r) : null;
+  const currentFrame = currentFramePath(casting ? castFrames : frames, casting ? castFrame : frame);
+
+  return (
+    <div className="combat-panel tactical-panel" role="region" aria-label="Тактическая арена">
+      <div className="combat-layout combat-layout-with-visual">
+        <div className="combat-main">
+          <div className="combat-status-line">
+            <span>ХОД: {node.turn}</span>
+            <span>ШАГИ: {node.movesLeft} / {node.movesPerTurn}</span>
+            <span className={`tactical-phase${casting || node.phase === 'spell-flying' ? ' is-busy' : ''}`}>
+              {PHASE_TEXT[node.phase]}
+            </span>
+          </div>
+          <div className="combat-log tactical-log" ref={logRef} aria-live="polite">
+            {node.log.slice(-10).map((line, index, lines) => (
+              <div key={`${line}-${index}`} className={index === lines.length - 1 ? 'combat-log-last' : ''}>
+                &gt; {line}
+              </div>
+            ))}
+          </div>
+          <div className="choices combat-choices tactical-actions">
+            {node.actions.map((action) => (
+              <button
+                key={action.id}
+                type="button"
+                className="choice"
+                disabled={action.disabled}
+                onClick={() => onAction(action.action ?? action.id)}
+              >
+                {action.icon && <img className="tactical-action-icon" src={assetUrl(assetBase, action.icon)} alt="" draggable={false} />}
+                {action.shortcut ? `${action.shortcut}. ` : ''}{action.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <aside className="tactical-stage">
+          <div
+            className="tactical-map tactical-keyboard"
+            ref={gridRef}
+            tabIndex={0}
+            onKeyDown={handleGridKey}
+            style={{ aspectRatio: `${metrics.width} / ${metrics.height}` }}
+          >
+            <svg
+              className="tactical-grid"
+              viewBox={`0 0 ${metrics.width} ${metrics.height}`}
+              role="img"
+              aria-label={`Гексагональная карта ${node.width} на ${node.height}`}
+            >
+              {Array.from({ length: node.height }, (_, r) =>
+                Array.from({ length: node.width }, (_, q) => {
+                  const reachable = node.reachable.some((cell) => sameHex(cell, { q, r }));
+                  const targetable = node.targetable.some((cell) => sameHex(cell, { q, r }));
+                  const active = sameHex({ q, r }, { q: node.unit.q, r: node.unit.r });
+                  const castHere = node.castTarget ? sameHex(node.castTarget, { q, r }) : false;
+                  const isCursor = sameHex(cursor, { q, r });
+                  return (
+                    <polygon
+                      key={`${q},${r}`}
+                      points={hexPoints(q, r)}
+                      className={`tactical-hex${reachable ? ' is-reachable' : ''}${targetable ? ' is-targetable' : ''}${active ? ' is-active' : ''}${castHere ? ' is-cast-target' : ''}${isCursor ? ' is-cursor' : ''}`}
+                      onClick={() => moveTo(q, r)}
+                    />
+                  );
+                }),
+              )}
+            </svg>
+
+            {node.walls.map((wall) => (
+              <img
+                key={`wall-${wall.q}-${wall.r}`}
+                className="tactical-wall"
+                src={assetUrl(assetBase, node.spells.find((spell) => spell.visual === 'wall')?.projectile ?? 'assets/spells/stonewall.png')}
+                alt=""
+                draggable={false}
+                style={{
+                  left: `${(hexCenter(wall.q, wall.r).x / metrics.width) * 100}%`,
+                  top: `${(hexCenter(wall.q, wall.r).y / metrics.height) * 100}%`,
+                }}
+              />
+            ))}
+
+            {node.phase === 'spell-flying' && activeSpell?.projectile && castTarget && (
+              activeSpell.visual === 'wall' ? (
+                <img
+                  className="tactical-wall"
+                  src={assetUrl(assetBase, activeSpell.projectile)}
+                  alt=""
+                  draggable={false}
+                  style={{
+                    left: `${(castTarget.x / metrics.width) * 100}%`,
+                    top: `${(castTarget.y / metrics.height) * 100}%`,
+                  }}
+                />
+              ) : (
+                <img
+                  className="tactical-spell"
+                  src={assetUrl(assetBase, activeSpell.projectile)}
+                  alt=""
+                  draggable={false}
+                  style={{
+                    '--spell-start-x': `${(unit.x / metrics.width) * 100}%`,
+                    '--spell-start-y': `${(unit.y / metrics.height) * 100}%`,
+                    '--spell-end-x': `${(castTarget.x / metrics.width) * 100}%`,
+                    '--spell-end-y': `${(castTarget.y / metrics.height) * 100}%`,
+                  } as React.CSSProperties}
+                />
+              )
+            )}
+
+            <div
+              className={`tactical-unit${walking ? ' is-walking' : ''}${casting ? ' is-casting' : ''}`}
+              style={{ left: `${(unit.x / metrics.width) * 100}%`, top: `${(unit.y / metrics.height) * 100}%` }}
+            >
+              {currentFrame ? (
+                <img src={assetUrl(assetBase, currentFrame)} alt="" draggable={false} />
+              ) : (
+                <div className="tactical-unit-placeholder">М</div>
+              )}
+              <span className="tactical-unit-name">{node.unit.name}</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function currentFramePath(frames: readonly string[], frame: number): string | undefined {
+  if (frames.length === 0) return undefined;
+  return frames[Math.max(0, Math.min(frame, frames.length - 1))];
+}

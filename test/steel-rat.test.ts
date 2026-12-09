@@ -17,7 +17,7 @@ test('steel-rat is a playable beta package', () => {
   assert.equal(parsed.package.manifest.id, 'steel-rat');
   assert.match(gameText, /^status: beta$/m);
   assert.ok(parsed.package.story.scenes[parsed.package.manifest.entry]);
-  assert.equal(Object.keys(parsed.package.story.scenes).length, 352);
+  assert.equal(Object.keys(parsed.package.story.scenes).length, 353);
   assert.ok(parsed.package.story.scenes.prolog.dialogue);
   assert.equal(parsed.package.story.scenes['30'].view, 'dialogue');
   assert.equal(parsed.package.story.scenes['30'].dialogue?.lines.length, 10);
@@ -53,7 +53,7 @@ test('scene 83 sends an unarmed player to the loss ending', () => {
     visited: ['83'],
     player: { ...session.state.player, items: {} },
   };
-  assert.equal(advance(story, base).target, '349');
+  assert.equal(advance(story, base).target, '349_missing_grenade');
   const armed = {
     ...base,
     player: { ...base.player, items: { sleep_grenade: { count: 1 } } },
@@ -80,9 +80,10 @@ test('SteelRat declares its win and loss endings', () => {
   for (const id of ['162', '236', '288', '349']) {
     assert.equal(parsed.package.story.scenes[id].ending, 'lost');
   }
-  const fail = parsed.package.story.scenes['64'].choices?.find((choice) => choice.to === '349');
+  const fail = parsed.package.story.scenes['64'].choices?.find((choice) => choice.to === '349_missing_grenade');
   assert.ok(fail);
   assert.ok(fail.if);
+  assert.equal(parsed.package.story.scenes['349_missing_grenade'].next, '349');
 });
 
 test('every dialogue choice has a clickable tag in the dialogue text', () => {

@@ -19,6 +19,7 @@ import { loadCoreGame, type LoadedCoreGame } from '@/lib/games-core';
 import { PackageError } from '@/lib/parse';
 import { newState } from '@/lib/engine';
 import { clearPreloadCache } from '@/lib/preload';
+import { preloadCoreFirstScene } from '@/lib/corePreload';
 import { applyAction } from '@/lib/actions';
 import { migrateState } from '@/lib/migrations';
 import { clearSave, loadSave, saveState, loadSettings, saveSettings } from '@/lib/storage';
@@ -224,6 +225,16 @@ export default function Page() {
         const core = await loadCoreGame(id);
         if (loadToken.current !== token) return;
         if (core) {
+          // Пока виден экран BOOK LOADER, греем первую страницу: стартовую
+          // сцену или сохранённую, если игрок продолжает прохождение.
+          let firstScene = core.story.start;
+          try {
+            const raw = window.localStorage.getItem(`quest:core:${core.story.id}`);
+            const savedScene = raw ? (JSON.parse(raw) as { state?: { scene?: unknown } }).state?.scene : undefined;
+            if (typeof savedScene === 'string' && core.story.scenes[savedScene]) firstScene = savedScene;
+          } catch { /* битое сохранение не мешает старту */ }
+          await preloadCoreFirstScene(core.story, core.assetBase, core.assetVersion, firstScene);
+          if (loadToken.current !== token) return;
           setLoading((current) =>
             current && current.id === id
               ? { ...current, progress: { ...current.progress, stage: 'ready' }, scenes: Object.keys(core.story.scenes).length }

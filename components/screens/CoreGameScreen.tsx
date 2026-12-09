@@ -229,9 +229,13 @@ export default function CoreGameScreen({
   const storyTyping = !scene.dialogue && !storyTypewriter.done;
   const storyTypingRef = useRef(storyTyping);
   const storySkipRef = useRef(storyTypewriter.skip);
+  const tacticalActivityRef = useRef(false);
+  tacticalActivityRef.current = session.state.activity?.pluginId === 'tactical';
   storyTypingRef.current = storyTyping;
   const skipStoryText = useCallback(() => {
     storyTypewriter.skip();
+    // В тактике не уводим скролл к карте: интерфейс должен остаться сверху.
+    if (tacticalActivityRef.current) return;
     // После пропуска текста курсор исчезает, поэтому доводим сцену до низа,
     // чтобы был виден весь абзац и появившиеся варианты действий.
     window.requestAnimationFrame(() => {
@@ -315,6 +319,9 @@ export default function CoreGameScreen({
 
   useEffect(() => {
     if (scene.dialogue || !storyTypewriter.done) return;
+    // В тактике интерфейс должен оставаться сверху: не уводим скролл
+    // к карте, иначе на телефоне пропадают статус, лог и выбор действий.
+    if (session.state.activity?.pluginId === 'tactical') return;
     let frame = 0;
     let timer = 0;
     const revealChoices = () => {
@@ -332,7 +339,7 @@ export default function CoreGameScreen({
       window.cancelAnimationFrame(frame);
       window.clearTimeout(timer);
     };
-  }, [scene.dialogue, scene.id, storyTypewriter.done]);
+  }, [scene.dialogue, scene.id, session.state.activity?.pluginId, storyTypewriter.done]);
 
   useEffect(() => {
     setDialogueDeathStarted(false);
@@ -370,7 +377,10 @@ export default function CoreGameScreen({
 
   useEffect(() => {
     // Прогреваем звуки эффектов, чтобы удар/взрыв/газ стартовали вместе
-    // с визуальной маской, а не после загрузки mp3.
+    // с визуальной маской, а не после загрузки mp3. Книги без эффектов
+    // не должны тянуть несуществующие файлы и шуметь 404 в консоли.
+    const hasEffects = Object.values(core.story.scenes).some((item) => item.stateEffect || item.deathEffect);
+    if (!hasEffects) return;
     for (const file of [
       'assets/sounds/effects/infection.mp3',
       'assets/sounds/effects/explosion.mp3',
@@ -384,7 +394,7 @@ export default function CoreGameScreen({
       clip.preload = 'auto';
       clip.load();
     }
-  }, [assetVersion, core.assetBase]);
+  }, [assetVersion, core.assetBase, core.story.scenes]);
 
   useEffect(() => {
     // Прогреваем спрайты противников до первого боя.
@@ -409,7 +419,14 @@ export default function CoreGameScreen({
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
     setDialogueProgress({ text: '', done: false });
+    // Не показываем в новой сцене карточки предметов из предыдущей.
+    setItemChanges([]);
   }, [session.state.scene]);
+
+  useEffect(() => {
+    if (session.state.activity?.pluginId !== 'tactical') return;
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  }, [session.state.activity?.pluginId]);
 
   useEffect(() => {
     const current: Record<string, number> = {};
@@ -703,9 +720,19 @@ export default function CoreGameScreen({
       const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>(
         '.stop-chance button:not(:disabled), .choices button:not(:disabled), .combat-choices button:not(:disabled), .core-view-button:not(:disabled)',
       )).filter((button) => button.offsetParent !== null);
-      if (!buttons.length) return;
 
       const active = document.activeElement;
+      const tacticalKeyboard = active instanceof HTMLElement && Boolean(active.closest('.tactical-keyboard'));
+      if (tacticalKeyboard && (
+        event.key === 'Enter' || event.key === ' ' || event.key === 'Escape'
+        || event.key === 'ArrowDown' || event.key === 'ArrowUp'
+        || event.key === 'ArrowRight' || event.key === 'ArrowLeft'
+      )) {
+        // Эти клавиши обрабатывает сама тактическая карта.
+        return;
+      }
+      if (!buttons.length) return;
+
       if (event.key === 'Enter' || event.key === ' ') {
         if (active instanceof HTMLButtonElement) return; // обычный клик по фокусу
         event.preventDefault();
