@@ -59,6 +59,50 @@ scenes:
             icon: assets/spells/stonewall.png
             projectile: assets/spells/stonewall.png
             visual: wall
+          - id: iceberg
+            title: ЛЕДЯНАЯ СТЕНА
+            range: 4
+            icon: assets/spells/iceberg.png
+            projectile: assets/spells/iceberg.png
+            visual: wall
+          - id: firewall
+            title: ОГНЕННАЯ СТЕНА
+            range: 4
+            icon: assets/spells/firewall.png
+            projectile: assets/spells/firewall.png
+            visual: wall
+          - id: air_shield
+            title: ВОЗДУШНЫЙ ЩИТ
+            range: 0
+            icon: assets/spells/air_shield.png
+            projectile: assets/spells/air_shield.png
+            visual: shield
+            target: self
+            turns: 3
+          - id: earth_shield
+            title: ЗЕМЛЯНОЙ ЩИТ
+            range: 0
+            icon: assets/spells/earth_shield.png
+            projectile: assets/spells/earth_shield.png
+            visual: shield
+            target: self
+            turns: 3
+          - id: fire_shield
+            title: ОГНЕННЫЙ ЩИТ
+            range: 0
+            icon: assets/spells/fire_shield.png
+            projectile: assets/spells/fire_shield.png
+            visual: shield
+            target: self
+            turns: 3
+          - id: ice_shield
+            title: ЛЕДЯНОЙ ЩИТ
+            range: 0
+            icon: assets/spells/ice_shield.png
+            projectile: assets/spells/ice_shield.png
+            visual: shield
+            target: self
+            turns: 3
   outro:
     id: outro
     title: Конец тренировки

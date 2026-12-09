@@ -14,8 +14,12 @@ export type TacticalSpell = {
   range: number;
   icon?: string;
   projectile?: string;
-  /** Как показывать результат: снаряд летит к цели или объект появляется на клетке. */
-  visual?: 'projectile' | 'wall';
+  /** Как показывать результат: снаряд, объект на клетке или щит на маге. */
+  visual?: 'projectile' | 'wall' | 'shield';
+  /** Щиты кастуются на себя, остальные — на клетку. */
+  target?: 'self' | 'cell';
+  /** Сколько ходов держится щит. */
+  turns?: number;
 };
 
 export type TacticalConfig = {
@@ -45,7 +49,8 @@ export type TacticalState = {
   activeSpellId?: string;
   castTarget?: { q: number; r: number };
   castKey?: number;
-  walls: { q: number; r: number }[];
+  walls: { q: number; r: number; asset?: string }[];
+  shield?: { spellId: string; title: string; asset?: string; turnsLeft: number };
   log: string[];
   finished?: boolean;
 };
@@ -151,6 +156,7 @@ function tacticalView(state: TacticalState): CoreViewModel {
     castTarget: state.castTarget,
     castKey: state.castKey,
     walls: state.walls,
+    shield: state.shield ? { title: state.shield.title, asset: state.shield.asset, turnsLeft: state.shield.turnsLeft } : undefined,
     movesLeft: state.movesLeft,
     movesPerTurn: state.movesPerTurn,
     turn: state.turn,
@@ -179,6 +185,7 @@ export const tacticalPlugin: MechanicPlugin<TacticalState, TacticalConfig> = {
     for (const spell of config.spells ?? []) {
       if (!spell.id || !spell.title) errors.push('spell id/title is required');
       if (!(spell.range >= 0)) errors.push(`spell ${spell.id}: range must be >= 0`);
+      if (spell.turns !== undefined && spell.turns < 1) errors.push(`spell ${spell.id}: turns must be >= 1`);
     }
     return errors;
   },
@@ -222,6 +229,21 @@ export const tacticalPlugin: MechanicPlugin<TacticalState, TacticalConfig> = {
     if (selectSpell && state.phase === 'select-spell') {
       const spell = spellById(state, selectSpell[1]);
       if (!spell) return { state, effects: [], status: 'active' };
+      if (spell.target === 'self' || spell.visual === 'shield') {
+        return {
+          state: {
+            ...state,
+            phase: 'casting',
+            selectedSpellId: spell.id,
+            activeSpellId: spell.id,
+            castTarget: { q: state.q, r: state.r },
+            castKey: (state.castKey ?? 0) + 1,
+            log: [...state.log, `Выбрано заклинание: ${spell.title}. Маг готовит щит.`],
+          },
+          effects: [],
+          status: 'active',
+        };
+      }
       return {
         state: {
           ...state,
@@ -258,6 +280,27 @@ export const tacticalPlugin: MechanicPlugin<TacticalState, TacticalConfig> = {
 
     if (event.type === 'cast-done' && state.phase === 'casting') {
       const spell = spellById(state, state.activeSpellId);
+      if (spell?.visual === 'shield') {
+        const turnsLeft = Math.max(1, Math.floor(spell.turns ?? 3));
+        return {
+          state: {
+            ...state,
+            phase: 'move',
+            selectedSpellId: undefined,
+            activeSpellId: undefined,
+            castTarget: undefined,
+            shield: {
+              spellId: spell.id,
+              title: spell.title,
+              asset: spell.projectile ?? spell.icon,
+              turnsLeft,
+            },
+            log: [...state.log, `${spell.title} активирован на ${turnsLeft} хода.`],
+          },
+          effects: [],
+          status: 'active',
+        };
+      }
       return {
         state: { ...state, phase: 'spell-flying', log: [...state.log, `${spell?.title ?? 'Заклинание'} отправлено к цели.`] },
         effects: [],
@@ -277,10 +320,10 @@ export const tacticalPlugin: MechanicPlugin<TacticalState, TacticalConfig> = {
       if (targetWall && target) {
         // Любое другое заклинание, попавшее в стену, разрушает её.
         walls = walls.filter((wall) => wall.q !== target.q || wall.r !== target.r);
-        wallLog = 'Каменная стена разрушена.';
+        wallLog = 'Стена разрушена.';
       } else if (spell?.visual === 'wall' && target) {
-        walls = [...walls, target];
-        wallLog = 'Каменная стена выросла на выбранной клетке.';
+        walls = [...walls, { ...target, ...(spell.projectile ? { asset: spell.projectile } : {}) }];
+        wallLog = `${spell.title} выросла на выбранной клетке.`;
       }
 
       return {
@@ -300,12 +343,22 @@ export const tacticalPlugin: MechanicPlugin<TacticalState, TacticalConfig> = {
 
     if (event.type === 'end-turn' && state.phase === 'move') {
       const turn = state.turn + 1;
+      const shield = state.shield
+        ? state.shield.turnsLeft > 1
+          ? { ...state.shield, turnsLeft: state.shield.turnsLeft - 1 }
+          : undefined
+        : undefined;
       return {
         state: {
           ...state,
           turn,
           movesLeft: state.movesPerTurn,
-          log: [...state.log, `Ход ${turn}. Осталось шагов: ${state.movesPerTurn}.`],
+          shield,
+          log: [
+            ...state.log,
+            `Ход ${turn}. Осталось шагов: ${state.movesPerTurn}.`,
+            ...(shield ? [`Щит ещё держится: ${shield.turnsLeft} хода.`] : state.shield ? ['Щит рассеялся.'] : []),
+          ],
         },
         effects: [],
         status: 'active',

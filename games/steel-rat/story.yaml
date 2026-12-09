@@ -3661,7 +3661,7 @@ scenes:
           portraits:
             neutral: assets/dialogue/grunt/neutral.png
             cruel: assets/dialogue/grunt/cruel.png
-            gloating: assets/dialogue/grunt/gloating.jpg
+            gloating: assets/dialogue/grunt/gloating.png
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -4949,7 +4949,7 @@ scenes:
           portraits:
             neutral: assets/dialogue/grunt/neutral.png
             cruel: assets/dialogue/grunt/cruel.png
-            gloating: assets/dialogue/grunt/gloating.jpg
+            gloating: assets/dialogue/grunt/gloating.png
       lines:
         - actor: grunt
           emotion: neutral
@@ -7459,7 +7459,7 @@ scenes:
           portraits:
             neutral: assets/dialogue/warden/neutral.png
             cruel: assets/dialogue/warden/cruel.png
-            gloating: assets/dialogue/grunt/gloating.jpg
+            gloating: assets/dialogue/warden/gloating.png
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -7624,7 +7624,7 @@ scenes:
           portraits:
             neutral: assets/dialogue/grunt/neutral.png
             cruel: assets/dialogue/grunt/cruel.png
-            gloating: assets/dialogue/grunt/gloating.jpg
+            gloating: assets/dialogue/grunt/gloating.png
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -7757,7 +7757,7 @@ scenes:
           portraits:
             neutral: assets/dialogue/grunt/neutral.png
             cruel: assets/dialogue/grunt/cruel.png
-            gloating: assets/dialogue/grunt/gloating.jpg
+            gloating: assets/dialogue/grunt/gloating.png
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -8918,13 +8918,13 @@ scenes:
           portraits:
             neutral: assets/dialogue/grunt/neutral.png
             cruel: assets/dialogue/grunt/cruel.png
-            gloating: assets/dialogue/grunt/gloating.jpg
+            gloating: assets/dialogue/grunt/gloating.png
         warden:
           name: НАЧАЛЬНИК СТРАЖИ
           portraits:
             neutral: assets/dialogue/warden/neutral.png
             cruel: assets/dialogue/warden/cruel.png
-            gloating: assets/dialogue/grunt/gloating.jpg
+            gloating: assets/dialogue/warden/gloating.png
         sly:
           name: СЛЮЙ РАБОТОРГОВЕЦ
           portraits:

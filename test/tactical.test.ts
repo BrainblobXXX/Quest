@@ -104,6 +104,45 @@ test('another spell destroys a stone wall', () => {
   assert.ok(state.log.some((line) => line.includes('разрушена')));
 });
 
+
+test('shield is cast on the mage and lasts three turns', () => {
+  const config = {
+    width: 10,
+    height: 10,
+    start: { q: 4, r: 4 },
+    spells: [{ id: 'air_shield', title: 'ВОЗДУШНЫЙ ЩИТ', range: 0, visual: 'shield' as const, target: 'self' as const, turns: 3 }],
+  };
+  let state = tacticalPlugin.createState!(config, {} as never);
+  state = tacticalPlugin.reduce(state, { type: 'cast-menu' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'select-spell:air_shield' }, {} as never).state;
+  assert.equal(state.phase, 'casting');
+  state = tacticalPlugin.reduce(state, { type: 'cast-done' }, {} as never).state;
+  assert.equal(state.phase, 'move');
+  assert.equal(state.shield?.turnsLeft, 3);
+  state = tacticalPlugin.reduce(state, { type: 'end-turn' }, {} as never).state;
+  assert.equal(state.shield?.turnsLeft, 2);
+  state = tacticalPlugin.reduce(state, { type: 'end-turn' }, {} as never).state;
+  assert.equal(state.shield?.turnsLeft, 1);
+  state = tacticalPlugin.reduce(state, { type: 'end-turn' }, {} as never).state;
+  assert.equal(state.shield, undefined);
+});
+
+test('wall spells keep their own asset', () => {
+  const config = {
+    width: 10,
+    height: 10,
+    start: { q: 4, r: 4 },
+    spells: [{ id: 'iceberg', title: 'ЛЕДЯНАЯ СТЕНА', range: 4, visual: 'wall' as const, projectile: 'assets/spells/iceberg.png' }],
+  };
+  let state = tacticalPlugin.createState!(config, {} as never);
+  state = tacticalPlugin.reduce(state, { type: 'cast-menu' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'select-spell:iceberg' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'cast:6:4' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'cast-done' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'spell-done' }, {} as never).state;
+  assert.equal(state.walls[0]?.asset, 'assets/spells/iceberg.png');
+});
+
 test('tactical rejection and end turn', () => {
   const state = tacticalPlugin.createState!({ width: 10, height: 10, start: { q: 0, r: 0 }, movesPerTurn: 1 }, {} as never);
   const rejected = tacticalPlugin.reduce(state, { type: 'move:9:9' }, {} as never);

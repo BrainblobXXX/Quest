@@ -172,13 +172,16 @@ export type CoreViewNode =
         range: number;
         icon?: string;
         projectile?: string;
-        visual?: 'projectile' | 'wall';
+        visual?: 'projectile' | 'wall' | 'shield';
+        target?: 'self' | 'cell';
+        turns?: number;
       }[];
       selectedSpellId?: string;
       activeSpellId?: string;
       castTarget?: { q: number; r: number };
       castKey?: number;
-      walls: readonly { q: number; r: number }[];
+      walls: readonly { q: number; r: number; asset?: string }[];
+      shield?: { title: string; asset?: string; turnsLeft: number };
       movesLeft: number;
       movesPerTurn: number;
       turn: number;

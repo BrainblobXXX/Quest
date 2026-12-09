@@ -6644,3 +6644,44 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .tactical-panel::after { animation: none; }
 }
+
+/* ── янтарная «пиксельная» сетка ─────────────────────────── */
+.tactical-grid { shape-rendering: crispEdges; }
+.tactical-hex {
+  fill: rgba(58, 44, 22, .88);
+  stroke: rgba(181, 137, 57, .62);
+  stroke-width: 2;
+  stroke-linejoin: miter;
+  shape-rendering: crispEdges;
+}
+.tactical-hex:nth-child(3n) { fill: rgba(68, 52, 25, .88); }
+.tactical-hex.is-reachable {
+  fill: rgba(37, 92, 43, .68);
+  stroke: rgba(137, 220, 100, .92);
+  cursor: pointer;
+}
+.tactical-hex.is-reachable:hover { fill: rgba(51, 128, 50, .78); }
+.tactical-hex.is-targetable {
+  fill: rgba(111, 53, 28, .68);
+  stroke: rgba(224, 132, 70, .95);
+}
+.tactical-hex.is-active { stroke: rgba(195, 235, 145, .95); }
+.tactical-hex.is-cast-target { stroke: #ffe2a0; }
+.tactical-hex-grain { pointer-events: none; opacity: .75; }
+
+/* Щит поверх мага: ровно 20% непрозрачности. */
+.tactical-shield {
+  position: absolute;
+  z-index: 4;
+  width: 18%;
+  min-width: 52px;
+  height: auto;
+  transform: translate(-50%, -80%);
+  opacity: .20;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(170, 210, 255, .25));
+}
+.tactical-shield-status {
+  color: #9fb8d8;
+  letter-spacing: .4px;
+}

@@ -214,6 +214,11 @@ export function TacticalView({
             <span className={`tactical-phase${casting || node.phase === 'spell-flying' ? ' is-busy' : ''}`}>
               {PHASE_TEXT[node.phase]}
             </span>
+            {node.shield && (
+              <span className="tactical-shield-status">
+                ЩИТ: {node.shield.title} · {node.shield.turnsLeft} хода
+              </span>
+            )}
           </div>
           <div className="combat-log tactical-log" ref={logRef} aria-live="polite">
             {node.log.slice(-10).map((line, index, lines) => (
@@ -252,6 +257,14 @@ export function TacticalView({
               role="img"
               aria-label={`Гексагональная карта ${node.width} на ${node.height}`}
             >
+              <defs>
+                <pattern id="tactical-grain" width="5" height="5" patternUnits="userSpaceOnUse">
+                  <rect width="5" height="5" fill="transparent" />
+                  <rect width="1" height="1" fill="#d2a24e" opacity=".20" />
+                  <rect x="2" y="3" width="1" height="1" fill="#050604" opacity=".22" />
+                  <rect x="4" y="1" width="1" height="1" fill="#d2a24e" opacity=".12" />
+                </pattern>
+              </defs>
               {Array.from({ length: node.height }, (_, r) =>
                 Array.from({ length: node.width }, (_, q) => {
                   const reachable = node.reachable.some((cell) => sameHex(cell, { q, r }));
@@ -269,13 +282,25 @@ export function TacticalView({
                   );
                 }),
               )}
+              <g className="tactical-grain-layer" pointerEvents="none" aria-hidden="true">
+                {Array.from({ length: node.height }, (_, r) =>
+                  Array.from({ length: node.width }, (_, q) => (
+                    <polygon
+                      key={`grain-${q},${r}`}
+                      points={hexPoints(q, r)}
+                      className="tactical-hex-grain"
+                      fill="url(#tactical-grain)"
+                    />
+                  )),
+                )}
+              </g>
             </svg>
 
             {node.walls.map((wall) => (
               <img
                 key={`wall-${wall.q}-${wall.r}`}
                 className="tactical-wall"
-                src={assetUrl(assetBase, node.spells.find((spell) => spell.visual === 'wall')?.projectile ?? 'assets/spells/stonewall.png')}
+                src={assetUrl(assetBase, wall.asset ?? 'assets/spells/stonewall.png')}
                 alt=""
                 draggable={false}
                 style={{
@@ -324,6 +349,19 @@ export function TacticalView({
               )}
               <span className="tactical-unit-name">{node.unit.name}</span>
             </div>
+
+            {node.shield?.asset && (
+              <img
+                className="tactical-shield"
+                src={assetUrl(assetBase, node.shield.asset)}
+                alt=""
+                draggable={false}
+                style={{
+                  left: `${(unit.x / metrics.width) * 100}%`,
+                  top: `${(unit.y / metrics.height) * 100}%`,
+                }}
+              />
+            )}
           </div>
         </aside>
       </div>
