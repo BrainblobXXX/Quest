@@ -132,7 +132,7 @@ test('wall spells keep their own asset', () => {
     width: 10,
     height: 10,
     start: { q: 4, r: 4 },
-    spells: [{ id: 'iceberg', title: 'ЛЕДЯНАЯ СТЕНА', range: 4, visual: 'wall' as const, projectile: 'assets/spells/iceberg.png' }],
+    spells: [{ id: 'iceberg', title: 'ЛЕДЯНАЯ СТЕНА', range: 4, visual: 'wall' as const, projectile: 'assets/spells/iceberg.webp' }],
   };
   let state = tacticalPlugin.createState!(config, {} as never);
   state = tacticalPlugin.reduce(state, { type: 'cast-menu' }, {} as never).state;
@@ -140,7 +140,61 @@ test('wall spells keep their own asset', () => {
   state = tacticalPlugin.reduce(state, { type: 'cast:6:4' }, {} as never).state;
   state = tacticalPlugin.reduce(state, { type: 'cast-done' }, {} as never).state;
   state = tacticalPlugin.reduce(state, { type: 'spell-done' }, {} as never).state;
-  assert.equal(state.walls[0]?.asset, 'assets/spells/iceberg.png');
+  assert.equal(state.walls[0]?.asset, 'assets/spells/iceberg.webp');
+});
+
+
+test('mage faces movement and cast direction', () => {
+  const config = { width: 10, height: 10, start: { q: 4, r: 4 }, movesPerTurn: 4, spells: [{ id: 'fireball', title: 'ОГНЕННЫЙ ШАР', range: 5 }] };
+  let state = tacticalPlugin.createState!(config, {} as never);
+  assert.equal(state.facing, 'right');
+  state = tacticalPlugin.reduce(state, { type: 'move:2:4' }, {} as never).state;
+  assert.equal(state.facing, 'left');
+  state = tacticalPlugin.reduce(state, { type: 'move:6:4' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'cast-menu' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'select-spell:fireball' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'cast:2:4' }, {} as never).state;
+  assert.equal(state.facing, 'left');
+});
+
+
+test('zombie chases the mage one hex per turn', () => {
+  const config = {
+    width: 10,
+    height: 10,
+    start: { q: 4, r: 4 },
+    movesPerTurn: 4,
+    enemy: { name: 'ЗОМБИ', hp: 5, start: { q: 8, r: 7 } },
+  };
+  let state = tacticalPlugin.createState!(config, {} as never);
+  const before = state.enemy!;
+  const distanceBefore = hexDistance(before, { q: state.q, r: state.r });
+  state = tacticalPlugin.reduce(state, { type: 'end-turn' }, {} as never).state;
+  const after = state.enemy!;
+  const distanceAfter = hexDistance(after, { q: state.q, r: state.r });
+  assert.ok(distanceAfter < distanceBefore);
+  assert.equal(hexDistance(after, before), 1);
+});
+
+test('fireball damages the zombie, kills it and leaves a corpse', () => {
+  const config = {
+    width: 10,
+    height: 10,
+    start: { q: 4, r: 4 },
+    spells: [{ id: 'fireball', title: 'ОГНЕННЫЙ ШАР', range: 5, damage: 1 }],
+    enemy: { name: 'ЗОМБИ', hp: 2, start: { q: 6, r: 4 } },
+  };
+  let state = tacticalPlugin.createState!(config, {} as never);
+  for (let hit = 0; hit < 2; hit += 1) {
+    state = tacticalPlugin.reduce(state, { type: 'cast-menu' }, {} as never).state;
+    state = tacticalPlugin.reduce(state, { type: 'select-spell:fireball' }, {} as never).state;
+    state = tacticalPlugin.reduce(state, { type: 'cast:6:4' }, {} as never).state;
+    state = tacticalPlugin.reduce(state, { type: 'cast-done' }, {} as never).state;
+    state = tacticalPlugin.reduce(state, { type: 'spell-done' }, {} as never).state;
+  }
+  assert.equal(state.enemy, undefined);
+  assert.deepEqual(state.corpses, [{ q: 6, r: 4 }]);
+  assert.equal(state.phase, 'move');
 });
 
 test('tactical rejection and end turn', () => {

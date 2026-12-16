@@ -165,8 +165,8 @@ const WEAPON_SOUNDS: Record<string, string> = {
 };
 
 const PREBATTLE_FRAME_FALLBACK: Record<string, string[]> = {
-  grenade: [1, 2, 3, 4, 5].map((n) => `assets/effects/grenade/throw/grenade-0${n}.png`),
-  browning: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `assets/effects/browning/machinegun-${String(n).padStart(2, '0')}.png`),
+  grenade: [1, 2, 3, 4, 5].map((n) => `assets/effects/grenade/throw/grenade-0${n}.webp`),
+  browning: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `assets/effects/browning/machinegun-${String(n).padStart(2, '0')}.webp`),
 };
 
 function createPrebattleState(
@@ -203,9 +203,9 @@ function prebattleViewModel(state: ZombiePrebattleState): CoreViewModel {
   const effectLabel = isBrowning ? 'БРАУНИНГ' : isGrenade ? 'ГРАНАТА' : 'ПОДГОТОВКА';
   const weaponTitle = config.preDamageItem ? 'ГРАНАТА' : isBrowning ? 'БРАУНИНГ' : 'ПОДГОТОВКА';
   const weaponIcon = config.preDamageItem
-    ? 'assets/items/grenade.png'
+    ? 'assets/items/grenade.webp'
     : isBrowning
-      ? 'assets/weapons/submachine.png'
+      ? 'assets/weapons/submachine.webp'
       : undefined;
   const actions: CoreActivityAction[] = [];
   if (state.phase === 'ready') {

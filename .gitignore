@@ -27,3 +27,8 @@ games/**/*.fb2
 
 # готовые standalone-архивы
 .release/
+
+# dev-правки книг
+games/**/dev.story.json
+games/**/dev.story.json.tmp
+games/**/story.yaml.bak.*

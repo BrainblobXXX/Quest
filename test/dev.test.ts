@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { CoreScene, CoreStory } from '../lib/core';
+import { applyDevPatch, setDialogueLine, setSceneChoices, setSceneImage, setSceneText, emptyPatch } from '../lib/dev/patch';
+import { buildStoryGraph, outgoingEdges } from '../lib/dev/storyGraph';
+
+function scene(id: string, extra: Partial<CoreScene> = {}): CoreScene {
+  return { id, title: id, text: `text ${id}`, ...extra } as CoreScene;
+}
+
+function story(): CoreStory {
+  return {
+    id: 'test',
+    title: 'Test',
+    start: 'a',
+    revision: 'r1',
+    scenes: {
+      a: scene('a', {
+        next: 'b',
+        choices: [
+          { id: 'go', label: 'Идти', to: 'c' },
+        ],
+        dialogue: {
+          lines: [
+            { speaker: 'Герой', text: 'Привет', actor: 'hero', emotion: 'idle' },
+            { speaker: 'Рассказ', text: 'Тишина' },
+          ],
+          cast: {
+            hero: { name: 'Герой', portraits: { idle: 'hero/idle.webp', angry: 'hero/angry.webp' } },
+          },
+        },
+      }),
+      b: scene('b'),
+      c: scene('c'),
+    },
+  } as unknown as CoreStory;
+}
+
+test('dev patch changes text, image and dialogue without mutating the source', () => {
+  const source = story();
+  let patch = emptyPatch('test');
+  patch = setSceneText(patch, 'a', 'Новый текст');
+  patch = setSceneImage(patch, 'a', 'assets/new.webp');
+  patch = setDialogueLine(patch, 'a', 0, { text: 'Йо', actor: 'hero', emotion: 'angry' });
+
+  const merged = applyDevPatch(source, patch);
+  assert.equal(merged.scenes.a.text, 'Новый текст');
+  assert.equal(merged.scenes.a.image, 'assets/new.webp');
+  assert.equal(merged.scenes.a.dialogue?.lines[0].text, 'Йо');
+  assert.equal(merged.scenes.a.dialogue?.lines[0].emotion, 'angry');
+  assert.equal(source.scenes.a.text, 'text a');
+  assert.equal(source.scenes.a.dialogue?.lines[0].text, 'Привет');
+});
+
+test('dev patch can edit player choices without mutating the source', () => {
+  const source = story();
+  const choices = (source.scenes.a.choices ?? []).map((choice) => ({ ...choice, label: 'Новый вариант' }));
+  const merged = applyDevPatch(source, setSceneChoices(emptyPatch('test'), 'a', choices));
+  assert.equal(merged.scenes.a.choices?.[0].label, 'Новый вариант');
+  assert.equal(source.scenes.a.choices?.[0].label, 'Идти');
+});
+
+test('dev patch can make a dialogue line narrator again', () => {
+  const source = story();
+  let patch = setDialogueLine(emptyPatch('test'), 'a', 0, { actor: null, emotion: null });
+  const merged = applyDevPatch(source, patch);
+  assert.equal(merged.scenes.a.dialogue?.lines[0].actor, undefined);
+  assert.equal(merged.scenes.a.dialogue?.lines[0].emotion, undefined);
+});
+
+test('story graph includes next, choices and incoming edges', () => {
+  const source = story();
+  const outgoing = outgoingEdges(source.scenes.a);
+  assert.ok(outgoing.some((edge) => edge.to === 'b' && edge.kind === 'next'));
+  assert.ok(outgoing.some((edge) => edge.to === 'c' && edge.kind === 'choice'));
+  const graph = buildStoryGraph(source);
+  assert.deepEqual(graph.incoming.get('b')?.map((edge) => edge.from), ['a']);
+  assert.deepEqual(graph.incoming.get('c')?.map((edge) => edge.from), ['a']);
+});
+
+test('a patch for a missing scene is ignored', () => {
+  const source = story();
+  const patch = { game: 'test', scenes: { missing: { text: 'x' } } };
+  const merged = applyDevPatch(source, patch);
+  assert.equal(merged.scenes.missing, undefined);
+  assert.equal(merged.scenes.a, source.scenes.a);
+});

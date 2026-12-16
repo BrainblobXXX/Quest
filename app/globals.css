@@ -6685,3 +6685,608 @@ body {
   color: #9fb8d8;
   letter-spacing: .4px;
 }
+
+/* Фактура пола под гексами должна быть видна, но не мешать сетке. */
+.tactical-panel .tactical-hex {
+  fill: rgba(58, 44, 22, .68);
+}
+.tactical-panel .tactical-hex:nth-child(3n) {
+  fill: rgba(68, 52, 25, .70);
+}
+
+/* Верхняя сцена гробницы: только полоса над гексами, без тайлов пола. */
+.tactical-scene-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: cover;
+  border-bottom: 1px solid rgba(201, 162, 74, .18);
+  box-shadow: inset 0 -18px 24px rgba(5, 7, 4, .55);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .8) 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .8) 100%);
+}
+.tactical-map .tactical-grid {
+  position: relative;
+  z-index: 1;
+}
+
+/* Щит: на 10% менее прозрачный и двигается синхронно с магом. */
+.tactical-shield {
+  opacity: .30;
+  transition: left 840ms ease, top 840ms ease;
+}
+
+/* Зеркалим только спрайт, не имя и не плашку. */
+.tactical-unit-sprite { display: block; width: 100%; }
+.tactical-unit.is-facing-left .tactical-unit-sprite { transform: scaleX(-1); }
+
+/* Сцена гробницы крупнее на 40% внутри выделенной полосы. */
+.tactical-scene-strip {
+  background-size: 280% auto;
+  background-position: center top;
+}
+
+/* Спецэффекты фона — только внутри тактического поля, не на логе. */
+.tactical-panel::before,
+.tactical-panel::after {
+  content: none;
+  animation: none;
+}
+.tactical-map {
+  isolation: isolate;
+}
+.tactical-map::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 24% 18%, rgba(112, 103, 48, .10), transparent 52%),
+    radial-gradient(ellipse at 82% 76%, rgba(46, 76, 42, .12), transparent 58%),
+    radial-gradient(ellipse at 50% 50%, rgba(70, 52, 22, .08), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255, 240, 190, .012) 0 1px, transparent 1px 4px);
+  opacity: .9;
+  animation: tactical-backdrop-drift 28s ease-in-out infinite alternate;
+}
+.tactical-map::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 15% 30%, rgba(180, 158, 92, .10) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 22%, rgba(180, 158, 92, .08) 0 1px, transparent 2px),
+    radial-gradient(circle at 62% 84%, rgba(180, 158, 92, .07) 0 1px, transparent 2px);
+  background-size: 83px 71px, 127px 97px, 109px 113px;
+  animation: tactical-dust 34s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tactical-map::before,
+  .tactical-map::after { animation: none; }
+}
+
+/* ── векторный маг ───────────────────────────────────────── */
+.mage-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 7px 4px rgba(0, 0, 0, .55));
+}
+.mage-shadow { fill: #050403; opacity: .55; }
+.mage-cloak-back,
+.mage-body,
+.mage-arm-left,
+.mage-arm-right,
+.mage-staff,
+.mage-head,
+.mage-cast-glow {
+  transform-box: fill-box;
+}
+.mage-cloak-back { transform-origin: 55% 4%; }
+.mage-body { transform-origin: 50% 95%; }
+.mage-arm-left { transform-origin: 84% 8%; }
+.mage-arm-right { transform-origin: 16% 8%; }
+.mage-staff { transform-origin: 82% 8%; }
+.mage-head { transform-origin: 50% 90%; }
+.mage-cast-glow { opacity: 0; }
+.mage-cast-glow circle:first-child { fill: #ffd36a; }
+.mage-cast-glow circle:last-child { fill: #ff9a32; }
+
+.mage-svg.is-idle .mage-cloak-back {
+  animation: mage-cloak-sway 3.6s ease-in-out infinite alternate;
+}
+.mage-svg.is-idle .mage-staff {
+  animation: mage-staff-idle 2.4s ease-in-out infinite alternate;
+}
+.mage-svg.is-idle .mage-body {
+  animation: mage-breathe 2.8s ease-in-out infinite alternate;
+}
+
+.mage-svg.is-walk .mage-body {
+  animation: mage-walk-bob .9s ease-in-out infinite alternate;
+}
+.mage-svg.is-walk .mage-cloak-back {
+  animation: mage-cloak-walk .9s ease-in-out infinite alternate;
+}
+.mage-svg.is-walk .mage-arm-left {
+  animation: mage-arm-left-walk .9s ease-in-out infinite alternate;
+}
+.mage-svg.is-walk .mage-arm-right {
+  animation: mage-arm-right-walk .9s ease-in-out infinite alternate;
+}
+
+.mage-svg.is-cast .mage-staff {
+  animation: mage-staff-cast 1.2s ease-in-out infinite alternate;
+}
+.mage-svg.is-cast .mage-arm-right {
+  animation: mage-arm-cast 1.2s ease-in-out infinite alternate;
+}
+.mage-svg.is-cast .mage-head {
+  animation: mage-head-cast 1.2s ease-in-out infinite alternate;
+}
+.mage-svg.is-cast .mage-cast-glow {
+  animation: mage-cast-glow 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes mage-cloak-sway {
+  from { transform: rotate(-1.4deg); }
+  to { transform: rotate(1.6deg); }
+}
+@keyframes mage-staff-idle {
+  from { transform: rotate(-1deg); }
+  to { transform: rotate(1.2deg); }
+}
+@keyframes mage-breathe {
+  from { transform: translateY(0) scaleY(1); }
+  to { transform: translateY(-1px) scaleY(1.01); }
+}
+@keyframes mage-walk-bob {
+  from { transform: translateY(0) rotate(-1.2deg); }
+  to { transform: translateY(-3px) rotate(1.2deg); }
+}
+@keyframes mage-cloak-walk {
+  from { transform: rotate(-3deg) translateX(-1px); }
+  to { transform: rotate(3deg) translateX(1px); }
+}
+@keyframes mage-arm-left-walk {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(4deg); }
+}
+@keyframes mage-arm-right-walk {
+  from { transform: rotate(4deg); }
+  to { transform: rotate(-5deg); }
+}
+@keyframes mage-staff-cast {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(-13deg); }
+}
+@keyframes mage-arm-cast {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(-11deg); }
+}
+@keyframes mage-head-cast {
+  from { transform: rotate(0); }
+  to { transform: rotate(-1.5deg); }
+}
+@keyframes mage-cast-glow {
+  from { opacity: .15; transform: scale(.9); }
+  to { opacity: .75; transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mage-svg * { animation: none !important; }
+}
+
+.tactical-unit.is-vector {
+  width: 9%;
+  min-width: 30px;
+}
+
+
+/* Вдвое меньшие маг и снаряд. */
+.tactical-unit.is-vector { width: 9%; min-width: 30px; }
+.tactical-spell { width: 7%; min-width: 18px; }
+.tactical-shield { width: 9%; min-width: 26px; }
+
+/* ── векторная шапка арены ───────────────────────────────── */
+.tactical-wall-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-bottom: 1px solid rgba(201, 162, 74, .18);
+  box-shadow: inset 0 -24px 28px rgba(4, 5, 3, .8);
+}
+.tomb-wall-svg { display: block; width: 100%; height: 100%; }
+.tomb-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: tomb-flame-flicker 1.4s ease-in-out infinite alternate;
+}
+.tomb-torch-glow { animation: tomb-torch-glow 2.8s ease-in-out infinite alternate; }
+@keyframes tomb-flame-flicker {
+  from { transform: scale(1, 1) rotate(-1.5deg); opacity: .85; }
+  to { transform: scale(.88, 1.12) rotate(2deg); opacity: 1; }
+}
+@keyframes tomb-torch-glow {
+  from { opacity: .6; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tomb-flame,
+  .tomb-torch-glow { animation: none; }
+}
+
+/* Векторный пол под гексами. */
+.tactical-floor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: .9;
+}
+
+/* Стена без внешней рамки; дым факелов. */
+.tactical-wall-header {
+  border-bottom: 0;
+}
+.tomb-smoke {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: tomb-smoke-rise 7s ease-in-out infinite alternate;
+}
+@keyframes tomb-smoke-rise {
+  0% { transform: translate(0, 4px) scale(.9, .9); opacity: .35; }
+  50% { transform: translate(-5px, -7px) scale(1.08, 1.18); opacity: .65; }
+  100% { transform: translate(4px, -14px) scale(1.2, 1.35); opacity: .2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tomb-smoke { animation: none; }
+}
+
+/* ── зомби на тактической арене ─────────────────────────── */
+.tactical-enemy,
+.tactical-corpse {
+  position: absolute;
+  z-index: 3;
+  width: 9%;
+  min-width: 30px;
+  transform: translate(-50%, -82%);
+  pointer-events: none;
+  transition: left 840ms ease, top 840ms ease;
+}
+.tactical-enemy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 7px 4px rgba(0, 0, 0, .55));
+}
+.tactical-enemy-sprite {
+  display: block;
+  width: 100%;
+}
+.tactical-enemy.is-facing-left .tactical-enemy-sprite {
+  transform: scaleX(-1);
+}
+.tactical-enemy-hp {
+  display: block;
+  width: 78%;
+  height: 4px;
+  margin-top: 2px;
+  border: 1px solid rgba(0, 0, 0, .8);
+  background: rgba(33, 10, 8, .9);
+}
+.tactical-enemy-hp > span {
+  display: block;
+  height: 100%;
+  background: #b84b3d;
+  transition: width 260ms ease;
+}
+.zombie-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  animation: zombie-shuffle 2.4s ease-in-out infinite alternate;
+}
+.zombie-shadow { fill: #050403; opacity: .55; }
+.zombie-legs,
+.zombie-body,
+.zombie-arm-left,
+.zombie-arm-right,
+.zombie-head { transform-box: fill-box; }
+.zombie-leg-left, .zombie-leg-right { transform-origin: 50% 0%; }
+.zombie-body { transform-origin: 50% 100%; }
+.zombie-arm-left { transform-origin: 84% 8%; }
+.zombie-arm-right { transform-origin: 16% 8%; }
+.zombie-head { transform-origin: 50% 90%; }
+@keyframes zombie-shuffle {
+  from { transform: translateY(0) rotate(-1deg); }
+  to { transform: translateY(-2px) rotate(1.5deg); }
+}
+.tactical-corpse {
+  z-index: 2;
+  width: 11%;
+  min-width: 34px;
+  transform: translate(-50%, -50%);
+  opacity: .75;
+}
+.zombie-corpse { display: block; width: 100%; height: auto; overflow: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .zombie-svg { animation: none; }
+  .tactical-enemy, .tactical-corpse { transition: none; }
+}
+
+/* Походка: отдельные ноги и более читаемый шаг. */
+.mage-leg-left,
+.mage-leg-right,
+.zombie-leg-left,
+.zombie-leg-right {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+.mage-svg.is-walk .mage-leg-left {
+  animation: mage-leg-left-walk .9s ease-in-out infinite alternate;
+}
+.mage-svg.is-walk .mage-leg-right {
+  animation: mage-leg-right-walk .9s ease-in-out infinite alternate;
+}
+.zombie-svg.is-walk .zombie-leg-left {
+  animation: zombie-leg-left-walk .9s ease-in-out infinite alternate;
+}
+.zombie-svg.is-walk .zombie-leg-right {
+  animation: zombie-leg-right-walk .9s ease-in-out infinite alternate;
+}
+.zombie-svg.is-walk .zombie-body {
+  animation: zombie-walk-bob .9s ease-in-out infinite alternate;
+}
+.zombie-svg.is-walk .zombie-arm-left {
+  animation: zombie-arm-left-walk .9s ease-in-out infinite alternate;
+}
+.zombie-svg.is-walk .zombie-arm-right {
+  animation: zombie-arm-right-walk .9s ease-in-out infinite alternate;
+}
+@keyframes mage-leg-left-walk {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(7deg); }
+}
+@keyframes mage-leg-right-walk {
+  from { transform: rotate(7deg); }
+  to { transform: rotate(-6deg); }
+}
+@keyframes zombie-leg-left-walk {
+  from { transform: rotate(-5deg) translateY(0); }
+  to { transform: rotate(6deg) translateY(-1px); }
+}
+@keyframes zombie-leg-right-walk {
+  from { transform: rotate(6deg) translateY(-1px); }
+  to { transform: rotate(-5deg) translateY(0); }
+}
+@keyframes zombie-walk-bob {
+  from { transform: translateY(0) rotate(-1.4deg); }
+  to { transform: translateY(-3px) rotate(1.4deg); }
+}
+@keyframes zombie-arm-left-walk {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(5deg); }
+}
+@keyframes zombie-arm-right-walk {
+  from { transform: rotate(5deg); }
+  to { transform: rotate(-4deg); }
+}
+
+/* Реакция зомби на урон: красная вспышка и короткое качание. */
+.tactical-enemy.is-hit .zombie-svg {
+  animation: zombie-hit .52s ease-out;
+  filter: sepia(1) saturate(6) hue-rotate(-38deg) brightness(1.05)
+    drop-shadow(0 0 6px rgba(255, 45, 28, .8));
+}
+@keyframes zombie-hit {
+  0% { transform: translateX(0) rotate(0); }
+  18% { transform: translateX(5px) rotate(3deg); }
+  38% { transform: translateX(-4px) rotate(-3deg); }
+  58% { transform: translateX(3px) rotate(2deg); }
+  78% { transform: translateX(-2px) rotate(-1deg); }
+  100% { transform: translateX(0) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tactical-enemy.is-hit .zombie-svg { animation: none; }
+}
+
+/* Плашки имён и HP не должны перехватывать клики по клеткам. */
+.tactical-unit-name,
+.tactical-enemy-hp {
+  pointer-events: none;
+}
+.tactical-enemy-sprite { cursor: crosshair; }
+
+/* Кликабельна только зона у ног зомби, чтобы не перекрывать клетку за ним. */
+.tactical-enemy-sprite { pointer-events: none; }
+.tactical-enemy-hitbox {
+  position: absolute;
+  bottom: -2px;
+  left: 25%;
+  width: 50%;
+  height: 22%;
+  cursor: crosshair;
+}
+
+/* ── DEV MODE ─────────────────────────────────────────────── */
+.dev-toggle {
+  border: 1px solid rgba(217, 178, 76, .7);
+  background: rgba(20, 14, 7, .8);
+  color: #d9b24c;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: .16em;
+  padding: 5px 12px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .6);
+}
+.dev-toggle.is-active {
+  background: #d9b24c;
+  color: #171008;
+  box-shadow: 0 0 14px rgba(217, 178, 76, .65);
+}
+.dev-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: rgba(2, 3, 2, .72);
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+  padding: 14px;
+  backdrop-filter: blur(2px);
+}
+.dev-panel {
+  width: min(620px, 100%);
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: #e3c27a;
+  background:
+    linear-gradient(rgba(25, 18, 10, .97), rgba(12, 9, 5, .99)),
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, .18) 2px 3px);
+  border: 1px solid #7d5b2e;
+  box-shadow: 0 0 0 3px #24180c, -16px 0 48px rgba(0, 0, 0, .65);
+  font-family: inherit;
+}
+.dev-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 18px 12px;
+  border-bottom: 1px dashed rgba(185, 138, 61, .5);
+  flex: none;
+}
+.dev-header h2 { margin: 3px 0 2px; font-size: 20px; line-height: 1.15; color: #f0d18a; }
+.dev-header code { color: #a98a56; font-size: 11px; }
+.dev-kicker { font-size: 10px; letter-spacing: .2em; color: #c6903d; }
+.dev-header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.dev-save-state { font-size: 9px; letter-spacing: .1em; color: #a98a56; white-space: nowrap; }
+.dev-save-state.is-dirty { color: #e0a13d; }
+.dev-save-state.is-saving { color: #9eb7a1; }
+.dev-save-state.is-error { color: #e05b48; }
+.dev-scroll { overflow-y: auto; overflow-x: hidden; padding: 14px 18px 32px; }
+.dev-section { margin: 0 0 22px; padding-bottom: 16px; border-bottom: 1px solid rgba(125, 91, 46, .35); }
+.dev-section h3 { margin: 0 0 10px; font-size: 11px; letter-spacing: .16em; color: #d9b24c; }
+.dev-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  background: rgba(10, 8, 5, .86);
+  border: 1px solid #59411f;
+  color: #f1dfb4;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 9px 10px;
+  outline: none;
+}
+.dev-textarea:focus, .dev-field select:focus { border-color: #d9b24c; box-shadow: 0 0 0 1px rgba(217, 178, 76, .35); }
+.dev-hint { margin-top: 5px; font-size: 10px; color: #9b7f54; line-height: 1.35; }
+.dev-field { display: flex; flex-direction: column; gap: 4px; margin: 7px 0; font-size: 10px; color: #b8955d; min-width: 0; }
+.dev-field select {
+  width: 100%;
+  background: #17110a;
+  color: #e3c27a;
+  border: 1px solid #59411f;
+  font: inherit;
+  font-size: 12px;
+  padding: 6px;
+  outline: none;
+}
+.dev-field select option { background: #17110a; color: #e3c27a; }
+.dev-assets-count { font-size: 10px; color: #8e744d; margin-top: 4px; }
+.dev-line { border: 1px solid rgba(125, 91, 46, .5); background: rgba(0, 0, 0, .18); padding: 9px; margin: 9px 0; }
+.dev-line-top { display: flex; gap: 8px; justify-content: space-between; font-size: 10px; color: #a98a56; letter-spacing: .08em; }
+.dev-line-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dev-line-text { font-size: 13px; }
+.dev-nav-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dev-action, .dev-small {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid #8e6a36;
+  background: #21170c;
+  color: #e3c27a;
+  letter-spacing: .1em;
+  padding: 6px 10px;
+}
+.dev-action { width: 100%; margin-top: 8px; padding: 8px 12px; font-size: 11px; }
+.dev-action:hover, .dev-small:hover { background: #3a2913; color: #ffe2a0; }
+.dev-small { font-size: 10px; }
+.dev-danger .dev-small { border-color: #7d3a2d; color: #d58b72; }
+.dev-graph-modal {
+  width: min(1400px, 100%);
+  height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: #0d0905;
+  border: 1px solid #7d5b2e;
+  box-shadow: 0 0 0 3px #24180c;
+  color: #e3c27a;
+}
+.dev-graph-legend { display: flex; gap: 18px; flex-wrap: wrap; padding: 8px 16px; border-bottom: 1px solid rgba(125, 91, 46, .4); font-size: 10px; color: #b8955d; }
+.dev-graph-legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; background: #7a603b; }
+.dev-graph-legend .dot.current { background: #d9b24c; box-shadow: 0 0 6px #d9b24c; }
+.dev-graph-legend .dot.unreachable { background: #5b3b46; }
+.dev-graph-scroll { flex: 1; overflow: auto; padding: 12px; background: radial-gradient(ellipse at center, rgba(80, 55, 22, .18), transparent 70%); }
+.dev-graph { display: block; }
+.dev-edge { fill: none; stroke: rgba(145, 112, 58, .45); stroke-width: 1; }
+.dev-edge.is-choice { stroke: rgba(103, 150, 111, .5); }
+.dev-edge.is-roll { stroke: rgba(168, 92, 70, .5); stroke-dasharray: 3 3; }
+.dev-edge.is-goto { stroke: rgba(145, 112, 58, .3); stroke-dasharray: 2 4; }
+.dev-node { cursor: pointer; }
+.dev-node rect { fill: #1c140c; stroke: #6f532c; stroke-width: 1; }
+.dev-node:hover rect { fill: #332414; stroke: #d9b24c; }
+.dev-node.is-current rect { fill: #4a3514; stroke: #f1c35a; stroke-width: 2; filter: drop-shadow(0 0 6px rgba(217, 178, 76, .6)); }
+.dev-node.is-unreachable rect { fill: #21161b; stroke: #5e3b47; }
+.dev-node-id { fill: #9b7f54; font-size: 8px; font-family: monospace; }
+.dev-node-title { fill: #e3c27a; font-size: 10px; }
+.dev-confirm { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .65); }
+.dev-confirm-box { width: min(420px, 90vw); padding: 18px; background: #1b130b; border: 1px solid #b98a3d; box-shadow: 0 0 0 3px #24180c; text-align: center; }
+.dev-confirm-box h3 { margin: 0 0 6px; color: #f0d18a; font-size: 16px; }
+.dev-confirm-box code { color: #9b7f54; font-size: 10px; }
+.dev-confirm-actions { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+.dev-confirm-actions .dev-action { width: auto; min-width: 100px; margin: 0; }
+@media (max-width: 720px) {
+  .dev-backdrop { padding: 0; }
+  .dev-panel, .dev-graph-modal { border: 0; width: 100%; }
+  .dev-header { padding: 12px; }
+  .dev-scroll { padding: 12px; }
+  .dev-nav-row, .dev-line-controls { grid-template-columns: 1fr; }
+}
+
+.dev-choice { border: 1px solid rgba(125, 91, 46, .45); background: rgba(0, 0, 0, .16); padding: 9px; margin: 9px 0; }
+.dev-choice-row { display: grid; grid-template-columns: 90px 1fr; gap: 8px; }
+.dev-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: #17110a;
+  color: #e3c27a;
+  border: 1px solid #59411f;
+  font: inherit;
+  font-size: 12px;
+  padding: 6px;
+  outline: none;
+}
+.dev-input:focus { border-color: #d9b24c; box-shadow: 0 0 0 1px rgba(217, 178, 76, .35); }
+
+.dev-action:disabled { opacity: .45; cursor: default; }

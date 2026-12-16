@@ -135,12 +135,12 @@ function enemyFrameSources(visual: EnemyVisual): string[] {
 }
 
 function framePaths(prefix: string, count: number): string[] {
-  return Array.from({ length: count }, (_, index) => `${prefix}_${index + 1}.png`);
+  return Array.from({ length: count }, (_, index) => `${prefix}_${index + 1}.webp`);
 }
 
-/** Кадры листов, нарезанных по именам: yurr-01.png, zombie-kong-01.png… */
+/** Кадры листов, нарезанных по именам: yurr-01.webp, zombie-kong-01.webp… */
 function sheetFrames(prefix: string, start: number, count: number): string[] {
-  return Array.from({ length: count }, (_, index) => `${prefix}-${String(start + index).padStart(2, '0')}.png`);
+  return Array.from({ length: count }, (_, index) => `${prefix}-${String(start + index).padStart(2, '0')}.webp`);
 }
 
 function enemyVisualFor(game: Game, name: string): EnemyVisual | null {
@@ -180,7 +180,7 @@ function enemyVisualFor(game: Game, name: string): EnemyVisual | null {
       base: `${base}/dogs`,
       passive: framePaths('dog-passive', 5),
       attack: framePaths('dog-attack', 5),
-      death: ['dog_die_2.png', 'dog_die_3.png'],
+      death: ['dog_die_2.webp', 'dog_die_3.webp'],
     };
   }
   if (lower.includes('крыс')) {
@@ -195,9 +195,9 @@ function enemyVisualFor(game: Game, name: string): EnemyVisual | null {
   return {
     key: 'zombies',
     base: `${base}/zombies`,
-    passive: ['zombie-passive.png'],
-    attack: ['zombie-attack_1.png', 'zombie-attack_2.png', 'zombie-attack_3.png'],
-    death: ['zombie-die.png'],
+    passive: ['zombie-passive.webp'],
+    attack: ['zombie-attack_1.webp', 'zombie-attack_2.webp', 'zombie-attack_3.webp'],
+    death: ['zombie-die.webp'],
   };
 }
 

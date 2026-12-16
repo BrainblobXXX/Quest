@@ -90,63 +90,63 @@ export type RybalkaFishingState = {
 const STAGE_ANIMATIONS: Record<string, { frames: readonly string[]; fps: number; loop: boolean }> = {
   // Статичная удочка до нажатия «ЗАБРОСИТЬ».
   idle: {
-    frames: ['assets/fishing/cast-1.png'],
+    frames: ['assets/fishing/cast-1.webp'],
     fps: 1,
     loop: false,
   },
   // Кадры заброса запускаются только по кнопке.
   cast: {
     frames: [
-      'assets/fishing/cast-1.png',
-      'assets/fishing/cast-2.png',
-      'assets/fishing/cast-3.png',
-      'assets/fishing/cast-4.png',
+      'assets/fishing/cast-1.webp',
+      'assets/fishing/cast-2.webp',
+      'assets/fishing/cast-3.webp',
+      'assets/fishing/cast-4.webp',
     ],
     fps: 2.5,
     loop: false,
   },
   escape: {
     frames: [
-      'assets/fishing/fight-2.png',
-      'assets/fishing/bubbles.png',
-      'assets/fishing/fight-1.png',
+      'assets/fishing/fight-2.webp',
+      'assets/fishing/bubbles.webp',
+      'assets/fishing/fight-1.webp',
     ],
     fps: 3.2,
     loop: false,
   },
   fight: {
-    frames: ['assets/fishing/fight-1.png'],
+    frames: ['assets/fishing/fight-1.webp'],
     fps: 1,
     loop: false,
   },
   empty: {
-    frames: ['assets/fishing/bobber-1.png', 'assets/fishing/bobber-2.png'],
+    frames: ['assets/fishing/bobber-1.webp', 'assets/fishing/bobber-2.webp'],
     fps: 1.4,
     loop: true,
   },
   bite: {
     frames: [
-      'assets/fishing/bobber-2.png',
-      'assets/fishing/bobber-3.png',
-      'assets/fishing/bubbles.png',
+      'assets/fishing/bobber-2.webp',
+      'assets/fishing/bobber-3.webp',
+      'assets/fishing/bubbles.webp',
     ],
     fps: 4,
     loop: true,
   },
   fish: {
     frames: [
-      'assets/fishing/fight-1.png',
-      'assets/fishing/fight-2.png',
-      'assets/fishing/fight-3.png',
+      'assets/fishing/fight-1.webp',
+      'assets/fishing/fight-2.webp',
+      'assets/fishing/fight-3.webp',
     ],
     fps: 2.4,
     loop: false,
   },
   net: {
     frames: [
-      'assets/fishing/net-1.png',
-      'assets/fishing/net-2.png',
-      'assets/fishing/net-3.png',
+      'assets/fishing/net-1.webp',
+      'assets/fishing/net-2.webp',
+      'assets/fishing/net-3.webp',
     ],
     fps: 1.6,
     loop: false,

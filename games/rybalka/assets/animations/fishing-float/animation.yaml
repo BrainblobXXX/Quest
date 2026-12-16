@@ -1,7 +1,7 @@
 format: resolution-animation/1
 id: fishing-float
 kind: resolution
-spritesheet: float.png
+spritesheet: float.webp
 frame:
   width: 240
   height: 160

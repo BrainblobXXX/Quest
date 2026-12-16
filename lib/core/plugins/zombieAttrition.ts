@@ -36,12 +36,12 @@ export type ZombieAttritionState = {
 function prebattleFrames(kind?: string): string[] {
   if (kind === 'grenade') {
     return [
-      ...[1, 2, 3, 4, 5].map((n) => `assets/effects/grenade/throw/grenade-0${n}.png`),
-      ...[1, 2, 3, 4, 5].map((n) => `assets/effects/grenade/explosion/explosion-0${n}.png`),
+      ...[1, 2, 3, 4, 5].map((n) => `assets/effects/grenade/throw/grenade-0${n}.webp`),
+      ...[1, 2, 3, 4, 5].map((n) => `assets/effects/grenade/explosion/explosion-0${n}.webp`),
     ];
   }
   if (kind === 'browning') {
-    return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `assets/effects/browning/machinegun-${String(n).padStart(2, '0')}.png`);
+    return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `assets/effects/browning/machinegun-${String(n).padStart(2, '0')}.webp`);
   }
   return [];
 }
@@ -129,7 +129,7 @@ export const zombieAttritionPlugin: MechanicPlugin<ZombieAttritionState, ZombieA
         id: state.config.animation ?? 'grenade',
         title: effectLabel,
         damage: state.config.formula,
-        ...(isBrowning ? { icon: 'assets/weapons/submachine.png' } : { icon: 'assets/items/grenade.png' }),
+        ...(isBrowning ? { icon: 'assets/weapons/submachine.webp' } : { icon: 'assets/items/grenade.webp' }),
       }],
       playerWeapon: effectLabel,
       selectedWeaponId: state.config.animation ?? 'grenade',

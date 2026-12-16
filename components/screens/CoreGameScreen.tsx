@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import { createPortal } from 'react-dom';
 import {
   choices,
@@ -8,9 +9,16 @@ import {
   createBuiltinRegistry,
   createSession,
   dispatch,
+  enterScene,
   type CoreSession,
+  type CoreState,
+  type CoreStory,
   type CoreViewModel,
 } from '@/lib/core';
+import { DEV_MODE } from '@/lib/dev/config';
+import { applyDevPatch, emptyPatch, type DevStoryPatch } from '@/lib/dev/patch';
+import { cloneState } from '@/lib/dev/preview';
+import type { DevAsset } from '@/components/dev/DevPanel';
 import type { LoadedCoreGame } from '@/lib/games-core';
 import { clearCoreSession, loadCoreSession, saveCoreSession } from '@/lib/coreStorage';
 import { audio } from '@/lib/audio';
@@ -34,6 +42,9 @@ import { StateEffect } from '@/components/platform/StateEffect';
 function activityState(session: CoreSession): Record<string, unknown> | undefined {
   return session.state.activity?.state as Record<string, unknown> | undefined;
 }
+
+const DevPanel = dynamic(() => import('@/components/dev/DevPanel'), { ssr: false });
+const StoryGraphModal = dynamic(() => import('@/components/dev/StoryGraphModal'), { ssr: false });
 
 const registry = createBuiltinRegistry();
 
@@ -156,6 +167,16 @@ export default function CoreGameScreen({
   const [inventoryOpen, setInventoryOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [devActive, setDevActive] = useState(false);
+  const [devPatch, setDevPatch] = useState<DevStoryPatch>(() => emptyPatch(core.id));
+  const [devStory, setDevStory] = useState<CoreStory>(core.story);
+  const [devGraphOpen, setDevGraphOpen] = useState(false);
+  const [devAssets, setDevAssets] = useState<DevAsset[]>([]);
+  const [devSaveState, setDevSaveState] = useState<'saved' | 'dirty' | 'saving' | 'error'>('saved');
+  const [devApplying, setDevApplying] = useState(false);
+  const [sceneReplayKey, setSceneReplayKey] = useState(0);
+  const devSnapshotRef = useRef<CoreState | null>(null);
+  const devSaveTimerRef = useRef<number | null>(null);
   const [dialogueProgress, setDialogueProgress] = useState<{ text: string; done: boolean }>({ text: '', done: false });
   const [zoom, setZoom] = useState(false);
   const [itemChanges, setItemChanges] = useState<CoreItemChange[]>([]);
@@ -189,11 +210,163 @@ export default function CoreGameScreen({
     if (initialRoll) audio.stopMusic();
   }, [initialRoll]);
 
+  useEffect(() => {
+    if (!DEV_MODE) return;
+    let cancelled = false;
+    fetch(`/api/dev/overrides?game=${encodeURIComponent(core.id)}`, { cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : null)
+      .then((patch: DevStoryPatch | null) => {
+        if (cancelled || !patch) return;
+        setDevPatch(patch);
+        setDevStory(applyDevPatch(core.story, patch));
+      })
+      .catch(() => {});
+    fetch(`/api/dev/assets?game=${encodeURIComponent(core.id)}`, { cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data: { assets?: DevAsset[] } | null) => {
+        if (!cancelled && data?.assets) setDevAssets(data.assets);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [core.id, core.story]);
+
+  useEffect(() => {
+    if (!DEV_MODE) return;
+    setSession((current) => current.story === devStory ? current : { ...current, story: devStory });
+  }, [devStory]);
+
   useEffect(() => () => {
     audio.stopMusic();
   }, []);
 
   const scene = currentScene(session);
+
+  const persistDevPatch = useCallback((patch: DevStoryPatch) => {
+    if (!DEV_MODE) return;
+    if (Object.keys(patch.scenes).length === 0) {
+      setDevSaveState('saved');
+      return;
+    }
+    setDevSaveState('saving');
+    fetch('/api/dev/overrides', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ game: core.id, patch }),
+    })
+      .then((response) => { if (!response.ok) throw new Error('save failed'); return response.json(); })
+      .then((saved: DevStoryPatch) => { setDevPatch(saved); setDevSaveState('saved'); })
+      .catch(() => setDevSaveState('error'));
+  }, [core.id]);
+
+  const updateDevPatch = useCallback((next: DevStoryPatch) => {
+    setDevPatch(next);
+    setDevStory(applyDevPatch(core.story, next));
+    setDevSaveState('dirty');
+    if (devSaveTimerRef.current) window.clearTimeout(devSaveTimerRef.current);
+    devSaveTimerRef.current = window.setTimeout(() => persistDevPatch(next), 550);
+  }, [core.story, persistDevPatch]);
+
+  const openDev = useCallback(() => {
+    devSnapshotRef.current = cloneState(session.state);
+    setDevActive(true);
+    setInventoryOpen(false);
+  }, [session.state]);
+
+  const closeDev = useCallback(() => {
+    if (devSaveTimerRef.current) window.clearTimeout(devSaveTimerRef.current);
+    persistDevPatch(devPatch);
+    setDevActive(false);
+    setDevGraphOpen(false);
+    const base = devSnapshotRef.current ?? cloneState(session.state);
+    const sceneId = session.state.scene;
+    const log = base.log.slice(0, base.sceneLogStart ?? base.log.length);
+    const restored: CoreState = {
+      ...base,
+      scene: sceneId,
+      activity: undefined,
+      activityQueue: undefined,
+      status: 'active',
+      log,
+      sceneLogStart: log.length,
+    };
+    const nextState = enterScene(devStory, restored, sceneId, session.rng);
+    setSession((current) => ({ ...current, story: devStory, state: nextState }));
+    setSceneReplayKey((value) => value + 1);
+    setDialogueProgress({ text: '', done: false });
+    devSnapshotRef.current = null;
+  }, [devPatch, devStory, persistDevPatch, session.rng, session.state]);
+
+  const jumpDev = useCallback((sceneId: string) => {
+    const log = session.state.log;
+    const nextState = enterScene(devStory, {
+      ...session.state,
+      scene: sceneId,
+      activity: undefined,
+      activityQueue: undefined,
+      status: 'active',
+      sceneLogStart: log.length,
+    }, sceneId, session.rng);
+    setSession((current) => ({ ...current, story: devStory, state: nextState }));
+    setDevGraphOpen(false);
+    setSceneReplayKey((value) => value + 1);
+    setDialogueProgress({ text: '', done: false });
+  }, [devStory, session.rng, session.state]);
+
+  const resetDev = useCallback(() => {
+    if (!window.confirm('Сбросить все dev-правки для этой книги?')) return;
+    fetch(`/api/dev/overrides?game=${encodeURIComponent(core.id)}`, { method: 'DELETE' })
+      .catch(() => {});
+    const empty = emptyPatch(core.id);
+    setDevPatch(empty);
+    setDevStory(core.story);
+    setSession((current) => ({ ...current, story: core.story }));
+    setDevSaveState('saved');
+  }, [core.id, core.story]);
+
+  const applyDevToBook = useCallback(async () => {
+    if (!DEV_MODE || devApplying) return;
+    if (devSaveTimerRef.current) {
+      window.clearTimeout(devSaveTimerRef.current);
+      devSaveTimerRef.current = null;
+    }
+    setDevApplying(true);
+    try {
+      const save = await fetch('/api/dev/overrides', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ game: core.id, patch: devPatch }),
+      });
+      if (!save.ok) throw new Error('Не удалось сохранить sidecar.');
+      const preview = await fetch('/api/dev/apply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ game: core.id, dryRun: true }),
+      }).then((response) => response.json());
+      if (!preview.ok) throw new Error(preview.error || 'Проверка не прошла.');
+      if (!preview.changes) {
+        setDevApplying(false);
+        window.alert('Нет изменений для переноса.');
+        return;
+      }
+      if (!window.confirm(`Применить ${preview.changes} изменений в story.yaml? Будет создан backup.`)) {
+        setDevApplying(false);
+        return;
+      }
+      const result = await fetch('/api/dev/apply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ game: core.id, dryRun: false }),
+      }).then((response) => response.json());
+      if (!result.ok) throw new Error(result.error || 'Запись не удалась.');
+      setDevPatch(emptyPatch(core.id));
+      setDevSaveState('saved');
+      setDevApplying(false);
+      window.alert('Правки применены в story.yaml. Перезагрузите страницу, чтобы увидеть книгу с диска.');
+    } catch (error) {
+      setDevApplying(false);
+      window.alert(error instanceof Error ? error.message : 'Ошибка применения.');
+    }
+  }, [core.id, devApplying, devPatch]);
   if (sceneItemSnapshotIdRef.current !== scene.id) {
     const currentItems: Record<string, number> = {};
     for (const [id, item] of Object.entries(session.state.player.items)) {
@@ -224,7 +397,7 @@ export default function CoreGameScreen({
     enabled: !scene.dialogue && !initialRoll,
     speedMs: 24,
     charsPerTick: 1,
-    resetKey: scene.id,
+    resetKey: `${scene.id}:${sceneReplayKey}`,
   });
   const storyTyping = !scene.dialogue && !storyTypewriter.done;
   const storyTypingRef = useRef(storyTyping);
@@ -421,7 +594,7 @@ export default function CoreGameScreen({
     setDialogueProgress({ text: '', done: false });
     // Не показываем в новой сцене карточки предметов из предыдущей.
     setItemChanges([]);
-  }, [session.state.scene]);
+  }, [session.state.scene, sceneReplayKey]);
 
   useEffect(() => {
     if (session.state.activity?.pluginId !== 'tactical') return;
@@ -1043,6 +1216,18 @@ export default function CoreGameScreen({
             КАРТА
           </button>
         )}
+        {DEV_MODE && (
+          <button
+            type="button"
+            className={`dev-toggle${devActive ? ' is-active' : ''}`}
+            onClick={() => (devActive ? closeDev() : openDev())}
+            aria-pressed={devActive}
+            aria-label="Режим разработчика"
+            title="Режим разработчика"
+          >
+            DEV
+          </button>
+        )}
         <button
           type="button"
           className={`inventory-toggle${inventoryOpen ? ' is-open' : ''}`}
@@ -1074,7 +1259,7 @@ export default function CoreGameScreen({
       <div className="scene-scroll core-lamp-scroll" ref={scrollRef}>
         {scene.dialogue ? (
           <DialogueSceneView
-            key={scene.id}
+            key={`${scene.id}:${sceneReplayKey}`}
             dialogue={scene.dialogue}
             assetBase={core.assetBase}
             assetVersion={assetVersion}
@@ -1310,6 +1495,35 @@ export default function CoreGameScreen({
             <MapView map={map} currentScene={scene.id} visitedScenes={session.state.visited} assetBase={core.assetBase} />
           </div>
         </div>,
+        document.body,
+      )}
+
+      {DEV_MODE && devActive && typeof document !== 'undefined' && createPortal(
+        <DevPanel
+          gameId={core.id}
+          story={devStory}
+          scene={scene}
+          patch={devPatch}
+          assets={devAssets}
+          saveState={devSaveState}
+          applying={devApplying}
+          onPatch={updateDevPatch}
+          onJump={jumpDev}
+          onOpenGraph={() => setDevGraphOpen(true)}
+          onApply={applyDevToBook}
+          onReset={resetDev}
+          onClose={closeDev}
+        />,
+        document.body,
+      )}
+
+      {DEV_MODE && devGraphOpen && typeof document !== 'undefined' && createPortal(
+        <StoryGraphModal
+          story={devStory}
+          currentScene={scene.id}
+          onJump={jumpDev}
+          onClose={() => setDevGraphOpen(false)}
+        />,
         document.body,
       )}
     </div>

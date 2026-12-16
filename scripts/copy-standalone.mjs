@@ -25,6 +25,9 @@ for (const [from, to] of [
 ]) {
   if (!existsSync(from)) continue;
   rmSync(to, { recursive: true, force: true });
-  cpSync(from, to, { recursive: true });
+  cpSync(from, to, {
+    recursive: true,
+    filter: (src) => !/(^|[\\/])(dev\.story\.json|story\.yaml\.bak\.)/.test(src),
+  });
   console.log('скопировано:', from.replace(root + '/', ''), '→', to.replace(root + '/', ''));
 }

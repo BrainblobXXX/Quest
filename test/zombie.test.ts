@@ -192,16 +192,16 @@ test('door states match the scene description', () => {
   if (!parsed.ok) return;
   const door = (id: string) => (parsed.package.story.scenes[id].props ?? [])
     .find((prop) => prop.image?.includes('/furniture/doors/'))?.image;
-  assert.match(door('386') ?? '', /wooden-door-closed\.png$/);
-  assert.match(door('223') ?? '', /janitors-door-closed\.png$/);
-  assert.match(door('265') ?? '', /one-meter-door-closed\.png$/);
-  assert.match(door('362') ?? '', /safe-in-wall-closed\.png$/);
-  assert.match(door('25') ?? '', /white-door-closed\.png$/);
-  assert.match(door('47') ?? '', /white-door-closed\.png$/);
-  assert.match(door('160') ?? '', /white-door-closed\.png$/);
-  assert.match(door('107') ?? '', /gate-door-closed\.png$/);
-  assert.match(door('66') ?? '', /white-door-locked\.png$/);
-  assert.match(door('129') ?? '', /white-door-closed\.png$/);
+  assert.match(door('386') ?? '', /wooden-door-closed\.webp$/);
+  assert.match(door('223') ?? '', /janitors-door-closed\.webp$/);
+  assert.match(door('265') ?? '', /one-meter-door-closed\.webp$/);
+  assert.match(door('362') ?? '', /safe-in-wall-closed\.webp$/);
+  assert.match(door('25') ?? '', /white-door-closed\.webp$/);
+  assert.match(door('47') ?? '', /white-door-closed\.webp$/);
+  assert.match(door('160') ?? '', /white-door-closed\.webp$/);
+  assert.match(door('107') ?? '', /gate-door-closed\.webp$/);
+  assert.match(door('66') ?? '', /white-door-locked\.webp$/);
+  assert.match(door('129') ?? '', /white-door-closed\.webp$/);
   assert.equal(door('158'), undefined);
   assert.equal(door('204'), undefined);
   assert.equal(door('237'), undefined);
@@ -229,7 +229,7 @@ test('door props use available furniture door assets', () => {
     for (const prop of [...(scene.props ?? []), ...(scene.prop ? [{ ...scene.prop, id: 'prop' }] : [])]) {
       if (!prop.image?.includes('/furniture/doors/')) continue;
       count += 1;
-      assert.match(prop.image, /\/furniture\/doors\/[a-z0-9-]+\.png$/);
+      assert.match(prop.image, /\/furniture\/doors\/[a-z0-9-]+\.webp$/);
       assert.ok(readFileSync(resolve(root, prop.image)));
     }
   }

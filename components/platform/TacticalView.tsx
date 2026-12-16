@@ -2,14 +2,23 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CoreTacticalNode } from '@/lib/core';
+import { MageSvg } from '@/components/tactical/art/Mage';
+import { TombWall } from '@/components/tactical/art/TombWall';
+import { TacticalFloor } from '@/components/tactical/art/TacticalFloor';
+import { ZombieCorpse, ZombieSvg } from '@/components/tactical/art/Zombie';
 
 const HEX_SIZE = 34;
 const SQRT3 = Math.sqrt(3);
-const ISO_Y = 0.72;
-/** Свободная полоса над полем: высокий спрайт на верхнем ряду не обрезается. */
-const HEX_TOP_PAD = HEX_SIZE * 2;
-const HEX_SIDE_PAD = HEX_TOP_PAD * 0.25;
-const HEX_BOTTOM_PAD = HEX_TOP_PAD * 0.25;
+const ISO_Y = 0.72 * 0.9 * 0.9;
+const HEX_ROW_STEP = HEX_SIZE * SQRT3 * ISO_Y;
+/** Отдельная полоса под стену: гексы начинаются только под ней. */
+const WALL_HEIGHT = HEX_SIZE * 2 + HEX_ROW_STEP * 2;
+/** Половина свободного места: сетка центрируется между стеной и низом поля. */
+const GRID_GAP = WALL_HEIGHT * 0.25;
+const HEX_TOP_PAD = WALL_HEIGHT + GRID_GAP;
+const HEX_SIDE_PAD = WALL_HEIGHT * 0.25;
+const HEX_BOTTOM_PAD = GRID_GAP;
+const SCENE_STRIP_HEIGHT = WALL_HEIGHT;
 const CAST_FRAME_MS = 300;
 const SPELL_FLIGHT_MS = 1400;
 
@@ -76,6 +85,10 @@ export function TacticalView({
   const logRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const [cursor, setCursor] = useState({ q: node.unit.q, r: node.unit.r });
+  const [enemyWalking, setEnemyWalking] = useState(false);
+  const [enemyHit, setEnemyHit] = useState(false);
+  const enemyPosRef = useRef<string>('');
+  const enemyHpRef = useRef<number | null>(null);
 
   const idleFrames = node.unit.frames?.idle ?? [];
   const walkFrames = node.unit.frames?.walk ?? [];
@@ -92,6 +105,7 @@ export function TacticalView({
       ...walkFrames,
       ...castFrames,
       ...node.spells.flatMap((spell) => [spell.icon, spell.projectile].filter(Boolean) as string[]),
+      ...(node.background ? [node.background] : []),
     ];
     const key = paths.join('|');
     if (key === preloadedRef.current) return;
@@ -158,6 +172,40 @@ export function TacticalView({
     const log = logRef.current;
     if (log) log.scrollTop = log.scrollHeight;
   }, [node.log]);
+
+  useEffect(() => {
+    const enemy = node.enemy;
+    if (!enemy) {
+      setEnemyWalking(false);
+      setEnemyHit(false);
+      enemyPosRef.current = '';
+      enemyHpRef.current = null;
+      return;
+    }
+    const previousHp = enemyHpRef.current;
+    enemyHpRef.current = enemy.hp;
+    if (previousHp !== null && enemy.hp < previousHp) {
+      setEnemyHit(true);
+      const timer = window.setTimeout(() => setEnemyHit(false), 520);
+      return () => window.clearTimeout(timer);
+    }
+  }, [node.enemy?.hp]);
+
+  useEffect(() => {
+    const enemy = node.enemy;
+    if (!enemy) {
+      setEnemyWalking(false);
+      enemyPosRef.current = '';
+      return;
+    }
+    const key = `${enemy.q},${enemy.r}`;
+    const previous = enemyPosRef.current;
+    enemyPosRef.current = key;
+    if (!previous || previous === key) return;
+    setEnemyWalking(true);
+    const timer = window.setTimeout(() => setEnemyWalking(false), 900);
+    return () => window.clearTimeout(timer);
+  }, [node.enemy?.q, node.enemy?.r]);
 
   useEffect(() => {
     setCursor({ q: node.unit.q, r: node.unit.r });
@@ -251,6 +299,26 @@ export function TacticalView({
             onKeyDown={handleGridKey}
             style={{ aspectRatio: `${metrics.width} / ${metrics.height}` }}
           >
+            {node.floorArt === 'tomb-floor' && <TacticalFloor />}
+            {node.headerArt === 'tomb-wall' && (
+              <div
+                className="tactical-wall-header"
+                aria-hidden="true"
+                style={{ height: `${(SCENE_STRIP_HEIGHT / metrics.height) * 100}%` }}
+              >
+                <TombWall />
+              </div>
+            )}
+            {node.background && (
+              <div
+                className="tactical-scene-strip"
+                aria-hidden="true"
+                style={{
+                  height: `${(SCENE_STRIP_HEIGHT / metrics.height) * 100}%`,
+                  backgroundImage: `linear-gradient(rgba(3, 5, 3, .28), rgba(3, 5, 3, .55)), url("${assetUrl(assetBase, node.background)}")`,
+                }}
+              />
+            )}
             <svg
               className="tactical-grid"
               viewBox={`0 0 ${metrics.width} ${metrics.height}`}
@@ -296,16 +364,58 @@ export function TacticalView({
               </g>
             </svg>
 
+            {node.corpses?.map((corpse) => (
+              <div
+                key={`corpse-${corpse.q}-${corpse.r}`}
+                className="tactical-corpse"
+                style={{
+                  left: `${(hexCenter(corpse.q, corpse.r).x / metrics.width) * 100}%`,
+                  top: `${(hexCenter(corpse.q, corpse.r).y / metrics.height) * 100}%`,
+                  zIndex: Math.round(hexCenter(corpse.q, corpse.r).y) + 2,
+                }}
+              >
+                <ZombieCorpse />
+              </div>
+            ))}
+
+            {node.enemy && (
+              <div
+                className={`tactical-enemy${node.enemy.facing === 'left' ? ' is-facing-left' : ''}${enemyHit ? ' is-hit' : ''}`}
+                style={{
+                  left: `${(hexCenter(node.enemy.q, node.enemy.r).x / metrics.width) * 100}%`,
+                  top: `${(hexCenter(node.enemy.q, node.enemy.r).y / metrics.height) * 100}%`,
+                  zIndex: Math.round(hexCenter(node.enemy.q, node.enemy.r).y) + 10,
+                  pointerEvents: 'none',
+                }}
+              >
+                <span className="tactical-unit-name">{node.enemy.name} {node.enemy.hp}/{node.enemy.maxHp}</span>
+                <span className="tactical-enemy-sprite">
+                  <ZombieSvg state={enemyWalking ? 'walk' : 'idle'} />
+                </span>
+                <span className="tactical-enemy-hp">
+                  <span style={{ width: `${(node.enemy.hp / node.enemy.maxHp) * 100}%` }} />
+                </span>
+                <span
+                  className="tactical-enemy-hitbox"
+                  style={{ pointerEvents: node.phase === 'select-target' ? 'auto' : 'none' }}
+                  onClick={() => {
+                    if (node.phase === 'select-target') onAction(`cast:${node.enemy!.q}:${node.enemy!.r}`);
+                  }}
+                />
+              </div>
+            )}
+
             {node.walls.map((wall) => (
               <img
                 key={`wall-${wall.q}-${wall.r}`}
                 className="tactical-wall"
-                src={assetUrl(assetBase, wall.asset ?? 'assets/spells/stonewall.png')}
+                src={assetUrl(assetBase, wall.asset ?? 'assets/spells/stonewall.webp')}
                 alt=""
                 draggable={false}
                 style={{
                   left: `${(hexCenter(wall.q, wall.r).x / metrics.width) * 100}%`,
                   top: `${(hexCenter(wall.q, wall.r).y / metrics.height) * 100}%`,
+                  zIndex: Math.round(hexCenter(wall.q, wall.r).y) + 10,
                 }}
               />
             ))}
@@ -320,6 +430,7 @@ export function TacticalView({
                   style={{
                     left: `${(castTarget.x / metrics.width) * 100}%`,
                     top: `${(castTarget.y / metrics.height) * 100}%`,
+                    zIndex: Math.round(castTarget.y) + 10,
                   }}
                 />
               ) : (
@@ -333,20 +444,29 @@ export function TacticalView({
                     '--spell-start-y': `${(unit.y / metrics.height) * 100}%`,
                     '--spell-end-x': `${(castTarget.x / metrics.width) * 100}%`,
                     '--spell-end-y': `${(castTarget.y / metrics.height) * 100}%`,
+                    zIndex: 10000,
                   } as React.CSSProperties}
                 />
               )
             )}
 
             <div
-              className={`tactical-unit${walking ? ' is-walking' : ''}${casting ? ' is-casting' : ''}`}
-              style={{ left: `${(unit.x / metrics.width) * 100}%`, top: `${(unit.y / metrics.height) * 100}%` }}
+              className={`tactical-unit${node.unit.art ? ' is-vector' : ''}${walking ? ' is-walking' : ''}${casting ? ' is-casting' : ''}${node.unit.facing === 'left' ? ' is-facing-left' : ''}`}
+              style={{
+                left: `${(unit.x / metrics.width) * 100}%`,
+                top: `${(unit.y / metrics.height) * 100}%`,
+                zIndex: Math.round(unit.y) + 10,
+              }}
             >
-              {currentFrame ? (
-                <img src={assetUrl(assetBase, currentFrame)} alt="" draggable={false} />
-              ) : (
-                <div className="tactical-unit-placeholder">М</div>
-              )}
+              <span className="tactical-unit-sprite">
+                {node.unit.art === 'mage' ? (
+                  <MageSvg state={casting ? 'cast' : walking ? 'walk' : 'idle'} />
+                ) : currentFrame ? (
+                  <img src={assetUrl(assetBase, currentFrame)} alt="" draggable={false} />
+                ) : (
+                  <div className="tactical-unit-placeholder">М</div>
+                )}
+              </span>
               <span className="tactical-unit-name">{node.unit.name}</span>
             </div>
 
@@ -359,6 +479,7 @@ export function TacticalView({
                 style={{
                   left: `${(unit.x / metrics.width) * 100}%`,
                   top: `${(unit.y / metrics.height) * 100}%`,
+                  zIndex: Math.round(unit.y) + 11,
                 }}
               />
             )}

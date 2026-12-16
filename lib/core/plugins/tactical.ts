@@ -1,6 +1,6 @@
 import type { MechanicPlugin, PluginResult } from '../plugin';
 import type { CoreActivityAction, CoreTacticalNode, CoreViewModel } from '../view';
-import { hexDistance, hexPath, reachableHexes } from '../hex';
+import { hexDistance, hexNeighbors, hexPath, reachableHexes } from '../hex';
 
 export type TacticalFrames = {
   idle?: readonly string[];
@@ -20,6 +20,8 @@ export type TacticalSpell = {
   target?: 'self' | 'cell';
   /** Сколько ходов держится щит. */
   turns?: number;
+  /** Урон по противнику. */
+  damage?: number;
 };
 
 export type TacticalConfig = {
@@ -29,8 +31,21 @@ export type TacticalConfig = {
   movesPerTurn?: number;
   frames?: TacticalFrames;
   spells?: readonly TacticalSpell[];
+  /** Фон пола тактической арены (относительно assets/). */
+  background?: string;
   exitScene?: string;
   unitName?: string;
+  /** id векторного компонента персонажа. */
+  unitArt?: string;
+  /** id векторной «шапки» арены. */
+  headerArt?: string;
+  floorArt?: string;
+  enemy?: {
+    name?: string;
+    hp?: number;
+    art?: string;
+    start?: { q: number; r: number };
+  };
 };
 
 export type TacticalPhase = 'move' | 'select-spell' | 'select-target' | 'casting' | 'spell-flying';
@@ -45,6 +60,18 @@ export type TacticalState = {
   movesPerTurn: number;
   turn: number;
   phase: TacticalPhase;
+  facing: 'left' | 'right';
+  enemy?: {
+    id: string;
+    name: string;
+    q: number;
+    r: number;
+    hp: number;
+    maxHp: number;
+    art?: string;
+    facing: 'left' | 'right';
+  };
+  corpses: { q: number; r: number }[];
   selectedSpellId?: string;
   activeSpellId?: string;
   castTarget?: { q: number; r: number };
@@ -83,6 +110,20 @@ function normalise(config: TacticalConfig): TacticalState {
     movesPerTurn,
     turn: 1,
     phase: 'move',
+    facing: 'right',
+    enemy: config.enemy
+      ? {
+          id: 'zombie',
+          name: config.enemy.name ?? 'ЗОМБИ',
+          q: Math.min(width - 1, Math.max(0, config.enemy.start?.q ?? width - 1)),
+          r: Math.min(height - 1, Math.max(0, config.enemy.start?.r ?? height - 1)),
+          hp: Math.max(1, config.enemy.hp ?? 5),
+          maxHp: Math.max(1, config.enemy.hp ?? 5),
+          art: config.enemy.art ?? 'zombie',
+          facing: 'left',
+        }
+      : undefined,
+    corpses: [],
     walls: [],
     log: [`Ход 1. Осталось шагов: ${movesPerTurn}.`],
   };
@@ -103,6 +144,31 @@ function targetableHexes(state: TacticalState): { q: number; r: number }[] {
     }
   }
   return result;
+}
+
+function moveEnemy(state: TacticalState): { enemy?: TacticalState['enemy']; log: string[] } {
+  const enemy = state.enemy;
+  if (!enemy) return { enemy, log: [] };
+  const hero = { q: state.q, r: state.r };
+  if (hexDistance(enemy, hero) <= 1) return { enemy, log: ['Зомби уже рядом с магом.'] };
+  const blocked = (cell: { q: number; r: number }) =>
+    cell.q < 0 || cell.r < 0 || cell.q >= state.width || cell.r >= state.height
+    || (cell.q === hero.q && cell.r === hero.r)
+    || state.walls.some((wall) => wall.q === cell.q && wall.r === cell.r);
+  const candidates = hexNeighbors(enemy)
+    .filter((cell) => !blocked(cell))
+    .sort((a, b) => hexDistance(a, hero) - hexDistance(b, hero) || a.q - b.q || a.r - b.r);
+  const step = candidates[0];
+  if (!step) return { enemy, log: ['Зомби не может сделать шаг.'] };
+  return {
+    enemy: {
+      ...enemy,
+      q: step.q,
+      r: step.r,
+      facing: step.q < enemy.q ? 'left' : step.q > enemy.q ? 'right' : enemy.facing,
+    },
+    log: [`Зомби делает шаг к магу: ${step.q},${step.r}.`],
+  };
 }
 
 function tacticalView(state: TacticalState): CoreViewModel {
@@ -146,17 +212,24 @@ function tacticalView(state: TacticalState): CoreViewModel {
       name: state.config.unitName ?? 'МАГ',
       q,
       r,
+      facing: state.facing,
+      art: state.config.unitArt,
       frames: state.config.frames ?? {},
     },
     reachable: phase === 'move' ? reachableHexes({ q, r }, width, height, state.movesLeft) : [],
     targetable: targetableHexes(state),
     spells,
+    background: state.config.background,
+    headerArt: state.config.headerArt,
+    floorArt: state.config.floorArt,
     selectedSpellId: state.selectedSpellId,
     activeSpellId: state.activeSpellId,
     castTarget: state.castTarget,
     castKey: state.castKey,
     walls: state.walls,
     shield: state.shield ? { title: state.shield.title, asset: state.shield.asset, turnsLeft: state.shield.turnsLeft } : undefined,
+    enemy: state.enemy ? { ...state.enemy } : undefined,
+    corpses: state.corpses,
     movesLeft: state.movesLeft,
     movesPerTurn: state.movesPerTurn,
     turn: state.turn,
@@ -270,6 +343,7 @@ export const tacticalPlugin: MechanicPlugin<TacticalState, TacticalConfig> = {
           phase: 'casting',
           activeSpellId: spell.id,
           castTarget: target,
+          facing: target.q < state.q ? 'left' : target.q > state.q ? 'right' : state.facing,
           castKey: (state.castKey ?? 0) + 1,
           log: [...state.log, `Маг готовит ${spell.title}.`],
         },
@@ -311,6 +385,22 @@ export const tacticalPlugin: MechanicPlugin<TacticalState, TacticalConfig> = {
     if (event.type === 'spell-done' && state.phase === 'spell-flying') {
       const spell = spellById(state, state.activeSpellId);
       const target = state.castTarget;
+      let enemy = state.enemy;
+      let corpses = state.corpses;
+      let enemyLog: string | undefined;
+
+      if (enemy && target && enemy.q === target.q && enemy.r === target.r && (spell?.damage ?? 0) > 0) {
+        const hp = Math.max(0, enemy.hp - (spell?.damage ?? 0));
+        if (hp <= 0) {
+          corpses = [...corpses, { q: enemy.q, r: enemy.r }];
+          enemyLog = `${enemy.name} повержен. Тело осталось на клетке.`;
+          enemy = undefined;
+        } else {
+          enemy = { ...enemy, hp };
+          enemyLog = `${enemy.name} получает урон. Осталось ${hp}/${enemy.maxHp}.`;
+        }
+      }
+
       const targetWall = target
         ? state.walls.some((wall) => wall.q === target.q && wall.r === target.r)
         : false;
@@ -334,7 +424,9 @@ export const tacticalPlugin: MechanicPlugin<TacticalState, TacticalConfig> = {
           activeSpellId: undefined,
           castTarget: undefined,
           walls,
-          log: [...state.log, wallLog ?? 'Заклинание достигло цели.'],
+          enemy,
+          corpses,
+          log: [...state.log, enemyLog ?? wallLog ?? 'Заклинание достигло цели.'],
         },
         effects: [],
         status: 'active',
@@ -348,16 +440,19 @@ export const tacticalPlugin: MechanicPlugin<TacticalState, TacticalConfig> = {
           ? { ...state.shield, turnsLeft: state.shield.turnsLeft - 1 }
           : undefined
         : undefined;
+      const enemyMove = moveEnemy(state);
       return {
         state: {
           ...state,
           turn,
           movesLeft: state.movesPerTurn,
           shield,
+          enemy: enemyMove.enemy,
           log: [
             ...state.log,
             `Ход ${turn}. Осталось шагов: ${state.movesPerTurn}.`,
             ...(shield ? [`Щит ещё держится: ${shield.turnsLeft} хода.`] : state.shield ? ['Щит рассеялся.'] : []),
+            ...enemyMove.log,
           ],
         },
         effects: [],
@@ -384,6 +479,7 @@ export const tacticalPlugin: MechanicPlugin<TacticalState, TacticalConfig> = {
           q: target.q,
           r: target.r,
           movesLeft,
+          facing: target.q < state.q ? 'left' : target.q > state.q ? 'right' : state.facing,
           log: [...state.log, `Маг идёт: ${path.map((cell) => `${cell.q},${cell.r}`).join(' → ')}. Осталось шагов: ${movesLeft}.`],
         },
         effects: [],

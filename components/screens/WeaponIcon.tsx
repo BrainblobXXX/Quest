@@ -5,17 +5,17 @@
  * Рисуются в том же янтарном контурном стиле, что и CRT-интерфейс.
  */
 const WEAPON_IMAGES: Record<string, string> = {
-  baseball_bat: 'bat.png',
-  penknife: 'knife.png',
-  pistol: 'pistol.png',
-  shotgun: 'shotgun.png',
-  sawed_off: 'sawed_off.png',
-  chainsaw: 'chainsaw.png',
-  axe: 'axe.png',
-  sword: 'sword.png',
-  crowbar: 'crowbar.png',
-  submachine: 'submachine.png',
-  fists: 'bare_hands.png',
+  baseball_bat: 'bat.webp',
+  penknife: 'knife.webp',
+  pistol: 'pistol.webp',
+  shotgun: 'shotgun.webp',
+  sawed_off: 'sawed_off.webp',
+  chainsaw: 'chainsaw.webp',
+  axe: 'axe.webp',
+  sword: 'sword.webp',
+  crowbar: 'crowbar.webp',
+  submachine: 'submachine.webp',
+  fists: 'bare_hands.webp',
 };
 
 export function WeaponIcon({

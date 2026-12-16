@@ -162,10 +162,15 @@ export type CoreViewNode =
         name: string;
         q: number;
         r: number;
+        facing?: 'left' | 'right';
+        art?: string;
         frames?: { idle?: readonly string[]; walk?: readonly string[]; cast?: readonly string[] };
       };
       reachable: readonly { q: number; r: number }[];
       targetable: readonly { q: number; r: number }[];
+      background?: string;
+      headerArt?: string;
+      floorArt?: string;
       spells: readonly {
         id: string;
         title: string;
@@ -175,12 +180,24 @@ export type CoreViewNode =
         visual?: 'projectile' | 'wall' | 'shield';
         target?: 'self' | 'cell';
         turns?: number;
+        damage?: number;
       }[];
       selectedSpellId?: string;
       activeSpellId?: string;
       castTarget?: { q: number; r: number };
       castKey?: number;
       walls: readonly { q: number; r: number; asset?: string }[];
+      enemy?: {
+        id: string;
+        name: string;
+        q: number;
+        r: number;
+        hp: number;
+        maxHp: number;
+        art?: string;
+        facing?: 'left' | 'right';
+      };
+      corpses?: readonly { q: number; r: number }[];
       shield?: { title: string; asset?: string; turnsLeft: number };
       movesLeft: number;
       movesPerTurn: number;

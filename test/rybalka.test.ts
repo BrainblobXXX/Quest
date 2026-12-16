@@ -423,9 +423,9 @@ test('shop is a dialogue scene with the saleswoman and shop backdrop', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   const shop = parsed.package.story.scenes.shop;
-  assert.equal(shop.dialogue?.background, 'assets/dialogue/backgrounds/fishing-shop.png');
+  assert.equal(shop.dialogue?.background, 'assets/dialogue/backgrounds/fishing-shop.webp');
   assert.equal(shop.dialogue?.cast?.seller?.name, 'ГАЛЯ');
-  assert.equal(shop.dialogue?.cast?.seller?.portraits?.smiling, 'assets/dialogue/seller/smiling.png');
+  assert.equal(shop.dialogue?.cast?.seller?.portraits?.smiling, 'assets/dialogue/seller/smiling.webp');
   assert.ok((shop.dialogue?.lines.length ?? 0) > 0);
   assert.ok((shop.choices?.length ?? 0) > 0);
 });

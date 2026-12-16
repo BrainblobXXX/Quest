@@ -1,131 +1,131 @@
 # SteelRat — story/1 (Core Kernel)
 format: story/1
 assets:
-  bg.tavern: assets/dialogue/backgrounds/tavern.png
-  bg.forest-road: assets/dialogue/backgrounds/forest-road.png
-  bg.cell: assets/dialogue/backgrounds/cell.png
-  bg.castle-corridor: assets/dialogue/backgrounds/castle-corridor.png
-  bg.lab: assets/dialogue/backgrounds/lab.png
-  bg.study: assets/dialogue/backgrounds/study.png
-  weapon.sword.icon: assets/weapons/sword.png
-  weapon.knife.icon: assets/weapons/knife.png
-  item.medkit.icon: assets/items/medkit.png
-  item.smoke_grenade.icon: assets/items/smoke_grenade.png
-  portrait.professor.neutral: assets/dialogue/professor/neutral.png
-  portrait.professor.smirk: assets/dialogue/professor/incredulous.png
-  portrait.jim.neutral: assets/dialogue/jim/neutral.png
-  portrait.jim.grin: assets/dialogue/jim/grin.png
-  portrait.jim.angry: assets/dialogue/jim/angry.png
-  portrait.jim.confused: assets/dialogue/jim/confused.png
-  portrait.jim.thoughtful: assets/dialogue/jim/thoughtful.png
-  portrait.jim.horrified: assets/dialogue/jim/horrified.png
-  portrait.jim.rage: assets/dialogue/jim/rage.png
-  portrait.jim.laugh: assets/dialogue/jim/laugh.png
-  portrait.jim.proud: assets/dialogue/jim/proud.png
-  portrait.jim.sad: assets/dialogue/jim/sad.png
-  portrait.betsy.neutral: assets/dialogue/betsy/neutral.png
-  portrait.betsy.smile: assets/dialogue/betsy/smile.png
-  portrait.betsy.content: assets/dialogue/betsy/content.png
-  portrait.betsy.aggressive: assets/dialogue/betsy/aggressive.png
-  portrait.betsy.confused: assets/dialogue/betsy/confused.png
-  portrait.betsy.crying: assets/dialogue/betsy/crying.png
-  portrait.betsy.fear_scream: assets/dialogue/betsy/fear_scream.png
-  portrait.betsy.laugh: assets/dialogue/betsy/laugh.png
-  portrait.betsy.pensive: assets/dialogue/betsy/pensive.png
-  portrait.betsy.rage: assets/dialogue/betsy/rage.png
-  portrait.betsy.scared: assets/dialogue/betsy/scared.png
-  portrait.arbutnot.neutral: assets/dialogue/arbutnot/neutral.png
-  portrait.arbutnot.smile: assets/dialogue/arbutnot/smile.png
-  portrait.arbutnot.sad: assets/dialogue/arbutnot/sad.png
-  portrait.arbutnot.smirk: assets/dialogue/arbutnot/smirk.png
-  portrait.arbutnot.scared: assets/dialogue/arbutnot/scared.png
-  portrait.arbutnot.anger: assets/dialogue/arbutnot/anger.png
-  portrait.arbutnot.rage: assets/dialogue/arbutnot/rage.png
-  portrait.arbutnot.confused: assets/dialogue/arbutnot/confused.png
-  portrait.arbutnot.shocked: assets/dialogue/arbutnot/shocked.png
-  portrait.arbutnot.laugh: assets/dialogue/arbutnot/laugh.png
-  bg.corps-hq: assets/dialogue/backgrounds/corps-hq.png
-  bg.arrival: assets/dialogue/backgrounds/arrival.png
-  bg.seydi-room: assets/dialogue/backgrounds/seydi-room.png
-  bg.castle-gate: assets/dialogue/backgrounds/castle-gate.png
-  bg.forest-crossroads: assets/dialogue/backgrounds/forest-crossroads.png
-  bg.river-bank: assets/dialogue/backgrounds/river-bank.png
-  bg.jungle: assets/dialogue/backgrounds/jungle.png
-  portrait.sly.angry: assets/dialogue/sly/angry.png
-  portrait.sly.confused: assets/dialogue/sly/confused.png
-  portrait.sly.smile: assets/dialogue/sly/smile.png
-  portrait.sly.yelling: assets/dialogue/sly/yelling.png
-  portrait_harry_neutral: assets/dialogue/harry/neutral.png
-  portrait_harry_smile: assets/dialogue/harry/smile.png
-  portrait_harry_angry: assets/dialogue/harry/angry.png
-  portrait_harry_confused: assets/dialogue/harry/confused.png
-  portrait_harry_scared: assets/dialogue/harry/scared.png
-  portrait_harry_hungry: assets/dialogue/harry/hungry.png
-  portrait_harry_mad: assets/dialogue/harry/mad.png
-  portrait_harry_spooked: assets/dialogue/harry/spooked.png
-  portrait.oldman.neutral: assets/dialogue/oldman/neutral.png
-  portrait.oldman.friendly: assets/dialogue/oldman/friendly.png
-  portrait.oldman.deaf: assets/dialogue/oldman/deaf.png
-  portrait.oldman.scared: assets/dialogue/oldman/scared.png
-  portrait.boar.neutral: assets/dialogue/boar/chill.png
-  portrait.boar.friendly: assets/dialogue/boar/smiles.png
-  portrait.boar.amused: assets/dialogue/boar/laugh.png
-  portrait.boar.hungry: assets/dialogue/boar/roars.png
-  portrait.boar.angry: assets/dialogue/boar/angry.png
-  portrait.boar.chill: assets/dialogue/boar/chill.png
-  portrait.boar.confused: assets/dialogue/boar/confused.png
-  portrait.boar.cry: assets/dialogue/boar/cry.png
-  portrait.boar.laugh: assets/dialogue/boar/laugh.png
-  portrait.boar.roars: assets/dialogue/boar/roars.png
-  portrait.boar.sad: assets/dialogue/boar/sad.png
-  portrait.boar.scared: assets/dialogue/boar/scared.png
-  portrait.boar.shocked: assets/dialogue/boar/shocked.png
-  portrait.boar.smiles: assets/dialogue/boar/smiles.png
-  portrait.boar.smirk: assets/dialogue/boar/smirk.png
-  portrait.dragon.neutral: assets/dialogue/dragon/neutral.png
-  portrait.dragon.smile: assets/dialogue/dragon/smile.png
-  portrait.dragon.laugh: assets/dialogue/dragon/laugh.png
-  portrait.dragon.angry: assets/dialogue/dragon/angry.png
-  portrait.dragon.mad: assets/dialogue/dragon/mad.png
-  portrait.dragon.pleased: assets/dialogue/dragon/pleased.png
-  portrait.dragon.sad: assets/dialogue/dragon/sad.png
-  portrait.dragon.smirk: assets/dialogue/dragon/smirk.png
-  portrait.dragon.surprised: assets/dialogue/dragon/surprised.png
-  portrait.dragon.amused: assets/dialogue/dragon/laugh.png
-  portrait.dragon.hungry: assets/dialogue/dragon/angry.png
-  portrait.dragon.serious: assets/dialogue/dragon/neutral.png
-  portrait.dragon.sly: assets/dialogue/dragon/smirk.png
-  bg_dragon_hall: assets/dialogue/backgrounds/dragon-hall.jpg
-  bg_balloon: assets/dialogue/backgrounds/balloon.jpg
-  bg_castle_armory: assets/dialogue/backgrounds/castle-armory.jpg
+  bg.tavern: assets/dialogue/backgrounds/tavern.webp
+  bg.forest-road: assets/dialogue/backgrounds/forest-road.webp
+  bg.cell: assets/dialogue/backgrounds/cell.webp
+  bg.castle-corridor: assets/dialogue/backgrounds/castle-corridor.webp
+  bg.lab: assets/dialogue/backgrounds/lab.webp
+  bg.study: assets/dialogue/backgrounds/study.webp
+  weapon.sword.icon: assets/weapons/sword.webp
+  weapon.knife.icon: assets/weapons/knife.webp
+  item.medkit.icon: assets/items/medkit.webp
+  item.smoke_grenade.icon: assets/items/smoke_grenade.webp
+  portrait.professor.neutral: assets/dialogue/professor/neutral.webp
+  portrait.professor.smirk: assets/dialogue/professor/incredulous.webp
+  portrait.jim.neutral: assets/dialogue/jim/neutral.webp
+  portrait.jim.grin: assets/dialogue/jim/grin.webp
+  portrait.jim.angry: assets/dialogue/jim/angry.webp
+  portrait.jim.confused: assets/dialogue/jim/confused.webp
+  portrait.jim.thoughtful: assets/dialogue/jim/neutral.webp
+  portrait.jim.horrified: assets/dialogue/jim/horrified.webp
+  portrait.jim.rage: assets/dialogue/jim/rage.webp
+  portrait.jim.laugh: assets/dialogue/jim/laugh.webp
+  portrait.jim.proud: assets/dialogue/jim/proud.webp
+  portrait.jim.sad: assets/dialogue/jim/sad.webp
+  portrait.betsy.neutral: assets/dialogue/betsy/neutral.webp
+  portrait.betsy.smile: assets/dialogue/betsy/smile.webp
+  portrait.betsy.content: assets/dialogue/betsy/content.webp
+  portrait.betsy.aggressive: assets/dialogue/betsy/aggressive.webp
+  portrait.betsy.confused: assets/dialogue/betsy/confused.webp
+  portrait.betsy.crying: assets/dialogue/betsy/crying.webp
+  portrait.betsy.fear_scream: assets/dialogue/betsy/fear_scream.webp
+  portrait.betsy.laugh: assets/dialogue/betsy/laugh.webp
+  portrait.betsy.pensive: assets/dialogue/betsy/pensive.webp
+  portrait.betsy.rage: assets/dialogue/betsy/rage.webp
+  portrait.betsy.scared: assets/dialogue/betsy/scared.webp
+  portrait.arbutnot.neutral: assets/dialogue/arbutnot/neutral.webp
+  portrait.arbutnot.smile: assets/dialogue/arbutnot/smile.webp
+  portrait.arbutnot.sad: assets/dialogue/arbutnot/sad.webp
+  portrait.arbutnot.smirk: assets/dialogue/arbutnot/smirk.webp
+  portrait.arbutnot.scared: assets/dialogue/arbutnot/scared.webp
+  portrait.arbutnot.anger: assets/dialogue/arbutnot/anger.webp
+  portrait.arbutnot.rage: assets/dialogue/arbutnot/rage.webp
+  portrait.arbutnot.confused: assets/dialogue/arbutnot/confused.webp
+  portrait.arbutnot.shocked: assets/dialogue/arbutnot/shocked.webp
+  portrait.arbutnot.laugh: assets/dialogue/arbutnot/laugh.webp
+  bg.corps-hq: assets/dialogue/backgrounds/corps-hq.webp
+  bg.arrival: assets/dialogue/backgrounds/arrival.webp
+  bg.seydi-room: assets/dialogue/backgrounds/seydi-room.webp
+  bg.castle-gate: assets/dialogue/backgrounds/castle-gate.webp
+  bg.forest-crossroads: assets/dialogue/backgrounds/forest-crossroads.webp
+  bg.river-bank: assets/dialogue/backgrounds/river-bank.webp
+  bg.jungle: assets/dialogue/backgrounds/jungle.webp
+  portrait.sly.angry: assets/dialogue/sly/angry.webp
+  portrait.sly.confused: assets/dialogue/sly/confused.webp
+  portrait.sly.smile: assets/dialogue/sly/smile.webp
+  portrait.sly.yelling: assets/dialogue/sly/yelling.webp
+  portrait_harry_neutral: assets/dialogue/harry/neutral.webp
+  portrait_harry_smile: assets/dialogue/harry/smile.webp
+  portrait_harry_angry: assets/dialogue/harry/angry.webp
+  portrait_harry_confused: assets/dialogue/harry/confused.webp
+  portrait_harry_scared: assets/dialogue/harry/scared.webp
+  portrait_harry_hungry: assets/dialogue/harry/hungry.webp
+  portrait_harry_mad: assets/dialogue/harry/mad.webp
+  portrait_harry_spooked: assets/dialogue/harry/spooked.webp
+  portrait.oldman.neutral: assets/dialogue/oldman/neutral.webp
+  portrait.oldman.friendly: assets/dialogue/oldman/friendly.webp
+  portrait.oldman.deaf: assets/dialogue/oldman/deaf.webp
+  portrait.oldman.scared: assets/dialogue/oldman/scared.webp
+  portrait.boar.neutral: assets/dialogue/boar/chill.webp
+  portrait.boar.friendly: assets/dialogue/boar/smiles.webp
+  portrait.boar.amused: assets/dialogue/boar/laugh.webp
+  portrait.boar.hungry: assets/dialogue/boar/roars.webp
+  portrait.boar.angry: assets/dialogue/boar/angry.webp
+  portrait.boar.chill: assets/dialogue/boar/chill.webp
+  portrait.boar.confused: assets/dialogue/boar/confused.webp
+  portrait.boar.cry: assets/dialogue/boar/cry.webp
+  portrait.boar.laugh: assets/dialogue/boar/laugh.webp
+  portrait.boar.roars: assets/dialogue/boar/roars.webp
+  portrait.boar.sad: assets/dialogue/boar/sad.webp
+  portrait.boar.scared: assets/dialogue/boar/scared.webp
+  portrait.boar.shocked: assets/dialogue/boar/shocked.webp
+  portrait.boar.smiles: assets/dialogue/boar/smiles.webp
+  portrait.boar.smirk: assets/dialogue/boar/smirk.webp
+  portrait.dragon.neutral: assets/dialogue/dragon/neutral.webp
+  portrait.dragon.smile: assets/dialogue/dragon/smile.webp
+  portrait.dragon.laugh: assets/dialogue/dragon/laugh.webp
+  portrait.dragon.angry: assets/dialogue/dragon/angry.webp
+  portrait.dragon.mad: assets/dialogue/dragon/mad.webp
+  portrait.dragon.pleased: assets/dialogue/dragon/pleased.webp
+  portrait.dragon.sad: assets/dialogue/dragon/sad.webp
+  portrait.dragon.smirk: assets/dialogue/dragon/smirk.webp
+  portrait.dragon.surprised: assets/dialogue/dragon/surprised.webp
+  portrait.dragon.amused: assets/dialogue/dragon/laugh.webp
+  portrait.dragon.hungry: assets/dialogue/dragon/angry.webp
+  portrait.dragon.serious: assets/dialogue/dragon/neutral.webp
+  portrait.dragon.sly: assets/dialogue/dragon/smirk.webp
+  bg_dragon_hall: assets/dialogue/backgrounds/dragon-hall.webp
+  bg_balloon: assets/dialogue/backgrounds/balloon.webp
+  bg_castle_armory: assets/dialogue/backgrounds/castle-armory.webp
   audio_sfx_coin: assets/sounds/effects/coin-flip.mp3
   audio_sfx_dice: assets/sounds/effects/dice-roll.mp3
   audio_music_calm: assets/sounds/music/steelrat-calm.mp3
   audio_music_danger: assets/sounds/music/steelrat-danger.mp3
   audio_music_tense: assets/sounds/music/steelrat-tense.mp3
-  item.matter_transmitter.icon: assets/items/matter_transmitter.png
-  item.sleep_grenade.icon: assets/items/sleep_grenade.png
-  item.nose_filter.icon: assets/items/nose_filter.png
-  item.chainmail.icon: assets/items/chainmail.png
-  item.helmet.icon: assets/items/helmet.png
-  item.bow.icon: assets/items/bow.png
-  item.morning_star.icon: assets/items/morning_star.png
-  item.feather.icon: assets/items/feather.png
-  item.ruby.icon: assets/items/ruby.png
-  item.staff.icon: assets/items/staff.png
-  item.invisible_belt.icon: assets/items/invisible_belt.png
-  bg_throne_room: assets/dialogue/backgrounds/throne-room.png
-  bg_roof: assets/dialogue/backgrounds/roof.png
-  bg_roc_nest: assets/dialogue/backgrounds/roc-nest.png
-  bg_rock_storm: assets/dialogue/backgrounds/rock-storm.png
-  portrait.seydi.ragged.neutral: assets/dialogue/seydi/ragged/neutral.png
-  portrait.seydi.ragged.confused: assets/dialogue/seydi/ragged/confused.png
-  portrait.seydi.ragged.pleading: assets/dialogue/seydi/ragged/pleading.png
-  portrait_bruiser_neutral: assets/dialogue/bruiser/neutral.png
-  portrait_bruiser_angry: assets/dialogue/bruiser/angry.png
-  portrait_bruiser_suspicious: assets/dialogue/bruiser/suspicious.png
-  portrait_bruiser_cruel: assets/dialogue/bruiser/cruel.png
-  portrait_bruiser_scared: assets/dialogue/bruiser/scared.png
+  item.matter_transmitter.icon: assets/items/matter_transmitter.webp
+  item.sleep_grenade.icon: assets/items/sleep_grenade.webp
+  item.nose_filter.icon: assets/items/nose_filter.webp
+  item.chainmail.icon: assets/items/chainmail.webp
+  item.helmet.icon: assets/items/helmet.webp
+  item.bow.icon: assets/items/bow.webp
+  item.morning_star.icon: assets/items/morning_star.webp
+  item.feather.icon: assets/items/feather.webp
+  item.ruby.icon: assets/items/ruby.webp
+  item.staff.icon: assets/items/staff.webp
+  item.invisible_belt.icon: assets/items/invisible_belt.webp
+  bg_throne_room: assets/dialogue/backgrounds/throne-room.webp
+  bg_roof: assets/dialogue/backgrounds/roof.webp
+  bg_roc_nest: assets/dialogue/backgrounds/roc-nest.webp
+  bg_rock_storm: assets/dialogue/backgrounds/rock-storm.webp
+  portrait.seydi.ragged.neutral: assets/dialogue/seydi/ragged/neutral.webp
+  portrait.seydi.ragged.confused: assets/dialogue/seydi/ragged/confused.webp
+  portrait.seydi.ragged.pleading: assets/dialogue/seydi/ragged/pleading.webp
+  portrait_bruiser_neutral: assets/dialogue/bruiser/neutral.webp
+  portrait_bruiser_angry: assets/dialogue/bruiser/angry.webp
+  portrait_bruiser_suspicious: assets/dialogue/bruiser/suspicious.webp
+  portrait_bruiser_cruel: assets/dialogue/bruiser/cruel.webp
+  portrait_bruiser_scared: assets/dialogue/bruiser/scared.webp
 stats:
   belt_charges:
     title: Заряды пояса
@@ -147,63 +147,63 @@ items:
   matter_transmitter:
     title: Передатчик материи
     description: Портативный передатчик; работает, только когда герой держит профессора за руку.
-    icon: assets/items/matter_transmitter.png
+    icon: assets/items/matter_transmitter.webp
   smoke_grenade:
     title: Дымовая граната
     description: Дымовая граната из экипировки полевого агента.
-    icon: assets/items/smoke_grenade.png
+    icon: assets/items/smoke_grenade.webp
   sleep_grenade:
     title: Граната с сонным газом
     description: «Лимонка» с сонным газом.
-    icon: assets/items/sleep_grenade.png
+    icon: assets/items/sleep_grenade.webp
   nose_filter:
     title: Фильтры в нос
     description: Фильтры, спасающие от собственного сонного газа.
-    icon: assets/items/nose_filter.png
+    icon: assets/items/nose_filter.webp
   knife:
     title: Перочинный нож
     description: Перочинный нож агента.
-    icon: assets/weapons/knife.png
+    icon: assets/weapons/knife.webp
   medkit:
     title: Походная аптечка
     description: Миниатюрная аптечка с автоматическими манипуляторами.
-    icon: assets/items/medkit.png
+    icon: assets/items/medkit.webp
   sword:
     title: Меч
     description: Короткий меч полевого агента.
-    icon: assets/weapons/sword.png
+    icon: assets/weapons/sword.webp
   chainmail:
     title: Кольчуга
     description: Тяжёлая кольчуга из нержавеющей стали.
-    icon: assets/items/chainmail.png
+    icon: assets/items/chainmail.webp
   helmet:
     title: Шлем
     description: Медный шлем с красивым красным пером.
-    icon: assets/items/helmet.png
+    icon: assets/items/helmet.webp
   bow:
     title: Лук
     description: Лук и колчан со стрелами, выданные Сейди-Садистик.
-    icon: assets/items/bow.png
+    icon: assets/items/bow.webp
   morning_star:
     title: «Утренняя звезда»
     description: Шипастая палица на рукояти.
-    icon: assets/items/morning_star.png
+    icon: assets/items/morning_star.webp
   feather:
     title: Птичье перо
     description: Большущее птичье перо, выданное смотрителем арены.
-    icon: assets/items/feather.png
+    icon: assets/items/feather.webp
   ruby:
     title: Рубин Джунглей
     description: Оправленный в золото рубин размером с куриное яйцо.
-    icon: assets/items/ruby.png
+    icon: assets/items/ruby.webp
   staff:
     title: Посох
     description: Посох, срезанный в придорожных кустах.
-    icon: assets/items/staff.png
+    icon: assets/items/staff.webp
   invisible_belt:
     title: Невидимый пояс
     description: Волшебный ремень с тремя зарядами невидимости.
-    icon: assets/items/invisible_belt.png
+    icon: assets/items/invisible_belt.webp
 scenes:
   prolog:
     id: prolog
@@ -216,16 +216,16 @@ scenes:
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            neutral: assets/dialogue/jim/neutral.png
-            grin: assets/dialogue/jim/grin.png
-            angry: assets/dialogue/jim/angry.png
-            confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/thoughtful.png
-            horrified: assets/dialogue/jim/horrified.png
-            rage: assets/dialogue/jim/rage.png
-            laugh: assets/dialogue/jim/laugh.png
-            proud: assets/dialogue/jim/proud.png
-            sad: assets/dialogue/jim/sad.png
+            neutral: assets/dialogue/jim/neutral.webp
+            grin: assets/dialogue/jim/grin.webp
+            angry: assets/dialogue/jim/angry.webp
+            confused: assets/dialogue/jim/confused.webp
+            thoughtful: assets/dialogue/jim/neutral.webp
+            horrified: assets/dialogue/jim/horrified.webp
+            rage: assets/dialogue/jim/rage.webp
+            laugh: assets/dialogue/jim/laugh.webp
+            proud: assets/dialogue/jim/proud.webp
+            sad: assets/dialogue/jim/sad.webp
       lines:
         - actor: jim
           emotion: grin
@@ -283,7 +283,7 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: |-
             С этой минуты выполняй мои приказы не мешкая. Рефлекторно! Помни, что ты — агент Корпуса. Слушай приказ!
-      background: assets/dialogue/backgrounds/corps-hq.png
+      background: assets/dialogue/backgrounds/corps-hq.webp
     next: '30'
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
@@ -386,15 +386,15 @@ scenes:
       — Стой! — хрипло орет стражник. — Кто идет? — Я, — без затей отвечаешь ты. — Пароль! — приказывает стражник. Ты неохотно подходишь ближе и бормочешь: — Пароль — антидисестаблишментарианизм. Подняв над головой дубину, стражник несется на тебя с криком: — Пароль вчерашний! Шпион! Как поступишь? Увернешься от удара дубины? Тогда ты — на [А]. Или, может, выхватишь меч? В этом случае ты — на [Б].
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/castle-gate.png
+      background: assets/dialogue/backgrounds/castle-gate.webp
       cast:
         guard:
           name: СТРАЖНИК
           portraits:
-            neutral: assets/dialogue/guard/neutral.png
-            angry: assets/dialogue/guard/angry.png
-            suspicious: assets/dialogue/guard/suspicious.png
-            rage: assets/dialogue/guard/rage.png
+            neutral: assets/dialogue/guard/neutral.webp
+            angry: assets/dialogue/guard/angry.webp
+            suspicious: assets/dialogue/guard/suspicious.webp
+            rage: assets/dialogue/guard/rage.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -523,16 +523,16 @@ scenes:
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            neutral: assets/dialogue/jim/neutral.png
-            grin: assets/dialogue/jim/grin.png
-            angry: assets/dialogue/jim/angry.png
-            confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/thoughtful.png
-            horrified: assets/dialogue/jim/horrified.png
-            rage: assets/dialogue/jim/rage.png
-            laugh: assets/dialogue/jim/laugh.png
-            proud: assets/dialogue/jim/proud.png
-            sad: assets/dialogue/jim/sad.png
+            neutral: assets/dialogue/jim/neutral.webp
+            grin: assets/dialogue/jim/grin.webp
+            angry: assets/dialogue/jim/angry.webp
+            confused: assets/dialogue/jim/confused.webp
+            thoughtful: assets/dialogue/jim/neutral.webp
+            horrified: assets/dialogue/jim/horrified.webp
+            rage: assets/dialogue/jim/rage.webp
+            laugh: assets/dialogue/jim/laugh.webp
+            proud: assets/dialogue/jim/proud.webp
+            sad: assets/dialogue/jim/sad.webp
       lines:
         - actor: jim
           emotion: neutral
@@ -582,7 +582,7 @@ scenes:
           emotion: angry
           speaker: ДЖИМ ДИ ГРИЗ
           text: Отправляйся.
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
@@ -716,16 +716,16 @@ scenes:
     view: dialogue
     next: '340'
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         robbin:
           name: РОББИН ГУТ
           portraits:
-            neutral: assets/dialogue/robbin/neutral.png
-            angry: assets/dialogue/robbin/angry.png
-            smug: assets/dialogue/robbin/smug.png
-            excited: assets/dialogue/robbin/excited.png
-            defeated: assets/dialogue/robbin/defeated.png
+            neutral: assets/dialogue/robbin/neutral.webp
+            angry: assets/dialogue/robbin/angry.webp
+            smug: assets/dialogue/robbin/smug.webp
+            excited: assets/dialogue/robbin/excited.webp
+            defeated: assets/dialogue/robbin/defeated.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -882,16 +882,16 @@ scenes:
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            neutral: assets/dialogue/jim/neutral.png
-            grin: assets/dialogue/jim/grin.png
-            angry: assets/dialogue/jim/angry.png
-            confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/thoughtful.png
-            horrified: assets/dialogue/jim/horrified.png
-            rage: assets/dialogue/jim/rage.png
-            laugh: assets/dialogue/jim/laugh.png
-            proud: assets/dialogue/jim/proud.png
-            sad: assets/dialogue/jim/sad.png
+            neutral: assets/dialogue/jim/neutral.webp
+            grin: assets/dialogue/jim/grin.webp
+            angry: assets/dialogue/jim/angry.webp
+            confused: assets/dialogue/jim/confused.webp
+            thoughtful: assets/dialogue/jim/neutral.webp
+            horrified: assets/dialogue/jim/horrified.webp
+            rage: assets/dialogue/jim/rage.webp
+            laugh: assets/dialogue/jim/laugh.webp
+            proud: assets/dialogue/jim/proud.webp
+            sad: assets/dialogue/jim/sad.webp
       lines:
         - actor: jim
           emotion: neutral
@@ -933,7 +933,7 @@ scenes:
           emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Я врубаю передатчик материи, а ты немедленно переносишься.
-      background: assets/dialogue/backgrounds/corps-hq.png
+      background: assets/dialogue/backgrounds/corps-hq.webp
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
@@ -958,24 +958,24 @@ scenes:
         letter: В
         to: '344'
     dialogue:
-      background: assets/dialogue/backgrounds/dragon-hall.jpg
+      background: assets/dialogue/backgrounds/dragon-hall.webp
       cast:
         dragon:
           name: ДРАКОН
           portraits:
-            neutral: assets/dialogue/dragon/neutral.png
-            smile: assets/dialogue/dragon/smile.png
-            laugh: assets/dialogue/dragon/laugh.png
-            angry: assets/dialogue/dragon/angry.png
-            mad: assets/dialogue/dragon/mad.png
-            pleased: assets/dialogue/dragon/pleased.png
-            sad: assets/dialogue/dragon/sad.png
-            smirk: assets/dialogue/dragon/smirk.png
-            surprised: assets/dialogue/dragon/surprised.png
-            amused: assets/dialogue/dragon/laugh.png
-            hungry: assets/dialogue/dragon/angry.png
-            serious: assets/dialogue/dragon/neutral.png
-            sly: assets/dialogue/dragon/smirk.png
+            neutral: assets/dialogue/dragon/neutral.webp
+            smile: assets/dialogue/dragon/smile.webp
+            laugh: assets/dialogue/dragon/laugh.webp
+            angry: assets/dialogue/dragon/angry.webp
+            mad: assets/dialogue/dragon/mad.webp
+            pleased: assets/dialogue/dragon/pleased.webp
+            sad: assets/dialogue/dragon/sad.webp
+            smirk: assets/dialogue/dragon/smirk.webp
+            surprised: assets/dialogue/dragon/surprised.webp
+            amused: assets/dialogue/dragon/laugh.webp
+            hungry: assets/dialogue/dragon/angry.webp
+            serious: assets/dialogue/dragon/neutral.webp
+            sly: assets/dialogue/dragon/smirk.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -1079,19 +1079,19 @@ scenes:
     view: dialogue
     next: '18'
     dialogue:
-      background: assets/dialogue/backgrounds/throne-room.png
+      background: assets/dialogue/backgrounds/throne-room.webp
       cast:
         harry:
           name: ВОЛОСАТЫЙ ГАРРИ
           portraits:
-            neutral: assets/dialogue/harry/neutral.png
-            smile: assets/dialogue/harry/smile.png
-            angry: assets/dialogue/harry/angry.png
-            confused: assets/dialogue/harry/confused.png
-            scared: assets/dialogue/harry/scared.png
-            hungry: assets/dialogue/harry/hungry.png
-            mad: assets/dialogue/harry/mad.png
-            spooked: assets/dialogue/harry/spooked.png
+            neutral: assets/dialogue/harry/neutral.webp
+            smile: assets/dialogue/harry/smile.webp
+            angry: assets/dialogue/harry/angry.webp
+            confused: assets/dialogue/harry/confused.webp
+            scared: assets/dialogue/harry/scared.webp
+            hungry: assets/dialogue/harry/hungry.webp
+            mad: assets/dialogue/harry/mad.webp
+            spooked: assets/dialogue/harry/spooked.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -1119,21 +1119,21 @@ scenes:
     view: dialogue
     next: '216'
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         arbutnot:
           name: АРБУТНОТ ОТВЕРЖЕННЫЙ
           portraits:
-            neutral: assets/dialogue/arbutnot/neutral.png
-            smile: assets/dialogue/arbutnot/smile.png
-            sad: assets/dialogue/arbutnot/sad.png
-            smirk: assets/dialogue/arbutnot/smirk.png
-            scared: assets/dialogue/arbutnot/scared.png
-            anger: assets/dialogue/arbutnot/anger.png
-            rage: assets/dialogue/arbutnot/rage.png
-            confused: assets/dialogue/arbutnot/confused.png
-            shocked: assets/dialogue/arbutnot/shocked.png
-            laugh: assets/dialogue/arbutnot/laugh.png
+            neutral: assets/dialogue/arbutnot/neutral.webp
+            smile: assets/dialogue/arbutnot/smile.webp
+            sad: assets/dialogue/arbutnot/sad.webp
+            smirk: assets/dialogue/arbutnot/smirk.webp
+            scared: assets/dialogue/arbutnot/scared.webp
+            anger: assets/dialogue/arbutnot/anger.webp
+            rage: assets/dialogue/arbutnot/rage.webp
+            confused: assets/dialogue/arbutnot/confused.webp
+            shocked: assets/dialogue/arbutnot/shocked.webp
+            laugh: assets/dialogue/arbutnot/laugh.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -1237,18 +1237,18 @@ scenes:
             id: smoke_grenade
             count: 2
     dialogue:
-      background: assets/dialogue/backgrounds/tavern.png
+      background: assets/dialogue/backgrounds/tavern.webp
       cast:
         seydi:
           name: СЕЙДИ-САДИСТИК
           portraits:
-            neutral: assets/dialogue/seydi/neutral.png
-            smile: assets/dialogue/seydi/smile.png
-            cruel: assets/dialogue/seydi/cruel.png
-            seductive: assets/dialogue/seydi/seductive.png
-            triumphant: assets/dialogue/seydi/triumphant.png
-            pleading: assets/dialogue/seydi/pleading.png
-            impatient: assets/dialogue/seydi/impatient.png
+            neutral: assets/dialogue/seydi/neutral.webp
+            smile: assets/dialogue/seydi/smile.webp
+            cruel: assets/dialogue/seydi/cruel.webp
+            seductive: assets/dialogue/seydi/seductive.webp
+            triumphant: assets/dialogue/seydi/triumphant.webp
+            pleading: assets/dialogue/seydi/pleading.webp
+            impatient: assets/dialogue/seydi/impatient.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -1316,16 +1316,16 @@ scenes:
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            neutral: assets/dialogue/jim/neutral.png
-            grin: assets/dialogue/jim/grin.png
-            angry: assets/dialogue/jim/angry.png
-            confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/thoughtful.png
-            horrified: assets/dialogue/jim/horrified.png
-            rage: assets/dialogue/jim/rage.png
-            laugh: assets/dialogue/jim/laugh.png
-            proud: assets/dialogue/jim/proud.png
-            sad: assets/dialogue/jim/sad.png
+            neutral: assets/dialogue/jim/neutral.webp
+            grin: assets/dialogue/jim/grin.webp
+            angry: assets/dialogue/jim/angry.webp
+            confused: assets/dialogue/jim/confused.webp
+            thoughtful: assets/dialogue/jim/neutral.webp
+            horrified: assets/dialogue/jim/horrified.webp
+            rage: assets/dialogue/jim/rage.webp
+            laugh: assets/dialogue/jim/laugh.webp
+            proud: assets/dialogue/jim/proud.webp
+            sad: assets/dialogue/jim/sad.webp
       lines:
         - actor: jim
           emotion: neutral
@@ -1391,7 +1391,7 @@ scenes:
           emotion: angry
           speaker: ДЖИМ ДИ ГРИЗ
           text: Двигай туда.
-      background: assets/dialogue/backgrounds/arrival.png
+      background: assets/dialogue/backgrounds/arrival.webp
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
@@ -1415,16 +1415,16 @@ scenes:
     view: dialogue
     next: '23'
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         robbin:
           name: РОББИН ГУТ
           portraits:
-            neutral: assets/dialogue/robbin/neutral.png
-            angry: assets/dialogue/robbin/angry.png
-            smug: assets/dialogue/robbin/smug.png
-            excited: assets/dialogue/robbin/excited.png
-            defeated: assets/dialogue/robbin/defeated.png
+            neutral: assets/dialogue/robbin/neutral.webp
+            angry: assets/dialogue/robbin/angry.webp
+            smug: assets/dialogue/robbin/smug.webp
+            excited: assets/dialogue/robbin/excited.webp
+            defeated: assets/dialogue/robbin/defeated.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -1514,21 +1514,21 @@ scenes:
         to: '67'
     dialogue:
       remote: true
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            neutral: assets/dialogue/jim/neutral.png
-            grin: assets/dialogue/jim/grin.png
-            angry: assets/dialogue/jim/angry.png
-            confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/thoughtful.png
-            horrified: assets/dialogue/jim/horrified.png
-            rage: assets/dialogue/jim/rage.png
-            laugh: assets/dialogue/jim/laugh.png
-            proud: assets/dialogue/jim/proud.png
-            sad: assets/dialogue/jim/sad.png
+            neutral: assets/dialogue/jim/neutral.webp
+            grin: assets/dialogue/jim/grin.webp
+            angry: assets/dialogue/jim/angry.webp
+            confused: assets/dialogue/jim/confused.webp
+            thoughtful: assets/dialogue/jim/neutral.webp
+            horrified: assets/dialogue/jim/horrified.webp
+            rage: assets/dialogue/jim/rage.webp
+            laugh: assets/dialogue/jim/laugh.webp
+            proud: assets/dialogue/jim/proud.webp
+            sad: assets/dialogue/jim/sad.webp
       lines:
         - actor: jim
           emotion: neutral
@@ -1741,16 +1741,16 @@ scenes:
         count: 0
     next: '80'
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         robbin:
           name: РОББИН ГУТ
           portraits:
-            neutral: assets/dialogue/robbin/neutral.png
-            angry: assets/dialogue/robbin/angry.png
-            smug: assets/dialogue/robbin/smug.png
-            excited: assets/dialogue/robbin/excited.png
-            defeated: assets/dialogue/robbin/defeated.png
+            neutral: assets/dialogue/robbin/neutral.webp
+            angry: assets/dialogue/robbin/angry.webp
+            smug: assets/dialogue/robbin/smug.webp
+            excited: assets/dialogue/robbin/excited.webp
+            defeated: assets/dialogue/robbin/defeated.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -1841,21 +1841,21 @@ scenes:
     next: '67'
     dialogue:
       remote: true
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            neutral: assets/dialogue/jim/neutral.png
-            grin: assets/dialogue/jim/grin.png
-            angry: assets/dialogue/jim/angry.png
-            confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/thoughtful.png
-            horrified: assets/dialogue/jim/horrified.png
-            rage: assets/dialogue/jim/rage.png
-            laugh: assets/dialogue/jim/laugh.png
-            proud: assets/dialogue/jim/proud.png
-            sad: assets/dialogue/jim/sad.png
+            neutral: assets/dialogue/jim/neutral.webp
+            grin: assets/dialogue/jim/grin.webp
+            angry: assets/dialogue/jim/angry.webp
+            confused: assets/dialogue/jim/confused.webp
+            thoughtful: assets/dialogue/jim/neutral.webp
+            horrified: assets/dialogue/jim/horrified.webp
+            rage: assets/dialogue/jim/rage.webp
+            laugh: assets/dialogue/jim/laugh.webp
+            proud: assets/dialogue/jim/proud.webp
+            sad: assets/dialogue/jim/sad.webp
       lines:
         - actor: jim
           emotion: neutral
@@ -1898,16 +1898,16 @@ scenes:
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            neutral: assets/dialogue/jim/neutral.png
-            grin: assets/dialogue/jim/grin.png
-            angry: assets/dialogue/jim/angry.png
-            confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/thoughtful.png
-            horrified: assets/dialogue/jim/horrified.png
-            rage: assets/dialogue/jim/rage.png
-            laugh: assets/dialogue/jim/laugh.png
-            proud: assets/dialogue/jim/proud.png
-            sad: assets/dialogue/jim/sad.png
+            neutral: assets/dialogue/jim/neutral.webp
+            grin: assets/dialogue/jim/grin.webp
+            angry: assets/dialogue/jim/angry.webp
+            confused: assets/dialogue/jim/confused.webp
+            thoughtful: assets/dialogue/jim/neutral.webp
+            horrified: assets/dialogue/jim/horrified.webp
+            rage: assets/dialogue/jim/rage.webp
+            laugh: assets/dialogue/jim/laugh.webp
+            proud: assets/dialogue/jim/proud.webp
+            sad: assets/dialogue/jim/sad.webp
       lines:
         - actor: jim
           emotion: neutral
@@ -2017,7 +2017,7 @@ scenes:
           emotion: proud
           speaker: ДЖИМ ДИ ГРИЗ
           text: Если остаешься, то — к [Б].
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
@@ -2087,21 +2087,21 @@ scenes:
       Бой был жаркий, и твоя помощь пришлась кстати. Как только ты кусаешь Бетси за коленку, она с воем бросается в лес. Громила поворачивается к тебе, кошмарно рычит, заносит над головой дубинку… Бежать? Но ты сидишь на земле, даже вскочить не успеешь… Слушай, это он: — Благодарю тебя, отважный незнакомец. Я пришел, чтобы подарить тебе свободу, и ты вовремя подоспел на помощь. Он отшвыривает дубинку и, точно гнилые нитки, разрывает цепи на твоих руках и ногах, после чего торжественно продолжает: — Я Арбутнот Отверженный. Я вел жизнь преступника, и мир отверг меня в наказание за преступления, говорить о которых мне не дозволено. Я был сослан на планету-тюрьму. Ты поступил со мной как истинный друг, пришел на помощь, и я этого не забуду до гробовой доски. Ступай же, друг, с миром и помни, что всегда можешь рассчитывать на меня. На прощание ты машешь благородному Арбутноту рукой и отправляешься.
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         arbutnot:
           name: АРБУТНОТ ОТВЕРЖЕННЫЙ
           portraits:
-            neutral: assets/dialogue/arbutnot/neutral.png
-            smile: assets/dialogue/arbutnot/smile.png
-            sad: assets/dialogue/arbutnot/sad.png
-            smirk: assets/dialogue/arbutnot/smirk.png
-            scared: assets/dialogue/arbutnot/scared.png
-            anger: assets/dialogue/arbutnot/anger.png
-            rage: assets/dialogue/arbutnot/rage.png
-            confused: assets/dialogue/arbutnot/confused.png
-            shocked: assets/dialogue/arbutnot/shocked.png
-            laugh: assets/dialogue/arbutnot/laugh.png
+            neutral: assets/dialogue/arbutnot/neutral.webp
+            smile: assets/dialogue/arbutnot/smile.webp
+            sad: assets/dialogue/arbutnot/sad.webp
+            smirk: assets/dialogue/arbutnot/smirk.webp
+            scared: assets/dialogue/arbutnot/scared.webp
+            anger: assets/dialogue/arbutnot/anger.webp
+            rage: assets/dialogue/arbutnot/rage.webp
+            confused: assets/dialogue/arbutnot/confused.webp
+            shocked: assets/dialogue/arbutnot/shocked.webp
+            laugh: assets/dialogue/arbutnot/laugh.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -2167,21 +2167,21 @@ scenes:
         to: '146'
     dialogue:
       remote: true
-      background: assets/dialogue/backgrounds/forest-crossroads.png
+      background: assets/dialogue/backgrounds/forest-crossroads.webp
       cast:
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            neutral: assets/dialogue/jim/neutral.png
-            grin: assets/dialogue/jim/grin.png
-            angry: assets/dialogue/jim/angry.png
-            confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/thoughtful.png
-            horrified: assets/dialogue/jim/horrified.png
-            rage: assets/dialogue/jim/rage.png
-            laugh: assets/dialogue/jim/laugh.png
-            proud: assets/dialogue/jim/proud.png
-            sad: assets/dialogue/jim/sad.png
+            neutral: assets/dialogue/jim/neutral.webp
+            grin: assets/dialogue/jim/grin.webp
+            angry: assets/dialogue/jim/angry.webp
+            confused: assets/dialogue/jim/confused.webp
+            thoughtful: assets/dialogue/jim/neutral.webp
+            horrified: assets/dialogue/jim/horrified.webp
+            rage: assets/dialogue/jim/rage.webp
+            laugh: assets/dialogue/jim/laugh.webp
+            proud: assets/dialogue/jim/proud.webp
+            sad: assets/dialogue/jim/sad.webp
       lines:
         - actor: jim
           emotion: neutral
@@ -2292,7 +2292,7 @@ scenes:
     view: dialogue
     next: '70'
     dialogue:
-      background: assets/dialogue/backgrounds/castle-corridor.png
+      background: assets/dialogue/backgrounds/castle-corridor.webp
       cast:
         giant:
           name: ГИГАНТ
@@ -2344,7 +2344,7 @@ scenes:
     view: dialogue
     next: '278'
     dialogue:
-      background: assets/dialogue/backgrounds/jungle.png
+      background: assets/dialogue/backgrounds/jungle.webp
       cast:
         giant:
           name: ГИГАНТ
@@ -2406,7 +2406,7 @@ scenes:
     view: dialogue
     next: '161'
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         cowboy:
           name: КОВБОЙ
@@ -2539,18 +2539,18 @@ scenes:
     view: dialogue
     next: '128'
     dialogue:
-      background: assets/dialogue/backgrounds/castle-gate.png
+      background: assets/dialogue/backgrounds/castle-gate.webp
       cast:
         robot:
           name: РОБОТ-СТРАЖНИК
           portraits:
-            neutral: assets/dialogue/robot/neutral.png
-            angry: assets/dialogue/robot/angry.png
-            suspicious: assets/dialogue/robot/suspicious.png
-            rage: assets/dialogue/robot/rage.png
-            grateful: assets/dialogue/robot/grateful.png
-            sad: assets/dialogue/robot/sad.png
-            weeping: assets/dialogue/robot/weeping.png
+            neutral: assets/dialogue/robot/neutral.webp
+            angry: assets/dialogue/robot/angry.webp
+            suspicious: assets/dialogue/robot/suspicious.webp
+            rage: assets/dialogue/robot/rage.webp
+            grateful: assets/dialogue/robot/grateful.webp
+            sad: assets/dialogue/robot/sad.webp
+            weeping: assets/dialogue/robot/weeping.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -2634,16 +2634,16 @@ scenes:
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            neutral: assets/dialogue/jim/neutral.png
-            grin: assets/dialogue/jim/grin.png
-            angry: assets/dialogue/jim/angry.png
-            confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/thoughtful.png
-            horrified: assets/dialogue/jim/horrified.png
-            rage: assets/dialogue/jim/rage.png
-            laugh: assets/dialogue/jim/laugh.png
-            proud: assets/dialogue/jim/proud.png
-            sad: assets/dialogue/jim/sad.png
+            neutral: assets/dialogue/jim/neutral.webp
+            grin: assets/dialogue/jim/grin.webp
+            angry: assets/dialogue/jim/angry.webp
+            confused: assets/dialogue/jim/confused.webp
+            thoughtful: assets/dialogue/jim/neutral.webp
+            horrified: assets/dialogue/jim/horrified.webp
+            rage: assets/dialogue/jim/rage.webp
+            laugh: assets/dialogue/jim/laugh.webp
+            proud: assets/dialogue/jim/proud.webp
+            sad: assets/dialogue/jim/sad.webp
       lines:
         - actor: jim
           emotion: neutral
@@ -2729,7 +2729,7 @@ scenes:
           emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Сожалею, но ты получишь его на [Е], а туда ты попадешь только после того, как выяснишь, что известно о профе каждому преступнику, и не раньше.
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
@@ -2911,40 +2911,40 @@ scenes:
       Если же считаешь, что напасти, обрушившиеся в последние часы на твою голову, и так превратили тебя в идиота, и попробуешь песочный торт, то ты на [В].
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/dragon-hall.jpg
+      background: assets/dialogue/backgrounds/dragon-hall.webp
       cast:
         dragon:
           name: ДРАКОН
           portraits:
-            neutral: assets/dialogue/dragon/neutral.png
-            smile: assets/dialogue/dragon/smile.png
-            laugh: assets/dialogue/dragon/laugh.png
-            angry: assets/dialogue/dragon/angry.png
-            mad: assets/dialogue/dragon/mad.png
-            pleased: assets/dialogue/dragon/pleased.png
-            sad: assets/dialogue/dragon/sad.png
-            smirk: assets/dialogue/dragon/smirk.png
-            surprised: assets/dialogue/dragon/surprised.png
-            amused: assets/dialogue/dragon/laugh.png
-            hungry: assets/dialogue/dragon/angry.png
-            serious: assets/dialogue/dragon/neutral.png
-            sly: assets/dialogue/dragon/smirk.png
+            neutral: assets/dialogue/dragon/neutral.webp
+            smile: assets/dialogue/dragon/smile.webp
+            laugh: assets/dialogue/dragon/laugh.webp
+            angry: assets/dialogue/dragon/angry.webp
+            mad: assets/dialogue/dragon/mad.webp
+            pleased: assets/dialogue/dragon/pleased.webp
+            sad: assets/dialogue/dragon/sad.webp
+            smirk: assets/dialogue/dragon/smirk.webp
+            surprised: assets/dialogue/dragon/surprised.webp
+            amused: assets/dialogue/dragon/laugh.webp
+            hungry: assets/dialogue/dragon/angry.webp
+            serious: assets/dialogue/dragon/neutral.webp
+            sly: assets/dialogue/dragon/smirk.webp
         professor:
           name: ПРОФЕССОР ГЕЙСТЕСКРАНК
           portraits:
-            neutral: assets/dialogue/professor/neutral.png
-            smirk: assets/dialogue/professor/incredulous.png
-            smile: assets/dialogue/professor/laugh.png
-            angry: assets/dialogue/professor/angry.png
-            cry: assets/dialogue/professor/cry.png
-            tears: assets/dialogue/professor/tears.png
-            laugh: assets/dialogue/professor/laugh.png
-            mad: assets/dialogue/professor/mad.png
-            sad: assets/dialogue/professor/sad.png
-            fear: assets/dialogue/professor/fear.png
-            confused: assets/dialogue/professor/confused.png
-            incredulous: assets/dialogue/professor/incredulous.png
-            shocked: assets/dialogue/professor/shocked.png
+            neutral: assets/dialogue/professor/neutral.webp
+            smirk: assets/dialogue/professor/incredulous.webp
+            smile: assets/dialogue/professor/laugh.webp
+            angry: assets/dialogue/professor/angry.webp
+            cry: assets/dialogue/professor/cry.webp
+            tears: assets/dialogue/professor/tears.webp
+            laugh: assets/dialogue/professor/laugh.webp
+            mad: assets/dialogue/professor/mad.webp
+            sad: assets/dialogue/professor/sad.webp
+            fear: assets/dialogue/professor/fear.webp
+            confused: assets/dialogue/professor/confused.webp
+            incredulous: assets/dialogue/professor/incredulous.webp
+            shocked: assets/dialogue/professor/shocked.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -3008,35 +3008,35 @@ scenes:
         to: '7'
     dialogue:
       remote: true
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            neutral: assets/dialogue/jim/neutral.png
-            grin: assets/dialogue/jim/grin.png
-            angry: assets/dialogue/jim/angry.png
-            confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/thoughtful.png
-            horrified: assets/dialogue/jim/horrified.png
-            rage: assets/dialogue/jim/rage.png
-            laugh: assets/dialogue/jim/laugh.png
-            proud: assets/dialogue/jim/proud.png
-            sad: assets/dialogue/jim/sad.png
+            neutral: assets/dialogue/jim/neutral.webp
+            grin: assets/dialogue/jim/grin.webp
+            angry: assets/dialogue/jim/angry.webp
+            confused: assets/dialogue/jim/confused.webp
+            thoughtful: assets/dialogue/jim/neutral.webp
+            horrified: assets/dialogue/jim/horrified.webp
+            rage: assets/dialogue/jim/rage.webp
+            laugh: assets/dialogue/jim/laugh.webp
+            proud: assets/dialogue/jim/proud.webp
+            sad: assets/dialogue/jim/sad.webp
         betsy:
           name: БЕТСИ-НА-ВСЕ-РУКИ-МАСТЕРИЦА
           portraits:
-            neutral: assets/dialogue/betsy/neutral.png
-            smile: assets/dialogue/betsy/smile.png
-            content: assets/dialogue/betsy/content.png
-            aggressive: assets/dialogue/betsy/aggressive.png
-            confused: assets/dialogue/betsy/confused.png
-            crying: assets/dialogue/betsy/crying.png
-            fear_scream: assets/dialogue/betsy/fear_scream.png
-            laugh: assets/dialogue/betsy/laugh.png
-            pensive: assets/dialogue/betsy/pensive.png
-            rage: assets/dialogue/betsy/rage.png
-            scared: assets/dialogue/betsy/scared.png
+            neutral: assets/dialogue/betsy/neutral.webp
+            smile: assets/dialogue/betsy/smile.webp
+            content: assets/dialogue/betsy/content.webp
+            aggressive: assets/dialogue/betsy/aggressive.webp
+            confused: assets/dialogue/betsy/confused.webp
+            crying: assets/dialogue/betsy/crying.webp
+            fear_scream: assets/dialogue/betsy/fear_scream.webp
+            laugh: assets/dialogue/betsy/laugh.webp
+            pensive: assets/dialogue/betsy/pensive.webp
+            rage: assets/dialogue/betsy/rage.webp
+            scared: assets/dialogue/betsy/scared.webp
       lines:
         - text: "Бой был жаркий, и твоя помощь пришлась кстати. Как только ты кусаешь громилу за коленку, он с воем бросается в лес. Ну хватит, хватит, ты уже выплюнул изо рта все волосы. Да и к тому же к тебе подходит Бетси. Она говорит:"
           speaker: РАССКАЗ
@@ -3103,15 +3103,15 @@ scenes:
       Старик хоть и выглядит настороженным, но, увидев тебя с посохом в руке, останавливается. Остановись и ты, не подходи к нему слишком близко. Так, теперь спроси, куда ведут дороги. — Что-что, молодой человек? Говори громче, похоже, старик глуховат. — Дорога на Гроаннсвилль? Гроаннсвилль — ужасный, ужасный город! Тамошний герцог — ужасный, ужасный тиран. Его любимое развлечение — пытки. Говорят, подвалы его замка — камеры пыток, оборудованные по последнему слову техники. Я бы, молодой человек, на вашем месте туда не ходил. Скажи, что тебе очень надо попасть туда. — Говорите, вас зовет в Гроаннсвилль долг? Похоже, что вы — благородный юноша, но, сказать по правде, я вам не завидую. Ну, если вам так приспичило в Гроаннсвилль, то идите по дороге, что ведет на юг. Спроси, куда ведут остальные дороги. — Громче, молодой человек, я слаб на ухо. Говори громче. — Остальные дороги? Пойдя по северной дороге, вы попадете в непролазные топи. Ужасное, ужасное место, скажу я вам! Дорога на восток ведет к дому тюремного надзирателя. Надзиратель ужасный, ужасный человек. С ним лучше не связываться. Ну а если вы проголодались, я бы советовал вам податься на запад. В конце той дороги найдете бесплатную робокухню. Не благодарите меня. Приятный старичок. Или он только с виду такой? Можно ли ему верить? Можно ли верить хоть кому-нибудь на планете-тюрьме? По какой дороге пойдешь? Решай. Если по северной, то двигай на [А]. Если по восточной, то на [Б]. Если но южной, то на [В]. Если по западной, то на [Г].
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/forest-crossroads.png
+      background: assets/dialogue/backgrounds/forest-crossroads.webp
       cast:
         oldman:
           name: СТАРИК НА ДОРОГЕ
           portraits:
-            neutral: assets/dialogue/oldman/neutral.png
-            friendly: assets/dialogue/oldman/friendly.png
-            deaf: assets/dialogue/oldman/deaf.png
-            scared: assets/dialogue/oldman/scared.png
+            neutral: assets/dialogue/oldman/neutral.webp
+            friendly: assets/dialogue/oldman/friendly.webp
+            deaf: assets/dialogue/oldman/deaf.webp
+            scared: assets/dialogue/oldman/scared.webp
       lines:
         - speaker: РАССКАЗ
           text: Старик выглядит настороженным, но, увидев у тебя посох, останавливается.
@@ -3180,22 +3180,22 @@ scenes:
       Все мы совершаем ошибки. Почему так темно? Да просто девица выпустила тебе в ноздри струю наркогаза. А теперь открой глаза и оглядись. Тебе не по нраву то, что ты увидел? Считаешь наручники на запястьях и цепи на лодыжках излишествами? Представь на минуту, что они из чистого золота. Не помогло? Ну, тогда… Стоп: пленившая тебя девица подала голос. Что ж, послушаем. — А ты, красавчик, здесь, никак, новенький? Ты неохотно киваешь, девица, расплывшись в довольной улыбке, продолжает: — Ну я-то сразу догадалась! Ведь только новички настолько глупы, что подпускают к себе незнакомцев. Мое полное имя — Бетси-На-Все-Руки-Мастерица, но ты, как и все здесь, зови меня просто Бетси. На-Все-Руки-Мастерицей меня прозвали потому, что я была мастером но подделке банковских счетов, кредитных карточек и банкнот. Когда меня заловили легавые, то почему-то назвали воровкой и отправили на эту планету мотать срок. Они ошиблись дважды. Во-первых, я не воровка. Наоборот, практически из ничего — кусков пластика и листов чистой бумаги — я создавала полезные вещи: кредитные карточки и банкноты. Во-вторых, ссылка сюда для меня вовсе не наказание. Здесь я ловлю раззяв вроде тебя и заставляю их работать, а когда они мне надоедают, продаю за приличные бабки. И ты, дорогуша, будешь работать на меня, а иначе… Лучше не спрашивай, что иначе. От одной только мысли, что с тобой произойдет, если ты откажешься работать, у меня мороз по коже. А сейчас вставай, пошли. Она рывком поднимает тебя на ноги и, продолжая говорить, тащит на цепи за собой. — Эта дорога в Гроаннсвилль. Тамошний граф набирает войско и за тебя мне отвалит солидную сумму серебром. Да пошевеливайся же! Она дергает за цепь, а ты спотыкаешься и думаешь, до чего же повезло. Именно повезло! Ведь зная, что всех заключенных отсылают на планету-тюрьму с пустыми руками и карманами, Бетси не обыскала тебя, но ты-то не заключенный, у тебя-то с собой целый арсенал! Незаметно сунь руку в карман. Нащупал гранату? Доставай ее. А теперь рви чеку и швыряй! БУ-У-УМ! Интересно, какая граната тебе попалась. Дымовая или с сонным газом? Для выяснения своей дальнейшей судьбы воспользуйся Двусторонним Определителем Случайных Процессов. Ты никогда не слышал о ДОСПе? Да у тебя в кармане их целый десяток. Возьми один. Да, правильно, ДОСП в просторечии называют монетой. Ты не знаешь, как им пользоваться? Подбрось ДОСП в воздух и, поймав на раскрытую ладонь, посмотри.
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         betsy:
           name: БЕТСИ-НА-ВСЕ-РУКИ-МАСТЕРИЦА
           portraits:
-            neutral: assets/dialogue/betsy/neutral.png
-            smile: assets/dialogue/betsy/smile.png
-            content: assets/dialogue/betsy/content.png
-            aggressive: assets/dialogue/betsy/aggressive.png
-            confused: assets/dialogue/betsy/confused.png
-            crying: assets/dialogue/betsy/crying.png
-            fear_scream: assets/dialogue/betsy/fear_scream.png
-            laugh: assets/dialogue/betsy/laugh.png
-            pensive: assets/dialogue/betsy/pensive.png
-            rage: assets/dialogue/betsy/rage.png
-            scared: assets/dialogue/betsy/scared.png
+            neutral: assets/dialogue/betsy/neutral.webp
+            smile: assets/dialogue/betsy/smile.webp
+            content: assets/dialogue/betsy/content.webp
+            aggressive: assets/dialogue/betsy/aggressive.webp
+            confused: assets/dialogue/betsy/confused.webp
+            crying: assets/dialogue/betsy/crying.webp
+            fear_scream: assets/dialogue/betsy/fear_scream.webp
+            laugh: assets/dialogue/betsy/laugh.webp
+            pensive: assets/dialogue/betsy/pensive.webp
+            rage: assets/dialogue/betsy/rage.webp
+            scared: assets/dialogue/betsy/scared.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -3268,18 +3268,18 @@ scenes:
       Ты попадаешь в светлую чистую комнату. Посередине стоит стол, рядом с ним удобное мягкое кресло, на столе большущая ваза с фруктами. Рот твой наполняется слюной. Неудивительно, ведь ты даже не помнишь, когда ел в последний раз. Но будь осмотрителен, вдруг фрукты отравлены! Извини, не понял, что ты говоришь, набив рот. В считанные минуты ты съедаешь все фрукты, пол вокруг тебя покрывается слоем кожуры и огрызков. Не кажется ли тебе, что на этой планете ты приобрел слишком много дурных привычек? Но ш-ш-ш. Открывается дверь! Готовый к очередным неприятностям, ты разворачиваешься на каблуках. В комнату входит… цветущая стройная женщина! И ты ее, вроде бы, видел прежде. Но где? — Привет, незнакомец, — говорит она. — Вижу по твоим округлившимся глазам и отвисшей челюсти, что ты узнал меня. Да, именно я сидела в Королевской ложе. Я — Сейди-Садистик, главарь Сынов Садизма. Правда, в моей банде женщин не меньше, чем мужчин, и я даже одно время подумывала переименовать банду в Дочерей и Сынов Садизма, но новое название слишком длинно и неблагозвучно, и потому отказалась от этой мысли. Да и не в названии дело, главное, что все мы обожаем насилие! Ты дрожишь и делаешь усилие, чтобы не свалиться на пол, а Сейди одобрительно кивает. — Мне понравился твой стиль на арене, поэтому предлагаю тебе вступить в нашу банду. Ты согласен? Воистину царское предложение, но ты почему-то подавленно молчишь. — Давая ответ, помни, что либо ты наш человек, либо покойник! — подбадривает тебя Сейди. Ты неохотно киваешь. — Рада, незнакомец, твоему мудрому решению. Но не волнуйся, ты пробудешь с нами недолго. Мне известно, что ты преследуешь безумного профессора Гейстескранка. Я тебе помогу, но лишь после того, как ты окажешь мне услугу. Интересно, какую? — Ты отправишься через Непроходимые Джунгли к священному храму среди руин и принесешь мне Рубин Джунглей. Непроходимые Джунгли кишат свирепыми хищниками, и двенадцать посланных туда добровольцев погибли, но ты, уверена, справишься, ведь ты тринадцатый, а тринадцать — счастливое число. К тому же я видела, как лихо ты управился с хищником на арене, справишься и с его родственниками в джунглях. Выбора у тебя нет. Так что следуй за Сейди Садистик по коридору.
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/seydi-room.png
+      background: assets/dialogue/backgrounds/seydi-room.webp
       cast:
         seydi:
           name: СЕЙДИ-САДИСТИК
           portraits:
-            neutral: assets/dialogue/seydi/neutral.png
-            smile: assets/dialogue/seydi/smile.png
-            cruel: assets/dialogue/seydi/cruel.png
-            seductive: assets/dialogue/seydi/seductive.png
-            triumphant: assets/dialogue/seydi/triumphant.png
-            pleading: assets/dialogue/seydi/pleading.png
-            impatient: assets/dialogue/seydi/impatient.png
+            neutral: assets/dialogue/seydi/neutral.webp
+            smile: assets/dialogue/seydi/smile.webp
+            cruel: assets/dialogue/seydi/cruel.webp
+            seductive: assets/dialogue/seydi/seductive.webp
+            triumphant: assets/dialogue/seydi/triumphant.webp
+            pleading: assets/dialogue/seydi/pleading.webp
+            impatient: assets/dialogue/seydi/impatient.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -3471,18 +3471,18 @@ scenes:
               id: bow
     next: '125'
     dialogue:
-      background: assets/dialogue/backgrounds/seydi-room.png
+      background: assets/dialogue/backgrounds/seydi-room.webp
       cast:
         seydi:
           name: СЕЙДИ-САДИСТИК
           portraits:
-            neutral: assets/dialogue/seydi/neutral.png
-            smile: assets/dialogue/seydi/smile.png
-            cruel: assets/dialogue/seydi/cruel.png
-            seductive: assets/dialogue/seydi/seductive.png
-            triumphant: assets/dialogue/seydi/triumphant.png
-            pleading: assets/dialogue/seydi/pleading.png
-            impatient: assets/dialogue/seydi/impatient.png
+            neutral: assets/dialogue/seydi/neutral.webp
+            smile: assets/dialogue/seydi/smile.webp
+            cruel: assets/dialogue/seydi/cruel.webp
+            seductive: assets/dialogue/seydi/seductive.webp
+            triumphant: assets/dialogue/seydi/triumphant.webp
+            pleading: assets/dialogue/seydi/pleading.webp
+            impatient: assets/dialogue/seydi/impatient.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -3574,13 +3574,13 @@ scenes:
         roc:
           name: ПТИЦА РОК
           portraits:
-            neutral: assets/dialogue/roc/neutral.png
-            amused: assets/dialogue/roc/amused.png
-            offended: assets/dialogue/roc/offended.png
-            sly: assets/dialogue/roc/sly.png
-            excited: assets/dialogue/roc/excited.png
-            sleepy: assets/dialogue/roc/sleepy.png
-            angry: assets/dialogue/roc/angry.png
+            neutral: assets/dialogue/roc/neutral.webp
+            amused: assets/dialogue/roc/amused.webp
+            offended: assets/dialogue/roc/offended.webp
+            sly: assets/dialogue/roc/sly.webp
+            excited: assets/dialogue/roc/excited.webp
+            sleepy: assets/dialogue/roc/sleepy.webp
+            angry: assets/dialogue/roc/angry.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -3610,7 +3610,7 @@ scenes:
             — А, впрочем, почему бы и нет? Швырни один фрукт в воздух, я его поймаю на лету, остальные съем по дороге.
         - speaker: РАССКАЗ
           text: Птица проглатывает фрукт, берёт тебя за шиворот, сажает на спину и взлетает.
-      background: assets/dialogue/backgrounds/roc-nest.png
+      background: assets/dialogue/backgrounds/roc-nest.webp
     next: '199'
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
@@ -3654,14 +3654,14 @@ scenes:
     view: dialogue
     next: '185'
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         grunt:
           name: ДЕТИНА-ОРАНГУТАН
           portraits:
-            neutral: assets/dialogue/grunt/neutral.png
-            cruel: assets/dialogue/grunt/cruel.png
-            gloating: assets/dialogue/grunt/gloating.png
+            neutral: assets/dialogue/grunt/neutral.webp
+            cruel: assets/dialogue/grunt/cruel.webp
+            gloating: assets/dialogue/grunt/gloating.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -3785,31 +3785,31 @@ scenes:
         harry:
           name: ВОЛОСАТЫЙ ГАРРИ
           portraits:
-            neutral: assets/dialogue/harry/neutral.png
-            smile: assets/dialogue/harry/smile.png
-            angry: assets/dialogue/harry/angry.png
-            confused: assets/dialogue/harry/confused.png
-            scared: assets/dialogue/harry/scared.png
-            hungry: assets/dialogue/harry/hungry.png
-            mad: assets/dialogue/harry/mad.png
-            spooked: assets/dialogue/harry/spooked.png
+            neutral: assets/dialogue/harry/neutral.webp
+            smile: assets/dialogue/harry/smile.webp
+            angry: assets/dialogue/harry/angry.webp
+            confused: assets/dialogue/harry/confused.webp
+            scared: assets/dialogue/harry/scared.webp
+            hungry: assets/dialogue/harry/hungry.webp
+            mad: assets/dialogue/harry/mad.webp
+            spooked: assets/dialogue/harry/spooked.webp
         professor:
           name: ПРОФЕССОР ГЕЙСТЕСКРАНК
           portraits:
             source: id001
-            neutral: assets/dialogue/professor/neutral.png
-            smile: assets/dialogue/professor/laugh.png
-            angry: assets/dialogue/professor/angry.png
-            cry: assets/dialogue/professor/cry.png
-            tears: assets/dialogue/professor/tears.png
-            laugh: assets/dialogue/professor/laugh.png
-            mad: assets/dialogue/professor/mad.png
-            sad: assets/dialogue/professor/sad.png
-            fear: assets/dialogue/professor/fear.png
-            confused: assets/dialogue/professor/confused.png
-            incredulous: assets/dialogue/professor/incredulous.png
-            shocked: assets/dialogue/professor/shocked.png
-            smirk: assets/dialogue/professor/incredulous.png
+            neutral: assets/dialogue/professor/neutral.webp
+            smile: assets/dialogue/professor/laugh.webp
+            angry: assets/dialogue/professor/angry.webp
+            cry: assets/dialogue/professor/cry.webp
+            tears: assets/dialogue/professor/tears.webp
+            laugh: assets/dialogue/professor/laugh.webp
+            mad: assets/dialogue/professor/mad.webp
+            sad: assets/dialogue/professor/sad.webp
+            fear: assets/dialogue/professor/fear.webp
+            confused: assets/dialogue/professor/confused.webp
+            incredulous: assets/dialogue/professor/incredulous.webp
+            shocked: assets/dialogue/professor/shocked.webp
+            smirk: assets/dialogue/professor/incredulous.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -3826,7 +3826,7 @@ scenes:
             — Голубчик Гарри, ты, как всегда, думаешь только о собственном желудке. Отдай этого смертного мне. Он будет добровольцем в смертельно опасном опыте.
         - speaker: РАССКАЗ
           text: Профессор поворачивается к тебе, и в его глазах вспыхивает безумный огонёк.
-      background: assets/dialogue/backgrounds/throne-room.png
+      background: assets/dialogue/backgrounds/throne-room.webp
     roll:
       formula: 1d2
       outcomes:
@@ -3994,16 +3994,16 @@ scenes:
       Перед тобой одетый во все зеленое высокий незнакомец. Он трясет рукой с зажатым в ней длинным луком и говорит: — Как посмел ты вторгнутся во владения Роббин Гута?! (К слову, Роббин Гут — это я.) Я краду у богатых и бедных и коплю награбленное. Немедленно отдавай все, что у тебя есть, путник, а иначе будешь иметь дело со мной, храбрым и непобедимым! Но ты уже не тот зеленый юнец, который совсем недавно прибыл на планету-тюрьму. Решив, что двум смертям не бывать, а одной не миновать, ты соглашаешься иметь дело с храбрым и непобедимым и смело заявляешь об этом. Он торопливо вставляет стрелу в свой лук, ты — в свой, он натягивает тетиву, ты — тоже, он целится тебе прямо в глаз и видит нацеленную в его глаз твою стрелу… Без видимых причин он слегка опускает свой лук, ты — свой, но напряжение не спадает, вы стоите с нацеленными друг в друга луками, пока он наконец со вздохом не опускает свой. Ты как истинный джентльмен следуешь его примеру. — А знаешь, — говорит Роббин Гут, — мне вовсе не хочется умирать. Тебе, как я вижу, тоже. Ты соглашаешься. — Прежде я имел дело с пожилыми леди или стрелял из-за кустов, — неожиданно признается повелитель джунглей. — Но мне бы не хотелось прослыть слабаком. — Задумчиво потерев покрытую синеватой щетиной нижнюю челюсть, он вдруг восклицает: — У меня появилась отличная идея! Устроим состязание в стрельбе из лука! Я лучший в лесу стрелок, и если ты все же выиграешь (во что я, конечно, не верю), то с меня услуга, а если проиграешь (что гораздо вероятней), то за твою храбрость я все же окажу услугу тебе. Ну как, согласен? Ты мычишь нечто вроде «да». Роббин Гут рисует углем на двух соседних деревьях по глазу, отсчитывает от них двадцать шагов, носком сапога рисует на земле черту и объясняет: — Условия поединка самые простые. Стрелять будем одновременно. Кто первым трижды поразит свою мишень, тот и победил. Начали! Вы одновременно натягиваете луки, целитесь каждый в свою мишень и спускаете тетиву.
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         robbin:
           name: РОББИН ГУТ
           portraits:
-            neutral: assets/dialogue/robbin/neutral.png
-            angry: assets/dialogue/robbin/angry.png
-            smug: assets/dialogue/robbin/smug.png
-            excited: assets/dialogue/robbin/excited.png
-            defeated: assets/dialogue/robbin/defeated.png
+            neutral: assets/dialogue/robbin/neutral.webp
+            angry: assets/dialogue/robbin/angry.webp
+            smug: assets/dialogue/robbin/smug.webp
+            excited: assets/dialogue/robbin/excited.webp
+            defeated: assets/dialogue/robbin/defeated.webp
       lines:
         - speaker: РАССКАЗ
           text: Перед тобой одетый во всё зелёное высокий незнакомец. Он трясёт длинным луком.
@@ -4052,16 +4052,16 @@ scenes:
     view: dialogue
     next: '190'
     dialogue:
-      background: assets/dialogue/backgrounds/forest-crossroads.png
+      background: assets/dialogue/backgrounds/forest-crossroads.webp
       cast:
         bruiser:
           name: ВЕРЗИЛА
           portraits:
-            neutral: assets/dialogue/bruiser/neutral.png
-            angry: assets/dialogue/bruiser/angry.png
-            suspicious: assets/dialogue/bruiser/suspicious.png
-            cruel: assets/dialogue/bruiser/cruel.png
-            scared: assets/dialogue/bruiser/scared.png
+            neutral: assets/dialogue/bruiser/neutral.webp
+            angry: assets/dialogue/bruiser/angry.webp
+            suspicious: assets/dialogue/bruiser/suspicious.webp
+            cruel: assets/dialogue/bruiser/cruel.webp
+            scared: assets/dialogue/bruiser/scared.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -4294,24 +4294,24 @@ scenes:
         letter: Б
         to: '126'
     dialogue:
-      background: assets/dialogue/backgrounds/balloon.jpg
+      background: assets/dialogue/backgrounds/balloon.webp
       cast:
         professor:
           name: ПРОФЕССОР ГЕЙСТЕСКРАНК
           portraits:
-            neutral: assets/dialogue/professor/neutral.png
-            smirk: assets/dialogue/professor/incredulous.png
-            smile: assets/dialogue/professor/laugh.png
-            angry: assets/dialogue/professor/angry.png
-            cry: assets/dialogue/professor/cry.png
-            tears: assets/dialogue/professor/tears.png
-            laugh: assets/dialogue/professor/laugh.png
-            mad: assets/dialogue/professor/mad.png
-            sad: assets/dialogue/professor/sad.png
-            fear: assets/dialogue/professor/fear.png
-            confused: assets/dialogue/professor/confused.png
-            incredulous: assets/dialogue/professor/incredulous.png
-            shocked: assets/dialogue/professor/shocked.png
+            neutral: assets/dialogue/professor/neutral.webp
+            smirk: assets/dialogue/professor/incredulous.webp
+            smile: assets/dialogue/professor/laugh.webp
+            angry: assets/dialogue/professor/angry.webp
+            cry: assets/dialogue/professor/cry.webp
+            tears: assets/dialogue/professor/tears.webp
+            laugh: assets/dialogue/professor/laugh.webp
+            mad: assets/dialogue/professor/mad.webp
+            sad: assets/dialogue/professor/sad.webp
+            fear: assets/dialogue/professor/fear.webp
+            confused: assets/dialogue/professor/confused.webp
+            incredulous: assets/dialogue/professor/incredulous.webp
+            shocked: assets/dialogue/professor/shocked.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -4440,18 +4440,18 @@ scenes:
         letter: Б
         to: '319'
     dialogue:
-      background: assets/dialogue/backgrounds/tavern.png
+      background: assets/dialogue/backgrounds/tavern.webp
       cast:
         seydi:
           name: СЕЙДИ-САДИСТИК
           portraits:
-            neutral: assets/dialogue/seydi/neutral.png
-            smile: assets/dialogue/seydi/smile.png
-            cruel: assets/dialogue/seydi/cruel.png
-            seductive: assets/dialogue/seydi/seductive.png
-            triumphant: assets/dialogue/seydi/triumphant.png
-            pleading: assets/dialogue/seydi/pleading.png
-            impatient: assets/dialogue/seydi/impatient.png
+            neutral: assets/dialogue/seydi/neutral.webp
+            smile: assets/dialogue/seydi/smile.webp
+            cruel: assets/dialogue/seydi/cruel.webp
+            seductive: assets/dialogue/seydi/seductive.webp
+            triumphant: assets/dialogue/seydi/triumphant.webp
+            pleading: assets/dialogue/seydi/pleading.webp
+            impatient: assets/dialogue/seydi/impatient.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -4512,35 +4512,35 @@ scenes:
       Со слезами на глазах, Арбутнот обнимает тебя за плечо и уводит от завистливо глядящих вслед бандитов. — Дорогой друг, я безгранично благодарен тебе! — говорит он. — Сюда, сюда, по тропинке в лес. Не хотелось бы, чтобы остальные слышали то, что я скажу. Потому что я сейчас скажу такое, отчего, видишь, уже краснею. Мне неприятно быть жестоким с тобой — единственным человеком, который не отверг меня в этом ужасном мире. Прежде чем ты понимаешь, о чем он ведет речь, он швыряет тебя на землю и заносит над твоей головой дубину: — У тебя только две секунды, чтобы сказать мне, где золото! Выбора нет, и ты говоришь ему, где зарыл золотые. Он убегает прочь. Ты встаешь, понурив голову и размышляя о будущем. У тебя не осталось ни золота, ни оружия. Один, на Богом проклятой планете… Слушай, сынок, что тебе скажет Стальная Крыса. Когда ты был под гипнозом… Ты не помнишь, что был под гипнозом? Неудивительно, ведь Корпус свято хранит свои секреты! Так вот, когда ты был под гипнозом, спецы Корпуса вживили в сустав твоего указательного пальца правой руки машину времени. Щелкни пальцами, и перенесешься во времени.
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         arbutnot:
           name: АРБУТНОТ ОТВЕРЖЕННЫЙ
           portraits:
             source: id002
-            neutral: assets/dialogue/arbutnot/neutral.png
-            smile: assets/dialogue/arbutnot/smile.png
-            sad: assets/dialogue/arbutnot/sad.png
-            smirk: assets/dialogue/arbutnot/smirk.png
-            scared: assets/dialogue/arbutnot/scared.png
-            anger: assets/dialogue/arbutnot/anger.png
-            rage: assets/dialogue/arbutnot/rage.png
-            confused: assets/dialogue/arbutnot/confused.png
-            shocked: assets/dialogue/arbutnot/shocked.png
-            laugh: assets/dialogue/arbutnot/laugh.png
+            neutral: assets/dialogue/arbutnot/neutral.webp
+            smile: assets/dialogue/arbutnot/smile.webp
+            sad: assets/dialogue/arbutnot/sad.webp
+            smirk: assets/dialogue/arbutnot/smirk.webp
+            scared: assets/dialogue/arbutnot/scared.webp
+            anger: assets/dialogue/arbutnot/anger.webp
+            rage: assets/dialogue/arbutnot/rage.webp
+            confused: assets/dialogue/arbutnot/confused.webp
+            shocked: assets/dialogue/arbutnot/shocked.webp
+            laugh: assets/dialogue/arbutnot/laugh.webp
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            neutral: assets/dialogue/jim/neutral.png
-            grin: assets/dialogue/jim/grin.png
-            angry: assets/dialogue/jim/angry.png
-            confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/thoughtful.png
-            horrified: assets/dialogue/jim/horrified.png
-            rage: assets/dialogue/jim/rage.png
-            laugh: assets/dialogue/jim/laugh.png
-            proud: assets/dialogue/jim/proud.png
-            sad: assets/dialogue/jim/sad.png
+            neutral: assets/dialogue/jim/neutral.webp
+            grin: assets/dialogue/jim/grin.webp
+            angry: assets/dialogue/jim/angry.webp
+            confused: assets/dialogue/jim/confused.webp
+            thoughtful: assets/dialogue/jim/neutral.webp
+            horrified: assets/dialogue/jim/horrified.webp
+            rage: assets/dialogue/jim/rage.webp
+            laugh: assets/dialogue/jim/laugh.webp
+            proud: assets/dialogue/jim/proud.webp
+            sad: assets/dialogue/jim/sad.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -4684,46 +4684,46 @@ scenes:
       Последний кандидат на награду — Волосатый Гарри. Он, конечно, людоед, но не лжец. Если позволишь ему проводить себя к безумному профу, то ты — на [Д].
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         arbutnot:
           name: АРБУТНОТ
           portraits:
             source: id002
-            neutral: assets/dialogue/arbutnot/neutral.png
-            smile: assets/dialogue/arbutnot/smile.png
-            sad: assets/dialogue/arbutnot/sad.png
-            smirk: assets/dialogue/arbutnot/smirk.png
-            scared: assets/dialogue/arbutnot/scared.png
-            anger: assets/dialogue/arbutnot/anger.png
-            rage: assets/dialogue/arbutnot/rage.png
-            confused: assets/dialogue/arbutnot/confused.png
-            shocked: assets/dialogue/arbutnot/shocked.png
-            laugh: assets/dialogue/arbutnot/laugh.png
+            neutral: assets/dialogue/arbutnot/neutral.webp
+            smile: assets/dialogue/arbutnot/smile.webp
+            sad: assets/dialogue/arbutnot/sad.webp
+            smirk: assets/dialogue/arbutnot/smirk.webp
+            scared: assets/dialogue/arbutnot/scared.webp
+            anger: assets/dialogue/arbutnot/anger.webp
+            rage: assets/dialogue/arbutnot/rage.webp
+            confused: assets/dialogue/arbutnot/confused.webp
+            shocked: assets/dialogue/arbutnot/shocked.webp
+            laugh: assets/dialogue/arbutnot/laugh.webp
         seydi:
           name: СЕЙДИ-САДИСТИК
           portraits:
-            neutral: assets/dialogue/seydi/ragged/neutral.png
-            smile: assets/dialogue/seydi/smile.png
-            cruel: assets/dialogue/seydi/cruel.png
-            seductive: assets/dialogue/seydi/seductive.png
-            triumphant: assets/dialogue/seydi/triumphant.png
-            pleading: assets/dialogue/seydi/ragged/pleading.png
-            impatient: assets/dialogue/seydi/impatient.png
-            confused: assets/dialogue/seydi/ragged/confused.png
+            neutral: assets/dialogue/seydi/ragged/neutral.webp
+            smile: assets/dialogue/seydi/smile.webp
+            cruel: assets/dialogue/seydi/cruel.webp
+            seductive: assets/dialogue/seydi/seductive.webp
+            triumphant: assets/dialogue/seydi/triumphant.webp
+            pleading: assets/dialogue/seydi/ragged/pleading.webp
+            impatient: assets/dialogue/seydi/impatient.webp
+            confused: assets/dialogue/seydi/ragged/confused.webp
         robbin:
           name: РОББИН ГУТ
           portraits:
-            neutral: assets/dialogue/robbin/neutral.png
-            angry: assets/dialogue/robbin/angry.png
-            smug: assets/dialogue/robbin/smug.png
-            excited: assets/dialogue/robbin/excited.png
-            defeated: assets/dialogue/robbin/defeated.png
+            neutral: assets/dialogue/robbin/neutral.webp
+            angry: assets/dialogue/robbin/angry.webp
+            smug: assets/dialogue/robbin/smug.webp
+            excited: assets/dialogue/robbin/excited.webp
+            defeated: assets/dialogue/robbin/defeated.webp
         duke:
           name: ГЕРЦОГ ГРОАНН
           portraits:
-            charming: assets/dialogue/duke/charming.png
-            treacherous: assets/dialogue/duke/treacherous.png
+            charming: assets/dialogue/duke/charming.webp
+            treacherous: assets/dialogue/duke/treacherous.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -4942,14 +4942,14 @@ scenes:
                 id: smoke_grenade
     next: '329'
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         grunt:
           name: ДЕТИНА-ОРАНГУТАН
           portraits:
-            neutral: assets/dialogue/grunt/neutral.png
-            cruel: assets/dialogue/grunt/cruel.png
-            gloating: assets/dialogue/grunt/gloating.png
+            neutral: assets/dialogue/grunt/neutral.webp
+            cruel: assets/dialogue/grunt/cruel.webp
+            gloating: assets/dialogue/grunt/gloating.webp
       lines:
         - actor: grunt
           emotion: neutral
@@ -5110,24 +5110,24 @@ scenes:
       Отлично сработано! Граната с оглушительным грохотом взрывается, все громилы, как один, валятся на пол. Очухавшись, они обнаружат, что связаны своими же собственными ремнями. Обыскав их, ты обзаводишься шестью ножами, двумя дубинками, двумя пистолетами, медным кастетом, распечатанной пачкой жевательного табака, календариком с голыми девицами, «утренней звездой» и шестью медными монетами. Хозяин таверны очнулся, и ты вручаешь ему трофеи. — О, добрый самаритянин, — с пафосом говорит он. — Не думал, не гадал, что встречу на этой мерзкой планете столь благородного юношу. В награду за твой славный подвиг я подарю тебе волшебный ремень, в котором осталось три заряда невидимости. Нажмешь кнопку на пряжке — и ты невидим целые три минуты. Ты благодаришь старика, подпоясываешься ремнем и спрашиваешь, где найти профессора Гейстескранка. — Того сумасшедшего гения, которого знает весь мир? Ты поспешно киваешь. — Он сейчас на службе у Волосатого Гарри Убийцы Каннибалов. Ты спрашиваешь, где разыскать Волосатого Гарри. — Волосатый Гарри — владелец Зловонного замка, названного так после того, как его прежнего владельца — инженера городской санитарной службы — спустили в унитаз, отчего канализации в замке засорилась. Заклинаю тебя, держись от замка подальше! Ты заверяешь владельца таверны, что найти профа — твой долг. — Если так, то, благородный юноша, отправляйся. И удачи тебе!
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/tavern.png
+      background: assets/dialogue/backgrounds/tavern.webp
       cast:
         owner:
           name: ХОЗЯИН ТАВЕРНЫ
           portraits:
-            neutral: assets/dialogue/owner/disgruntled.png
-            friendly: assets/dialogue/owner/friendly.png
-            grateful: assets/dialogue/owner/friendly.png
-            smile: assets/dialogue/owner/friendly.png
-            angry: assets/dialogue/owner/angry.png
-            confused: assets/dialogue/owner/confused.png
-            crying: assets/dialogue/owner/crying.png
-            disgruntled: assets/dialogue/owner/disgruntled.png
-            laugh: assets/dialogue/owner/laugh.png
-            sad: assets/dialogue/owner/sad.png
-            scared: assets/dialogue/owner/scared.png
-            shocked: assets/dialogue/owner/shocked.png
-            smirk: assets/dialogue/owner/smirk.png
+            neutral: assets/dialogue/owner/disgruntled.webp
+            friendly: assets/dialogue/owner/friendly.webp
+            grateful: assets/dialogue/owner/friendly.webp
+            smile: assets/dialogue/owner/friendly.webp
+            angry: assets/dialogue/owner/angry.webp
+            confused: assets/dialogue/owner/confused.webp
+            crying: assets/dialogue/owner/crying.webp
+            disgruntled: assets/dialogue/owner/disgruntled.webp
+            laugh: assets/dialogue/owner/laugh.webp
+            sad: assets/dialogue/owner/sad.webp
+            scared: assets/dialogue/owner/scared.webp
+            shocked: assets/dialogue/owner/shocked.webp
+            smirk: assets/dialogue/owner/smirk.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -5258,21 +5258,21 @@ scenes:
     next: '29'
     dialogue:
       remote: true
-      background: assets/dialogue/backgrounds/cell.png
+      background: assets/dialogue/backgrounds/cell.webp
       cast:
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            neutral: assets/dialogue/jim/neutral.png
-            grin: assets/dialogue/jim/grin.png
-            angry: assets/dialogue/jim/angry.png
-            confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/thoughtful.png
-            horrified: assets/dialogue/jim/horrified.png
-            rage: assets/dialogue/jim/rage.png
-            laugh: assets/dialogue/jim/laugh.png
-            proud: assets/dialogue/jim/proud.png
-            sad: assets/dialogue/jim/sad.png
+            neutral: assets/dialogue/jim/neutral.webp
+            grin: assets/dialogue/jim/grin.webp
+            angry: assets/dialogue/jim/angry.webp
+            confused: assets/dialogue/jim/confused.webp
+            thoughtful: assets/dialogue/jim/neutral.webp
+            horrified: assets/dialogue/jim/horrified.webp
+            rage: assets/dialogue/jim/rage.webp
+            laugh: assets/dialogue/jim/laugh.webp
+            proud: assets/dialogue/jim/proud.webp
+            sad: assets/dialogue/jim/sad.webp
       lines:
         - actor: jim
           emotion: angry
@@ -5359,19 +5359,19 @@ scenes:
     view: dialogue
     next: '156'
     dialogue:
-      background: assets/dialogue/backgrounds/forest-crossroads.png
+      background: assets/dialogue/backgrounds/forest-crossroads.webp
       cast:
         harry:
           name: ВОЛОСАТЫЙ ГАРРИ
           portraits:
-            neutral: assets/dialogue/harry/neutral.png
-            smile: assets/dialogue/harry/smile.png
-            angry: assets/dialogue/harry/angry.png
-            confused: assets/dialogue/harry/confused.png
-            scared: assets/dialogue/harry/scared.png
-            hungry: assets/dialogue/harry/hungry.png
-            mad: assets/dialogue/harry/mad.png
-            spooked: assets/dialogue/harry/spooked.png
+            neutral: assets/dialogue/harry/neutral.webp
+            smile: assets/dialogue/harry/smile.webp
+            angry: assets/dialogue/harry/angry.webp
+            confused: assets/dialogue/harry/confused.webp
+            scared: assets/dialogue/harry/scared.webp
+            hungry: assets/dialogue/harry/hungry.webp
+            mad: assets/dialogue/harry/mad.webp
+            spooked: assets/dialogue/harry/spooked.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -5550,21 +5550,21 @@ scenes:
         boar:
           name: ГИГАНТСКИЙ КАБАН
           portraits:
-            neutral: assets/dialogue/boar/chill.png
-            friendly: assets/dialogue/boar/smiles.png
-            amused: assets/dialogue/boar/laugh.png
-            hungry: assets/dialogue/boar/roars.png
-            angry: assets/dialogue/boar/angry.png
-            chill: assets/dialogue/boar/chill.png
-            confused: assets/dialogue/boar/confused.png
-            cry: assets/dialogue/boar/cry.png
-            laugh: assets/dialogue/boar/laugh.png
-            roars: assets/dialogue/boar/roars.png
-            sad: assets/dialogue/boar/sad.png
-            scared: assets/dialogue/boar/scared.png
-            shocked: assets/dialogue/boar/shocked.png
-            smiles: assets/dialogue/boar/smiles.png
-            smirk: assets/dialogue/boar/smirk.png
+            neutral: assets/dialogue/boar/chill.webp
+            friendly: assets/dialogue/boar/smiles.webp
+            amused: assets/dialogue/boar/laugh.webp
+            hungry: assets/dialogue/boar/roars.webp
+            angry: assets/dialogue/boar/angry.webp
+            chill: assets/dialogue/boar/chill.webp
+            confused: assets/dialogue/boar/confused.webp
+            cry: assets/dialogue/boar/cry.webp
+            laugh: assets/dialogue/boar/laugh.webp
+            roars: assets/dialogue/boar/roars.webp
+            sad: assets/dialogue/boar/sad.webp
+            scared: assets/dialogue/boar/scared.webp
+            shocked: assets/dialogue/boar/shocked.webp
+            smiles: assets/dialogue/boar/smiles.webp
+            smirk: assets/dialogue/boar/smirk.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -5591,7 +5591,7 @@ scenes:
             — Мост через Большой Каньон разрушен. Добраться к тайному храму можно только по воздуху. Следуй по тропе и найди птицу Рок. Накорми её фруктами — она отнесёт тебя к храму.
         - speaker: РАССКАЗ
           text: Кабан устремляется в джунгли, а ты идёшь по тропинке.
-      background: assets/dialogue/backgrounds/jungle.png
+      background: assets/dialogue/backgrounds/jungle.webp
     next: '104'
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
@@ -5797,13 +5797,13 @@ scenes:
         roc:
           name: ПТИЦА РОК
           portraits:
-            neutral: assets/dialogue/roc/neutral.png
-            amused: assets/dialogue/roc/amused.png
-            offended: assets/dialogue/roc/offended.png
-            sly: assets/dialogue/roc/sly.png
-            excited: assets/dialogue/roc/excited.png
-            sleepy: assets/dialogue/roc/sleepy.png
-            angry: assets/dialogue/roc/angry.png
+            neutral: assets/dialogue/roc/neutral.webp
+            amused: assets/dialogue/roc/amused.webp
+            offended: assets/dialogue/roc/offended.webp
+            sly: assets/dialogue/roc/sly.webp
+            excited: assets/dialogue/roc/excited.webp
+            sleepy: assets/dialogue/roc/sleepy.webp
+            angry: assets/dialogue/roc/angry.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -5845,7 +5845,7 @@ scenes:
         - speaker: РАССКАЗ
           text: |-
             Птица засыпает. Ты проползаешь к её шее и поворачиваешь голову, направляя полёт. Остаётся выбрать башню.
-      background: assets/dialogue/backgrounds/rock-storm.png
+      background: assets/dialogue/backgrounds/rock-storm.webp
     roll:
       formula: 1d2
       outcomes:
@@ -5878,24 +5878,24 @@ scenes:
     view: dialogue
     next: '85'
     dialogue:
-      background: assets/dialogue/backgrounds/dragon-hall.jpg
+      background: assets/dialogue/backgrounds/dragon-hall.webp
       cast:
         dragon:
           name: ДРАКОН
           portraits:
-            neutral: assets/dialogue/dragon/neutral.png
-            smile: assets/dialogue/dragon/smile.png
-            laugh: assets/dialogue/dragon/laugh.png
-            angry: assets/dialogue/dragon/angry.png
-            mad: assets/dialogue/dragon/mad.png
-            pleased: assets/dialogue/dragon/pleased.png
-            sad: assets/dialogue/dragon/sad.png
-            smirk: assets/dialogue/dragon/smirk.png
-            surprised: assets/dialogue/dragon/surprised.png
-            amused: assets/dialogue/dragon/laugh.png
-            hungry: assets/dialogue/dragon/angry.png
-            serious: assets/dialogue/dragon/neutral.png
-            sly: assets/dialogue/dragon/smirk.png
+            neutral: assets/dialogue/dragon/neutral.webp
+            smile: assets/dialogue/dragon/smile.webp
+            laugh: assets/dialogue/dragon/laugh.webp
+            angry: assets/dialogue/dragon/angry.webp
+            mad: assets/dialogue/dragon/mad.webp
+            pleased: assets/dialogue/dragon/pleased.webp
+            sad: assets/dialogue/dragon/sad.webp
+            smirk: assets/dialogue/dragon/smirk.webp
+            surprised: assets/dialogue/dragon/surprised.webp
+            amused: assets/dialogue/dragon/laugh.webp
+            hungry: assets/dialogue/dragon/angry.webp
+            serious: assets/dialogue/dragon/neutral.webp
+            sly: assets/dialogue/dragon/smirk.webp
       lines:
         - actor: dragon
           emotion: neutral
@@ -6018,26 +6018,26 @@ scenes:
         letter: Б
         to: '266'
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         boar:
           name: ГИГАНТСКИЙ КАБАН
           portraits:
-            neutral: assets/dialogue/boar/chill.png
-            friendly: assets/dialogue/boar/smiles.png
-            amused: assets/dialogue/boar/laugh.png
-            hungry: assets/dialogue/boar/roars.png
-            angry: assets/dialogue/boar/angry.png
-            chill: assets/dialogue/boar/chill.png
-            confused: assets/dialogue/boar/confused.png
-            cry: assets/dialogue/boar/cry.png
-            laugh: assets/dialogue/boar/laugh.png
-            roars: assets/dialogue/boar/roars.png
-            sad: assets/dialogue/boar/sad.png
-            scared: assets/dialogue/boar/scared.png
-            shocked: assets/dialogue/boar/shocked.png
-            smiles: assets/dialogue/boar/smiles.png
-            smirk: assets/dialogue/boar/smirk.png
+            neutral: assets/dialogue/boar/chill.webp
+            friendly: assets/dialogue/boar/smiles.webp
+            amused: assets/dialogue/boar/laugh.webp
+            hungry: assets/dialogue/boar/roars.webp
+            angry: assets/dialogue/boar/angry.webp
+            chill: assets/dialogue/boar/chill.webp
+            confused: assets/dialogue/boar/confused.webp
+            cry: assets/dialogue/boar/cry.webp
+            laugh: assets/dialogue/boar/laugh.webp
+            roars: assets/dialogue/boar/roars.webp
+            sad: assets/dialogue/boar/sad.webp
+            scared: assets/dialogue/boar/scared.webp
+            shocked: assets/dialogue/boar/shocked.webp
+            smiles: assets/dialogue/boar/smiles.webp
+            smirk: assets/dialogue/boar/smirk.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -6183,15 +6183,15 @@ scenes:
     view: dialogue
     next: '128'
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         guard:
           name: СТРАЖНИК
           portraits:
-            neutral: assets/dialogue/guard/neutral.png
-            angry: assets/dialogue/guard/angry.png
-            suspicious: assets/dialogue/guard/suspicious.png
-            rage: assets/dialogue/guard/rage.png
+            neutral: assets/dialogue/guard/neutral.webp
+            angry: assets/dialogue/guard/angry.webp
+            suspicious: assets/dialogue/guard/suspicious.webp
+            rage: assets/dialogue/guard/rage.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -6249,45 +6249,45 @@ scenes:
     next: '22'
     dialogue:
       remote: true
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            neutral: assets/dialogue/jim/neutral.png
-            grin: assets/dialogue/jim/grin.png
-            angry: assets/dialogue/jim/angry.png
-            confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/thoughtful.png
-            horrified: assets/dialogue/jim/horrified.png
-            rage: assets/dialogue/jim/rage.png
-            laugh: assets/dialogue/jim/laugh.png
-            proud: assets/dialogue/jim/proud.png
-            sad: assets/dialogue/jim/sad.png
+            neutral: assets/dialogue/jim/neutral.webp
+            grin: assets/dialogue/jim/grin.webp
+            angry: assets/dialogue/jim/angry.webp
+            confused: assets/dialogue/jim/confused.webp
+            thoughtful: assets/dialogue/jim/neutral.webp
+            horrified: assets/dialogue/jim/horrified.webp
+            rage: assets/dialogue/jim/rage.webp
+            laugh: assets/dialogue/jim/laugh.webp
+            proud: assets/dialogue/jim/proud.webp
+            sad: assets/dialogue/jim/sad.webp
         sly:
           name: СЛЮЙ РАБОТОРГОВЕЦ
           portraits:
-            neutral: assets/dialogue/sly/smile.png
-            smile: assets/dialogue/sly/smile.png
-            cruel: assets/dialogue/sly/angry.png
-            angry: assets/dialogue/sly/angry.png
-            surprised: assets/dialogue/sly/confused.png
-            scared: assets/dialogue/sly/confused.png
-            amused: assets/dialogue/sly/smile.png
-            yelling: assets/dialogue/sly/yelling.png
+            neutral: assets/dialogue/sly/smile.webp
+            smile: assets/dialogue/sly/smile.webp
+            cruel: assets/dialogue/sly/angry.webp
+            angry: assets/dialogue/sly/angry.webp
+            surprised: assets/dialogue/sly/confused.webp
+            scared: assets/dialogue/sly/confused.webp
+            amused: assets/dialogue/sly/smile.webp
+            yelling: assets/dialogue/sly/yelling.webp
         arbutnot:
           name: АРБУТНОТ ОТВЕРЖЕННЫЙ
           portraits:
-            neutral: assets/dialogue/arbutnot/neutral.png
-            smile: assets/dialogue/arbutnot/smile.png
-            sad: assets/dialogue/arbutnot/sad.png
-            smirk: assets/dialogue/arbutnot/smirk.png
-            scared: assets/dialogue/arbutnot/scared.png
-            anger: assets/dialogue/arbutnot/anger.png
-            rage: assets/dialogue/arbutnot/rage.png
-            confused: assets/dialogue/arbutnot/confused.png
-            shocked: assets/dialogue/arbutnot/shocked.png
-            laugh: assets/dialogue/arbutnot/laugh.png
+            neutral: assets/dialogue/arbutnot/neutral.webp
+            smile: assets/dialogue/arbutnot/smile.webp
+            sad: assets/dialogue/arbutnot/sad.webp
+            smirk: assets/dialogue/arbutnot/smirk.webp
+            scared: assets/dialogue/arbutnot/scared.webp
+            anger: assets/dialogue/arbutnot/anger.webp
+            rage: assets/dialogue/arbutnot/rage.webp
+            confused: assets/dialogue/arbutnot/confused.webp
+            shocked: assets/dialogue/arbutnot/shocked.webp
+            laugh: assets/dialogue/arbutnot/laugh.webp
       lines:
         - actor: jim
           emotion: neutral
@@ -6665,15 +6665,15 @@ scenes:
       Ты в комнате с двумя дверями, из-за них доносятся приглушенные крики толпы, перед тобой стоит дрожащий старик. Прислушайся, что он говорит сдавленным голосом. — Салют тебе, осужденный на скорую смерть! Выйдя на арену, помни, что умираешь во славу великолепной Сейди-Садистик! Ты спрашиваешь, почему он сам не торопится умереть во славу великолепной Сейди-Садистик, и старик поспешно отвечает: — Я бы с превеликим удовольствием, но посмертные почести… Боюсь, пока я к ним не готов. — Он плавно переводит разговор в другое, более безопасное русло: — Обрати внимание, над одной дверью надпись «ЛЬВЫ», над другой — «ВОЛКИ». Ты сам кузнец своей судьбы, так что отправляйся через любую. Ты надменно интересуешься, какое оружие тебе полагается. Смотритель отвечает: — У меня лишь одно оружие, и оно твое. Покопавшись в складках грязной тоги, он достает большущее птичье перо и с гордым видом протягивает его тебе. Ты изумлен до такой степени, что молча принимаешь перо из старческих рук. По-моему, нет смысла откладывать решение своей судьбы. Выбирай, пойдешь ли ты на арену через дверь с надписью «ЛЬВЫ» на [А]. Или с надписью «ВОЛКИ», тогда — на [Б].
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/castle-armory.jpg
+      background: assets/dialogue/backgrounds/castle-armory.webp
       cast:
         keeper:
           name: СМОТРИТЕЛЬ АРЕНЫ
           portraits:
-            neutral: assets/dialogue/keeper/neutral.png
-            scared: assets/dialogue/keeper/scared.png
-            cunning: assets/dialogue/keeper/cunning.png
-            sly: assets/dialogue/keeper/sly.png
+            neutral: assets/dialogue/keeper/neutral.webp
+            scared: assets/dialogue/keeper/scared.webp
+            cunning: assets/dialogue/keeper/cunning.webp
+            sly: assets/dialogue/keeper/sly.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -6906,18 +6906,18 @@ scenes:
       — Стой! — хрипло орет робот. — Кто идет? — Я, — без затей отвечаешь ты. — Пароль! — приказывает робот. Ты неохотно подходишь ближе и бормочешь: — Пароль — антидисестаблишментарианизм. Подняв над головой дубину, робот несется на тебя с криком: — Пароль вчерашний! Шпион! Как поступишь? Увернешься от удара дубины? Тогда ты — на [А]. Или, может, выхватишь меч? В этом случае ты — на [Б].
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/castle-gate.png
+      background: assets/dialogue/backgrounds/castle-gate.webp
       cast:
         robot:
           name: РОБОТ-СТРАЖНИК
           portraits:
-            neutral: assets/dialogue/robot/neutral.png
-            angry: assets/dialogue/robot/angry.png
-            suspicious: assets/dialogue/robot/suspicious.png
-            rage: assets/dialogue/robot/rage.png
-            grateful: assets/dialogue/robot/grateful.png
-            sad: assets/dialogue/robot/sad.png
-            weeping: assets/dialogue/robot/weeping.png
+            neutral: assets/dialogue/robot/neutral.webp
+            angry: assets/dialogue/robot/angry.webp
+            suspicious: assets/dialogue/robot/suspicious.webp
+            rage: assets/dialogue/robot/rage.webp
+            grateful: assets/dialogue/robot/grateful.webp
+            sad: assets/dialogue/robot/sad.webp
+            weeping: assets/dialogue/robot/weeping.webp
       lines:
         - speaker: РАССКАЗ
           text: Ты подходишь к воротам. Над головой — тяжёлая арка, за спиной — пыльная дорога.
@@ -7013,33 +7013,33 @@ scenes:
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            neutral: assets/dialogue/jim/neutral.png
-            grin: assets/dialogue/jim/grin.png
-            angry: assets/dialogue/jim/angry.png
-            confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/thoughtful.png
-            horrified: assets/dialogue/jim/horrified.png
-            rage: assets/dialogue/jim/rage.png
-            laugh: assets/dialogue/jim/laugh.png
-            proud: assets/dialogue/jim/proud.png
-            sad: assets/dialogue/jim/sad.png
+            neutral: assets/dialogue/jim/neutral.webp
+            grin: assets/dialogue/jim/grin.webp
+            angry: assets/dialogue/jim/angry.webp
+            confused: assets/dialogue/jim/confused.webp
+            thoughtful: assets/dialogue/jim/neutral.webp
+            horrified: assets/dialogue/jim/horrified.webp
+            rage: assets/dialogue/jim/rage.webp
+            laugh: assets/dialogue/jim/laugh.webp
+            proud: assets/dialogue/jim/proud.webp
+            sad: assets/dialogue/jim/sad.webp
         professor:
           name: ПРОФЕССОР ГЕЙСТЕСКРАНК
           portraits:
             source: id001
-            neutral: assets/dialogue/professor/neutral.png
-            smile: assets/dialogue/professor/laugh.png
-            angry: assets/dialogue/professor/angry.png
-            cry: assets/dialogue/professor/cry.png
-            tears: assets/dialogue/professor/tears.png
-            laugh: assets/dialogue/professor/laugh.png
-            mad: assets/dialogue/professor/mad.png
-            sad: assets/dialogue/professor/sad.png
-            fear: assets/dialogue/professor/fear.png
-            confused: assets/dialogue/professor/confused.png
-            incredulous: assets/dialogue/professor/incredulous.png
-            shocked: assets/dialogue/professor/shocked.png
-            smirk: assets/dialogue/professor/incredulous.png
+            neutral: assets/dialogue/professor/neutral.webp
+            smile: assets/dialogue/professor/laugh.webp
+            angry: assets/dialogue/professor/angry.webp
+            cry: assets/dialogue/professor/cry.webp
+            tears: assets/dialogue/professor/tears.webp
+            laugh: assets/dialogue/professor/laugh.webp
+            mad: assets/dialogue/professor/mad.webp
+            sad: assets/dialogue/professor/sad.webp
+            fear: assets/dialogue/professor/fear.webp
+            confused: assets/dialogue/professor/confused.webp
+            incredulous: assets/dialogue/professor/incredulous.webp
+            shocked: assets/dialogue/professor/shocked.webp
+            smirk: assets/dialogue/professor/incredulous.webp
       lines:
         - actor: jim
           emotion: neutral
@@ -7057,7 +7057,7 @@ scenes:
           emotion: thoughtful
           speaker: ДЖИМ ДИ ГРИЗ
           text: Что ж, диспозиция понятна. Если, презрев опасность, бросишься на профессора, то ты — на [А]. Если остановишься в нерешительности, то на [Б].
-      background: assets/dialogue/backgrounds/roof.png
+      background: assets/dialogue/backgrounds/roof.webp
     musicTracks:
       - assets/sounds/music/steelrat-calm.mp3
       - assets/sounds/music/steelrat-danger.mp3
@@ -7245,26 +7245,26 @@ scenes:
     view: dialogue
     next: '73'
     dialogue:
-      background: assets/dialogue/backgrounds/jungle.png
+      background: assets/dialogue/backgrounds/jungle.webp
       cast:
         boar:
           name: ГИГАНТСКИЙ КАБАН
           portraits:
-            neutral: assets/dialogue/boar/chill.png
-            friendly: assets/dialogue/boar/smiles.png
-            amused: assets/dialogue/boar/laugh.png
-            hungry: assets/dialogue/boar/roars.png
-            angry: assets/dialogue/boar/angry.png
-            chill: assets/dialogue/boar/chill.png
-            confused: assets/dialogue/boar/confused.png
-            cry: assets/dialogue/boar/cry.png
-            laugh: assets/dialogue/boar/laugh.png
-            roars: assets/dialogue/boar/roars.png
-            sad: assets/dialogue/boar/sad.png
-            scared: assets/dialogue/boar/scared.png
-            shocked: assets/dialogue/boar/shocked.png
-            smiles: assets/dialogue/boar/smiles.png
-            smirk: assets/dialogue/boar/smirk.png
+            neutral: assets/dialogue/boar/chill.webp
+            friendly: assets/dialogue/boar/smiles.webp
+            amused: assets/dialogue/boar/laugh.webp
+            hungry: assets/dialogue/boar/roars.webp
+            angry: assets/dialogue/boar/angry.webp
+            chill: assets/dialogue/boar/chill.webp
+            confused: assets/dialogue/boar/confused.webp
+            cry: assets/dialogue/boar/cry.webp
+            laugh: assets/dialogue/boar/laugh.webp
+            roars: assets/dialogue/boar/roars.webp
+            sad: assets/dialogue/boar/sad.webp
+            scared: assets/dialogue/boar/scared.webp
+            shocked: assets/dialogue/boar/shocked.webp
+            smiles: assets/dialogue/boar/smiles.webp
+            smirk: assets/dialogue/boar/smirk.webp
       lines:
         - actor: boar
           emotion: neutral
@@ -7452,14 +7452,14 @@ scenes:
             op: ">="
             value: 2
     dialogue:
-      background: assets/dialogue/backgrounds/cell.png
+      background: assets/dialogue/backgrounds/cell.webp
       cast:
         warden:
           name: НАЧАЛЬНИК СТРАЖИ
           portraits:
-            neutral: assets/dialogue/warden/neutral.png
-            cruel: assets/dialogue/warden/cruel.png
-            gloating: assets/dialogue/warden/gloating.png
+            neutral: assets/dialogue/warden/neutral.webp
+            cruel: assets/dialogue/warden/cruel.webp
+            gloating: assets/dialogue/warden/gloating.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -7566,13 +7566,13 @@ scenes:
         seydi:
           name: СЕЙДИ-САДИСТИК
           portraits:
-            neutral: assets/dialogue/seydi/neutral.png
-            smile: assets/dialogue/seydi/smile.png
-            cruel: assets/dialogue/seydi/cruel.png
-            seductive: assets/dialogue/seydi/seductive.png
-            triumphant: assets/dialogue/seydi/triumphant.png
-            pleading: assets/dialogue/seydi/pleading.png
-            impatient: assets/dialogue/seydi/impatient.png
+            neutral: assets/dialogue/seydi/neutral.webp
+            smile: assets/dialogue/seydi/smile.webp
+            cruel: assets/dialogue/seydi/cruel.webp
+            seductive: assets/dialogue/seydi/seductive.webp
+            triumphant: assets/dialogue/seydi/triumphant.webp
+            pleading: assets/dialogue/seydi/pleading.webp
+            impatient: assets/dialogue/seydi/impatient.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -7589,7 +7589,7 @@ scenes:
         - actor: seydi
           emotion: triumphant
           text: — Ты добыл его! И Сейди-Садистик сдержит своё слово! Ты получишь награду!
-      background: assets/dialogue/backgrounds/jungle.png
+      background: assets/dialogue/backgrounds/jungle.webp
     onEnter:
       - type: set_item
         id: ruby
@@ -7617,14 +7617,14 @@ scenes:
       Ты оказался в комнате без дверей и окон. Не бубни под нос проклятия в мой адрес. Лучше выпрями спину, подними подбородок и встреть судьбу, как и подобает полевому агенту Спецкорпуса, бесстрашно и гордо! Слышишь? Да, приближаются шаги. Из темного прохода, которого ты прежде не заметил, появляется детина, по виду типичный орангутанг. В левой руке детина держит круглый шит и короткий меч, в правой — сеть и трезубец. Он говорит тебе: — Эй, червяк, тебе выпала честь умереть на арене во славу несравненной Сейди-Садистик! Гордись, своей смертью ты укрепишь ее и без того безграничное могущество и, быть может, увеличишь ее банковский счет а теперь выбирай оружие. Если возьмешь трезубец и сеть, то отправляйся на [А]. Если щит и короткий меч, то на [Б]. Решай живее!
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/cell.png
+      background: assets/dialogue/backgrounds/cell.webp
       cast:
         grunt:
           name: ДЕТИНА-ОРАНГУТАН
           portraits:
-            neutral: assets/dialogue/grunt/neutral.png
-            cruel: assets/dialogue/grunt/cruel.png
-            gloating: assets/dialogue/grunt/gloating.png
+            neutral: assets/dialogue/grunt/neutral.webp
+            cruel: assets/dialogue/grunt/cruel.webp
+            gloating: assets/dialogue/grunt/gloating.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -7750,14 +7750,14 @@ scenes:
         letter: В
         to: "236"
     dialogue:
-      background: assets/dialogue/backgrounds/cell.png
+      background: assets/dialogue/backgrounds/cell.webp
       cast:
         grunt:
           name: ДЕТИНА-ОРАНГУТАН
           portraits:
-            neutral: assets/dialogue/grunt/neutral.png
-            cruel: assets/dialogue/grunt/cruel.png
-            gloating: assets/dialogue/grunt/gloating.png
+            neutral: assets/dialogue/grunt/neutral.webp
+            cruel: assets/dialogue/grunt/cruel.webp
+            gloating: assets/dialogue/grunt/gloating.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -8029,24 +8029,24 @@ scenes:
       Одобрительно кивнув, дракон заявляет: — А ты, парень, гораздо умней, чем тот идиот, который топал ногами и орал на меня, пока я не швырнул его в клетку. Слушай же внимательно. Я — то самое звездное чудовище, что было заключено сюда миллионы лет назад злодеями какалоками. После того как они сотни тысяч лет назад вымерли, я мог преспокойно уйти отсюда, но, уже привыкнув к этому месту, остался. Действительно, стоит ли от добра добра искать? На воле у меня нет ни приличного логова, ни верных жен, а здесь цветной телевизор, стереоустановка, практически неограниченный запас угля, приличная сервировка… Чего еще желать на старости лет? Знай же, что к прочим моим достоинствам я наделен способностью читать мысли и знаю, что тот профессор в клетке задумал уничтожить Вселенную. Поскольку сам я живу в этой самой Вселенной, то его замыслы мне не очень нравятся; ты же, явившись сюда с намерением доставить его в суд, мне по душе. Обещаю, что ты получишь своего профессора и благополучно выберешься отсюда, если только, ответив на мои вопросы, наберешь сто очков. Если же откажешься от испытания, то я тебя, извини, съем. Ну что, согласен? Ты неохотно киваешь.
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/dragon-hall.jpg
+      background: assets/dialogue/backgrounds/dragon-hall.webp
       cast:
         dragon:
           name: ЗВЕЗДНОЕ ЧУДОВИЩЕ
           portraits:
-            neutral: assets/dialogue/dragon/neutral.png
-            smile: assets/dialogue/dragon/smile.png
-            laugh: assets/dialogue/dragon/laugh.png
-            angry: assets/dialogue/dragon/angry.png
-            mad: assets/dialogue/dragon/mad.png
-            pleased: assets/dialogue/dragon/pleased.png
-            sad: assets/dialogue/dragon/sad.png
-            smirk: assets/dialogue/dragon/smirk.png
-            surprised: assets/dialogue/dragon/surprised.png
-            amused: assets/dialogue/dragon/laugh.png
-            hungry: assets/dialogue/dragon/angry.png
-            serious: assets/dialogue/dragon/neutral.png
-            sly: assets/dialogue/dragon/smirk.png
+            neutral: assets/dialogue/dragon/neutral.webp
+            smile: assets/dialogue/dragon/smile.webp
+            laugh: assets/dialogue/dragon/laugh.webp
+            angry: assets/dialogue/dragon/angry.webp
+            mad: assets/dialogue/dragon/mad.webp
+            pleased: assets/dialogue/dragon/pleased.webp
+            sad: assets/dialogue/dragon/sad.webp
+            smirk: assets/dialogue/dragon/smirk.webp
+            surprised: assets/dialogue/dragon/surprised.webp
+            amused: assets/dialogue/dragon/laugh.webp
+            hungry: assets/dialogue/dragon/angry.webp
+            serious: assets/dialogue/dragon/neutral.webp
+            sly: assets/dialogue/dragon/smirk.webp
       lines:
         - actor: dragon
           emotion: amused
@@ -8204,26 +8204,26 @@ scenes:
     view: dialogue
     next: '309'
     dialogue:
-      background: assets/dialogue/backgrounds/jungle.png
+      background: assets/dialogue/backgrounds/jungle.webp
       cast:
         boar:
           name: ГИГАНТСКИЙ КАБАН
           portraits:
-            neutral: assets/dialogue/boar/chill.png
-            friendly: assets/dialogue/boar/smiles.png
-            amused: assets/dialogue/boar/laugh.png
-            hungry: assets/dialogue/boar/roars.png
-            angry: assets/dialogue/boar/angry.png
-            chill: assets/dialogue/boar/chill.png
-            confused: assets/dialogue/boar/confused.png
-            cry: assets/dialogue/boar/cry.png
-            laugh: assets/dialogue/boar/laugh.png
-            roars: assets/dialogue/boar/roars.png
-            sad: assets/dialogue/boar/sad.png
-            scared: assets/dialogue/boar/scared.png
-            shocked: assets/dialogue/boar/shocked.png
-            smiles: assets/dialogue/boar/smiles.png
-            smirk: assets/dialogue/boar/smirk.png
+            neutral: assets/dialogue/boar/chill.webp
+            friendly: assets/dialogue/boar/smiles.webp
+            amused: assets/dialogue/boar/laugh.webp
+            hungry: assets/dialogue/boar/roars.webp
+            angry: assets/dialogue/boar/angry.webp
+            chill: assets/dialogue/boar/chill.webp
+            confused: assets/dialogue/boar/confused.webp
+            cry: assets/dialogue/boar/cry.webp
+            laugh: assets/dialogue/boar/laugh.webp
+            roars: assets/dialogue/boar/roars.webp
+            sad: assets/dialogue/boar/sad.webp
+            scared: assets/dialogue/boar/scared.webp
+            shocked: assets/dialogue/boar/shocked.webp
+            smiles: assets/dialogue/boar/smiles.webp
+            smirk: assets/dialogue/boar/smirk.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -8270,26 +8270,26 @@ scenes:
     view: dialogue
     next: '338'
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         boar:
           name: ГИГАНТСКИЙ КАБАН
           portraits:
-            neutral: assets/dialogue/boar/chill.png
-            friendly: assets/dialogue/boar/smiles.png
-            amused: assets/dialogue/boar/laugh.png
-            hungry: assets/dialogue/boar/roars.png
-            angry: assets/dialogue/boar/angry.png
-            chill: assets/dialogue/boar/chill.png
-            confused: assets/dialogue/boar/confused.png
-            cry: assets/dialogue/boar/cry.png
-            laugh: assets/dialogue/boar/laugh.png
-            roars: assets/dialogue/boar/roars.png
-            sad: assets/dialogue/boar/sad.png
-            scared: assets/dialogue/boar/scared.png
-            shocked: assets/dialogue/boar/shocked.png
-            smiles: assets/dialogue/boar/smiles.png
-            smirk: assets/dialogue/boar/smirk.png
+            neutral: assets/dialogue/boar/chill.webp
+            friendly: assets/dialogue/boar/smiles.webp
+            amused: assets/dialogue/boar/laugh.webp
+            hungry: assets/dialogue/boar/roars.webp
+            angry: assets/dialogue/boar/angry.webp
+            chill: assets/dialogue/boar/chill.webp
+            confused: assets/dialogue/boar/confused.webp
+            cry: assets/dialogue/boar/cry.webp
+            laugh: assets/dialogue/boar/laugh.webp
+            roars: assets/dialogue/boar/roars.webp
+            sad: assets/dialogue/boar/sad.webp
+            scared: assets/dialogue/boar/scared.webp
+            shocked: assets/dialogue/boar/shocked.webp
+            smiles: assets/dialogue/boar/smiles.webp
+            smirk: assets/dialogue/boar/smirk.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -8352,16 +8352,16 @@ scenes:
       Ты с удовольствием наблюдаешь, как Роббин Гут, швырнув на землю лук, с остервенением топчет его. Видимо, активный выход эмоций помогает ему справиться с моральной травмой. Минут через пять разыгрываемый им спектакль надоедает тебе, и ты с улыбкой напоминаешь, что за ним должок. — Да, да, — говорит он. — Я обещал тебе в качестве приза за выигрыш услугу и не обману. Я даже знаю, какая услуга тебе требуется. Откуда он знает, что тебе нужно? Этот вопрос разъяснится.
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         robbin:
           name: РОББИН ГУТ
           portraits:
-            neutral: assets/dialogue/robbin/neutral.png
-            angry: assets/dialogue/robbin/angry.png
-            smug: assets/dialogue/robbin/smug.png
-            excited: assets/dialogue/robbin/excited.png
-            defeated: assets/dialogue/robbin/defeated.png
+            neutral: assets/dialogue/robbin/neutral.webp
+            angry: assets/dialogue/robbin/angry.webp
+            smug: assets/dialogue/robbin/smug.webp
+            excited: assets/dialogue/robbin/excited.webp
+            defeated: assets/dialogue/robbin/defeated.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -8558,26 +8558,26 @@ scenes:
         letter: Б
         to: '52'
     dialogue:
-      background: assets/dialogue/backgrounds/jungle.png
+      background: assets/dialogue/backgrounds/jungle.webp
       cast:
         boar:
           name: ГИГАНТСКИЙ КАБАН
           portraits:
-            neutral: assets/dialogue/boar/chill.png
-            friendly: assets/dialogue/boar/smiles.png
-            amused: assets/dialogue/boar/laugh.png
-            hungry: assets/dialogue/boar/roars.png
-            angry: assets/dialogue/boar/angry.png
-            chill: assets/dialogue/boar/chill.png
-            confused: assets/dialogue/boar/confused.png
-            cry: assets/dialogue/boar/cry.png
-            laugh: assets/dialogue/boar/laugh.png
-            roars: assets/dialogue/boar/roars.png
-            sad: assets/dialogue/boar/sad.png
-            scared: assets/dialogue/boar/scared.png
-            shocked: assets/dialogue/boar/shocked.png
-            smiles: assets/dialogue/boar/smiles.png
-            smirk: assets/dialogue/boar/smirk.png
+            neutral: assets/dialogue/boar/chill.webp
+            friendly: assets/dialogue/boar/smiles.webp
+            amused: assets/dialogue/boar/laugh.webp
+            hungry: assets/dialogue/boar/roars.webp
+            angry: assets/dialogue/boar/angry.webp
+            chill: assets/dialogue/boar/chill.webp
+            confused: assets/dialogue/boar/confused.webp
+            cry: assets/dialogue/boar/cry.webp
+            laugh: assets/dialogue/boar/laugh.webp
+            roars: assets/dialogue/boar/roars.webp
+            sad: assets/dialogue/boar/sad.webp
+            scared: assets/dialogue/boar/scared.webp
+            shocked: assets/dialogue/boar/shocked.webp
+            smiles: assets/dialogue/boar/smiles.webp
+            smirk: assets/dialogue/boar/smirk.webp
       lines:
         - speaker: РАССКАЗ
           hidePortrait: true
@@ -8640,18 +8640,18 @@ scenes:
       Ты вскрикиваешь! Но не от боли, а от неожиданности. Ты с головы до пят облит водой. Пистолет надсмотрщика предназначен для устрашения роботов и оттого стреляет не пулями, а водой! Сообразив, что допустил промашку, надсмотрщик с проклятием отбрасывает пистолет и тянется к сабле на поясе. Но он опаздывает! Ты бросаешься на него, валишь с ног, проделываешь мечом в его жестяном корпусе дыру. Он вскакивает и, не разбирая дороги, бросается в джунгли. Ты выдергиваешь цепь из голов ликующих роботов. Роботы окружают тебя, дружески похлопывают по плечам и спине, говорят восторженные комплименты. Самый большущий робот падает перед тобой на колени и, целуя тебе руки, упоенно скрипит: — О, благородный воин! Ты освободил нас, когда мы уже простились с надеждой! Из вежливости ты интересуешься, что с ними приключилось. — Мы были собственностью бессердечного герцога Гроанна, — рассказывает робот. — Хозяин относился к нам как к неодушевленным предметам, постоянно бил, смазывал только самым дешевым маслом, не заряжал вовремя наши аккумуляторы и снабжал только бывшими уже в употреблении запчастями, а за малейшую провинность в работе обзывал нас неприличными словами. Взгляни на царапины и вмятины на наших телах! Не в лучшем виде и наши электронные мозги! О, герцог был настолько к нам бессердечен, что… — Герцог был свирепым монстром! — перебивает железную громадину крошечный робот с шестью ручками-манипуляторами, которыми он размахивает столь проворно, что становится похож на ветряную мельницу. — Он не только бил и бранил нас, но и, слыша наши жалобы, смеялся над нами! И мы, устав от унизительных насмешек и побоев, сбежали, но нас поймали, сковали и, как ты сам видел, повели к озеру. Если бы не ты, наш доблестный спаситель, то нас бы живьем кинули в воду, где бы мы за месяц проржавели до винтика. Услышав об озере, роботы в ужасе завопили и зарыдали. Удивительно, как герцог многие годы терпел электронных нытиков и почему не утопил раньше. Решай, пойдешь ли, попрощавшись со спасенными, дальше один на [А] или с роботами на [Б]. Они, конечно, плаксы, но все же железные, может, и помогут в бою.
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/jungle.png
+      background: assets/dialogue/backgrounds/jungle.webp
       cast:
         robot:
           name: РОБОТ-ГИГАНТ
           portraits:
-            neutral: assets/dialogue/robot/neutral.png
-            angry: assets/dialogue/robot/angry.png
-            suspicious: assets/dialogue/robot/suspicious.png
-            rage: assets/dialogue/robot/rage.png
-            grateful: assets/dialogue/robot/grateful.png
-            sad: assets/dialogue/robot/sad.png
-            weeping: assets/dialogue/robot/weeping.png
+            neutral: assets/dialogue/robot/neutral.webp
+            angry: assets/dialogue/robot/angry.webp
+            suspicious: assets/dialogue/robot/suspicious.webp
+            rage: assets/dialogue/robot/rage.webp
+            grateful: assets/dialogue/robot/grateful.webp
+            sad: assets/dialogue/robot/sad.webp
+            weeping: assets/dialogue/robot/weeping.webp
         small_robot:
           name: МАЛЕНЬКИЙ РОБОТ
       lines:
@@ -8794,26 +8794,26 @@ scenes:
       — Мудрое решение, — одобряет твой выбор герцог, сажает позади себя в седло и пускает лошадь в галоп. Вскоре вы оказываетесь на берегу реки. Герцог спрыгивает на землю, помогает слезть тебе и говорит: — А теперь узнай правду, доверчивый глупец! Тебе вовсе не по душе дьявольский огонек в его глазах. Собираясь бежать, ты поворачиваешься, но он, выхватив кинжал, сбивает тебя на землю и приставляет острие клинка к горлу. — Знай же, что я банкрот! Замок пошел в уплату за долги, мои доспехи проржавели, лошадь я украл. Но твои золотые монеты положат начало моему новому богатству. Где ты их спрятал? Говори, а не то я наколю тебя на кинжал, как свинью! Выбора нет, и ты говоришь ему, где зарыл золотые. Он с победным криком вскакивает в седло и уносится прочь. Ты встаешь, понурив голову и раз тебя не осталось ни золота, ни оружия. Один, на Богом проклятой планете… Слушай, сынок, что тебе скажет Стальная Крыса. Когда ты был под гипнозом… Ты не помнишь, что был под гипнозом? Неудивительно, ведь Корпус свято хранит свои секреты! Так вот, когда ты был под гипнозом, спецы Корпуса вживили в сустав твоего указательного пальца на правой руке машину времени. Щелкни пальцами и перенесешься во времени.
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/river-bank.png
+      background: assets/dialogue/backgrounds/river-bank.webp
       cast:
         duke:
           name: ГЕРЦОГ ГРОАНН
           portraits:
-            charming: assets/dialogue/duke/charming.png
-            treacherous: assets/dialogue/duke/treacherous.png
+            charming: assets/dialogue/duke/charming.webp
+            treacherous: assets/dialogue/duke/treacherous.webp
         jim:
           name: ДЖИМ ДИ ГРИЗ
           portraits:
-            neutral: assets/dialogue/jim/neutral.png
-            grin: assets/dialogue/jim/grin.png
-            angry: assets/dialogue/jim/angry.png
-            confused: assets/dialogue/jim/confused.png
-            thoughtful: assets/dialogue/jim/thoughtful.png
-            horrified: assets/dialogue/jim/horrified.png
-            rage: assets/dialogue/jim/rage.png
-            laugh: assets/dialogue/jim/laugh.png
-            proud: assets/dialogue/jim/proud.png
-            sad: assets/dialogue/jim/sad.png
+            neutral: assets/dialogue/jim/neutral.webp
+            grin: assets/dialogue/jim/grin.webp
+            angry: assets/dialogue/jim/angry.webp
+            confused: assets/dialogue/jim/confused.webp
+            thoughtful: assets/dialogue/jim/neutral.webp
+            horrified: assets/dialogue/jim/horrified.webp
+            rage: assets/dialogue/jim/rage.webp
+            laugh: assets/dialogue/jim/laugh.webp
+            proud: assets/dialogue/jim/proud.webp
+            sad: assets/dialogue/jim/sad.webp
       lines:
         - actor: duke
           emotion: charming
@@ -8911,31 +8911,31 @@ scenes:
       Солнце жарит нестерпимо, ноги твои поминутно спотыкаются о грубые булыжники, впившаяся в запястья веревка вызывает жгучую боль. Перед тобой бредет безобразного вида громила и непрерывно дергает веревку, к которой привязаны и другие пленники; его брат-близнец дышит тебе в затылок, наступая на пятки. Да, прогулка не из приятных. Но не кляни меня, не я причина твоих злоключений. И знай, новобранец, что я всей душой с тобой. Ваша маленькая процессия останавливается, и ты вместе с пленниками садишься на землю у обочины. Кошмарного вида громила — тот, что шел впереди, — заговаривает с тобой: — Надеюсь, нечестивец, ты помолился лживым богам, в которых веришь? Ведь твоя жизнь подходит к концу… Он назвал тебя нечестивцем! Посмотрел бы лучше на себя! Но не обращай внимания на оскорбление — для схватки слишком жарко. Лучше выясни, о чем он толкует. — С арены Сейди-Садистик еще никто не возвращался живым. В какой дыре ты обитал последние годы, что впервые слышишь о Сейди-Садистик? Ты объясняешь, что прибыл на эту планету совсем недавно. — Вот как, ты новичок! Тем хуже для тебя. Кстати, за что тебя сослали? Ты отвечаешь. — Многочисленные убийства с использованием лучевого и атомного оружия?.. — переспрашивает здоровяк и, получив утвердительный ответ, бледнеет и отодвигается. Молодец, новобранец, действуй так и впредь. Я тоже считаю, что безобидная ложь облегчает жизнь. Ты спрашиваешь у громилы, кто такая Сейди-Садистик. С минуту потаращив на тебя глаза, он хрипло рассказывает: — Сейди-Садистик, сир, как следует из ее клички, очень жестокая девица. Она возглавляет банду Сынов Садизма, и под каблучком ее туфельки весь этот район планеты. Своими бандитами она управляет, пользуясь старым верным методом кнута и пряника. Следы побоев вы заметите на спине любого из наших стражников. — А пряник? — спрашиваешь ты. — Пряник — это пиво и цирк. Как в древнем Риме, только хлеб она заменила пивом. А зрелища… Как только мы доберемся до арены, то ты станешь их участником и увидишь все, как говорится, изнутри. К вам подходит громила-охранник, взмахивает плеткой, и прежде чем она опускается, вы уже на ногах. Ваше скорбное путешествие к цирку продолжается. Вскоре впереди появляются приземистые серые здания. Ты вместе с остальными пленниками проходишь в мрачные ворота и оказываешься в темном зале без окон с низким потолком; помещение освещает лишь едва тлеющие факелы на стенах. Ворота за вашими спинами захлопываются, страж разрезает веревки. Но вы окружены стражниками, вооруженными мечами, и бежать не можете. На пустую бочку в середине зала влезает толстяк (судя по обилию блестящих железяк на кожаной куртке — начальник стражи). Толстяк говорит: — Запомните: здесь у вас столько же прав, сколько у крыс. С этой минуты ваша жизнь в руках Сейди-Садистик. Услышав это имя, твои товарищи по несчастью глухо стонут, и ты вторишь им, но стражники взмахивают плетками, и вы замолкаете. — Молчать, свиньи! — кричит толстяк. — Через минуту вы выйдете на арену, где вас ждет смерть. — Всех?.. — глухо выдыхает толпа рабов. — Статистика утверждает, что в живых остается лишь один из девяноста девяти тысяч девятисот девяноста девяти, — с явным удовольствием объясняет толстяк. — Так умрите же с улыбкой! А теперь выбирайте арену. Ну, пошли. А ну быстро через ту дверь в конце зала.
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/forest-road.png
+      background: assets/dialogue/backgrounds/forest-road.webp
       cast:
         grunt:
           name: ГРОМИЛА-КОНВОИР
           portraits:
-            neutral: assets/dialogue/grunt/neutral.png
-            cruel: assets/dialogue/grunt/cruel.png
-            gloating: assets/dialogue/grunt/gloating.png
+            neutral: assets/dialogue/grunt/neutral.webp
+            cruel: assets/dialogue/grunt/cruel.webp
+            gloating: assets/dialogue/grunt/gloating.webp
         warden:
           name: НАЧАЛЬНИК СТРАЖИ
           portraits:
-            neutral: assets/dialogue/warden/neutral.png
-            cruel: assets/dialogue/warden/cruel.png
-            gloating: assets/dialogue/warden/gloating.png
+            neutral: assets/dialogue/warden/neutral.webp
+            cruel: assets/dialogue/warden/cruel.webp
+            gloating: assets/dialogue/warden/gloating.webp
         sly:
           name: СЛЮЙ РАБОТОРГОВЕЦ
           portraits:
-            neutral: assets/dialogue/sly/smile.png
-            smile: assets/dialogue/sly/smile.png
-            cruel: assets/dialogue/sly/angry.png
-            angry: assets/dialogue/sly/angry.png
-            surprised: assets/dialogue/sly/confused.png
-            scared: assets/dialogue/sly/confused.png
-            amused: assets/dialogue/sly/smile.png
-            yelling: assets/dialogue/sly/yelling.png
+            neutral: assets/dialogue/sly/smile.webp
+            smile: assets/dialogue/sly/smile.webp
+            cruel: assets/dialogue/sly/angry.webp
+            angry: assets/dialogue/sly/angry.webp
+            surprised: assets/dialogue/sly/confused.webp
+            scared: assets/dialogue/sly/confused.webp
+            amused: assets/dialogue/sly/smile.webp
+            yelling: assets/dialogue/sly/yelling.webp
       lines:
         - speaker: РАССКАЗ
           text: |-
@@ -9170,24 +9170,24 @@ scenes:
     view: dialogue
     next: '298'
     dialogue:
-      background: assets/dialogue/backgrounds/dragon-hall.jpg
+      background: assets/dialogue/backgrounds/dragon-hall.webp
       cast:
         dragon:
           name: ДРАКОН
           portraits:
-            neutral: assets/dialogue/dragon/neutral.png
-            smile: assets/dialogue/dragon/smile.png
-            laugh: assets/dialogue/dragon/laugh.png
-            angry: assets/dialogue/dragon/angry.png
-            mad: assets/dialogue/dragon/mad.png
-            pleased: assets/dialogue/dragon/pleased.png
-            sad: assets/dialogue/dragon/sad.png
-            smirk: assets/dialogue/dragon/smirk.png
-            surprised: assets/dialogue/dragon/surprised.png
-            amused: assets/dialogue/dragon/laugh.png
-            hungry: assets/dialogue/dragon/angry.png
-            serious: assets/dialogue/dragon/neutral.png
-            sly: assets/dialogue/dragon/smirk.png
+            neutral: assets/dialogue/dragon/neutral.webp
+            smile: assets/dialogue/dragon/smile.webp
+            laugh: assets/dialogue/dragon/laugh.webp
+            angry: assets/dialogue/dragon/angry.webp
+            mad: assets/dialogue/dragon/mad.webp
+            pleased: assets/dialogue/dragon/pleased.webp
+            sad: assets/dialogue/dragon/sad.webp
+            smirk: assets/dialogue/dragon/smirk.webp
+            surprised: assets/dialogue/dragon/surprised.webp
+            amused: assets/dialogue/dragon/laugh.webp
+            hungry: assets/dialogue/dragon/angry.webp
+            serious: assets/dialogue/dragon/neutral.webp
+            sly: assets/dialogue/dragon/smirk.webp
       lines:
         - actor: dragon
           emotion: neutral
@@ -9252,24 +9252,24 @@ scenes:
       Дракон задает первый вопрос: — Отвечай быстро или станешь завтраком. Чей прах покоится в гробнице Гранта? Если ты полагаешь, что там похоронен генерал Грант, то ты на [А]. Если не знаешь ответа, то на [Б].
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/dragon-hall.jpg
+      background: assets/dialogue/backgrounds/dragon-hall.webp
       cast:
         dragon:
           name: ДРАКОН
           portraits:
-            neutral: assets/dialogue/dragon/neutral.png
-            smile: assets/dialogue/dragon/smile.png
-            laugh: assets/dialogue/dragon/laugh.png
-            angry: assets/dialogue/dragon/angry.png
-            mad: assets/dialogue/dragon/mad.png
-            pleased: assets/dialogue/dragon/pleased.png
-            sad: assets/dialogue/dragon/sad.png
-            smirk: assets/dialogue/dragon/smirk.png
-            surprised: assets/dialogue/dragon/surprised.png
-            amused: assets/dialogue/dragon/laugh.png
-            hungry: assets/dialogue/dragon/angry.png
-            serious: assets/dialogue/dragon/neutral.png
-            sly: assets/dialogue/dragon/smirk.png
+            neutral: assets/dialogue/dragon/neutral.webp
+            smile: assets/dialogue/dragon/smile.webp
+            laugh: assets/dialogue/dragon/laugh.webp
+            angry: assets/dialogue/dragon/angry.webp
+            mad: assets/dialogue/dragon/mad.webp
+            pleased: assets/dialogue/dragon/pleased.webp
+            sad: assets/dialogue/dragon/sad.webp
+            smirk: assets/dialogue/dragon/smirk.webp
+            surprised: assets/dialogue/dragon/surprised.webp
+            amused: assets/dialogue/dragon/laugh.webp
+            hungry: assets/dialogue/dragon/angry.webp
+            serious: assets/dialogue/dragon/neutral.webp
+            sly: assets/dialogue/dragon/smirk.webp
       lines:
         - speaker: РАССКАЗ
           text: Дракон задаёт первый вопрос.

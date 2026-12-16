@@ -13,7 +13,14 @@
     "start": "node .next/standalone/server.js",
     "pack:standalone": "node scripts/pack-standalone.mjs",
     "lint": "next lint",
-    "postbuild": "node scripts/copy-standalone.mjs"
+    "postbuild": "node scripts/copy-standalone.mjs",
+    "svg:optimize": "node scripts/optimize-svg.mjs",
+    "start:devtools": "DEV_MODE=1 NEXT_PUBLIC_DEV_MODE=1 DEV_GAMES_DIR=\"$PWD/games\" GAMES_DIR=\"$PWD/games\" next start",
+    "dev:tools": "DEV_MODE=1 NEXT_PUBLIC_DEV_MODE=1 next dev -H 0.0.0.0 -p 3100",
+    "dev:apply": "tsx scripts/dev-apply.ts",
+    "dev:reset": "tsx scripts/dev-reset.ts",
+    "build:devtools": "NEXT_PUBLIC_DEV_MODE=1 next build",
+    "assets:webp": "python3 scripts/convert-assets-webp.py --quality 82 --delete-originals"
   },
   "dependencies": {
     "next": "16.4.3",
@@ -27,6 +34,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "playwright": "^1.50.1",
+    "svgo": "^4.1.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5.9.0"

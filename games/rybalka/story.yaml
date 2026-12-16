@@ -5,14 +5,14 @@ hiddenCounters:
   - sellerAttitude
   - shopGreetingVariant
 assets:
-  cover: assets/cover.jpg
-  rod: assets/images/10-rod.jpg
-  river: assets/images/5-fishing.jpg
-  pike: assets/images/4-pike.jpg
-  carp: assets/images/13-carp.jpg
-  crucian: assets/images/16-crucian.jpg
-  roach: assets/images/18-roach.jpg
-  rudd: assets/images/21-rudd.jpg
+  cover: assets/cover.webp
+  rod: assets/images/10-rod.webp
+  river: assets/images/5-fishing.webp
+  pike: assets/images/4-pike.webp
+  carp: assets/images/13-carp.webp
+  crucian: assets/images/16-crucian.webp
+  roach: assets/images/18-roach.webp
+  rudd: assets/images/21-rudd.webp
   float: assets/animations/fishing-float/
 stats:
   money:
@@ -33,37 +33,37 @@ stats:
 items:
   worm:
     title: Червь
-    icon: assets/items/worm.png
+    icon: assets/items/worm.webp
   moth:
     title: Мотыль
-    icon: assets/items/moth.png
+    icon: assets/items/moth.webp
   net:
     title: Подсака
-    icon: assets/items/net.png
+    icon: assets/items/net.webp
   beer:
     title: Пиво
-    icon: assets/items/beer.png
+    icon: assets/items/beer.webp
   lunch:
     title: Сытный обед
-    icon: assets/items/lunch.png
+    icon: assets/items/lunch.webp
   coffee:
     title: Чашка крепкого кофе
-    icon: assets/items/coffee.png
+    icon: assets/items/coffee.webp
   crucian:
     title: Карась
-    icon: assets/items/crucian.png
+    icon: assets/items/crucian.webp
   carp:
     title: Карп
-    icon: assets/items/carp.png
+    icon: assets/items/carp.webp
   roach:
     title: Плотва
-    icon: assets/items/roach.png
+    icon: assets/items/roach.webp
   pike:
     title: Щука
-    icon: assets/items/pike.png
+    icon: assets/items/pike.webp
   rudd:
     title: Краснопёрка
-    icon: assets/items/rudd.png
+    icon: assets/items/rudd.webp
 map:
   title: Река
   locations:
@@ -86,7 +86,7 @@ scenes:
   intro:
     id: intro
     title: Перед рыбалкой
-    image: assets/images/5-fishing.jpg
+    image: assets/images/5-fishing.webp
     text: |-
       Раннее утро. Над рекой ещё стоит туман, вода кажется неподвижной, а в воздухе пахнет тиной и свежей травой.
 
@@ -104,22 +104,22 @@ scenes:
     text: Небольшая рыбацкая лавка. На полках — наживка, снасти и еда.
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/fishing-shop.png
+      background: assets/dialogue/backgrounds/fishing-shop.webp
       cast:
         seller:
           name: ГАЛЯ
           portraits:
-            neutral: assets/dialogue/seller/idle.png
-            smiling: assets/dialogue/seller/smiling.png
-            laugh: assets/dialogue/seller/laugh.png
-            angry: assets/dialogue/seller/angry.png
-            mad: assets/dialogue/seller/mad.png
-            upset: assets/dialogue/seller/upset.png
-            sad: assets/dialogue/seller/sad.png
-            crying: assets/dialogue/seller/crying.png
-            lonely_tear: assets/dialogue/seller/lonely_tear.png
-            mistrustfully: assets/dialogue/seller/mistrustfully.png
-            bewildered: assets/dialogue/seller/bewildered.png
+            neutral: assets/dialogue/seller/idle.webp
+            smiling: assets/dialogue/seller/smiling.webp
+            laugh: assets/dialogue/seller/laugh.webp
+            angry: assets/dialogue/seller/angry.webp
+            mad: assets/dialogue/seller/mad.webp
+            upset: assets/dialogue/seller/upset.webp
+            sad: assets/dialogue/seller/sad.webp
+            crying: assets/dialogue/seller/crying.webp
+            lonely_tear: assets/dialogue/seller/lonely_tear.webp
+            mistrustfully: assets/dialogue/seller/mistrustfully.webp
+            bewildered: assets/dialogue/seller/bewildered.webp
       lines:
         - actor: seller
           emotion: mistrustfully
@@ -5737,7 +5737,7 @@ scenes:
   river:
     id: river
     title: Берег
-    image: assets/images/10-rod.jpg
+    image: assets/images/10-rod.webp
     music: assets/sounds/music/fishing1.mp3
     text: |-
       Вы устраиваетесь на берегу. Вода тёмная, поплавок почти не виден.
@@ -5813,7 +5813,7 @@ scenes:
   catch:
     id: catch
     title: Садок
-    image: assets/images/4-pike.jpg
+    image: assets/images/4-pike.webp
     text: |-
       Садок тяжелеет. Рыба ждёт в садке.
 
@@ -5832,7 +5832,7 @@ scenes:
   empty:
     id: empty
     title: Пустой берег
-    image: assets/images/18-roach.jpg
+    image: assets/images/18-roach.webp
     text: |-
       Солнце садится. В садке пусто, но река ещё вернёт своё.
 
@@ -5851,7 +5851,7 @@ scenes:
   home-full:
     id: home-full
     title: Домой с полным садком
-    image: assets/images/4-pike.jpg
+    image: assets/images/4-pike.webp
     text: |-
       В садке — все виды рыб, которые водятся в этой реке. День удался.
 
@@ -5860,7 +5860,7 @@ scenes:
   home-empty:
     id: home-empty
     title: Домой с тем, что есть
-    image: assets/images/18-roach.jpg
+    image: assets/images/18-roach.webp
     text: |-
       Время закончилось, пора домой. Вы собираете удочку и возвращаетесь с тем, что есть.
 
@@ -5869,7 +5869,7 @@ scenes:
   home:
     id: home
     title: Домой
-    image: assets/images/5-fishing.jpg
+    image: assets/images/5-fishing.webp
     text: |-
       Вы собираете удочку, закрываете садок и возвращаетесь домой.
 

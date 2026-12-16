@@ -1,6 +1,6 @@
 format: story/1
 assets:
-  char.mage: assets/characters/mage/mage_idle_1.png
+  char.mage: assets/characters/mage/mage_idle_1.webp
 scenes:
   intro:
     id: intro
@@ -29,77 +29,88 @@ scenes:
           r: 4
         movesPerTurn: 4
         unitName: МАГ
+        unitArt: mage
+        headerArt: tomb-wall
+        floorArt: tomb-floor
+        enemy:
+          name: ЗОМБИ
+          hp: 5
+          art: zombie
+          start:
+            q: 8
+            r: 7
         exitScene: outro
         frames:
           idle:
-            - assets/characters/mage/mage_idle_1.png
-            - assets/characters/mage/mage_idle_2.png
-            - assets/characters/mage/mage_idle_3.png
-            - assets/characters/mage/mage_idle_4.png
+            - assets/characters/mage/mage_idle_1.webp
+            - assets/characters/mage/mage_idle_2.webp
+            - assets/characters/mage/mage_idle_3.webp
+            - assets/characters/mage/mage_idle_4.webp
           walk:
-            - assets/characters/mage/mage_walk_1.png
-            - assets/characters/mage/mage_walk_2.png
-            - assets/characters/mage/mage_walk_3.png
-            - assets/characters/mage/mage_walk_4.png
+            - assets/characters/mage/mage_walk_1.webp
+            - assets/characters/mage/mage_walk_2.webp
+            - assets/characters/mage/mage_walk_3.webp
+            - assets/characters/mage/mage_walk_4.webp
           cast:
-            - assets/characters/mage/cast/mage_cast_1.png
-            - assets/characters/mage/cast/mage_cast_2.png
-            - assets/characters/mage/cast/mage_cast_3.png
-            - assets/characters/mage/cast/mage_cast_4.png
+            - assets/characters/mage/cast/mage_cast_1.webp
+            - assets/characters/mage/cast/mage_cast_2.webp
+            - assets/characters/mage/cast/mage_cast_3.webp
+            - assets/characters/mage/cast/mage_cast_4.webp
         spells:
           - id: fireball
             title: ОГНЕННЫЙ ШАР
             range: 5
-            icon: assets/spells/fireball.png
-            projectile: assets/spells/fireball.png
+            icon: assets/vector/fireball.svg
+            projectile: assets/vector/fireball.svg
             visual: projectile
+            damage: 1
           - id: stonewall
             title: КАМЕННАЯ СТЕНА
             range: 4
-            icon: assets/spells/stonewall.png
-            projectile: assets/spells/stonewall.png
+            icon: assets/vector/stonewall.svg
+            projectile: assets/vector/stonewall.svg
             visual: wall
           - id: iceberg
             title: ЛЕДЯНАЯ СТЕНА
             range: 4
-            icon: assets/spells/iceberg.png
-            projectile: assets/spells/iceberg.png
+            icon: assets/spells/iceberg.webp
+            projectile: assets/spells/iceberg.webp
             visual: wall
           - id: firewall
             title: ОГНЕННАЯ СТЕНА
             range: 4
-            icon: assets/spells/firewall.png
-            projectile: assets/spells/firewall.png
+            icon: assets/spells/firewall.webp
+            projectile: assets/spells/firewall.webp
             visual: wall
           - id: air_shield
             title: ВОЗДУШНЫЙ ЩИТ
             range: 0
-            icon: assets/spells/air_shield.png
-            projectile: assets/spells/air_shield.png
+            icon: assets/spells/air_shield.webp
+            projectile: assets/spells/air_shield.webp
             visual: shield
             target: self
             turns: 3
           - id: earth_shield
             title: ЗЕМЛЯНОЙ ЩИТ
             range: 0
-            icon: assets/spells/earth_shield.png
-            projectile: assets/spells/earth_shield.png
+            icon: assets/spells/earth_shield.webp
+            projectile: assets/spells/earth_shield.webp
             visual: shield
             target: self
             turns: 3
           - id: fire_shield
             title: ОГНЕННЫЙ ЩИТ
             range: 0
-            icon: assets/spells/fire_shield.png
-            projectile: assets/spells/fire_shield.png
+            icon: assets/spells/fire_shield.webp
+            projectile: assets/spells/fire_shield.webp
             visual: shield
             target: self
             turns: 3
           - id: ice_shield
             title: ЛЕДЯНОЙ ЩИТ
             range: 0
-            icon: assets/spells/ice_shield.png
-            projectile: assets/spells/ice_shield.png
+            icon: assets/spells/ice_shield.webp
+            projectile: assets/spells/ice_shield.webp
             visual: shield
             target: self
             turns: 3

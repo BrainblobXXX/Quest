@@ -7,17 +7,17 @@ export function prebattleFrameSources(gameId: string, kind: PreBattleAnimationKi
   if (kind === 'browning') {
     return Array.from(
       { length: 10 },
-      (_, index) => `${base}/browning/machinegun-${String(index + 1).padStart(2, '0')}.png`,
+      (_, index) => `${base}/browning/machinegun-${String(index + 1).padStart(2, '0')}.webp`,
     );
   }
   return [
     ...Array.from(
       { length: 5 },
-      (_, index) => `${base}/grenade/throw/grenade-${String(index + 1).padStart(2, '0')}.png`,
+      (_, index) => `${base}/grenade/throw/grenade-${String(index + 1).padStart(2, '0')}.webp`,
     ),
     ...Array.from(
       { length: 5 },
-      (_, index) => `${base}/grenade/explosion/explosion-${String(index + 1).padStart(2, '0')}.png`,
+      (_, index) => `${base}/grenade/explosion/explosion-${String(index + 1).padStart(2, '0')}.webp`,
     ),
   ];
 }
