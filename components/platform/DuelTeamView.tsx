@@ -7,6 +7,7 @@ import type { DuelAction, DuelZone } from '@/lib/duel/types';
 import type { DuelTeamViewState, TeamBattleEvent, TeamSide, TeamUnit } from '@/lib/core/plugins/duel-team/types';
 import { DuelFighterSprite } from '@/components/duel/DuelFighterSprite';
 import { audio } from '@/lib/audio';
+import { DUEL_FIGHT_MUSIC } from '@/lib/duel/soundtrack';
 
 type Props = {
   state: DuelTeamViewState;
@@ -215,7 +216,7 @@ export function DuelTeamView({ state, onAction, assetBase, onExit, localSide = '
   }, [state.phase, state.battle, state.units]);
 
   useEffect(() => {
-    audio.playMusic(`${assetBase}sfx/fight_music.mp3`, 0.8, true);
+    audio.playMusic(`${assetBase}${DUEL_FIGHT_MUSIC}`, 0.8, true);
   }, [assetBase]);
 
   // Управление выбором действий с клавиатуры: стрелки — навигация, Enter — подтверждение.

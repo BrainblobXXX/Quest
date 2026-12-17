@@ -32,10 +32,6 @@ scenes:
         - speaker: НАРРАТОР
           text: Ты стоишь на остановке и ждёшь последний автобус к себе на район. Неожиданно тебя окутывает волна вони.
     next: chapter_2
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   chapter_2:
     id: chapter_2
     title: ГЛАВА 2. БОМЖ
@@ -134,10 +130,6 @@ scenes:
           emotion: evil
           text: Бомж звереет и делает шаг навстречу.
     next: chapter_2_fight
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   chapter_2_fight:
     id: chapter_2_fight
     title: ГЛАВА 2. БОЙ С БОМЖОМ
@@ -158,16 +150,11 @@ scenes:
           - name: БОМЖ
             character: bomz
             maxHp: 1
-    music: sfx/fight_music.mp3
   chapter_2_retry:
     id: chapter_2_retry
     title: ГЛАВА 2. ПОПРОБУЙ СНОВА
     text: Бомж довольно ухмыляется. Ты не собираешься сдаваться.
     next: chapter_2_fight
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   chapter_3:
     id: chapter_3
     title: ГЛАВА 3. ДОРОГА ДОМОЙ
@@ -184,10 +171,6 @@ scenes:
         - speaker: НАРРАТОР
           text: Ты спокойно шла по своему двору, как вдруг, проходя мимо спортивной площадки, тебя кто-то окликнул.
     next: chapter_4
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   chapter_4:
     id: chapter_4
     title: ГЛАВА 4. АЛКАШ
@@ -252,10 +235,6 @@ scenes:
         bimbo: *a2
         normie: *a3
     next: chapter_4_fight
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   chapter_4_fight:
     id: chapter_4_fight
     title: ГЛАВА 4. БОЙ С АЛКАШОМ
@@ -281,16 +260,11 @@ scenes:
           - ЕСЛИ ДЕБАФ СНИМЕТ ЗАЩИТУ, ОН БУДЕТ ЗАЩИЩАТЬСЯ 0 РАЗ.
         successScene: chapter_5
         failureScene: chapter_4_retry
-    music: sfx/fight_music.mp3
   chapter_4_retry:
     id: chapter_4_retry
     title: ГЛАВА 4. ПОПРОБУЙ СНОВА
     text: Алкаш злобно скалится. Ты не дашь ему себя одолеть.
     next: chapter_4_fight
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   chapter_5:
     id: chapter_5
     title: ГЛАВА 5. ПОДЪЕЗД
@@ -309,10 +283,6 @@ scenes:
         - speaker: НАРРАТОР
           text: Похоже, это опять по твою душу.
     next: chapter_6
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   chapter_6:
     id: chapter_6
     title: ГЛАВА 6. СТАСЯН И ИГОРЯН
@@ -400,10 +370,6 @@ scenes:
         bimbo: *a2
         normie: *a3
     next: chapter_7
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   chapter_7:
     id: chapter_7
     title: ГЛАВА 7. ЗАХАР
@@ -452,10 +418,6 @@ scenes:
         stasyan: *a4
         igoryan: *a5
     next: chapter_7_fight
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   chapter_7_fight:
     id: chapter_7_fight
     title: ГЛАВА 7. ДРАКА 2 НА 2
@@ -478,16 +440,11 @@ scenes:
         background: game/back1.webp
         successScene: chapter_7_end
         failureScene: chapter_7_retry
-    music: sfx/fight_music.mp3
   chapter_7_retry:
     id: chapter_7_retry
     title: ГЛАВА 7. ПОПРОБУЙ СНОВА
     text: Гопники снова идут в атаку. Захар прикрывает тебя.
     next: chapter_7_fight
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   chapter_7_end:
     id: chapter_7_end
     title: ГЛАВА 7. ПОБЕДА
@@ -536,10 +493,6 @@ scenes:
                 equals: true
         target: chapter_8_bad
       - target: chapter_8_good
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   chapter_7_pending:
     id: chapter_7_pending
     title: ГЛАВА 7. 2 НА 2
@@ -560,10 +513,6 @@ scenes:
       cast:
         zahar: *a6
     ending: true
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   network_duel:
     id: network_duel
     title: СЕТЕВАЯ ДУЭЛЬ
@@ -583,16 +532,11 @@ scenes:
         background: game/arena-background.webp
         successScene: network_end
         failureScene: network_end
-    music: sfx/fight_music.mp3
   network_end:
     id: network_end
     title: СЕТЕВАЯ ДУЭЛЬ ЗАВЕРШЕНА
     text: Сетевая дуэль завершена.
     ending: true
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   bot_battle:
     id: bot_battle
     title: ТРЕНИРОВОЧНЫЙ БОЙ
@@ -612,16 +556,11 @@ scenes:
         background: game/arena-background.webp
         successScene: bot_battle_end
         failureScene: bot_battle_end
-    music: sfx/fight_music.mp3
   bot_battle_end:
     id: bot_battle_end
     title: ТРЕНИРОВОЧНЫЙ БОЙ ЗАВЕРШЁН
     text: Бой завершён.
     ending: true
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   chapter_8_bad:
     id: chapter_8_bad
     title: ГЛАВА 8. ДОМА
@@ -636,10 +575,6 @@ scenes:
         - speaker: НАРРАТОР
           text: Ты прощаешься и захлопываешь дверь у него перед носом. Хочется поскорее принять душ и заснуть, чтобы забыть этот паршивый вечер.
     ending: true
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   chapter_8_good:
     id: chapter_8_good
     title: ГЛАВА 8. ВМЕСТЕ
@@ -656,10 +591,6 @@ scenes:
         - speaker: НАРРАТОР
           text: Но с такой опухшей мордой никакой романтики невозможно. Он провожает тебя до двери, ты обнимаешь его напоследок, и вы договариваетесь встретиться завтра.
     ending: true
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   chapter_8_great:
     id: chapter_8_great
     title: ГЛАВА 8. ЗАБОТА
@@ -676,10 +607,6 @@ scenes:
         - speaker: НАРРАТОР
           text: Ты смущённая, но тоже довольная. Провожаешь его до двери, на пороге не удерживаешься и целуешь его в щёку, смущаешься и захлопываешь дверь перед его удивлённой физиономией с круглыми глазами.
     ending: true
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3
   chapter_8_perfect:
     id: chapter_8_perfect
     title: ГЛАВА 8. ГЕРОЙ
@@ -700,7 +627,3 @@ scenes:
         - speaker: НАРРАТОР
           text: Ты делаешь глубокий вдох и выдох. Таак, в душ и спать, слава богу, этот безумный вечер закончился.
     ending: true
-    musicTracks:
-      - audio/Dixy.mp3
-      - audio/Kotiki.mp3
-      - audio/Ogurets.mp3

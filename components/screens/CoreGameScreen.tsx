@@ -39,6 +39,7 @@ import { DialogueSceneView } from '@/components/platform/DialogueSceneView';
 import { DeathEffect } from '@/components/platform/DeathEffect';
 import { StateEffect } from '@/components/platform/StateEffect';
 import { FIGHTER_WIN_PORTRAITS } from '@/lib/duel/config';
+import { DUEL_FIGHT_MUSIC, duelMenuTrackUrls } from '@/lib/duel/soundtrack';
 import type { FighterCharacter } from '@/lib/duel/types';
 
 function activityState(session: CoreSession): Record<string, unknown> | undefined {
@@ -247,6 +248,18 @@ export default function CoreGameScreen({
   const duelStoryEnding = core.story.id === 'duel-fight' && scene.id.startsWith('chapter_8_') && session.state.status !== 'active';
   const heroineFlag = String(session.state.flags.heroine ?? 'alt_girl');
   const endingHeroine: FighterCharacter = heroineFlag === 'bimbo' ? 'bimbo' : heroineFlag === 'normie' ? 'normie' : 'alt_girl';
+
+  const isDuelStory = core.story.id === 'duel-fight';
+  const isDuelBattle = isDuelStory && scene.activity?.type === 'duel-team';
+  useEffect(() => {
+    if (!isDuelStory) return;
+    if (isDuelBattle) {
+      audio.playMusic(`${core.assetBase}${DUEL_FIGHT_MUSIC}`, 0.8, true);
+    } else {
+      audio.playMusicPlaylist(duelMenuTrackUrls(core.assetBase), 1.2);
+    }
+  }, [isDuelStory, isDuelBattle, core.assetBase]);
+
 
   const persistDevPatch = useCallback((patch: DevStoryPatch) => {
     if (!DEV_MODE) return;

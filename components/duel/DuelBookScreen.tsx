@@ -6,6 +6,8 @@ import { DuelNetworkScreen } from '@/components/duel/DuelNetworkScreen';
 import { FIGHTER_CHARACTERS, FIGHTER_LABELS, FIGHTER_PORTRAITS } from '@/lib/duel/config';
 import { clearCoreSession } from '@/lib/coreStorage';
 import { audio } from '@/lib/audio';
+import { preloadDuelStoryAssets } from '@/lib/duel/preload';
+import { duelMenuTrackUrls } from '@/lib/duel/soundtrack';
 import type { LoadedCoreGame } from '@/lib/games-core';
 import type { FighterCharacter } from '@/lib/duel/types';
 
@@ -15,7 +17,6 @@ const STORY_HEROINES: readonly StoryHeroine[] = ['alt_girl', 'bimbo', 'normie'];
 const MAIN_ITEMS = ['ОДИНОЧНАЯ ИГРА', 'ИГРА ПО СЕТИ'];
 const SINGLE_ITEMS = ['РЕЖИМ ИСТОРИИ', 'БИТВА С БОТОМ', 'НАЗАД'];
 const STORY_SAVE_ITEMS = ['ПРОДОЛЖИТЬ', 'НАЧАТЬ ЗАНОВО', 'НАЗАД'];
-const MENU_TRACKS = ['audio/Dixy.mp3', 'audio/Kotiki.mp3', 'audio/Ogurets.mp3'];
 
 function asset(base: string, path: string) {
   return `${base}${path}`;
@@ -41,8 +42,12 @@ export function DuelBookScreen({ core, onExit }: { core: LoadedCoreGame; onExit:
   const contentBase = `${core.assetBase}assets/`;
 
   useEffect(() => {
+    void preloadDuelStoryAssets(core.story, contentBase, core.assetVersion);
+  }, [core.story, core.assetVersion, contentBase]);
+
+  useEffect(() => {
     if (screen === 'game') return;
-    audio.playMusicPlaylist(MENU_TRACKS.map((track) => `${contentBase}${track}`), 1.2);
+    audio.playMusicPlaylist(duelMenuTrackUrls(contentBase), 1.2);
   }, [screen, contentBase]);
 
   const storyCore = useMemo<LoadedCoreGame>(() => {

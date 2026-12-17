@@ -4,13 +4,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createBuiltinRegistry, type CoreState, type CoreViewModel } from '@/lib/core';
 import { CoreRoomGuest, CoreRoomHost } from '@/lib/room/CoreRoomAdapter';
 import { audio } from '@/lib/audio';
+import { duelMenuTrackUrls } from '@/lib/duel/soundtrack';
 import { FIGHTER_CHARACTERS, FIGHTER_LABELS, FIGHTER_PORTRAITS } from '@/lib/duel/config';
 import { DuelArenaView } from '@/components/platform/DuelArenaView';
 import { DuelTeamView } from '@/components/platform/DuelTeamView';
 import type { LoadedCoreGame } from '@/lib/games-core';
 import type { FighterCharacter } from '@/lib/duel/types';
 
-const MENU_TRACKS = ['audio/Dixy.mp3', 'audio/Kotiki.mp3', 'audio/Ogurets.mp3'];
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const makeCode = () => Array.from({ length: 6 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join('');
 const registry = createBuiltinRegistry();
@@ -24,7 +24,7 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
   const [view, setView] = useState<View>('menu');
   useEffect(() => {
     if (view === 'fight') return;
-    audio.playMusicPlaylist(MENU_TRACKS.map((track) => `${base}${track}`), 1.2);
+    audio.playMusicPlaylist(duelMenuTrackUrls(base), 1.2);
   }, [view, base]);
   const [code, setCode] = useState('');
   const [joinCode, setJoinCode] = useState('');
