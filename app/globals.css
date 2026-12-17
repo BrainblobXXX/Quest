@@ -8228,3 +8228,20 @@ body {
     aspect-ratio: 16 / 9;
   }
 }
+
+/* Мобильный 2 на 2: поля вокруг карточек в idle-состоянии вдвое меньше. */
+@media (max-width: 760px) {
+  .duel-team-view.is-2v2 .duel-team-arena {
+    padding: 5px;
+  }
+  .duel-team-board.is-2v2 {
+    gap: 1px;
+  }
+  .duel-team-board.is-2v2 .duel-team-side .duel-team-unit {
+    margin: 0;
+    gap: 2px;
+  }
+  .duel-team-board.is-2v2 .duel-team-sprite {
+    margin: 0;
+  }
+}
