@@ -7938,7 +7938,7 @@ body {
   width: auto;
 }
 @media (max-width: 760px) {
-  .duel-team-view { --duel-unit-sprite-height: min(173px, 40vh); }
+  .duel-team-view { --duel-unit-sprite-height: min(138px, 32vh); }
 }
 
 /* Перенос бойцов в центр: карточки едут без перерисовки поля. */
@@ -8166,4 +8166,65 @@ body {
   color: #e8d9b0;
   font-size: 10px;
   line-height: 1.7;
+}
+
+
+/* Мобильное меню файтинга: логотип на 10% крупнее. */
+@media (max-width: 760px) {
+  .duel-menu .duel-logo {
+    width: min(61.6%, 396px);
+    max-height: 154px;
+  }
+}
+
+/* Мобильный 2 на 2: команды делят ширину пополам, спрайты масштабируются под неё. */
+@media (max-width: 760px) {
+  .duel-team-board.is-2v2 {
+    --duel-unit-sprite-height: min(84px, 22vh);
+    display: flex;
+    gap: 2px;
+  }
+  .duel-team-board.is-2v2 .duel-team-side {
+    flex: 1 1 50%;
+    min-width: 0;
+    justify-content: center;
+  }
+  .duel-team-board.is-2v2 .duel-team-side .duel-team-unit {
+    flex: 1 1 50%;
+    min-width: 0;
+    width: auto;
+  }
+  .duel-team-board.is-2v2 .duel-team-unit strong {
+    font-size: 8px;
+  }
+  .duel-team-board.is-2v2 .duel-team-hp i {
+    width: 9px;
+    height: 5px;
+  }
+}
+
+
+/* Портреты гопников в диалоге чуть меньше по высоте, чтобы не выглядели крупнее остальных. */
+.core-dialogue-portraits img.is-gopnik {
+  max-height: 80%;
+}
+
+
+/* Мобильный 2 на 2: группы у своих краёв, фон масштабируется вместе сценами. */
+@media (max-width: 760px) {
+  .duel-team-board.is-2v2 .duel-team-side.is-left {
+    justify-content: flex-start;
+  }
+  .duel-team-board.is-2v2 .duel-team-side.is-right {
+    justify-content: flex-end;
+  }
+  .duel-team-board.is-2v2 .duel-team-side {
+    gap: 0;
+  }
+  .duel-team-view.is-2v2 .duel-team-arena {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
 }

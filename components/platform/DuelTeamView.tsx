@@ -295,7 +295,7 @@ export function DuelTeamView({ state, onAction, assetBase, onExit, localSide = '
   const winnerPortrait = winnerHeroine ? `${assetBase}${FIGHTER_WIN_PORTRAITS[winnerHeroine.character]}` : null;
 
   return (
-    <div className="duel-team-view">
+    <div className={`duel-team-view${isOneVsOne ? '' : ' is-2v2'}`}>
       <header className="duel-team-head">
         <div>
           <div className="duel-kicker">ФАЙТИНГ НА РАЙОНЕ · {isOneVsOne ? '1 НА 1' : '2 НА 2'}</div>

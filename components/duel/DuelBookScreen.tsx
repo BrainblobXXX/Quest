@@ -224,7 +224,6 @@ export function DuelBookScreen({ core, onExit }: { core: LoadedCoreGame; onExit:
           <div className="duel-kicker">ФАЙТИНГ НА РАЙОНЕ · RELEASE</div>
           <h1>{screen === 'menu' ? 'ГЛАВНОЕ МЕНЮ' : screen === 'story-save' ? 'РЕЖИМ ИСТОРИИ' : 'ОДИНОЧНАЯ ИГРА'}</h1>
         </div>
-        <button type="button" className="duel-button is-ghost" onClick={onExit}>← В БИБЛИОТЕКУ</button>
       </header>
       <div className="duel-menu-body">
         <img className="duel-logo" src={asset(contentBase, 'game/na-rayone.webp')} alt="Файтинг на районе" />

@@ -45,6 +45,10 @@ function lineSpeaker(line: CoreDialogueLine, cast: CoreDialogue['cast']): string
   return 'РАССКАЗ';
 }
 
+function portraitActorClass(actor?: string): string {
+  return actor === 'stasyan' || actor === 'igoryan' || actor === 'gopnik' ? ' is-gopnik' : '';
+}
+
 export function DialogueSceneView({
   dialogue,
   assetBase = '',
@@ -442,7 +446,7 @@ export function DialogueSceneView({
         <div className="core-dialogue-portraits">
           {portraitLayers.transitioning && portraitLayers.leaving?.image ? (
             <img
-              className={`is-leaving${isRemotePortrait(portraitLayers.leaving.actor) ? ' is-remote' : ''}`}
+              className={`is-leaving${isRemotePortrait(portraitLayers.leaving.actor) ? ' is-remote' : ''}${portraitActorClass(portraitLayers.leaving.actor)}`}
               key={`leaving-${portraitLayers.leaving.actor}-${portraitLayers.leaving.image}`}
               src={portraitLayers.leaving.image}
               alt=""
@@ -451,7 +455,7 @@ export function DialogueSceneView({
           ) : null}
           {portraitLayers.current?.image ? (
             <img
-              className={[portraitLayers.transitioning ? 'is-entering' : '', isRemotePortrait(portraitLayers.current.actor) ? 'is-remote' : ''].filter(Boolean).join(' ') || undefined}
+              className={[portraitLayers.transitioning ? 'is-entering' : '', isRemotePortrait(portraitLayers.current.actor) ? 'is-remote' : '', portraitActorClass(portraitLayers.current.actor)].filter(Boolean).join(' ') || undefined}
               key={`entering-${portraitLayers.current.actor}-${portraitLayers.current.image}`}
               src={portraitLayers.current.image}
               alt={portraitLayers.current.name}
