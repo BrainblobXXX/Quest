@@ -38,6 +38,8 @@ import { MapView } from '@/components/platform/MapView';
 import { DialogueSceneView } from '@/components/platform/DialogueSceneView';
 import { DeathEffect } from '@/components/platform/DeathEffect';
 import { StateEffect } from '@/components/platform/StateEffect';
+import { FIGHTER_WIN_PORTRAITS } from '@/lib/duel/config';
+import type { FighterCharacter } from '@/lib/duel/types';
 
 function activityState(session: CoreSession): Record<string, unknown> | undefined {
   return session.state.activity?.state as Record<string, unknown> | undefined;
@@ -157,9 +159,11 @@ function renderSceneText(
 export default function CoreGameScreen({
   core,
   onExit,
+  onRestart,
 }: {
   core: LoadedCoreGame;
   onExit: () => void;
+  onRestart?: () => void;
 }) {
   const assetVersion = core.assetVersion ?? core.story.revision ?? core.id;
   const [hitFlash, setHitFlash] = useState(false);
@@ -240,6 +244,9 @@ export default function CoreGameScreen({
   }, []);
 
   const scene = currentScene(session);
+  const duelStoryEnding = core.story.id === 'duel-fight' && scene.id.startsWith('chapter_8_') && session.state.status !== 'active';
+  const heroineFlag = String(session.state.flags.heroine ?? 'alt_girl');
+  const endingHeroine: FighterCharacter = heroineFlag === 'bimbo' ? 'bimbo' : heroineFlag === 'normie' ? 'normie' : 'alt_girl';
 
   const persistDevPatch = useCallback((patch: DevStoryPatch) => {
     if (!DEV_MODE) return;
@@ -957,11 +964,15 @@ export default function CoreGameScreen({
     return () => window.removeEventListener('keydown', onKey, true);
   }, [rulesOpen, mapOpen, zoom, inventoryOpen]);
 
-  const sendActivity = useCallback((action: string) => {
-    setSession((current) => dispatch(current, { type: 'activity.event', event: { type: action } }));
+  const sendActivity = useCallback((action: string, payload?: unknown) => {
+    setSession((current) => dispatch(current, { type: 'activity.event', event: { type: action, ...(payload !== undefined ? { payload } : {}) } }));
   }, []);
 
   const restartGame = () => {
+    if (onRestart) {
+      onRestart();
+      return;
+    }
     prevItems.current = null;
     setItemChanges([]);
     setInitialRolls(startingRolls(core.story));
@@ -1257,6 +1268,21 @@ export default function CoreGameScreen({
       )}
 
       <div className="scene-scroll core-lamp-scroll" ref={scrollRef}>
+        {duelStoryEnding && typeof document !== 'undefined' && createPortal(
+          <div className="duel-team-result-overlay">
+            <img className="duel-team-win-portrait" src={assetUrl(core.assetBase, FIGHTER_WIN_PORTRAITS[endingHeroine], assetVersion)} alt={endingHeroine} draggable={false} />
+            <div className="duel-team-result-copy">
+              <div className="duel-kicker">ИСТОРИЯ ЗАВЕРШЕНА</div>
+              <h2>ПОБЕДА</h2>
+              <p>Ты прошла этот вечер до конца.</p>
+              <div className="duel-result-actions">
+                <button type="button" className="duel-button is-green" onClick={() => restartGame()}>НАЧАТЬ ЗАНОВО</button>
+                <button type="button" className="duel-button is-ghost" onClick={exitAfterEnding}>В БИБЛИОТЕКУ</button>
+              </div>
+            </div>
+          </div>,
+          document.querySelector<HTMLElement>('.core-lamp-screen') ?? document.body,
+        )}
         {scene.dialogue ? (
           <DialogueSceneView
             key={`${scene.id}:${sceneReplayKey}`}
@@ -1375,7 +1401,7 @@ export default function CoreGameScreen({
             </button>
           </div>
         ) : activity && view ? (
-          <CoreView model={view as CoreViewModel} onAction={sendActivity} assetBase={core.assetBase} />
+          <CoreView model={view as CoreViewModel} onAction={sendActivity} assetBase={core.assetBase} onExit={onExit} />
         ) : activity ? (
           <div className="core-lamp-note">Активность {activity.pluginId}</div>
         ) : scene.activity ? (

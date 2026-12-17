@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { CoreScene, CoreStory } from '../lib/core';
-import { applyDevPatch, setDialogueLine, setSceneChoices, setSceneImage, setSceneText, emptyPatch } from '../lib/dev/patch';
+import { applyDevPatch, setDialogueLine, setDialogueLines, setSceneChoices, setSceneImage, setSceneText, emptyPatch } from '../lib/dev/patch';
 import { buildStoryGraph, outgoingEdges } from '../lib/dev/storyGraph';
 
 function scene(id: string, extra: Partial<CoreScene> = {}): CoreScene {
@@ -84,4 +84,18 @@ test('a patch for a missing scene is ignored', () => {
   const merged = applyDevPatch(source, patch);
   assert.equal(merged.scenes.missing, undefined);
   assert.equal(merged.scenes.a, source.scenes.a);
+});
+
+
+test('dev patch can add and remove dialogue lines', () => {
+  const source = story();
+  const lines = source.scenes.a.dialogue?.lines ?? [];
+  let patch = setDialogueLines(emptyPatch('test'), 'a', [...lines, { speaker: 'РАССКАЗ', text: 'Новая реплика' }]);
+  let merged = applyDevPatch(source, patch);
+  assert.equal(merged.scenes.a.dialogue?.lines.length, 3);
+  assert.equal(merged.scenes.a.dialogue?.lines[2].text, 'Новая реплика');
+  patch = setDialogueLines(patch, 'a', merged.scenes.a.dialogue?.lines.slice(0, 1) ?? []);
+  merged = applyDevPatch(source, patch);
+  assert.equal(merged.scenes.a.dialogue?.lines.length, 1);
+  assert.equal(merged.scenes.a.dialogue?.lines[0].text, 'Привет');
 });

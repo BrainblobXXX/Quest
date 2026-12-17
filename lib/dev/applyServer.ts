@@ -61,6 +61,7 @@ export function applyDevPatchToYaml(
     set(['scenes', sceneId, 'choices'], scenePatch.choices);
     if (scenePatch.dialogue) {
       set(['scenes', sceneId, 'dialogue', 'background'], scenePatch.dialogue.background);
+      set(['scenes', sceneId, 'dialogue', 'lines'], scenePatch.dialogue.linesFull);
       for (const [index, line] of Object.entries(scenePatch.dialogue.lines ?? {})) {
         const base = ['scenes', sceneId, 'dialogue', 'lines', Number(index)];
         set([...base, 'text'], line.text);

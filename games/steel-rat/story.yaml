@@ -246,12 +246,12 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Если ты впервые слышишь обо мне, то как тогда попал в Корпус?!
         - actor: jim
-          emotion: angry
+          emotion: grin
           speaker: ДЖИМ ДИ ГРИЗ
           text: |-
             Ну, ладно, ладно, не дергайся, просто я иногда горячусь, когда приходится возиться с новобранцами. Как тебя-то зовут? Н-да, ну и имечко.
         - actor: jim
-          emotion: laugh
+          emotion: grin
           speaker: ДЖИМ ДИ ГРИЗ
           text: |-
             А что у тебя во фляжке? Что?! Что ты в таком случае делаешь в Корпусе?!! Ну, ладно, вы, новобранцы, год от года становитесь все моложе… Или, может, это я старею?
@@ -1388,7 +1388,7 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Из доклада нашего нештатного агента на Скралдеспенде следует, что безумного профа последний раз видели в городишке с названием Гроаннсвилль.
         - actor: jim
-          emotion: angry
+          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Двигай туда.
       background: assets/dialogue/backgrounds/arrival.webp
@@ -1946,7 +1946,7 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Нет, никакой помощи, только советы, а решение всех проблем — за тобой.
         - actor: jim
-          emotion: angry
+          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Ну что ж, начнем, в детали вникнешь по ходу дела.
         - actor: jim
@@ -1998,7 +1998,7 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Фигурка-то принадлежит юной грациозной девушке.
         - actor: jim
-          emotion: thoughtful
+          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: У тебя есть шанс показать, из какого теста ты слеплен.
         - actor: jim
@@ -2192,15 +2192,15 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Не торопись, внимательно смотри по сторонам; неизвестно, какие создания скрываются в чаще.
         - actor: jim
-          emotion: thoughtful
+          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Вот так сюрприз!
         - actor: jim
-          emotion: proud
+          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Дорога перед тобой разбегается в четырех направлениях.
         - actor: jim
-          emotion: angry
+          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Надеюсь, ты не забыл свою задачу?
         - actor: jim
@@ -2208,11 +2208,11 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Ты направляешься в Гроаннсвилль, чтобы выяснить, где находится безумный профессор Гейстескранк.
         - actor: jim
-          emotion: grin
+          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Но по какой дороге двигаться?
         - actor: jim
-          emotion: thoughtful
+          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Вопрос, как говорится, не в бровь, а в глаз.
         - actor: jim
@@ -2220,7 +2220,7 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Не спрашивай меня.
         - actor: jim
-          emotion: angry
+          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Я, как и ты, впервые на этой негостеприимной планете.
         - actor: jim
@@ -2236,11 +2236,11 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: По-моему, приближаются чьи-то шаги?
         - actor: jim
-          emotion: proud
+          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Так и есть, сюда кто-то идет.
         - actor: jim
-          emotion: angry
+          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Спрячься в придорожных кустах и выясни, кто это.
         - actor: jim
@@ -2252,15 +2252,15 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: А не срезать ли и тебе посох?
         - actor: jim
-          emotion: thoughtful
+          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Вокруг полно подходящих веток.
         - actor: jim
-          emotion: proud
+          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Достань нож, нажми на кнопку.
         - actor: jim
-          emotion: angry
+          emotion: proud
           speaker: ДЖИМ ДИ ГРИЗ
           text: Прекрасная сталь, правда?
         - actor: jim

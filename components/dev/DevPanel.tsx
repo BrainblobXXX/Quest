@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import type { CoreChoice, CoreScene, CoreStory } from '@/lib/core';
 import type { DevStoryPatch } from '@/lib/dev/patch';
-import { setDialogueLine, setSceneChoices, setSceneImage, setSceneText } from '@/lib/dev/patch';
+import { setDialogueLine, setDialogueLines, setSceneChoices, setSceneImage, setSceneText } from '@/lib/dev/patch';
 import { buildStoryGraph } from '@/lib/dev/storyGraph';
 
 export type DevAsset = { path: string; size: number; type: 'image' | 'audio' };
@@ -61,6 +61,7 @@ export default function DevPanel({
   const incoming = graph.incoming.get(scene.id) ?? [];
   const outgoing = graph.outgoing.get(scene.id) ?? [];
   const cast = scene.dialogue?.cast ?? {};
+  const dialogueLines = scene.dialogue?.lines ?? [];
   const actors = Object.entries(cast).map(([id, member]) => ({ id, name: member.name || id }));
   const scenePatch = patch.scenes[scene.id] ?? {};
   const sceneChoices = scenePatch.choices !== undefined ? scenePatch.choices ?? [] : scene.choices ?? [];
@@ -139,8 +140,8 @@ export default function DevPanel({
 
           {scene.dialogue && (
             <section className="dev-section">
-              <h3>ДИАЛОГ · {scene.dialogue.lines.length} РЕПЛИК</h3>
-              {scene.dialogue.lines.map((line, index) => {
+              <h3>ДИАЛОГ · {dialogueLines.length} РЕПЛИК</h3>
+              {dialogueLines.map((line, index) => {
                 const actor = line.actor ?? '';
                 const portraits = actor ? cast[actor]?.portraits ?? {} : {};
                 const emotions = Object.keys(portraits);
@@ -149,6 +150,13 @@ export default function DevPanel({
                     <div className="dev-line-top">
                       <b>#{index + 1}</b>
                       <span>{line.speaker || 'РАССКАЗ'}</span>
+                      <button
+                        type="button"
+                        className="dev-small dev-line-delete"
+                        onClick={() => onPatch(setDialogueLines(patch, scene.id, dialogueLines.filter((_, lineIndex) => lineIndex !== index)))}
+                      >
+                        УДАЛИТЬ
+                      </button>
                     </div>
                     <div className="dev-line-controls">
                       <label className="dev-field">
@@ -188,6 +196,13 @@ export default function DevPanel({
                   </div>
                 );
               })}
+              <button
+                type="button"
+                className="dev-action"
+                onClick={() => onPatch(setDialogueLines(patch, scene.id, [...dialogueLines, { speaker: 'РАССКАЗ', text: '' }]))}
+              >
+                + ДОБАВИТЬ РЕПЛИКУ
+              </button>
             </section>
           )}
 

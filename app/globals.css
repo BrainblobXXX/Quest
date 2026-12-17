@@ -7290,3 +7290,880 @@ body {
 .dev-input:focus { border-color: #d9b24c; box-shadow: 0 0 0 1px rgba(217, 178, 76, .35); }
 
 .dev-action:disabled { opacity: .45; cursor: default; }
+
+/* ── Файтинг на районе ───────────────────────────────────── */
+.duel-screen {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #e8d9b0;
+  font-family: var(--mono);
+  overflow: hidden;
+}
+.duel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex: none; border-bottom: 1px solid #5a3a00; padding-bottom: 6px; }
+.duel-header h1 { margin: 2px 0 0; font-size: 18px; line-height: 1.1; color: #ffb000; letter-spacing: .04em; }
+.duel-kicker { color: #c6903d; font-size: 9px; letter-spacing: .16em; }
+.duel-button { font: inherit; font-size: 11px; letter-spacing: .1em; padding: 7px 12px; border: 1px solid #8e6a36; background: #21170c; color: #e3c27a; cursor: pointer; }
+.duel-button:hover { background: #3a2913; color: #ffe2a0; }
+.duel-button:disabled { opacity: .4; cursor: default; }
+.duel-button.is-green { border-color: #33ff00; color: #33ff00; background: rgba(0, 40, 0, .35); }
+.duel-button.is-red { border-color: #ff4a4a; color: #ff4a4a; background: rgba(60, 0, 0, .35); }
+.duel-button.is-ghost { border-color: #5a3a00; color: #b8955d; }
+.duel-select { background-size: cover; background-position: center; background-color: #0d0a06; }
+.duel-select-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 2px 16px; }
+.duel-logo { width: min(42%, 280px); max-height: 100px; object-fit: contain; }
+.duel-roster { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.duel-card { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; border: 1px solid transparent; background: rgba(10, 7, 4, .35); padding: 4px; cursor: pointer; color: #fff1b8; font: inherit; font-size: 10px; }
+.duel-card img { width: 100%; height: 120px; object-fit: contain; object-position: bottom; }
+.duel-card.is-selected { border-color: #33ff00; background: rgba(0, 50, 0, .25); }
+.duel-card.is-selected span { color: #33ff00; }
+.duel-hint { color: #8a6f3f; font-size: 10px; line-height: 1.4; text-align: center; margin: 4px 0; }
+.duel-start { min-width: 240px; }
+.duel-arena { position: relative; flex: 1; min-height: 200px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 8px; overflow: hidden; border: 2px solid #5a3a00; background-size: cover; background-position: center; background-color: #0d0a06; padding: 10px; }
+.duel-arena::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(13,10,6,.55), rgba(13,10,6,.08) 35%, rgba(13,10,6,.75)); pointer-events: none; }
+.duel-fighter { position: relative; z-index: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; }
+.duel-sprite-wrap { flex: 1; min-height: 100px; display: flex; align-items: flex-end; justify-content: center; }
+.duel-fighter-name { color: #ffb000; font-size: 10px; letter-spacing: .1em; }
+.duel-vs { position: relative; z-index: 1; align-self: center; color: #ffb000; font-size: 16px; text-shadow: 0 0 8px rgba(255, 176, 0, .6); }
+.duel-hp { width: 100%; max-width: 220px; display: flex; flex-direction: column; gap: 3px; }
+.duel-hp-label { text-align: center; color: #e3c27a; font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.duel-hp-cells { display: flex; gap: 4px; justify-content: center; }
+.duel-hp-cells i { display: block; width: 34px; height: 8px; border: 1px solid #5a3a00; background: #1c0e00; }
+.duel-hp-cells i.is-on { background: #33ff00; box-shadow: 0 0 6px rgba(51, 255, 0, .55); }
+.duel-bottom { flex: 0 0 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 8px; }
+.duel-controls { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 8px; min-height: 0; }
+.duel-control, .duel-action-column { min-width: 0; border: 1px solid #5a3a00; background: rgba(28, 14, 0, .55); padding: 7px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.duel-control-title { color: #ffb000; font-size: 9px; letter-spacing: .1em; text-align: center; }
+.duel-control .mx-auto { height: 190px; }
+.duel-debuff, .duel-debuff-line { color: #c6903d; font-size: 9px; text-align: center; min-height: 12px; }
+.duel-debuff-line { color: #ff6b55; }
+.duel-zones { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.duel-zone { font: inherit; font-size: 9px; padding: 4px 6px; border: 1px solid #5a3a00; background: #0d0a06; color: #b8955d; cursor: pointer; }
+.duel-zone.is-attack { border-color: #ff4a4a; color: #ff4a4a; }
+.duel-zone.is-defense { border-color: #33ff00; color: #33ff00; }
+.duel-zones + .duel-button { margin-top: 4px; }
+.duel-submit { width: 100%; }
+.duel-log { min-height: 0; overflow-y: auto; border: 1px solid #5a3a00; background: rgba(10, 7, 4, .7); padding: 8px; font-size: 10px; line-height: 1.45; }
+.duel-log p { margin: 0 0 3px; }
+.duel-log .is-red { color: #ff4a4a; }
+.duel-log .is-green { color: #33ff00; }
+.duel-log .is-amber { color: #ffb000; }
+.duel-pill { font-size: 8px; border: 1px solid currentColor; padding: 1px 4px; }
+.duel-pill.is-attack { color: #ff4a4a; }
+.duel-pill.is-defense { color: #33ff00; }
+.duel-result { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: rgba(9, 6, 3, .88); text-align: center; padding: 16px; }
+.duel-result h2 { margin: 0; font-size: 28px; color: #33ff00; letter-spacing: .06em; }
+.duel-result p { margin: 0; color: #e3c27a; font-size: 12px; }
+.duel-result-actions { display: flex; gap: 8px; margin-top: 8px; }
+.fighter-sprite-frame { position: relative; display: inline-flex; align-items: flex-end; justify-content: center; isolation: isolate; }
+.fighter-sprite-frame::before { content: ""; position: absolute; inset: 8% 4% 4%; z-index: -1; border-radius: 999px; opacity: 0; filter: blur(14px); transition: opacity 120ms linear; }
+.fighter-aura-green::before { opacity: .9; background: radial-gradient(ellipse at center, rgba(51, 255, 0, .72), transparent 70%); animation: fighter-aura-pulse 320ms steps(2, end) infinite; }
+.fighter-aura-block::before { opacity: 1; background: radial-gradient(ellipse at center, rgba(0, 255, 255, .45), transparent 70%); animation: fighter-aura-pulse 360ms steps(2, end) infinite; }
+.fighter-aura-red::before { opacity: .95; background: radial-gradient(ellipse at center, rgba(255, 40, 40, .82), transparent 70%); animation: fighter-aura-pulse 280ms steps(2, end) infinite; }
+.fighter-aura-green img { filter: drop-shadow(0 0 7px rgba(51, 255, 0, .95)) drop-shadow(0 0 18px rgba(51, 255, 0, .6)); }
+.fighter-aura-red img { filter: drop-shadow(0 0 8px rgba(255, 40, 40, .95)) drop-shadow(0 0 20px rgba(255, 40, 40, .65)); }
+.fighter-frame-current { position: relative; z-index: 1; height: min(170px, 31vh); width: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(0 7px 8px rgba(0, 0, 0, .7)); }
+.fighter-frame-previous { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; object-fit: contain; opacity: .42; filter: blur(2px) saturate(.85); animation: fighter-motion-ghost 330ms ease-out both; }
+@keyframes fighter-aura-pulse { 50% { opacity: .42; transform: scale(1.08); } }
+@keyframes fighter-motion-ghost { 0% { opacity: .55; transform: translateX(4px) scale(1.01); } 100% { opacity: 0; transform: translateX(10px) scale(1.035); filter: blur(4px) saturate(.7); } }
+@media (max-width: 760px) {
+  .duel-screen { overflow-y: auto; }
+  .duel-header h1 { font-size: 14px; }
+  .duel-roster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .duel-card img { height: 80px; }
+  .duel-arena { min-height: 220px; }
+  .duel-fighter-name { font-size: 8px; }
+  .duel-vs { font-size: 12px; }
+  .duel-bottom { grid-template-columns: 1fr; }
+  .duel-controls { grid-template-columns: 1fr 1fr; }
+  .duel-action-column { grid-column: 1 / -1; }
+  .duel-control .mx-auto { height: 150px; }
+  .duel-log { max-height: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fighter-aura-green::before, .fighter-aura-block::before, .fighter-aura-red::before,
+  .fighter-frame-previous { animation: none; }
+}
+
+.duel-log .is-commentator { color: #d9a441; font-style: italic; }
+
+/* ── Дуэль: оригинальная компоновка арены ─────────────────── */
+.duel-screen { font-family: 'Press Start 2P', var(--mono); }
+.duel-subtitle { color: #8a6f3f; font-size: 8px; margin-top: 3px; }
+.duel-header-actions { display: flex; gap: 6px; align-items: center; }
+.duel-button.is-small { font-size: 9px; padding: 5px 8px; }
+.duel-hint-left { text-align: left; margin: 2px 0 0; }
+.duel-banner { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none; overflow: hidden; background: radial-gradient(circle, rgba(255, 150, 20, .18), transparent 65%); animation: duel-banner-shake 520ms ease-out; }
+.duel-banner img { width: min(72%, 620px); max-height: 80%; object-fit: contain; animation: duel-banner-slam 2100ms cubic-bezier(.2, .9, .2, 1) both; filter: drop-shadow(0 0 14px rgba(255, 120, 15, .55)); }
+@keyframes duel-banner-slam { 0% { opacity: 0; transform: scale(2.2) rotate(-5deg); } 12% { opacity: 1; } 20% { transform: scale(.92) rotate(1.5deg); } 28%, 72% { opacity: 1; transform: scale(1) rotate(0); } 100% { opacity: 0; transform: scale(1.04); } }
+@keyframes duel-banner-shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-2px, 1px); } 32% { transform: translate(2px, -1px); } 44% { transform: translate(-1px, 1px); } }
+.duel-bottom { grid-template-columns: 132px minmax(0, 1fr); }
+.duel-target-panel { border: 1px solid #5a3a00; background: rgba(28, 14, 0, .55); padding: 7px; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 0; }
+.duel-target-panel .duel-body-target, .duel-target-panel > div:nth-child(2) { width: 100%; flex: 1; min-height: 0; }
+.duel-target-panel .mx-auto { height: 200px; max-width: 100px; }
+.duel-fight-panel { border: 1px solid #5a3a00; background: rgba(28, 14, 0, .55); padding: 7px; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
+.duel-stage-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: none; }
+.duel-stage { font: inherit; font-size: 9px; line-height: 1.2; padding: 8px 6px; border: 2px solid #5a3a00; background: #0d0a06; color: #8a6f3f; cursor: pointer; }
+.duel-stage.is-attack { border-color: #ff4a4a; background: rgba(255, 74, 74, .1); color: #ff4a4a; }
+.duel-stage.is-defense { border-color: #33ff00; background: rgba(51, 255, 0, .07); color: #33ff00; }
+.duel-stage:disabled { opacity: .35; cursor: default; }
+.duel-fight-panel .duel-log { flex: 1; min-height: 72px; }
+.duel-fight-panel .duel-submit { flex: none; }
+.duel-keys { color: #5a4626; font-size: 8px; line-height: 1.5; text-align: center; }
+.duel-modal { position: fixed; inset: 0; z-index: 10000; background: rgba(0, 0, 0, .78); display: grid; place-items: center; padding: 16px; }
+.duel-modal-box { width: min(520px, 94vw); max-height: 86vh; overflow: auto; background: #140c04; border: 2px solid #ffb000; padding: 16px; color: #e8d9b0; font-size: 11px; line-height: 1.6; box-shadow: 0 0 0 3px #24180c; }
+.duel-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; color: #ffb000; }
+.duel-modal-box h3 { color: #ffb000; font-size: 11px; margin: 12px 0 4px; }
+.duel-modal-box p { margin: 0 0 6px; }
+.duel-confirm-box { text-align: center; }
+.duel-confirm-box h2 { color: #ff4a4a; font-size: 16px; margin: 0 0 10px; }
+.duel-result { flex-direction: row; gap: 18px; }
+.duel-result-copy { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.duel-win-portrait { max-height: 72%; width: auto; max-width: 38%; object-fit: contain; filter: drop-shadow(0 0 12px rgba(255, 176, 0, .55)); }
+@media (max-width: 760px) {
+  .duel-bottom { grid-template-columns: 100px minmax(0, 1fr); }
+  .duel-target-panel .mx-auto { height: 160px; }
+  .duel-result { flex-direction: column; }
+  .duel-win-portrait { max-height: 30%; max-width: 50%; order: -1; }
+  .duel-keys { display: none; }
+}
+
+/* Подгонка типографики под оригинальный pixel-интерфейс. */
+.duel-header h1 { font-size: 11px; line-height: 1.45; margin: 4px 0 2px; }
+.duel-kicker { font-size: 7px; line-height: 1.5; }
+.duel-subtitle { font-size: 7px; line-height: 1.4; }
+.duel-hint, .duel-hint-left { font-size: 8px; line-height: 1.55; }
+.duel-control-title { font-size: 8px; line-height: 1.4; }
+.duel-debuff, .duel-debuff-line { font-size: 8px; line-height: 1.4; }
+.duel-log { font-size: 8px; line-height: 1.55; }
+.duel-fighter-name { font-size: 9px; }
+.duel-roster { gap: 4px; }
+.duel-card { font-size: 8px; }
+.duel-card span { line-height: 1.3; }
+.duel-logo { width: min(56%, 360px); max-height: 112px; }
+
+/* Выбор бойца: без карточек-рамок, крупные портреты, подсветка самого портрета. */
+.duel-card {
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  gap: 2px;
+}
+.duel-card img {
+  height: 210px;
+  width: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transition: filter 120ms ease, transform 120ms ease;
+}
+.duel-card:hover img {
+  filter: drop-shadow(0 0 5px rgba(255, 176, 0, .65));
+}
+.duel-card.is-selected {
+  border: 0;
+  background: transparent;
+}
+.duel-card.is-selected img {
+  filter:
+    drop-shadow(0 0 5px rgba(51, 255, 0, .95))
+    drop-shadow(0 0 16px rgba(51, 255, 0, .45));
+  transform: scale(1.035);
+}
+.duel-card.is-selected span {
+  color: #33ff00;
+}
+.duel-card span {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .9);
+}
+@media (max-width: 760px) {
+  .duel-card img { height: 110px; }
+}
+
+/* Соотношение боя и панели управления: 40% / 60%. */
+.duel-screen > .duel-arena {
+  flex: 40 1 0;
+  min-height: 0;
+}
+.duel-screen > .duel-bottom {
+  flex: 60 1 0;
+  min-height: 0;
+  height: auto;
+}
+.duel-target-panel .mx-auto {
+  height: 100%;
+  max-height: 240px;
+}
+.duel-target-panel > div:nth-child(2) {
+  min-height: 0;
+}
+
+/* Точная сетка боя: арена 40%, панель управления 60% от оставшейся высоты. */
+.duel-screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 40fr) minmax(0, 60fr);
+}
+.duel-screen.duel-select {
+  display: flex;
+}
+
+/* Бой и панель управления — 50/50. */
+.duel-screen {
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* Монетка и посимвольный лог боя. */
+.duel-coin { display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #8e6a36; background: rgba(20, 14, 7, .85); color: #ffb000; font-size: 8px; padding: 4px 8px; min-height: 28px; }
+.duel-coin-disc { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ffb000; background: #3b2a10; color: #ffe2a0; font-size: 10px; }
+.duel-coin.is-flipping .duel-coin-disc { animation: duel-coin-flip 380ms linear infinite; }
+@keyframes duel-coin-flip { 0% { transform: rotateY(0deg); } 50% { transform: rotateY(180deg); } 100% { transform: rotateY(360deg); } }
+.duel-caret { display: inline-block; width: 6px; margin-left: 2px; color: #ffb000; animation: duel-caret 500ms steps(2, end) infinite; }
+@keyframes duel-caret { 50% { opacity: 0; } }
+
+/* Имя и HP-полоса стоят прямо над персонажем. */
+.duel-fighter { justify-content: flex-end; }
+.duel-fighter-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.duel-fighter-hud {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  width: 100%;
+}
+.duel-fighter-name { color: #ffb000; font-size: 9px; line-height: 1.3; white-space: nowrap; text-shadow: 0 1px 2px #000; }
+.duel-sprite-wrap { flex: 0 1 auto; min-height: 0; }
+
+/* Текстовый лог боя: шрифт в 1.5 раза крупнее. */
+.duel-log { font-size: 12px; }
+
+/* В бою оба бойца сходятся к центру арены; надпись VS убрана. */
+.duel-arena { grid-template-columns: 1fr 1fr; }
+.duel-arena .duel-vs { display: none; }
+.duel-fighter-stack { transition: transform 420ms cubic-bezier(.2, .7, .4, 1); }
+.duel-arena.is-battle .duel-fighter.is-left .duel-fighter-stack { transform: translateX(18%); }
+.duel-arena.is-battle .duel-fighter.is-right .duel-fighter-stack { transform: translateX(-18%); }
+
+.duel-arena.is-battle .duel-fighter.is-left .duel-fighter-stack { transform: translateX(32%); }
+.duel-arena.is-battle .duel-fighter.is-right .duel-fighter-stack { transform: translateX(-32%); }
+
+/* Более яркая подсветка бойцов во время анимаций боя. */
+.fighter-aura-green::before {
+  opacity: 1;
+  background: radial-gradient(ellipse at center, rgba(90, 255, 40, 1) 0%, rgba(51, 255, 0, .85) 42%, transparent 72%);
+  filter: blur(11px) brightness(1.25);
+}
+.fighter-aura-block::before {
+  opacity: 1;
+  background: radial-gradient(ellipse at center, rgba(160, 255, 255, .95) 0%, rgba(0, 230, 255, .7) 42%, transparent 72%);
+  filter: blur(11px) brightness(1.2);
+}
+.fighter-aura-red::before {
+  opacity: 1;
+  background: radial-gradient(ellipse at center, rgba(255, 90, 70, 1) 0%, rgba(255, 40, 40, .88) 42%, transparent 72%);
+  filter: blur(11px) brightness(1.2);
+}
+.fighter-aura-green img {
+  filter: brightness(1.12) drop-shadow(0 0 10px rgba(80, 255, 30, 1)) drop-shadow(0 0 26px rgba(51, 255, 0, .8));
+}
+.fighter-aura-block img {
+  filter: brightness(1.1) drop-shadow(0 0 9px rgba(120, 255, 255, .95)) drop-shadow(0 0 22px rgba(0, 230, 255, .65));
+}
+.fighter-aura-red img {
+  filter: brightness(1.1) drop-shadow(0 0 10px rgba(255, 70, 50, 1)) drop-shadow(0 0 26px rgba(255, 40, 40, .8));
+}
+
+/* Экран результата — поверх всего интерфейса, как в оригинале. */
+.duel-result {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  background: rgba(5, 4, 2, .94);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 5vw, 80px);
+  padding: clamp(20px, 5vw, 70px);
+  overflow: hidden;
+  color: #e8d9b0;
+  font-family: 'Press Start 2P', var(--mono);
+}
+.duel-result::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(80, 50, 15, .28), transparent 68%); pointer-events: none; }
+.duel-result > * { position: relative; z-index: 1; }
+.duel-win-portrait { max-height: min(78vh, 680px); max-width: 38vw; width: auto; object-fit: contain; }
+.duel-result-copy { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; max-width: 46vw; }
+.duel-result-copy h2 { margin: 0; font-size: clamp(22px, 4vw, 42px); color: #33ff00; line-height: 1.25; text-shadow: 0 0 18px rgba(51, 255, 0, .45); }
+.duel-result-copy p { margin: 0; font-size: 10px; line-height: 1.7; color: #e8d9b0; }
+.duel-result-copy .duel-kicker { font-size: 8px; color: #ffb000; }
+.duel-result-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+@media (max-width: 760px) {
+  .duel-result { flex-direction: column; gap: 18px; }
+  .duel-win-portrait { max-height: 42vh; max-width: 80vw; }
+  .duel-result-copy { max-width: 90vw; }
+}
+
+/* Консольное меню файтинга. */
+.duel-menu-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 8px 16px 24px; text-align: center; }
+.duel-menu .duel-logo { width: min(56%, 360px); max-height: 140px; }
+.duel-menu-options { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: min(420px, 86vw); }
+.duel-menu-item { font: inherit; font-size: 13px; line-height: 1.4; padding: 8px 16px; border: 0; background: transparent; color: #e8d9b0; cursor: pointer; text-shadow: 0 2px 2px #000; }
+.duel-menu-item span { color: #ffb000; }
+.duel-menu-item.is-selected { color: #33ff00; background: rgba(0, 30, 0, .45); text-shadow: 0 0 8px rgba(51, 255, 0, .6); }
+.duel-menu-item.is-selected span { color: #33ff00; }
+.duel-menu-item:hover { color: #ffe2a0; }
+.duel-input { width: 100%; box-sizing: border-box; margin: 10px 0 4px; padding: 10px 12px; border: 2px solid #8e6a36; background: #0d0905; color: #ffb000; font: inherit; font-size: 16px; text-align: center; letter-spacing: .25em; outline: none; }
+.duel-input:focus { border-color: #33ff00; box-shadow: 0 0 12px rgba(51, 255, 0, .25); }
+.duel-error { color: #ff4a4a; font-size: 10px; line-height: 1.5; margin: 6px 0 0; }
+.duel-server-code { margin: 10px auto; padding: 12px 18px; border: 2px dashed #ffb000; color: #33ff00; font-size: clamp(24px, 5vw, 40px); letter-spacing: .18em; text-shadow: 0 0 14px rgba(51, 255, 0, .55); }
+.duel-host-instructions { margin: 8px 0 2px; color: #e8d9b0; font-size: 11px; line-height: 1.8; }
+.duel-host-instructions p { margin: 0; }
+.duel-waiting { color: #ffb000; font-size: 11px; margin: 10px 0 2px; animation: duel-wait-blink 1.2s steps(2, end) infinite; }
+@keyframes duel-wait-blink { 50% { opacity: .45; } }
+.duel-menu .duel-hint { margin-top: 4px; }
+
+/* Результат боя закрывает экран книги, а не всё окно браузера. */
+.duel-result {
+  position: absolute;
+  inset: 0;
+  z-index: 20000;
+}
+
+/* Имя бойца масштабируется от ширины карточки и занимает всю её ширину. */
+.duel-card {
+  container-type: inline-size;
+  width: 100%;
+}
+.duel-card span {
+  display: block;
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  font-size: clamp(6px, 10cqw, 15px);
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+
+/* Командный бой 2 на 2. */
+.duel-team-view { min-height: 100%; padding: 16px; color: #e8d9b0; background-size: cover; background-position: center; font-family: 'Press Start 2P', var(--mono); }
+.duel-team-head h2 { margin: 4px 0 10px; font-size: 12px; color: #ffb000; }
+.duel-team-intro { font-size: 9px; color: #ffb000; margin-bottom: 8px; }
+.duel-team-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.duel-team-unit { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; color: #e8d9b0; font: inherit; font-size: 8px; appearance: none; }
+.duel-team-unit img { width: 100%; max-height: 130px; object-fit: contain; }
+.duel-team-unit.is-dead { opacity: .4; filter: grayscale(1); }
+.duel-team-unit.is-selected { border-color: #33ff00; }
+.duel-team-hp { display: flex; gap: 2px; }
+.duel-team-hp i { width: 12px; height: 6px; background: #3a2a18; display: block; }
+.duel-team-hp i.is-on { background: #33ff00; }
+.duel-team-panel { border: 1px solid #6b4b23; background: rgba(10, 7, 3, .92); padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.duel-team-row { display: flex; flex-direction: column; gap: 6px; }
+.duel-team-row strong { font-size: 9px; color: #ffb000; }
+.duel-team-targets, .duel-team-zones { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 8px; }
+.duel-team-log { max-height: 180px; overflow: auto; font-size: 9px; line-height: 1.6; }
+.duel-team-log p { margin: 0 0 4px; }
+.duel-team-result { text-align: center; }
+.duel-team-result h2 { color: #33ff00; font-size: 18px; }
+@media (max-width: 760px) { .duel-team-board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+
+/* История: три героини равномерно по всей ширине экрана. */
+.duel-roster.is-story {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 3vw, 40px);
+  width: 100%;
+  justify-items: stretch;
+}
+.duel-roster.is-story .duel-card {
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .duel-roster.is-story { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+}
+
+
+/* Бой: экран выбора действий под ареной, как в первоисточнике. */
+.duel-team-view {
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: transparent;
+}
+.duel-team-arena {
+  position: relative;
+  flex: 1 1 48%;
+  min-height: 180px;
+  overflow: hidden;
+  padding: 10px;
+  border: 2px solid #5a3a00;
+  background-color: #0d0a06;
+  background-size: cover;
+  background-position: center;
+}
+.duel-team-arena::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(13, 10, 6, .40), rgba(13, 10, 6, .08) 45%, rgba(13, 10, 6, .70));
+  pointer-events: none;
+}
+.duel-team-board {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 3vw, 34px);
+  align-items: stretch;
+}
+.duel-team-board.is-1v1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.duel-team-unit {
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #e8d9b0;
+}
+.duel-team-sprite { flex: 1; min-height: 90px; width: 100%; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.duel-team-sprite .fighter-sprite-frame { max-height: 100%; }
+.duel-team-unit strong { color: #33ff00; font-size: 8px; }
+.duel-team-panel {
+  flex: 1 1 auto;
+  margin-top: 0;
+  border: 2px solid #5a3a00;
+  background: #0d0a06;
+  padding: 10px;
+  min-height: 230px;
+}
+.duel-team-head { flex: none; border-bottom: 2px solid #5a3a00; padding-bottom: 4px; }
+.duel-team-view .duel-team-log { max-height: 130px; }
+@media (max-width: 760px) {
+  .duel-team-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .duel-team-board.is-1v1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .duel-team-panel { min-height: 130px; }
+}
+
+
+/* Убираем любые фоны/рамки у карточек бойцов внутри арены. */
+.duel-team-arena .duel-team-unit,
+.duel-team-arena .duel-team-sprite,
+.duel-team-arena .fighter-sprite-frame {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+
+/* Имя и HP над головой бойца. */
+.duel-team-unit {
+  justify-content: flex-end;
+}
+.duel-team-sprite {
+  flex: 0 0 auto;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+}
+.duel-team-unit strong,
+.duel-team-unit .duel-team-hp {
+  flex: none;
+}
+
+
+/* Заголовок боя: одна строка арены и отдельная строка фазы. */
+.duel-team-head h2 { margin: 4px 0 3px; font-size: 11px; line-height: 1.3; }
+.duel-team-phase { font-size: 8px; line-height: 1.4; color: #8a6f3f; }
+
+
+/* Умерший боец не должен исчезать под затемнением: нужна видна анимация смерти и свечение. */
+.duel-team-unit.is-dead {
+  opacity: 1;
+  filter: none;
+}
+
+/* Монетка и читаемый лог командного боя. */
+.duel-team-coin { display: flex; align-items: center; gap: 8px; border: 1px solid #8e6a36; background: rgba(20, 14, 7, .9); color: #ffb000; font-size: 9px; padding: 6px 10px; }
+.duel-team-coin-disc { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ffb000; background: #3b2a10; color: #ffe2a0; font-size: 10px; }
+.duel-team-coin.is-flipping .duel-team-coin-disc { animation: duel-coin-flip 380ms linear infinite; }
+.duel-team-log { font-size: 10px; line-height: 1.75; }
+
+/* Боевой экран занимает всю свободную высоту, а лог можно прокручивать. */
+.core-lamp-scroll:has(.duel-team-view) {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.core-view:has(.duel-team-view),
+.core-view.core-view-combat:has(.duel-team-view) {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+}
+.core-view:has(.duel-team-view) > .core-view-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.duel-team-view {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+.duel-team-arena {
+  flex: 0 0 46%;
+  min-height: 210px;
+}
+.duel-team-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.duel-team-view .duel-team-log {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8e6a36 #1a1208;
+}
+.duel-team-sprite .fighter-frame-current {
+  height: min(225px, 34vh);
+}
+.duel-team-unit strong { font-size: 9px; }
+@media (max-width: 760px) {
+  .duel-team-arena { min-height: 170px; }
+  .duel-team-sprite .fighter-frame-current { height: min(170px, 30vh); }
+}
+
+
+/* Взаимодействующие бойцы выходят в центр арены. */
+.duel-team-clash {
+  position: absolute;
+  inset: 10px;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(48px, 12vw, 180px);
+  pointer-events: none;
+  animation: duel-team-clash-in 180ms ease-out both;
+}
+.duel-team-clash-fighter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  max-width: 42%;
+  color: #e8d9b0;
+  font-family: 'Press Start 2P', var(--mono);
+}
+.duel-team-clash-fighter strong { color: #33ff00; font-size: 9px; }
+.duel-team-clash-sprite .fighter-frame-current { height: min(265px, 39vh); }
+@keyframes duel-team-clash-in {
+  from { opacity: 0; transform: scale(.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (max-width: 760px) {
+  .duel-team-clash { gap: 24px; }
+  .duel-team-clash-sprite .fighter-frame-current { height: min(190px, 32vh); }
+}
+
+
+/* Читаемая монетка. */
+.duel-team-coin {
+  justify-content: center;
+  min-height: 46px;
+  padding: 8px 14px;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: .02em;
+}
+.duel-team-coin-disc {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+  flex: none;
+}
+@media (max-width: 760px) {
+  .duel-team-coin { font-size: 9px; padding: 7px 10px; }
+  .duel-team-coin-disc { width: 24px; height: 24px; font-size: 11px; }
+}
+
+
+/* В центре спрайты того же размера, что и на фазе 1. */
+.duel-team-clash-sprite .fighter-frame-current {
+  height: min(225px, 34vh);
+}
+@media (max-width: 760px) {
+  .duel-team-clash-sprite .fighter-frame-current {
+    height: min(170px, 30vh);
+  }
+}
+
+/* Центральные и обычные спрайты используют один и тот же масштаб. */
+.duel-team-view {
+  --duel-unit-sprite-height: min(173px, 45vh);
+}
+.duel-team-unit .fighter-frame-current,
+.duel-team-clash-sprite .fighter-frame-current {
+  height: var(--duel-unit-sprite-height) !important;
+  max-height: none !important;
+  width: auto;
+}
+@media (max-width: 760px) {
+  .duel-team-view { --duel-unit-sprite-height: min(173px, 40vh); }
+}
+
+/* Перенос бойцов в центр: карточки едут без перерисовки поля. */
+.duel-team-unit {
+  position: relative;
+  transition: transform 300ms cubic-bezier(.2, .8, .2, 1);
+  will-change: transform;
+}
+.duel-team-unit.is-clashing {
+  z-index: 6;
+}
+
+
+/* В 2 на 2 союзные бойцы стоят вплотную друг к другу. */
+.duel-team-board.is-2v2 {
+  column-gap: 0;
+}
+
+
+/* В 2 на 2 каждая команда — отдельная плотная группа. */
+.duel-team-board.is-2v2 {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0;
+}
+.duel-team-side {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  min-width: 0;
+}
+.duel-team-side .duel-team-unit {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.duel-team-turn { display: flex; align-items: center; gap: 10px; font-size: 8px; color: #8a6f3f; }
+.duel-team-turn strong { color: #ffb000; font-size: 9px; }
+
+/* Подсветка выбранной цели в фазе 0. */
+.duel-team-targets .duel-button.is-selected {
+  border-color: #33ff00;
+  color: #33ff00;
+  background: rgba(0, 55, 0, .48);
+  box-shadow: 0 0 10px rgba(51, 255, 0, .55), inset 0 0 8px rgba(51, 255, 0, .18);
+  text-shadow: 0 0 6px rgba(51, 255, 0, .6);
+}
+
+
+/* Лёгкая подсветка бойца, который сейчас выбирает действие. */
+.duel-team-unit.is-active-turn {
+  z-index: 5;
+  filter: drop-shadow(0 0 9px rgba(255, 176, 0, .8));
+}
+.duel-team-unit.is-active-turn strong {
+  color: #ffb000;
+  text-shadow: 0 0 8px rgba(255, 176, 0, .7);
+}
+.duel-team-unit.is-active-turn .fighter-frame-current {
+  filter: drop-shadow(0 0 8px rgba(255, 176, 0, .75));
+}
+
+
+/* Стабильный фон арены: отдельный composited-слой, чтобы transform/glow бойцов не перерисовывал задник. */
+.duel-team-arena {
+  isolation: isolate;
+  background-image: none !important;
+}
+.duel-team-arena-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: #0d0a06;
+  background-position: center;
+  background-size: cover;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  pointer-events: none;
+  will-change: transform;
+}
+.duel-team-arena::before {
+  z-index: 1;
+}
+.duel-team-board {
+  z-index: 2;
+}
+.duel-team-unit.is-active-turn {
+  filter: none !important;
+}
+.duel-team-unit {
+  will-change: auto;
+}
+.duel-team-unit.is-clashing {
+  will-change: transform;
+}
+
+
+/* Имена и здоровье противников — красные. */
+.duel-team-unit.is-enemy strong {
+  color: #ff4b3e;
+  text-shadow: 0 0 6px rgba(255, 75, 62, .35);
+}
+.duel-team-unit.is-enemy .duel-team-hp i.is-on {
+  background: #ff4b3e;
+}
+
+
+/* Клавиатурный фокус на кнопках выбора действия. */
+.duel-team-panel .duel-button:focus {
+  outline: 2px solid #ffb000;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(255, 176, 0, .18);
+}
+
+.dev-line-delete {
+  margin-left: auto;
+  border-color: #7d3a2d;
+  color: #d58b72;
+}
+.dev-line-delete:hover {
+  border-color: #a9503d;
+  color: #ffb49e;
+}
+
+
+/* Победный баннер в финале истории. */
+.duel-team-win-portrait {
+  display: block;
+  width: auto;
+  max-height: 170px;
+  max-width: 70%;
+  margin: 0 auto 6px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 14px rgba(51, 255, 0, .55));
+}
+.duel-ending-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 28px);
+  margin: 0 0 8px;
+  padding: 10px 18px;
+  border: 2px solid #8e6a36;
+  background: radial-gradient(ellipse at center, rgba(80, 50, 15, .45), rgba(10, 7, 3, .92));
+  text-align: left;
+}
+.duel-ending-banner img {
+  width: auto;
+  height: clamp(120px, 22vh, 190px);
+  max-width: 38%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 14px rgba(51, 255, 0, .5));
+}
+.duel-ending-banner-copy { display: flex; flex-direction: column; gap: 6px; }
+.duel-ending-banner-copy h2 { margin: 0; color: #33ff00; font-size: clamp(20px, 3vw, 32px); text-shadow: 0 0 16px rgba(51, 255, 0, .45); }
+.duel-ending-banner-copy p { margin: 0; color: #e8d9b0; font-size: 10px; line-height: 1.6; }
+@media (max-width: 760px) {
+  .duel-team-win-portrait { max-height: 120px; }
+  .duel-ending-banner { padding: 8px 10px; gap: 10px; }
+  .duel-ending-banner img { height: 110px; }
+  .duel-ending-banner-copy p { font-size: 8px; }
+}
+
+
+/* Победный/финальный баннер боя — поверх всего экрана книги, а не только панели лога. */
+.duel-team-result-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20000;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 5vw, 72px);
+  padding: clamp(18px, 5vw, 64px);
+  overflow: hidden;
+  background: rgba(5, 4, 2, .94);
+  color: #e8d9b0;
+  font-family: 'Press Start 2P', var(--mono);
+  text-align: center;
+}
+.duel-team-result-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(80, 50, 15, .28), transparent 68%);
+  pointer-events: none;
+}
+.duel-team-result-overlay > * { position: relative; z-index: 1; }
+.duel-team-result-overlay .duel-team-win-portrait {
+  width: auto;
+  max-height: min(78vh, 680px);
+  max-width: 38vw;
+  margin: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 0 14px rgba(51, 255, 0, .55));
+}
+.duel-team-result-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 46vw;
+}
+.duel-team-result-copy h2 {
+  margin: 0;
+  color: #33ff00;
+  font-size: clamp(24px, 4vw, 42px);
+  line-height: 1.25;
+  text-shadow: 0 0 18px rgba(51, 255, 0, .45);
+}
+.duel-team-result-copy .duel-result-actions { margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+.duel-screen { position: relative; }
+@media (max-width: 760px) {
+  .duel-team-result-overlay { flex-direction: column; gap: 16px; }
+  .duel-team-result-overlay .duel-team-win-portrait { max-height: 42vh; max-width: 80vw; }
+  .duel-team-result-copy { max-width: 90vw; }
+}
+
+
+/* Финальный экран книги использует тот же полноэкранный победный overlay, что и конец боя. */
+.duel-team-result-copy p {
+  margin: 0;
+  color: #e8d9b0;
+  font-size: 10px;
+  line-height: 1.7;
+}

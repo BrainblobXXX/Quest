@@ -416,6 +416,7 @@ export type GameIndexEntry = {
   genre?: string;
   /** тип книги для колонки «Тип»: story-book, fighting-fantasy, rpg… */
   type?: string;
+  /** story — обычная книга, duel — отдельный пошаговый PvP-режим. */
   /** alpha / beta / complete и т.п. */
   status?: string;
   /** путь к обложке относительно пакета */

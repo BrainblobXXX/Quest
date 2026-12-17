@@ -568,3 +568,24 @@ test('old fishing activity state is migrated on restore', () => {
   assert.ok(state.log.length > 0);
   assert.equal(state.animation.title, 'УДОЧКА');
 });
+
+
+test('bad seller reaction resets positive discount and worsens negative attitude', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const shop = parsed.package.story.scenes.shop;
+  const rude = shop.dialogue?.lines
+    .flatMap((line) => line.choices ?? [])
+    .find((reply) => reply.id === 'reply-rude');
+  const badEffects = rude?.random?.[0]?.effects;
+  assert.ok(badEffects && badEffects.length > 0);
+  const registry = createPluginRegistry([rybalkaFishingPlugin]);
+  let session = createSession(parsed.package.story, 1, registry);
+  session = dispatch(session, { type: 'choose', choiceId: 'to-shop' });
+  session = dispatch(session, { type: 'effects', effects: [{ type: 'set_counter', id: 'sellerAttitude', value: 5 }] });
+  session = dispatch(session, { type: 'effects', effects: badEffects as never });
+  assert.equal(session.state.player.counters.sellerAttitude, 0);
+  session = dispatch(session, { type: 'effects', effects: [{ type: 'set_counter', id: 'sellerAttitude', value: -2 }] });
+  session = dispatch(session, { type: 'effects', effects: badEffects as never });
+  assert.equal(session.state.player.counters.sellerAttitude, -3);
+});

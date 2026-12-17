@@ -8,17 +8,21 @@ import { DiceView } from './DiceView';
 import { SoundEffect } from './SoundEffect';
 import { ActivityPresentation } from './activityRegistry';
 import { AutoAction } from './AutoAction';
+import { DuelArenaView } from './DuelArenaView';
+import { DuelTeamView } from './DuelTeamView';
 
 export function CoreView({
   model,
   onAction,
   assetBase = '',
+  onExit,
 }: {
   model: CoreViewModel;
-  onAction: (action: string) => void;
+  onAction: (action: string, payload?: unknown) => void;
   assetBase?: string;
+  onExit?: () => void;
 }) {
-  const combat = model.body.some((node) => node.type === 'activity' || node.type === 'combat' || node.type === 'tactical');
+  const combat = model.body.some((node) => node.type === 'activity' || node.type === 'combat' || node.type === 'tactical' || node.type === 'duel-arena' || node.type === 'duel-team');
   const resolutionIndex = model.body.findIndex((node) => node.type === 'resolution');
   const resolution = resolutionIndex >= 0
     ? (model.body[resolutionIndex] as CoreResolutionNode)
@@ -42,7 +46,7 @@ export function CoreView({
                   onDone={() => setResolvedId(node.id)}
                 />;
           }
-          return <CoreNode node={node} key={`${node.type}-${'id' in node && node.id ? node.id : index}`} onAction={onAction} assetBase={assetBase} />;
+          return <CoreNode node={node} key={`${node.type}-${'id' in node && node.id ? node.id : index}`} onAction={onAction} assetBase={assetBase} onExit={onExit} />;
         })}
       </div>
     </section>
@@ -62,10 +66,12 @@ function CoreNode({
   node,
   onAction,
   assetBase = '',
+  onExit,
 }: {
   node: CoreViewNode;
-  onAction: (action: string) => void;
+  onAction: (action: string, payload?: unknown) => void;
   assetBase?: string;
+  onExit?: () => void;
 }) {
   switch (node.type) {
     case 'text':
@@ -127,10 +133,14 @@ function CoreNode({
           </div>
         </div>
       );
+    case 'duel-arena':
+      return <DuelArenaView state={node.state} onAction={onAction} assetBase={assetBase} onExit={onExit} />;
+    case 'duel-team':
+      return <DuelTeamView state={node.state} onAction={onAction} assetBase={assetBase} onExit={onExit} />;
     case 'column':
-      return <div className="core-view-column">{node.children.map((child, index) => <CoreNode node={child} key={index} onAction={onAction} assetBase={assetBase} />)}</div>;
+      return <div className="core-view-column">{node.children.map((child, index) => <CoreNode node={child} key={index} onAction={onAction} assetBase={assetBase} onExit={onExit} />)}</div>;
     case 'row':
-      return <div className="core-view-row">{node.children.map((child, index) => <CoreNode node={child} key={index} onAction={onAction} assetBase={assetBase} />)}</div>;
+      return <div className="core-view-row">{node.children.map((child, index) => <CoreNode node={child} key={index} onAction={onAction} assetBase={assetBase} onExit={onExit} />)}</div>;
     case 'resolution':
       return null;
   }

@@ -42,6 +42,7 @@ export async function GET() {
         genre?: string;
         type?: string;
         profile?: string;
+        mode?: string;
         annotation?: string;
         status?: string;
         cover?: string;

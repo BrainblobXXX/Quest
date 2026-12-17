@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import type { LoadProgress, LoadStage } from '@/lib/games';
+import type { LoadProgress, LoadStage } from '@/lib/games-index';
 
 /**
  * Экран загрузки книги в духе MS-DOS: строки BIOS-загрузчика появляются по мере

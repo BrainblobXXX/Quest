@@ -222,6 +222,13 @@ export function advance(story: CoreStory, state: CoreState, rng: Rng = Math.rand
   const scene = sceneOf(story, state);
   if (scene.activity) throw new CoreStoryError('E_ACTIVITY_REQUIRED', 'scene activity must be resolved');
   if (scene.roll) throw new CoreStoryError('E_ROLL_REQUIRED', 'scene roll must be resolved');
+  if (scene.nextRoutes?.length) {
+    const route = scene.nextRoutes.find((item) => evaluateCondition(state, item.if));
+    if (route) {
+      const next = enterScene(story, state, route.target, rng);
+      return { state: next, target: route.target };
+    }
+  }
   if (scene.nextRoute) {
     const route = scene.nextRoute;
     const enough = route.counter !== undefined
@@ -249,6 +256,7 @@ export function validateStory(story: CoreStory): string[] {
     const targets = [
       scene.next,
       ...(scene.nextRoute ? [scene.nextRoute.target, scene.nextRoute.fallback] : []),
+      ...(scene.nextRoutes ?? []).map((route) => route.target),
       ...(scene.choices ?? []).map((choice) => choice.to),
       ...(scene.roll?.outcomes ?? []).map((outcome) => outcome.to),
       ...(scene.onEnter ?? []).filter((effect) => effect.type === 'goto').map((effect) => effect.scene),

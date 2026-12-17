@@ -312,6 +312,8 @@ export type CoreScene = {
   next?: string;
   /** Динамический переход: counter >= min ИЛИ есть item → target, иначе fallback. */
   nextRoute?: CoreSceneNextRoute;
+  /** Ветвление по условиям: первое подходящее условие выбирает сцену. */
+  nextRoutes?: readonly { if?: CoreCondition; target: string }[];
   roll?: CoreRoll;
   ending?: boolean | CoreEnding;
   /** Процедурный glitch-эффект смерти. */

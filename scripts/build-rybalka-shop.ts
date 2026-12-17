@@ -112,6 +112,11 @@ const greetingLines: Array<Record<string, any>> = greetingByState.flatMap(({ con
 });
 
 const clamp = { min: -10, max: 10 };
+/** Плохая реакция продавщицы обнуляет накопленную скидку; при отрицательном отношении ухудшает его. */
+const badAttitudeEffects = [
+  { type: 'add_counter', id: 'sellerAttitude', delta: -1, min: -10, max: 0, if: { counter: { id: 'sellerAttitude', op: '<=', value: 0 } } },
+  { type: 'set_counter', id: 'sellerAttitude', value: 0, if: { counter: { id: 'sellerAttitude', op: '>', value: 0 } } },
+];
 const responseNormal = [
   '— Ха! Неплохо. За такое можно и скидку сделать.',
   '— Вот это шутка! Расскажешь ещё — угощу кофе.',
@@ -133,7 +138,9 @@ const jokeVariant = (text: string, delta: number, response: string[], responseEm
   response,
   responseActor: 'seller',
   responseEmotion,
-  effects: [{ type: 'add_counter', id: 'sellerAttitude', delta, ...clamp }],
+  effects: delta < 0
+    ? badAttitudeEffects
+    : [{ type: 'add_counter', id: 'sellerAttitude', delta, ...clamp }],
 });
 
 const normalJokes = [...SELLER_JOKES, ...FISHERMAN_JOKES].map((text) => jokeVariant(text, 1, responseNormal, 'laugh'));
@@ -183,21 +190,21 @@ const rudeVariants = [
     response: rudeResponses,
     responseActor: 'seller',
     responseEmotion: 'angry',
-    effects: [{ type: 'add_counter', id: 'sellerAttitude', delta: -1, ...clamp }],
+    effects: badAttitudeEffects,
   },
   {
     text: '— Меньше болтайте, больше взвешивайте.',
     response: rudeResponses,
     responseActor: 'seller',
     responseEmotion: 'angry',
-    effects: [{ type: 'add_counter', id: 'sellerAttitude', delta: -1, ...clamp }],
+    effects: badAttitudeEffects,
   },
   {
     text: '— Ваши советы оставьте для карасей.',
     response: rudeResponses,
     responseActor: 'seller',
     responseEmotion: 'angry',
-    effects: [{ type: 'add_counter', id: 'sellerAttitude', delta: -1, ...clamp }],
+    effects: badAttitudeEffects,
   },
 ];
 
@@ -248,22 +255,22 @@ for (const line of greetingLines) line.choices = replies;
 
 shop.onEnter = [{ type: 'random_counter', id: 'shopGreetingVariant', min: 1, max: 3 }];
 shop.dialogue = {
-  background: 'assets/dialogue/backgrounds/fishing-shop.png',
+  background: 'assets/dialogue/backgrounds/fishing-shop.webp',
   cast: {
     seller: {
       name: 'ГАЛЯ',
       portraits: {
-        neutral: 'assets/dialogue/seller/idle.png',
-        smiling: 'assets/dialogue/seller/smiling.png',
-        laugh: 'assets/dialogue/seller/laugh.png',
-        angry: 'assets/dialogue/seller/angry.png',
-        mad: 'assets/dialogue/seller/mad.png',
-        upset: 'assets/dialogue/seller/upset.png',
-        sad: 'assets/dialogue/seller/sad.png',
-        crying: 'assets/dialogue/seller/crying.png',
-        lonely_tear: 'assets/dialogue/seller/lonely_tear.png',
-        mistrustfully: 'assets/dialogue/seller/mistrustfully.png',
-        bewildered: 'assets/dialogue/seller/bewildered.png',
+        neutral: 'assets/dialogue/seller/idle.webp',
+        smiling: 'assets/dialogue/seller/smiling.webp',
+        laugh: 'assets/dialogue/seller/laugh.webp',
+        angry: 'assets/dialogue/seller/angry.webp',
+        mad: 'assets/dialogue/seller/mad.webp',
+        upset: 'assets/dialogue/seller/upset.webp',
+        sad: 'assets/dialogue/seller/sad.webp',
+        crying: 'assets/dialogue/seller/crying.webp',
+        lonely_tear: 'assets/dialogue/seller/lonely_tear.webp',
+        mistrustfully: 'assets/dialogue/seller/mistrustfully.webp',
+        bewildered: 'assets/dialogue/seller/bewildered.webp',
       },
     },
   },

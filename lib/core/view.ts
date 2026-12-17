@@ -217,6 +217,14 @@ export type CoreViewNode =
       left: { label: string; value: number; max: number; detail?: string };
       right: { label: string; value: number; max: number; detail?: string };
     }
+  | {
+      type: 'duel-arena';
+      state: import('./plugins/duel-arena/types').DuelArenaViewState;
+    }
+  | {
+      type: 'duel-team';
+      state: import('./plugins/duel-team/types').DuelTeamViewState;
+    }
   | { type: 'column'; children: readonly CoreViewNode[] }
   | { type: 'row'; children: readonly CoreViewNode[] };
 

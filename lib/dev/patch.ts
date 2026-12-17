@@ -1,4 +1,4 @@
-import type { CoreChoice, CoreScene, CoreSceneProp, CoreStory } from '@/lib/core';
+import type { CoreChoice, CoreDialogueLine, CoreScene, CoreSceneProp, CoreStory } from '@/lib/core';
 
 export type DevLinePatch = {
   text?: string;
@@ -16,6 +16,8 @@ export type DevScenePatch = {
   dialogue?: {
     background?: string | null;
     lines?: Record<string, DevLinePatch>;
+    /** Полный список реплик: нужен для добавления/удаления строк. */
+    linesFull?: CoreDialogueLine[];
   };
 };
 
@@ -79,6 +81,9 @@ export function applyDevPatch(story: CoreStory, patch: DevStoryPatch | null | un
       if (scenePatch.dialogue.background !== undefined) {
         if (scenePatch.dialogue.background === null) delete scene.dialogue.background;
         else scene.dialogue.background = scenePatch.dialogue.background;
+      }
+      if (scenePatch.dialogue.linesFull !== undefined) {
+        scene.dialogue.lines = scenePatch.dialogue.linesFull.map((line) => ({ ...line }));
       }
       for (const [indexKey, linePatch] of Object.entries(scenePatch.dialogue.lines ?? {})) {
         const index = Number(indexKey);
@@ -154,6 +159,31 @@ export function setSceneChoices(patch: DevStoryPatch, sceneId: string, choices: 
     scenes: {
       ...patch.scenes,
       [sceneId]: { ...patch.scenes[sceneId], choices },
+    },
+  };
+}
+
+
+/** Заменить весь список реплик (добавление/удаление). */
+export function setDialogueLines(
+  patch: DevStoryPatch,
+  sceneId: string,
+  lines: readonly CoreDialogueLine[],
+): DevStoryPatch {
+  const scene = patch.scenes[sceneId] ?? {};
+  const dialogue = scene.dialogue ?? {};
+  return {
+    ...patch,
+    scenes: {
+      ...patch.scenes,
+      [sceneId]: {
+        ...scene,
+        dialogue: {
+          ...dialogue,
+          linesFull: lines.map((line) => ({ ...line })),
+          lines: {},
+        },
+      },
     },
   };
 }

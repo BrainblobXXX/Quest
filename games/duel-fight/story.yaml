@@ -1,0 +1,706 @@
+format: story/1
+scenes:
+  chapter_1:
+    id: chapter_1
+    title: ГЛАВА 1. ПОЗДНИЙ ВЕЧЕР
+    text: ""
+    view: dialogue
+    background: game/character-select-bg.webp
+    dialogue:
+      background: game/character-select-bg.webp
+      lines:
+        - speaker: НАРРАТОР
+          text: Ты возвращаешься домой с самой окраины города. Уже поздно, последний автобус — единственный шанс добраться до своего района.
+        - if:
+            flag:
+              id: heroine
+              equals: alt_girl
+          speaker: НАРРАТОР
+          text: Ты задержалась на вписке у друзей. Музыка, разговоры и лишний час за столом — и вот уже на улице почти никого.
+        - if:
+            flag:
+              id: heroine
+              equals: bimbo
+          speaker: НАРРАТОР
+          text: Ты задержалась в клубе. Танцы, вспышки света и звон бокалов — и вот ты наконец выходишь на ночную улицу.
+        - if:
+            flag:
+              id: heroine
+              equals: normie
+          speaker: НАРРАТОР
+          text: Ты задержалась на работе. Отчёты, письма и пустой офис — и вот ты выходишь на ночную улицу.
+        - speaker: НАРРАТОР
+          text: Ты стоишь на остановке и ждёшь последний автобус к себе на район. Неожиданно тебя окутывает волна вони.
+    next: chapter_2
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  chapter_2:
+    id: chapter_2
+    title: ГЛАВА 2. БОМЖ
+    text: ""
+    view: dialogue
+    background: game/barckground.webp
+    dialogue:
+      background: game/barckground.webp
+      cast:
+        bomz:
+          name: БОМЖ
+          portraits:
+            neutral: game/dialogs/bomz/idle.webp
+            angry: game/dialogs/bomz/angry.webp
+            evil: game/dialogs/bomz/evil.webp
+            idle: game/dialogs/bomz/idle.webp
+            smile: game/dialogs/bomz/smile.webp
+            smug: game/dialogs/bomz/smug.webp
+        alt: &a1
+          name: ТЫ
+          portraits:
+            neutral: game/dialogs/alt/idle.webp
+            angry: game/dialogs/alt/angry.webp
+            curious: game/dialogs/alt/curious.webp
+            evil: game/dialogs/alt/evil.webp
+            fear: game/dialogs/alt/fear.webp
+            good: game/dialogs/alt/good.webp
+            idle: game/dialogs/alt/idle.webp
+            laugh: game/dialogs/alt/laugh.webp
+            mad: game/dialogs/alt/mad.webp
+            rude: game/dialogs/alt/rude.webp
+            shocked: game/dialogs/alt/shocked.webp
+            smile: game/dialogs/alt/smile.webp
+        bimbo: &a2
+          name: ТЫ
+          portraits:
+            neutral: game/dialogs/bimbo/idle.webp
+            angry: game/dialogs/bimbo/angry.webp
+            asking: game/dialogs/bimbo/asking.webp
+            evil: game/dialogs/bimbo/evil.webp
+            fear: game/dialogs/bimbo/fear.webp
+            idle: game/dialogs/bimbo/idle.webp
+            laugh: game/dialogs/bimbo/laugh.webp
+            mad: game/dialogs/bimbo/mad.webp
+            sad: game/dialogs/bimbo/sad.webp
+            screaming: game/dialogs/bimbo/screaming.webp
+            shocked: game/dialogs/bimbo/shocked.webp
+            smile: game/dialogs/bimbo/smile.webp
+        normie: &a3
+          name: ТЫ
+          portraits:
+            neutral: game/dialogs/normie/idle.webp
+            angry: game/dialogs/normie/angry.webp
+            crying: game/dialogs/normie/crying.webp
+            evil: game/dialogs/normie/evil.webp
+            fear: game/dialogs/normie/fear.webp
+            good: game/dialogs/normie/good.webp
+            horror: game/dialogs/normie/horror.webp
+            idle: game/dialogs/normie/idle.webp
+            laugh: game/dialogs/normie/laugh.webp
+            mad: game/dialogs/normie/mad.webp
+            sad: game/dialogs/normie/sad.webp
+            shocked: game/dialogs/normie/shocked.webp
+            smile: game/dialogs/normie/smile.webp
+            what: game/dialogs/normie/what.webp
+      lines:
+        - actor: bomz
+          emotion: smug
+          text: Красотка, дай на водку. Ты же красивая, у тебя и так всё есть.
+        - if:
+            flag:
+              id: heroine
+              equals: alt_girl
+          text: Нет. Иди своей дорогой.
+          actor: alt
+          emotion: angry
+        - if:
+            flag:
+              id: heroine
+              equals: bimbo
+          text: Нет. Иди своей дорогой.
+          actor: bimbo
+          emotion: mad
+        - if:
+            flag:
+              id: heroine
+              equals: normie
+          text: Нет. Иди своей дорогой.
+          actor: normie
+          emotion: angry
+        - actor: bomz
+          emotion: angry
+          text: Ах ты, борзая! Думаешь, я тебе просто так комплименты говорю?
+        - speaker: НАРРАТОР
+          actor: bomz
+          emotion: evil
+          text: Бомж звереет и делает шаг навстречу.
+    next: chapter_2_fight
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  chapter_2_fight:
+    id: chapter_2_fight
+    title: ГЛАВА 2. БОЙ С БОМЖОМ
+    text: ""
+    activity:
+      type: duel-team
+      autoStart: true
+      config:
+        mode: bot
+        autoTargets: true
+        background: game/barckground.webp
+        successScene: chapter_3
+        failureScene: chapter_2_retry
+        player:
+          - name: ИГРОК
+            characterFlag: heroine
+        enemies:
+          - name: БОМЖ
+            character: bomz
+            maxHp: 1
+    music: sfx/fight_music.mp3
+  chapter_2_retry:
+    id: chapter_2_retry
+    title: ГЛАВА 2. ПОПРОБУЙ СНОВА
+    text: Бомж довольно ухмыляется. Ты не собираешься сдаваться.
+    next: chapter_2_fight
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  chapter_3:
+    id: chapter_3
+    title: ГЛАВА 3. ДОРОГА ДОМОЙ
+    text: ""
+    view: dialogue
+    background: game/character-select-bg.webp
+    dialogue:
+      background: game/character-select-bg.webp
+      lines:
+        - speaker: НАРРАТОР
+          text: Бомж получил по башке, грязно выругался и ретировался в темноту подъезда.
+        - speaker: НАРРАТОР
+          text: Ты дождалась последний автобус и наконец поехала к себе на район.
+        - speaker: НАРРАТОР
+          text: Ты спокойно шла по своему двору, как вдруг, проходя мимо спортивной площадки, тебя кто-то окликнул.
+    next: chapter_4
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  chapter_4:
+    id: chapter_4
+    title: ГЛАВА 4. АЛКАШ
+    text: ""
+    view: dialogue
+    background: game/sandbox.webp
+    dialogue:
+      background: game/sandbox.webp
+      lines:
+        - speaker: АЛКАШ
+          text: О-о-о, какие люди! Красавица, да ты прямо как с картинки.
+          actor: alco
+          emotion: smug
+        - speaker: НАРРАТОР
+          text: Он медленно приближается. Ты чувствуешь резкий запах перегара.
+          actor: alco
+          emotion: idle
+        - speaker: АЛКАШ
+          text: Дай-ка я тебя за попку подержу, а?
+          actor: alco
+          emotion: smile
+        - if:
+            flag:
+              id: heroine
+              equals: bimbo
+          speaker: НАРРАТОР
+          text: Ты огрела его сумкой.
+          actor: bimbo
+          emotion: angry
+        - if:
+            flag:
+              id: heroine
+              equals: alt_girl
+          speaker: НАРРАТОР
+          text: Ты ударила его по яйцам.
+          actor: alt
+          emotion: mad
+        - if:
+            flag:
+              id: heroine
+              equals: normie
+          speaker: НАРРАТОР
+          text: Ты влепила ему подщечину.
+          actor: normie
+          emotion: angry
+        - speaker: АЛКАШ
+          text: Ах ты! Ну всё, теперь я тебя точно достану!
+          actor: alco
+          emotion: angry
+      cast:
+        alco:
+          name: АЛКАШ
+          portraits:
+            neutral: game/dialogs/alco/idle.webp
+            angry: game/dialogs/alco/angry.webp
+            balls: game/dialogs/alco/balls.webp
+            idle: game/dialogs/alco/idle.webp
+            sad: game/dialogs/alco/sad.webp
+            smile: game/dialogs/alco/smile.webp
+            smug: game/dialogs/alco/smug.webp
+        alt: *a1
+        bimbo: *a2
+        normie: *a3
+    next: chapter_4_fight
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  chapter_4_fight:
+    id: chapter_4_fight
+    title: ГЛАВА 4. БОЙ С АЛКАШОМ
+    text: ""
+    activity:
+      type: duel-team
+      autoStart: true
+      config:
+        mode: bot
+        autoTargets: true
+        player:
+          - name: ИГРОК
+            characterFlag: heroine
+        enemies:
+          - name: АЛКАШ
+            character: alco
+            maxHp: 3
+            hp: 2
+            baseDefenseLimit: 1
+        background: game/sandbox.webp
+        introLog:
+          - "АЛКАШ ПЬЯН: У НЕГО ВСЕГО 1 ЗАЩИТА ЗА РАУНД."
+          - ЕСЛИ ДЕБАФ СНИМЕТ ЗАЩИТУ, ОН БУДЕТ ЗАЩИЩАТЬСЯ 0 РАЗ.
+        successScene: chapter_5
+        failureScene: chapter_4_retry
+    music: sfx/fight_music.mp3
+  chapter_4_retry:
+    id: chapter_4_retry
+    title: ГЛАВА 4. ПОПРОБУЙ СНОВА
+    text: Алкаш злобно скалится. Ты не дашь ему себя одолеть.
+    next: chapter_4_fight
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  chapter_5:
+    id: chapter_5
+    title: ГЛАВА 5. ПОДЪЕЗД
+    text: ""
+    view: dialogue
+    background: game/back1.webp
+    dialogue:
+      background: game/back1.webp
+      lines:
+        - speaker: НАРРАТОР
+          text: Отбившись от алкаша, ты увидела, как он рухнул как подкошенный, громко рыгнул и захрапел.
+        - speaker: НАРРАТОР
+          text: Ты бежишь к подъезду, чтобы быстрее оказаться в своей уютной квартирке.
+        - speaker: НАРРАТОР
+          text: Зайдя в подъезд, ты начинаешь подниматься к лифту, как вдруг с площадки второго этажа слышишь звонкий свист.
+        - speaker: НАРРАТОР
+          text: Похоже, это опять по твою душу.
+    next: chapter_6
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  chapter_6:
+    id: chapter_6
+    title: ГЛАВА 6. СТАСЯН И ИГОРЯН
+    text: ""
+    view: dialogue
+    background: game/back1.webp
+    dialogue:
+      background: game/back1.webp
+      lines:
+        - speaker: НАРРАТОР
+          text: "На площадке стоят Стасян и Игорян. Ты уже встречала их в падике: любители сальных шуток и вечного пивка."
+          actor: stasyan
+          emotion: idle
+        - speaker: СТАСЯН
+          text: О, какая красотка к нам пришла!
+          actor: stasyan
+          emotion: smug
+        - speaker: ИГОРЯН
+          text: Давай с нами выпей, не ломайся.
+          actor: igoryan
+          emotion: smile
+        - if:
+            flag:
+              id: heroine
+              equals: alt_girl
+          text: Нет. Я пойду домой.
+          actor: alt
+          emotion: angry
+        - if:
+            flag:
+              id: heroine
+              equals: bimbo
+          text: Нет. Я пойду домой.
+          actor: bimbo
+          emotion: mad
+        - if:
+            flag:
+              id: heroine
+              equals: normie
+          text: Нет. Я пойду домой.
+          actor: normie
+          emotion: angry
+        - speaker: СТАСЯН
+          text: Слышь, она нас игнорит!
+          actor: stasyan
+          emotion: angry
+        - speaker: НАРРАТОР
+          text: Лифт не едет. Они начинают придвигаться всё ближе. Казалось бы, всё потеряно...
+          actor: stasyan
+          emotion: what
+        - speaker: НАРРАТОР
+          text: И тут двери лифта открываются.
+          actor: stasyan
+          emotion: shocked
+      cast:
+        stasyan: &a4
+          name: СТАСЯН
+          portraits:
+            neutral: game/dialogs/gopnik/idle.webp
+            laughing: game/dialogs/gopnik/laughing.webp
+            angry: game/dialogs/gopnik/angry.webp
+            evil: game/dialogs/gopnik/evil.webp
+            fear: game/dialogs/gopnik/fear.webp
+            idle: game/dialogs/gopnik/idle.webp
+            mad: game/dialogs/gopnik/mad.webp
+            shocked: game/dialogs/gopnik/shocked.webp
+            smile: game/dialogs/gopnik/smile.webp
+            smug: game/dialogs/gopnik/smug.webp
+            what: game/dialogs/gopnik/what.webp
+        igoryan: &a5
+          name: ИГОРЯН
+          portraits:
+            neutral: game/dialogs/gopnik/idle.webp
+            laughing: game/dialogs/gopnik/laughing.webp
+            angry: game/dialogs/gopnik/angry.webp
+            evil: game/dialogs/gopnik/evil.webp
+            fear: game/dialogs/gopnik/fear.webp
+            idle: game/dialogs/gopnik/idle.webp
+            mad: game/dialogs/gopnik/mad.webp
+            shocked: game/dialogs/gopnik/shocked.webp
+            smile: game/dialogs/gopnik/smile.webp
+            smug: game/dialogs/gopnik/smug.webp
+            what: game/dialogs/gopnik/what.webp
+        alt: *a1
+        bimbo: *a2
+        normie: *a3
+    next: chapter_7
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  chapter_7:
+    id: chapter_7
+    title: ГЛАВА 7. ЗАХАР
+    text: ""
+    view: dialogue
+    background: game/back1.webp
+    dialogue:
+      background: game/back1.webp
+      lines:
+        - speaker: ЗАХАР
+          text: Так, так, так. Что тут происходит?
+          actor: zahar
+          emotion: smug
+        - speaker: СТАСЯН
+          text: Захар, не лезь. Мы просто разговариваем.
+          actor: stasyan
+          emotion: smug
+        - speaker: ЗАХАР
+          text: Я вижу, как вы «разговариваете». Отойдите от неё.
+          actor: zahar
+          emotion: angry
+        - speaker: ИГОРЯН
+          text: Ты кто вообще? Иди своей дорогой!
+          actor: igoryan
+          emotion: evil
+        - speaker: НАРРАТОР
+          text: Стасян и Игорян начинают бычить. После перепалки всё переходит к драке.
+          actor: stasyan
+          emotion: angry
+        - speaker: ЗАХАР
+          text: Держись за мной. Я прикрою.
+          actor: zahar
+          emotion: smile
+      cast:
+        zahar: &a6
+          name: ЗАХАР
+          portraits:
+            neutral: game/dialogs/zahar/idle.webp
+            angry: game/dialogs/zahar/angry.webp
+            evil: game/dialogs/zahar/evil.webp
+            idle: game/dialogs/zahar/idle.webp
+            laugh: game/dialogs/zahar/laugh.webp
+            mad: game/dialogs/zahar/mad.webp
+            smile: game/dialogs/zahar/smile.webp
+            smug: game/dialogs/zahar/smug.webp
+        stasyan: *a4
+        igoryan: *a5
+    next: chapter_7_fight
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  chapter_7_fight:
+    id: chapter_7_fight
+    title: ГЛАВА 7. ДРАКА 2 НА 2
+    text: ""
+    activity:
+      type: duel-team
+      autoStart: true
+      config:
+        mode: bot
+        player:
+          - name: ЗАХАР
+            character: zahar
+          - name: ГЕРОИНЯ
+            characterFlag: heroine
+        enemies:
+          - name: СТАСЯН
+            character: gopnic
+          - name: ИГОРЯН
+            character: gopnic
+        background: game/back1.webp
+        successScene: chapter_7_end
+        failureScene: chapter_7_retry
+    music: sfx/fight_music.mp3
+  chapter_7_retry:
+    id: chapter_7_retry
+    title: ГЛАВА 7. ПОПРОБУЙ СНОВА
+    text: Гопники снова идут в атаку. Захар прикрывает тебя.
+    next: chapter_7_fight
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  chapter_7_end:
+    id: chapter_7_end
+    title: ГЛАВА 7. ПОБЕДА
+    text: ""
+    view: dialogue
+    background: game/back1.webp
+    dialogue:
+      background: game/back1.webp
+      lines:
+        - speaker: НАРРАТОР
+          text: Стасян и Игорян отступают. Захар тяжело дышит, но улыбается.
+          actor: zahar
+          emotion: laugh
+        - speaker: ЗАХАР
+          text: Ну что, красавица, теперь можно и домой.
+          actor: zahar
+          emotion: smile
+      cast:
+        zahar: *a6
+    nextRoutes:
+      - if:
+          all:
+            - flag:
+                id: zaharHurt
+                equals: false
+            - flag:
+                id: heroineHurt
+                equals: false
+        target: chapter_8_perfect
+      - if:
+          all:
+            - flag:
+                id: zaharHurt
+                equals: true
+            - flag:
+                id: heroineHurt
+                equals: false
+        target: chapter_8_great
+      - if:
+          all:
+            - flag:
+                id: zaharHurt
+                equals: false
+            - flag:
+                id: heroineHurt
+                equals: true
+        target: chapter_8_bad
+      - target: chapter_8_good
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  chapter_7_pending:
+    id: chapter_7_pending
+    title: ГЛАВА 7. 2 НА 2
+    text: ""
+    view: dialogue
+    background: game/back1.webp
+    dialogue:
+      background: game/back1.webp
+      lines:
+        - speaker: НАРРАТОР
+          text: Захар встаёт впереди тебя. Стасян и Игорян готовы наброситься.
+          actor: zahar
+          emotion: idle
+        - speaker: ЗАХАР
+          text: Правила драки два на два — следующий этап.
+          actor: zahar
+          emotion: smug
+      cast:
+        zahar: *a6
+    ending: true
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  network_duel:
+    id: network_duel
+    title: СЕТЕВАЯ ДУЭЛЬ
+    text: ""
+    activity:
+      type: duel-team
+      autoStart: true
+      config:
+        mode: pvp
+        autoTargets: true
+        player:
+          - name: ИГРОК
+            characterFlag: networkHostCharacter
+        enemies:
+          - name: ГОСТЬ
+            characterFlag: networkGuestCharacter
+        background: game/arena-background.webp
+        successScene: network_end
+        failureScene: network_end
+    music: sfx/fight_music.mp3
+  network_end:
+    id: network_end
+    title: СЕТЕВАЯ ДУЭЛЬ ЗАВЕРШЕНА
+    text: Сетевая дуэль завершена.
+    ending: true
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  bot_battle:
+    id: bot_battle
+    title: ТРЕНИРОВОЧНЫЙ БОЙ
+    text: ""
+    activity:
+      type: duel-team
+      autoStart: true
+      config:
+        mode: bot
+        autoTargets: true
+        player:
+          - name: ИГРОК
+            characterFlag: botPlayer
+        enemies:
+          - name: БОТ
+            characterFlag: botOpponent
+        background: game/arena-background.webp
+        successScene: bot_battle_end
+        failureScene: bot_battle_end
+    music: sfx/fight_music.mp3
+  bot_battle_end:
+    id: bot_battle_end
+    title: ТРЕНИРОВОЧНЫЙ БОЙ ЗАВЕРШЁН
+    text: Бой завершён.
+    ending: true
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  chapter_8_bad:
+    id: chapter_8_bad
+    title: ГЛАВА 8. ДОМА
+    text: ""
+    view: dialogue
+    background: game/back1.webp
+    dialogue:
+      background: game/back1.webp
+      lines:
+        - speaker: НАРРАТОР
+          text: "Ты доходишь до двери. Внутри — смешанные чувства: с одной стороны, ты благодарна Захару за помощь. С другой — весь бой он простоял за твоей спиной, пока на тебя летели все тумаки."
+        - speaker: НАРРАТОР
+          text: Ты прощаешься и захлопываешь дверь у него перед носом. Хочется поскорее принять душ и заснуть, чтобы забыть этот паршивый вечер.
+    ending: true
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  chapter_8_good:
+    id: chapter_8_good
+    title: ГЛАВА 8. ВМЕСТЕ
+    text: ""
+    view: dialogue
+    background: game/back1.webp
+    dialogue:
+      background: game/back1.webp
+      lines:
+        - speaker: НАРРАТОР
+          text: Избитые, но с чувством победы, вы вдвоём, поддерживая друг друга, доходите до твоей квартиры.
+        - speaker: НАРРАТОР
+          text: Парень тебе понравился. То, что он без сомнений за тебя вступился, хоть вы толком никогда и не были знакомы, было неожиданно и безумно приятно. Сейчас таких нечасто встретишь.
+        - speaker: НАРРАТОР
+          text: Но с такой опухшей мордой никакой романтики невозможно. Он провожает тебя до двери, ты обнимаешь его напоследок, и вы договариваетесь встретиться завтра.
+    ending: true
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  chapter_8_great:
+    id: chapter_8_great
+    title: ГЛАВА 8. ЗАБОТА
+    text: ""
+    view: dialogue
+    background: game/back1.webp
+    dialogue:
+      background: game/back1.webp
+      lines:
+        - speaker: НАРРАТОР
+          text: Ты вся цела, а он в синяках и побоях. Ты настаиваешь на том, чтобы обработать его раны — благо у тебя есть аптечка.
+        - speaker: НАРРАТОР
+          text: Он храбрится и отнекивается, но ты тащишь его к себе. Обрабатываешь раны; он перебинтованный, но явно довольный таким вниманием и заботой.
+        - speaker: НАРРАТОР
+          text: Ты смущённая, но тоже довольная. Провожаешь его до двери, на пороге не удерживаешься и целуешь его в щёку, смущаешься и захлопываешь дверь перед его удивлённой физиономией с круглыми глазами.
+    ending: true
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3
+  chapter_8_perfect:
+    id: chapter_8_perfect
+    title: ГЛАВА 8. ГЕРОЙ
+    text: ""
+    view: dialogue
+    background: game/back1.webp
+    dialogue:
+      background: game/back1.webp
+      lines:
+        - speaker: НАРРАТОР
+          text: Твой герой — только так его можно назвать. Он цел, и ты цела. Ты не сводишь с него глаз, а в голове прокручивается, как вы, словно двое супергероев, расшвыриваете этих задохликов как манекены.
+        - speaker: НАРРАТОР
+          text: Ты вся на адреналине, сердце бьётся, ты видишь его улыбающееся и смеющееся лицо и не можешь отвести от него глаз. Он что-то говорит, но всё, что ты видишь, — это его прекрасные глаза.
+        - speaker: НАРРАТОР
+          text: Он провожает тебя до двери, смущённый вниманием хочет прощаться, но ты вместо объятий, не сдерживаясь, запечатываешь его губы долгим поцелуем...
+        - speaker: НАРРАТОР
+          text: Вы отрываетесь друг от друга, смотрите в глаза, и ты едва сдерживаешься, чтобы не затащить его в свою квартиру в этот момент. Хриплым голосом говоришь «до завтра» и закрываешь за собой дверь, тут же опираясь о неё и пытаясь унять своё трепещущее сердце.
+        - speaker: НАРРАТОР
+          text: Ты делаешь глубокий вдох и выдох. Таак, в душ и спать, слава богу, этот безумный вечер закончился.
+    ending: true
+    musicTracks:
+      - audio/Dixy.mp3
+      - audio/Kotiki.mp3
+      - audio/Ogurets.mp3

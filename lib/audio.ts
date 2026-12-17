@@ -220,9 +220,19 @@ class AudioEngine {
     }
 
     const next = new Audio(url);
-    next.loop = true;
+    const inPlaylist = this.musicPlaylist.includes(url);
+    next.loop = !inPlaylist || this.musicPlaylist.length <= 1;
     next.volume = 0;
     next.addEventListener('error', () => this.dropTrack(next));
+    if (inPlaylist && this.musicPlaylist.length > 1) {
+      next.addEventListener('ended', () => {
+        if (this.music !== next || !this.musicEnabled) return;
+        const candidates = this.musicPlaylist.filter((track) => track !== this.musicUrl);
+        const pool = candidates.length > 0 ? candidates : this.musicPlaylist;
+        const nextUrl = pool[Math.floor(Math.random() * pool.length)];
+        if (nextUrl) this.playMusic(nextUrl, fade, true);
+      }, { once: true });
+    }
     this.music = next;
     this.tracks.add(next);
     this.preloadNextMusic();
