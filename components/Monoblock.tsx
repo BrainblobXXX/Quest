@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { PanelButton } from './PanelButton';
 
-export type ScreenName = 'boot' | 'loading' | 'library' | 'game' | 'battle' | 'duel' | 'settings' | 'error';
+export type ScreenName = 'boot' | 'loading' | 'library' | 'game' | 'battle' | 'duel' | 'zombie' | 'settings' | 'error';
 
 export default function Monoblock({
   screen,

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { audio } from '@/lib/audio';
 
 const assetCache = new Map<string, SpriteAsset>();
@@ -48,6 +48,7 @@ export function SpriteView({
   durationMs,
   animate = true,
   sound,
+  children,
 }: {
   asset?: string;
   frames?: readonly string[];
@@ -59,6 +60,7 @@ export function SpriteView({
   durationMs?: number;
   animate?: boolean;
   sound?: string;
+  children?: ReactNode;
 }) {
   const [frames, setFrames] = useState<string[]>([]);
   const [frame, setFrame] = useState(0);
@@ -150,6 +152,7 @@ export function SpriteView({
   return (
     <figure className="core-sprite" aria-label={label} data-state={loadedKey}>
       <img src={frames[frame]} alt="" draggable={false} />
+      {children}
       {label && <figcaption>{label}</figcaption>}
     </figure>
   );

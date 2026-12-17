@@ -46,11 +46,16 @@ export function createPeerHost(code: string, callbacks: PeerConnectionCallbacks,
   let opened = false;
 
   const attach = (incoming: DataConnection) => {
-    if (connection) {
-      incoming.close();
-      return;
+    // Переподключение гостя: новая входящая связь заменяет старую,
+    // которая могла остаться формально открытой после потери сети.
+    if (connection && connection !== incoming) {
+      const stale = connection;
+      connection = null;
+      opened = false;
+      try { stale.close(); } catch { /* already closed */ }
     }
     connection = incoming;
+    opened = false;
     const connected = () => {
       if (opened) return;
       opened = true;
@@ -59,13 +64,26 @@ export function createPeerHost(code: string, callbacks: PeerConnectionCallbacks,
     if (incoming.open) connected();
     incoming.on('open', connected);
     incoming.on('data', (data) => callbacks.onMessage?.(typeof data === 'string' ? data : JSON.stringify(data)));
-    incoming.on('close', () => callbacks.onClose?.());
+    incoming.on('close', () => {
+      if (connection !== incoming) return;
+      connection = null;
+      opened = false;
+      callbacks.onClose?.();
+    });
     incoming.on('error', () => callbacks.onError?.('PEER_CONNECTION_ERROR'));
   };
 
   peer.on('open', () => callbacks.onReady?.());
   peer.on('connection', attach);
   peer.on('error', (error) => callbacks.onError?.(error.type ?? 'PEER_ERROR'));
+  peer.on('disconnected', () => {
+    if (peer.destroyed) return;
+    window.setTimeout(() => {
+      if (!peer.destroyed) {
+        try { peer.reconnect(); } catch { /* signaling server may be down */ }
+      }
+    }, 1200);
+  });
 
   return {
     send(message) {

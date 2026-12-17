@@ -5,6 +5,9 @@ import { RoomGuest } from './RoomGuest';
 import type { PeerRuntimeConfig } from '@/lib/net/peer';
 import { RoomHost } from './RoomHost';
 
+const HEARTBEAT_INTERVAL_MS = 3_000;
+const HEARTBEAT_TIMEOUT_MS = 9_000;
+
 export type CoreRoomHostOptions = {
   code: string;
   story: CoreStory;
@@ -23,13 +26,21 @@ export type CoreRoomHostOptions = {
 export class CoreRoomHost {
   private readonly room: RoomHost;
   private session: CoreSession | null = null;
+  private heartbeatTimer: number | null = null;
+  private lastSeen = 0;
 
   constructor(private readonly options: CoreRoomHostOptions) {
     this.room = new RoomHost({ code: options.code, peer: options.peer }, {
-      onConnected: options.onConnected,
+      onConnected: () => {
+        this.startHeartbeat();
+        options.onConnected();
+      },
       onMessage: (raw) => this.handle(raw),
       onError: options.onError,
-      onClose: options.onClose,
+      onClose: () => {
+        this.stopHeartbeat();
+        options.onClose();
+      },
     });
   }
 
@@ -69,7 +80,28 @@ export class CoreRoomHost {
   }
 
   close(): void {
+    this.stopHeartbeat();
     this.room.close();
+  }
+
+  private startHeartbeat(): void {
+    this.stopHeartbeat();
+    this.lastSeen = Date.now();
+    this.heartbeatTimer = window.setInterval(() => {
+      if (Date.now() - this.lastSeen > HEARTBEAT_TIMEOUT_MS) {
+        this.stopHeartbeat();
+        this.options.onClose();
+        return;
+      }
+      this.room.send({ type: 'ping' });
+    }, HEARTBEAT_INTERVAL_MS);
+  }
+
+  private stopHeartbeat(): void {
+    if (this.heartbeatTimer !== null) {
+      window.clearInterval(this.heartbeatTimer);
+      this.heartbeatTimer = null;
+    }
   }
 
   private sendState(): void {
@@ -84,6 +116,12 @@ export class CoreRoomHost {
     } catch {
       return;
     }
+    this.lastSeen = Date.now();
+    if (message.type === 'ping') {
+      this.room.send({ type: 'pong' });
+      return;
+    }
+    if (message.type === 'pong') return;
     if (message.type === 'hello') {
       if (this.session) this.sendState();
       return;
@@ -103,6 +141,7 @@ export type CoreRoomGuestOptions = {
   peer?: PeerRuntimeConfig;
   onConnected: () => void;
   onState: (state: CoreState) => void;
+  onLobby?: (message: Record<string, unknown>) => void;
   onError: (code: string) => void;
   onClose: () => void;
 };
@@ -110,16 +149,24 @@ export type CoreRoomGuestOptions = {
 /** Гость не владеет CoreSession и только отправляет события/получает состояние. */
 export class CoreRoomGuest {
   private readonly room: RoomGuest;
+  private readonly onClose: () => void;
+  private heartbeatTimer: number | null = null;
+  private lastSeen = 0;
 
   constructor(options: CoreRoomGuestOptions) {
+    this.onClose = options.onClose;
     this.room = new RoomGuest({ code: options.code, peer: options.peer }, {
       onConnected: () => {
+        this.startHeartbeat();
         options.onConnected();
         this.room.send({ type: 'hello', name: 'ГОСТЬ' });
       },
-      onMessage: (raw) => this.handle(raw, options.onState),
+      onMessage: (raw) => this.handle(raw, options.onState, options.onLobby),
       onError: options.onError,
-      onClose: options.onClose,
+      onClose: () => {
+        this.stopHeartbeat();
+        options.onClose();
+      },
     });
   }
 
@@ -132,16 +179,47 @@ export class CoreRoomGuest {
   }
 
   close(): void {
+    this.stopHeartbeat();
     this.room.close();
   }
 
-  private handle(raw: string, onState: (state: CoreState) => void): void {
+  private startHeartbeat(): void {
+    this.stopHeartbeat();
+    this.lastSeen = Date.now();
+    this.heartbeatTimer = window.setInterval(() => {
+      if (Date.now() - this.lastSeen > HEARTBEAT_TIMEOUT_MS) {
+        this.stopHeartbeat();
+        this.onClose();
+        return;
+      }
+      this.room.send({ type: 'ping' });
+    }, HEARTBEAT_INTERVAL_MS);
+  }
+
+  private stopHeartbeat(): void {
+    if (this.heartbeatTimer !== null) {
+      window.clearInterval(this.heartbeatTimer);
+      this.heartbeatTimer = null;
+    }
+  }
+
+  private handle(raw: string, onState: (state: CoreState) => void, onLobby?: (message: Record<string, unknown>) => void): void {
     let message: Record<string, unknown>;
     try {
       message = JSON.parse(raw) as Record<string, unknown>;
     } catch {
       return;
     }
-    if (message.type === 'state' && message.state) onState(message.state as CoreState);
+    this.lastSeen = Date.now();
+    if (message.type === 'ping') {
+      this.room.send({ type: 'pong' });
+      return;
+    }
+    if (message.type === 'pong') return;
+    if (message.type === 'state' && message.state) {
+      onState(message.state as CoreState);
+      return;
+    }
+    onLobby?.(message);
   }
 }

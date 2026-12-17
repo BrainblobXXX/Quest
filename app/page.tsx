@@ -9,6 +9,7 @@ import Settings from '@/components/screens/Settings';
 import CoreGameScreen from '@/components/screens/CoreGameScreen';
 import ErrorScreen from '@/components/screens/ErrorScreen';
 import { DuelBookScreen } from '@/components/duel/DuelBookScreen';
+import { ZombieBookScreen } from '@/components/zombie/ZombieBookScreen';
 import { audio } from '@/lib/audio';
 import { loadIndex, type LoadProgress } from '@/lib/games-index';
 import { loadCoreGame, type LoadedCoreGame } from '@/lib/games-core';
@@ -40,6 +41,7 @@ export default function Page() {
   const [sourceAt, setSourceAt] = useState<string | null>(null);
   const [coreGame, setCoreGame] = useState<LoadedCoreGame | null>(null);
   const [duelBook, setDuelBook] = useState<LoadedCoreGame | null>(null);
+  const [zombieBook, setZombieBook] = useState<LoadedCoreGame | null>(null);
   const [coreRestartToken, setCoreRestartToken] = useState(0);
   const [loading, setLoading] = useState<LoadingBook | null>(null);
   const [sound, setSound] = useState(true);
@@ -174,10 +176,17 @@ export default function Page() {
       setError(null);
       if (id === 'duel-fight') {
         setDuelBook(core);
+        setZombieBook(null);
         setCoreGame(null);
         setScreen('duel');
+      } else if (id === 'zombie-blood') {
+        setZombieBook(core);
+        setDuelBook(null);
+        setCoreGame(null);
+        setScreen('zombie');
       } else {
         setDuelBook(null);
+        setZombieBook(null);
         setCoreGame(core);
         setScreen('game');
       }
@@ -196,6 +205,7 @@ export default function Page() {
     audio.click();
     if (coreGame?.id === id) setCoreGame(null);
     if (duelBook?.id === id) setDuelBook(null);
+    if (zombieBook?.id === id) setZombieBook(null);
     refreshSaves();
   }, [coreGame, duelBook, refreshSaves]);
 
@@ -203,6 +213,7 @@ export default function Page() {
     cancelLoading();
     setCoreGame(null);
     setDuelBook(null);
+    setZombieBook(null);
     setSettingsOverlay(false);
     setConfirmRestart(false);
     audio.stopMusic();
@@ -225,13 +236,18 @@ export default function Page() {
     if (screen === 'duel' && duelBook) {
       audio.click();
       setScreen('duel');
+      return;
     }
-  }, [screen, coreGame, duelBook, settingsOverlay]);
+    if (screen === 'zombie' && zombieBook) {
+      audio.click();
+      setScreen('zombie');
+    }
+  }, [screen, coreGame, duelBook, zombieBook, settingsOverlay]);
 
   const toSettings = useCallback(() => {
     cancelLoading();
     setConfirmRestart(false);
-    const inGame = (screen === 'game' && Boolean(coreGame)) || (screen === 'duel' && Boolean(duelBook));
+    const inGame = (screen === 'game' && Boolean(coreGame)) || (screen === 'duel' && Boolean(duelBook)) || (screen === 'zombie' && Boolean(zombieBook));
     if (inGame) {
       audio.click();
       setSettingsOverlay(true);
@@ -241,7 +257,7 @@ export default function Page() {
     audio.click();
     setSettingsOverlay(false);
     setScreen('settings');
-  }, [cancelLoading, screen, coreGame, duelBook]);
+  }, [cancelLoading, screen, coreGame, duelBook, zombieBook]);
 
   const handlePower = useCallback(() => {
     if (screen === 'game' && coreGame) {
@@ -299,7 +315,7 @@ export default function Page() {
     <Monoblock
       screen={screen}
       settingsActive={settingsOverlay}
-      gameAvailable={Boolean(coreGame || duelBook)}
+      gameAvailable={Boolean(coreGame || duelBook || zombieBook)}
       powerAvailable={screen === 'game' && Boolean(coreGame)}
       onLibrary={toLibrary}
       onGame={toGame}
@@ -329,6 +345,7 @@ export default function Page() {
         <CoreGameScreen key={`core:${coreRestartToken}`} core={coreGame} onExit={toLibrary} />
       )}
       {screen === 'duel' && duelBook && <DuelBookScreen core={duelBook} onExit={toLibrary} />}
+      {screen === 'zombie' && zombieBook && <ZombieBookScreen core={zombieBook} onExit={toLibrary} />}
       {settingsOverlay && (
         <div className="settings-overlay" role="dialog" aria-modal="true" aria-label="Настройки">
           <Settings

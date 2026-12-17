@@ -3,11 +3,11 @@
 import type { CoreActivityNode } from '@/lib/core';
 import { SpriteView } from './SpriteView';
 import { DiceView } from './DiceView';
-import { StopChanceBar } from './StopChanceBar';
+import { FishingChanceProvider, FishingRing, StopChanceBar } from './StopChanceBar';
 
 export function GenericActivityView({ node, onAction, assetBase }: { node: CoreActivityNode; onAction: (action: string) => void; assetBase: string }) {
   const { layout } = node;
-  return (
+  const content = (
     <div className="combat-panel combat-with-visual generic-activity-panel" role="region" aria-label={layout.stage?.title ?? 'Activity'}>
       <div className="combat-layout combat-layout-with-visual">
         <div className="combat-main">
@@ -40,18 +40,7 @@ export function GenericActivityView({ node, onAction, assetBase }: { node: CoreA
               {layout.chance.result && ` · ${layout.chance.result === 'success' ? 'УСПЕХ' : 'ПРОВАЛ'}`}
             </div>
           )}
-          {layout.stopChance && (
-            <StopChanceBar
-              action={layout.stopChance.action}
-              chance={layout.stopChance.chance}
-              label={layout.stopChance.label}
-              hint={layout.stopChance.hint}
-              speed={layout.stopChance.speed}
-              unstable={layout.stopChance.unstable}
-              fatigued={layout.stopChance.fatigued}
-              onAction={onAction}
-            />
-          )}
+          {layout.stopChance && <StopChanceBar ringMode={layout.stage?.kind === 'bite' || layout.stage?.kind === 'fight'} />}
           <div className="choices combat-choices">
             {layout.actions.map((action) => (
               <button
@@ -71,7 +60,11 @@ export function GenericActivityView({ node, onAction, assetBase }: { node: CoreA
           {layout.stage?.showPrimary !== false && (
             <div className="generic-stage-primary">
               {layout.stage?.frames?.length ? (
-                <SpriteView frames={layout.stage.frames} fps={layout.stage.fps ?? 10} assetBase={assetBase} loop={layout.stage.loop !== false} animate={layout.stage.animate !== false} durationMs={layout.stage.durationMs} sound={layout.stage.sound} />
+                <SpriteView frames={layout.stage.frames} fps={layout.stage.fps ?? 10} assetBase={assetBase} loop={layout.stage.loop !== false} animate={layout.stage.animate !== false} durationMs={layout.stage.durationMs} sound={layout.stage.sound}>
+                  {layout.stopChance && (layout.stage.kind === 'bite' || layout.stage.kind === 'fight') && (
+                    <FishingRing variant={layout.stage.kind === 'fight' ? 'line' : 'bobber'} />
+                  )}
+                </SpriteView>
               ) : layout.stage?.asset ? (
                 <SpriteView asset={layout.stage.asset} state={layout.stage.state ?? 'passive'} fps={layout.stage.fps ?? 7} assetBase={assetBase} loop={layout.stage.loop !== false} durationMs={layout.stage.durationMs} />
               ) : (
@@ -96,4 +89,19 @@ export function GenericActivityView({ node, onAction, assetBase }: { node: CoreA
       </div>
     </div>
   );
+
+  return layout.stopChance ? (
+    <FishingChanceProvider
+      action={layout.stopChance.action}
+      chance={layout.stopChance.chance}
+      label={layout.stopChance.label}
+      hint={layout.stopChance.hint}
+      speed={layout.stopChance.speed}
+      unstable={layout.stopChance.unstable}
+      fatigued={layout.stopChance.fatigued}
+      onAction={onAction}
+    >
+      {content}
+    </FishingChanceProvider>
+  ) : content;
 }

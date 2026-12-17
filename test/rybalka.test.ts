@@ -62,7 +62,7 @@ test('rybalka fishing activity progresses bait → cast → chance → fight →
   assert.equal(state.pendingChance?.kind, 'bite');
 
   // Игрок останавливает шкалу в центре — это успешная подсечка.
-  session = dispatch(session, { type: 'activity.event', event: { type: 'stop-chance:2' } });
+  session = dispatch(session, { type: 'activity.event', event: { type: 'stop-chance:25' } });
   state = session.state.activity?.state as RybalkaFishingState;
   assert.equal(state.phase, 'fight');
   assert.ok(state.fishId);
@@ -124,7 +124,7 @@ test('after a catch the fishing loop continues instead of ending immediately', (
   // guarantee a bite, then use the net for a guaranteed catch
   session = dispatch(session, { type: 'activity.event', event: { type: 'cast' } });
   session = dispatch(session, { type: 'activity.event', event: { type: 'cast-complete' } });
-  session = dispatch(session, { type: 'activity.event', event: { type: 'stop-chance:2' } });
+  session = dispatch(session, { type: 'activity.event', event: { type: 'stop-chance:25' } });
   session = dispatch(session, { type: 'activity.event', event: { type: 'net' } });
   const caught = session.state.activity?.state as RybalkaFishingState;
   assert.equal(caught.phase, 'result');
@@ -157,7 +157,7 @@ test('fishing stages: static rod before cast and fish only after catch', () => {
   assert.equal(state.animation.kind, 'cast');
 
   session = dispatch(session, { type: 'activity.event', event: { type: 'cast-complete' } });
-  session = dispatch(session, { type: 'activity.event', event: { type: 'stop-chance:2' } });
+  session = dispatch(session, { type: 'activity.event', event: { type: 'stop-chance:25' } });
   state = session.state.activity?.state as RybalkaFishingState;
   assert.equal(state.phase, 'fight');
   assert.equal(state.animation.kind, 'fight');
@@ -167,7 +167,7 @@ test('fishing stages: static rod before cast and fish only after catch', () => {
   assert.equal(state.phase, 'chance');
   assert.equal(state.animation.kind, 'fight');
 
-  session = dispatch(session, { type: 'activity.event', event: { type: 'stop-chance:2' } });
+  session = dispatch(session, { type: 'activity.event', event: { type: 'stop-chance:25' } });
   state = session.state.activity?.state as RybalkaFishingState;
   assert.equal(state.phase, 'result');
   assert.equal(state.animation.kind, 'fish');
@@ -293,7 +293,7 @@ test('fatigue does not block fishing and only narrows the zone', () => {
   }
 });
 
-test('intoxication controls marker speed: 82.5 at zero, 165 at five', () => {
+test('intoxication controls marker speed: 99 at zero, 198 at five', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   const registry = createPluginRegistry([rybalkaFishingPlugin]);
@@ -306,12 +306,12 @@ test('intoxication controls marker speed: 82.5 at zero, 165 at five', () => {
   session = dispatch(session, { type: 'activity.event', event: { type: 'cast-complete' } });
   let node = rybalkaFishingPlugin.view?.(session.state.activity?.state as RybalkaFishingState)?.body[0];
   assert.equal(node?.type, 'activity');
-  if (node?.type === 'activity') assert.equal(node.layout.stopChance?.speed, 82.5);
+  if (node?.type === 'activity') assert.equal(node.layout.stopChance?.speed, 99);
 
   const state = session.state.activity?.state as RybalkaFishingState;
   const drunk = { ...state, intoxication: 5 };
   node = rybalkaFishingPlugin.view?.(drunk)?.body[0];
-  if (node?.type === 'activity') assert.equal(node.layout.stopChance?.speed, 165);
+  if (node?.type === 'activity') assert.equal(node.layout.stopChance?.speed, 198);
 });
 
 test('full set of fish unlocks victory ending', () => {

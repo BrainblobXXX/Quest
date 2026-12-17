@@ -8220,3 +8220,155 @@ body {
 .duel-team-unit {
   transition: transform 300ms cubic-bezier(.2, .8, .2, 1), translate 300ms cubic-bezier(.2, .8, .2, 1);
 }
+
+
+/* Сетевой оверлей: ожидание переподключения и подтверждение выхода. */
+.duel-network-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  pointer-events: none;
+}
+.duel-network-overlay.is-modal {
+  background: rgba(4, 3, 1, .82);
+  pointer-events: auto;
+}
+.duel-network-dialog {
+  max-width: min(92vw, 540px);
+  padding: 16px 20px;
+  border: 2px solid #8e6a36;
+  background: rgba(12, 8, 4, .97);
+  color: #f3d48d;
+  text-align: center;
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, .45);
+}
+.duel-network-dialog h2 {
+  margin: 6px 0 8px;
+  color: #f5c84a;
+  font-size: clamp(14px, 2.4vw, 20px);
+  line-height: 1.2;
+}
+.duel-network-dialog p {
+  margin: 0 0 14px;
+  color: #d8c79e;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.duel-network-dialog .duel-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Рыбалка: кольцо-таймер вокруг поплавка. */
+.fishing-visual .core-sprite {
+  position: relative;
+  width: fit-content;
+  max-width: min(100%, 300px);
+  margin: 0 auto;
+}
+.fishing-visual .core-sprite img { display: block; }
+.fishing-ring {
+  position: absolute;
+  left: 46.5%;
+  top: 78%;
+  width: 34%;
+  aspect-ratio: 2.15 / 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 3;
+}
+.fishing-ring-target,
+.fishing-ring-moving {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.fishing-ring-target {
+  border: 2px solid rgba(155, 232, 107, .7);
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  filter: drop-shadow(0 0 5px rgba(155, 232, 107, .25));
+}
+.fishing-ring-moving {
+  border: 2px solid #ff5a4a;
+  box-shadow: 0 0 10px rgba(255, 90, 74, .55);
+}
+.fishing-ring.is-in-zone .fishing-ring-target {
+  border-left-color: #9be86b;
+  border-right-color: #9be86b;
+  filter: drop-shadow(0 0 8px rgba(155, 232, 107, .8));
+}
+.fishing-ring.is-in-zone .fishing-ring-moving {
+  border-color: #9be86b;
+  box-shadow: 0 0 14px rgba(155, 232, 107, .8);
+}
+.fishing-ring.is-in-zone .fishing-ring-target { animation: fishing-ring-pulse .45s ease-in-out infinite alternate; }
+.fishing-ring-target-inner { opacity: .8; }
+.fishing-ring.is-stopped.is-success .fishing-ring-moving { border-color: #9be86b; box-shadow: 0 0 16px rgba(155, 232, 107, .95); }
+.fishing-ring.is-stopped.is-failure .fishing-ring-moving { border-color: #ff5a4a; box-shadow: 0 0 16px rgba(255, 90, 74, .85); }
+.fishing-ring.is-stopped.is-failure .fishing-ring-target { opacity: .38; }
+.fishing-ring-cue {
+  position: absolute;
+  left: 50%;
+  top: -34px;
+  transform: translateX(-50%);
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: rgba(13, 9, 5, .78);
+  color: #9be86b;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  text-shadow: 0 0 8px rgba(155, 232, 107, .9), 0 1px 2px #000;
+}
+.fishing-ring.is-stopped.is-failure .fishing-ring-cue { color: #ff6a58; text-shadow: 0 0 8px rgba(255, 90, 74, .9), 0 1px 2px #000; }
+@keyframes fishing-ring-pulse {
+  from { opacity: .65; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fishing-ring.is-in-zone .fishing-ring-target { animation: none; }
+}
+
+
+/* При наличии кольца вокруг поплавка шкала не показывается: остаётся только действие. */
+.stop-chance.is-ring-mode {
+  margin: 10px 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+
+/* Кольцо у конца лески на этапе вываживания. */
+.fishing-ring.is-line {
+  left: 64%;
+  top: 89%;
+  width: 24%;
+}
+
+
+.stop-chance-odds {
+  margin-bottom: 6px;
+  color: #c9a24a;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+
+.fishing-ring-zones {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}

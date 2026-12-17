@@ -1,13 +1,30 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { FISHING_CHANCE_CELLS, fishingChanceCells, fishingChanceHit } from '@/lib/core/fishingChance';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { FISHING_CHANCE_CELLS, fishingChanceCells, fishingChanceHit, fishingChanceZones } from '@/lib/core/fishingChance';
+
+type FishingChanceValue = {
+  action: string;
+  chance: number;
+  label: string;
+  hint?: string;
+  speed: number;
+  unstable: boolean;
+  fatigued: boolean;
+  position: number;
+  stopped: boolean;
+  frozenPosition: number | null;
+  result: boolean | null;
+  stop: () => void;
+};
+
+const FishingChanceContext = createContext<FishingChanceValue | null>(null);
 
 /**
- * Интерактивная шкала шанса: маркер движется, пока игрок не нажмёт
- * «ОСТАНОВИТЬ». Результат определяется положением маркера.
+ * Общее состояние тайминга для шкалы и кольца вокруг поплавка.
+ * Провайдер создаётся только на время фазы подсечки/вываживания.
  */
-export function StopChanceBar({
+export function FishingChanceProvider({
   action,
   chance,
   label,
@@ -16,6 +33,7 @@ export function StopChanceBar({
   unstable = false,
   fatigued = false,
   onAction,
+  children,
 }: {
   action: string;
   chance: number;
@@ -25,12 +43,13 @@ export function StopChanceBar({
   unstable?: boolean;
   fatigued?: boolean;
   onAction: (action: string) => void;
+  children: ReactNode;
 }) {
   const safeChance = Math.max(0, Math.min(1, chance));
-  const cells = fishingChanceCells(safeChance);
   const [position, setPosition] = useState(50);
   const [stopped, setStopped] = useState(false);
   const [result, setResult] = useState<boolean | null>(null);
+  const [frozenPosition, setFrozenPosition] = useState<number | null>(null);
   const positionRef = useRef(0);
   const stoppedRef = useRef(false);
   const commitRef = useRef<number | null>(null);
@@ -41,7 +60,11 @@ export function StopChanceBar({
     let frame = 0;
     const started = performance.now();
     positionRef.current = 50;
+    stoppedRef.current = false;
     setPosition(50);
+    setStopped(false);
+    setResult(null);
+    setFrozenPosition(null);
     const tick = (now: number) => {
       if (stoppedRef.current) return;
       const phase = 50 + ((now - started) / 1000) * speed;
@@ -52,33 +75,80 @@ export function StopChanceBar({
       frame = window.requestAnimationFrame(tick);
     };
     frame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      if (commitRef.current !== null) {
+        window.clearTimeout(commitRef.current);
+        commitRef.current = null;
+      }
+    };
+  }, [action, chance, speed]);
 
   const stop = () => {
     if (stoppedRef.current) return;
     stoppedRef.current = true;
     setStopped(true);
-    const frozenPosition = Math.round(positionRef.current);
-    setResult(fishingChanceHit(safeChance, frozenPosition));
-    const payload = `${action}:${frozenPosition}`;
-    // Даём игроку увидеть, где остановился маркер.
-    commitRef.current = window.setTimeout(() => onAction(payload), 450);
+    const frozen = Math.round(positionRef.current);
+    setFrozenPosition(frozen);
+    setResult(fishingChanceHit(safeChance, frozen));
+    commitRef.current = window.setTimeout(() => {
+      commitRef.current = null;
+      onAction(`${action}:${frozen}`);
+    }, 450);
   };
 
-  useEffect(() => () => {
-    if (commitRef.current !== null) window.clearTimeout(commitRef.current);
-  }, []);
+  return (
+    <FishingChanceContext.Provider value={{
+      action,
+      chance: safeChance,
+      label,
+      hint,
+      speed,
+      unstable,
+      fatigued,
+      position,
+      stopped,
+      frozenPosition,
+      result,
+      stop,
+    }}>
+      {children}
+    </FishingChanceContext.Provider>
+  );
+}
 
-  const inZone = result ?? fishingChanceHit(safeChance, position);
+export function StopChanceBar({ ringMode = false }: { ringMode?: boolean }) {
+  const ctx = useContext(FishingChanceContext);
+  if (!ctx) return null;
+  const { chance, label, hint, unstable, fatigued, position, stopped, frozenPosition, result, stop } = ctx;
+
+  if (ringMode) {
+    return (
+      <div className="stop-chance is-ring-mode">
+        <div className="stop-chance-odds">ШАНС: {Math.round(chance * 100)}%</div>
+        <button
+          type="button"
+          className="choice stop-chance-button"
+          data-shortcut="A"
+          disabled={stopped}
+          onClick={stop}
+        >
+          A. ОСТАНОВИТЬ
+        </button>
+      </div>
+    );
+  }
+  const cells = fishingChanceCells(chance);
+  const displayPosition = stopped ? (frozenPosition ?? position) : position;
+  const inZone = result ?? fishingChanceHit(chance, displayPosition);
   const cellWidth = 100 / FISHING_CHANCE_CELLS;
-  const activeCell = Math.max(0, Math.min(FISHING_CHANCE_CELLS - 1, Math.floor(position / cellWidth)));
+  const activeCell = Math.max(0, Math.min(FISHING_CHANCE_CELLS - 1, Math.floor(displayPosition / cellWidth)));
 
   return (
     <div className={`stop-chance${stopped ? ' is-stopped' : ''}${unstable ? ' is-unstable' : ''}${fatigued ? ' is-fatigued' : ''}`} aria-label={label}>
       <div className="stop-chance-head">
         <span>{label}</span>
-        <span className="stop-chance-hint">{hint ?? '100 делений: зелёные — успех, красные — провал'}</span>
+        <span className="stop-chance-hint">{hint ?? 'Остановите маркер в зелёной зоне'}</span>
       </div>
       <div className="stop-chance-track" aria-hidden="true">
         <div className="stop-chance-cells">
@@ -89,7 +159,7 @@ export function StopChanceBar({
             />
           ))}
         </div>
-        <div className="stop-chance-marker" style={{ left: `${position}%` }} />
+        <div className="stop-chance-marker" style={{ left: `${displayPosition}%` }} />
       </div>
       <div className="stop-chance-scale">
         <span>0</span><span>50</span><span>100</span>
@@ -106,6 +176,52 @@ export function StopChanceBar({
       >
         A. ОСТАНОВИТЬ
       </button>
+    </div>
+  );
+}
+
+/**
+ * Кольцо вокруг поплавка. Движущееся кольцо сжимается и при совпадении
+ * с целевым кольцом загорается зелёным — в этот момент нужно нажать.
+ */
+export function FishingRing({ variant = 'bobber' }: { variant?: 'bobber' | 'line' }) {
+  const ctx = useContext(FishingChanceContext);
+  if (!ctx) return null;
+  const { chance, position, stopped, frozenPosition, result } = ctx;
+  const displayPosition = stopped ? (frozenPosition ?? position) : position;
+  const inZone = result ?? fishingChanceHit(chance, displayPosition);
+  const scaleAt = (progress: number) => 1.6 - 1.2 * Math.max(0, Math.min(1, progress));
+  const movingScale = scaleAt(displayPosition / 100);
+  const zones = fishingChanceZones(chance);
+  const cue = stopped ? (result ? 'УСПЕХ' : 'ПРОВАЛ') : inZone ? 'ЖМИ!' : '';
+
+  return (
+    <div
+      className={`fishing-ring${variant === 'line' ? ' is-line' : ''}${inZone ? ' is-in-zone' : ''}${stopped ? ' is-stopped' : ''}${result === true ? ' is-success' : result === false ? ' is-failure' : ''}`}
+      aria-hidden="true"
+    >
+      <svg className="fishing-ring-zones" viewBox="0 0 100 100" preserveAspectRatio="none">
+        {zones.map((zone, index) => {
+          const outerScale = scaleAt(zone.start);
+          const innerScale = scaleAt(zone.end);
+          const radius = ((outerScale + innerScale) / 2) * 50;
+          const strokeWidth = Math.max(0.8, (outerScale - innerScale) * 50);
+          return (
+            <ellipse
+              key={index}
+              cx="50"
+              cy="50"
+              rx={radius}
+              ry={radius}
+              fill="none"
+              stroke={zone.success ? 'rgba(155, 232, 107, .42)' : 'rgba(255, 90, 74, .34)'}
+              strokeWidth={strokeWidth}
+            />
+          );
+        })}
+      </svg>
+      <span className="fishing-ring-moving" style={{ transform: `scale(${movingScale})` }} />
+      {cue && <span className="fishing-ring-cue">{cue}</span>}
     </div>
   );
 }

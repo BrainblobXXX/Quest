@@ -19,6 +19,10 @@ const asset = (base: string, path: string) => `${base}${path}`;
 
 type View = 'menu' | 'host' | 'join' | 'select' | 'fight' | 'end';
 
+const HOST_WAIT_TIMEOUT_MS = 30_000;
+const GUEST_RECONNECT_ATTEMPTS = 5;
+const GUEST_RECONNECT_DELAY_MS = 1_500;
+
 export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onExit: () => void }) {
   const base = `${core.assetBase}assets/`;
 
@@ -41,15 +45,48 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
   const [role, setRole] = useState<'host' | 'guest' | null>(null);
   const [status, setStatus] = useState('');
   const [selected, setSelected] = useState<FighterCharacter>('gopnic');
+  const [confirmed, setConfirmed] = useState(false);
+  const [opponentConfirmed, setOpponentConfirmed] = useState(false);
   const [state, setState] = useState<CoreState | null>(null);
   const [peerConfig, setPeerConfig] = useState<PeerRuntimeConfig | undefined>();
+  const [reconnectMode, setReconnectMode] = useState<'host' | 'guest' | null>(null);
+  const [reconnectAttempt, setReconnectAttempt] = useState(0);
+  const [reconnectFailed, setReconnectFailed] = useState(false);
+  const [hostWaiting, setHostWaiting] = useState(false);
   const hostRef = useRef<CoreRoomHost | null>(null);
   const guestRef = useRef<CoreRoomGuest | null>(null);
   const hostChar = useRef<FighterCharacter | null>(null);
   const guestChar = useRef<FighterCharacter | null>(null);
   const started = useRef(false);
+  const closingRef = useRef(false);
+  const stateRef = useRef<CoreState | null>(null);
+  const reconnectToken = useRef(0);
+  const reconnectAttempts = useRef(0);
+  const reconnectTimer = useRef<number | null>(null);
+  const hostWaitTimer = useRef<number | null>(null);
+  const guestCodeRef = useRef('');
+  const guestReconnecting = useRef(false);
+
+  const clearReconnectTimer = () => {
+    if (reconnectTimer.current !== null) {
+      window.clearTimeout(reconnectTimer.current);
+      reconnectTimer.current = null;
+    }
+  };
+
+  const clearHostWaitTimer = () => {
+    if (hostWaitTimer.current !== null) {
+      window.clearTimeout(hostWaitTimer.current);
+      hostWaitTimer.current = null;
+    }
+  };
 
   const close = () => {
+    closingRef.current = true;
+    clearReconnectTimer();
+    clearHostWaitTimer();
+    guestReconnecting.current = false;
+    reconnectToken.current += 1;
     hostRef.current?.close();
     guestRef.current?.close();
     hostRef.current = null;
@@ -57,8 +94,35 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
     onExit();
   };
 
+  const startHostWaitTimer = (showBanner = true) => {
+    clearHostWaitTimer();
+    if (showBanner) {
+      setHostWaiting(true);
+      setReconnectMode('host');
+    }
+    hostWaitTimer.current = window.setTimeout(() => {
+      hostWaitTimer.current = null;
+      if (closingRef.current) return;
+      setHostWaiting(false);
+      setReconnectFailed(true);
+      setReconnectMode('host');
+      setStatus('ГОСТЬ НЕ ПЕРЕПОДКЛЮЧИЛСЯ');
+    }, HOST_WAIT_TIMEOUT_MS);
+  };
+
   const startHost = () => {
+    closingRef.current = false;
     setError('');
+    setConfirmed(false);
+    setOpponentConfirmed(false);
+    setState(null);
+    stateRef.current = null;
+    hostChar.current = null;
+    guestChar.current = null;
+    started.current = false;
+    setReconnectMode(null);
+    setReconnectFailed(false);
+    setHostWaiting(false);
     const next = makeCode();
     setCode(next);
     setRole('host');
@@ -69,17 +133,39 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
       registry,
       startScene: 'network_duel',
       peer: peerConfig,
-      onConnected: () => { setStatus('ГОСТЬ ПОДКЛЮЧИЛСЯ'); setView('select'); },
-      onState: (nextState) => { setState(nextState); if (nextState.scene === 'network_end') setView('end'); else setView('fight'); },
+      onConnected: () => {
+        clearHostWaitTimer();
+        setHostWaiting(false);
+        setReconnectFailed(false);
+        setReconnectMode(null);
+        setStatus('ГОСТЬ ПОДКЛЮЧИЛСЯ');
+        if (!stateRef.current) setView('select');
+      },
+      onState: (nextState) => {
+        stateRef.current = nextState;
+        setState(nextState);
+        clearHostWaitTimer();
+        setHostWaiting(false);
+        setReconnectFailed(false);
+        setReconnectMode(null);
+        if (nextState.scene === 'network_end') setView('end'); else setView('fight');
+      },
       onLobby: (message) => {
         if (message.type === 'character' && typeof message.character === 'string') {
           guestChar.current = message.character as FighterCharacter;
+          setOpponentConfirmed(true);
           if (hostChar.current) startHostFight();
         }
       },
       onError: (codeError) => setError(`ОШИБКА: ${codeError}`),
-      onClose: () => setStatus('ГОСТЬ ОТКЛЮЧИЛСЯ'),
+      onClose: () => {
+        if (closingRef.current) return;
+        if (stateRef.current?.scene === 'network_end') return;
+        setStatus('ГОСТЬ ОТКЛЮЧИЛСЯ · ЖДЁМ ПЕРЕПОДКЛЮЧЕНИЯ…');
+        startHostWaitTimer(true);
+      },
     });
+    startHostWaitTimer(false);
   };
 
   const startHostFight = () => {
@@ -88,23 +174,128 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
     hostRef.current.start({ networkHostCharacter: hostChar.current, networkGuestCharacter: guestChar.current });
   };
 
+  function scheduleGuestAttempt() {
+    if (!guestReconnecting.current || closingRef.current) return;
+    if (reconnectTimer.current !== null) return;
+    if (reconnectAttempts.current >= GUEST_RECONNECT_ATTEMPTS) {
+      guestReconnecting.current = false;
+      setReconnectFailed(true);
+      setStatus('НЕ УДАЛОСЬ ПЕРЕПОДКЛЮЧИТЬСЯ');
+      return;
+    }
+    reconnectTimer.current = window.setTimeout(() => {
+      reconnectTimer.current = null;
+      if (!guestReconnecting.current || closingRef.current) return;
+      reconnectAttempts.current += 1;
+      setReconnectAttempt(reconnectAttempts.current);
+      setStatus(`ПЕРЕПОДКЛЮЧЕНИЕ… ПОПЫТКА ${reconnectAttempts.current}/${GUEST_RECONNECT_ATTEMPTS}`);
+      startGuestAttempt(guestCodeRef.current);
+    }, GUEST_RECONNECT_DELAY_MS);
+  }
+
+  function beginGuestReconnect() {
+    if (closingRef.current || guestReconnecting.current) return;
+    guestReconnecting.current = true;
+    reconnectAttempts.current = 0;
+    setReconnectAttempt(0);
+    setReconnectFailed(false);
+    setReconnectMode('guest');
+    setStatus('СВЯЗЬ С ХОСТОМ ПОТЕРЯНА');
+    scheduleGuestAttempt();
+  }
+
+  function startGuestAttempt(roomCode: string) {
+    const token = ++reconnectToken.current;
+    guestRef.current?.close();
+    guestRef.current = new CoreRoomGuest({
+      code: roomCode,
+      peer: peerConfig,
+      onConnected: () => {
+        if (token !== reconnectToken.current || closingRef.current) return;
+        setStatus('ПОДКЛЮЧЕНО');
+        if (!guestReconnecting.current) {
+          setView('select');
+          return;
+        }
+        if (!stateRef.current) {
+          guestReconnecting.current = false;
+          setReconnectMode(null);
+          setReconnectAttempt(0);
+          setReconnectFailed(false);
+          setConfirmed(false);
+          setOpponentConfirmed(false);
+          setView('select');
+        }
+      },
+      onState: (nextState) => {
+        if (token !== reconnectToken.current || closingRef.current) return;
+        stateRef.current = nextState;
+        setState(nextState);
+        setView(nextState.scene === 'network_end' ? 'end' : 'fight');
+        if (guestReconnecting.current) {
+          guestReconnecting.current = false;
+          setReconnectMode(null);
+          setReconnectAttempt(0);
+          setReconnectFailed(false);
+          setStatus('ПОДКЛЮЧЕНИЕ ВОССТАНОВЛЕНО');
+        }
+      },
+      onLobby: (message) => {
+        if (token !== reconnectToken.current || closingRef.current) return;
+        if (message.type === 'character' && typeof message.character === 'string') setOpponentConfirmed(true);
+      },
+      onError: (codeError) => {
+        if (token !== reconnectToken.current || closingRef.current) return;
+        if (guestReconnecting.current) {
+          scheduleGuestAttempt();
+          return;
+        }
+        setError(codeError === 'ROOM_NOT_FOUND' ? 'КОМНАТА НЕ НАЙДЕНА.' : `ОШИБКА: ${codeError}`);
+      },
+      onClose: () => {
+        if (token !== reconnectToken.current || closingRef.current) return;
+        if (stateRef.current?.scene === 'network_end') return;
+        if (guestReconnecting.current) {
+          scheduleGuestAttempt();
+          return;
+        }
+        beginGuestReconnect();
+      },
+    });
+  }
+
   const connectGuest = () => {
     if (!joinCode.trim()) { setError('ВВЕДИТЕ КОД.'); return; }
+    closingRef.current = false;
     setError('');
+    setConfirmed(false);
+    setOpponentConfirmed(false);
+    setReconnectMode(null);
+    setReconnectFailed(false);
+    setReconnectAttempt(0);
+    guestReconnecting.current = false;
+    reconnectAttempts.current = 0;
+    guestCodeRef.current = joinCode.trim().toUpperCase();
     setRole('guest');
     setView('join');
-    guestRef.current = new CoreRoomGuest({
-      code: joinCode,
-      peer: peerConfig,
-      onConnected: () => { setStatus('ПОДКЛЮЧЕНО'); setView('select'); },
-      onState: (nextState) => { setState(nextState); setView(nextState.scene === 'network_end' ? 'end' : 'fight'); },
-      onError: (codeError) => setError(codeError === 'ROOM_NOT_FOUND' ? 'КОМНАТА НЕ НАЙДЕНА.' : `ОШИБКА: ${codeError}`),
-      onClose: () => setStatus('ХОСТ ОТКЛЮЧИЛСЯ'),
-    });
+    startGuestAttempt(guestCodeRef.current);
+  };
+
+  const retryGuestReconnect = () => {
+    if (closingRef.current || !guestCodeRef.current) return;
+    setReconnectFailed(false);
+    setReconnectAttempt(0);
+    reconnectAttempts.current = 0;
+    guestReconnecting.current = true;
+    setReconnectMode('guest');
+    setStatus('ПЕРЕПОДКЛЮЧЕНИЕ…');
+    scheduleGuestAttempt();
   };
 
   const choose = (character: FighterCharacter) => {
+    if (confirmed) return;
     setSelected(character);
+    setConfirmed(true);
     if (role === 'guest') {
       guestChar.current = character;
       guestRef.current?.sendLobby({ type: 'character', character });
@@ -114,6 +305,41 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
     hostRef.current?.sendLobby({ type: 'character', character });
     if (guestChar.current) startHostFight();
   };
+
+  useEffect(() => {
+    if (view !== 'select') return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || confirmed) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        setSelected((current) => {
+          const currentIndex = FIGHTER_CHARACTERS.indexOf(current);
+          const backwards = event.key === 'ArrowLeft' || event.key === 'ArrowUp';
+          const next = (currentIndex + (backwards ? -1 : 1) + FIGHTER_CHARACTERS.length) % FIGHTER_CHARACTERS.length;
+          return FIGHTER_CHARACTERS[next];
+        });
+        return;
+      }
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        choose(selected);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [view, selected, confirmed, role]);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  useEffect(() => () => {
+    closingRef.current = true;
+    if (reconnectTimer.current !== null) window.clearTimeout(reconnectTimer.current);
+    if (hostWaitTimer.current !== null) window.clearTimeout(hostWaitTimer.current);
+    hostRef.current?.close();
+    guestRef.current?.close();
+  }, []);
 
   const duelNode = useMemo(() => {
     const activity = state?.activity;
@@ -140,11 +366,38 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
     if (action === 'battle-done' && role === 'host') hostRef.current?.event({ type: 'battle-done' });
   };
 
+  const networkOverlay = reconnectMode || hostWaiting ? (
+    <div className={`duel-network-overlay${reconnectFailed ? ' is-modal' : ''}`}>
+      <div className="duel-network-dialog" role={reconnectFailed ? 'dialog' : 'status'} aria-modal={reconnectFailed ? true : undefined}>
+        {reconnectFailed ? (
+          <>
+            <div className="duel-kicker">СВЯЗЬ ПОТЕРЯНА</div>
+            <h2>{reconnectMode === 'host' ? 'ГОСТЬ НЕ ПЕРЕПОДКЛЮЧИЛСЯ' : 'НЕ УДАЛОСЬ ПЕРЕПОДКЛЮЧИТЬСЯ'}</h2>
+            <p>{reconnectMode === 'host' ? 'Гость не вернулся в комнату.' : 'Хост не отвечает.'}</p>
+            <div className="duel-result-actions">
+              {reconnectMode === 'host' ? (
+                <button type="button" className="duel-button is-green" onClick={() => { setReconnectFailed(false); startHostWaitTimer(true); }}>ПРОДОЛЖИТЬ ОЖИДАНИЕ</button>
+              ) : (
+                <button type="button" className="duel-button is-green" onClick={retryGuestReconnect}>ПОВТОРИТЬ</button>
+              )}
+              <button type="button" className="duel-button is-ghost" onClick={close}>ВЫЙТИ В МЕНЮ</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="duel-kicker">{reconnectMode === 'host' ? 'ГОСТЬ ОТКЛЮЧИЛСЯ' : 'СВЯЗЬ С ХОСТОМ ПОТЕРЯНА'}</div>
+            <h2>{reconnectMode === 'host' ? 'ЖДЁМ ПЕРЕПОДКЛЮЧЕНИЯ ГОСТЯ…' : `ПЕРЕПОДКЛЮЧЕНИЕ… ${reconnectAttempt}/${GUEST_RECONNECT_ATTEMPTS}`}</h2>
+            <p>{reconnectMode === 'host' ? 'КОМНАТА ОСТАЁТСЯ ОТКРЫТОЙ.' : 'ПРОБУЕМ ВОССТАНОВИТЬ СОЕДИНЕНИЕ.'}</p>
+          </>
+        )}
+      </div>
+    </div>
+  ) : null;
+
   if (view === 'fight' && duelNode) {
-    if (duelNode.type === 'duel-team') {
-      return <DuelTeamView state={duelNode.state} onAction={sendAction} assetBase={base} localSide={role === 'guest' ? 'enemy' : 'player'} onExit={close} />;
-    }
-    return (
+    const fightView = duelNode.type === 'duel-team' ? (
+      <DuelTeamView state={duelNode.state} onAction={sendAction} assetBase={base} localSide={role === 'guest' ? 'enemy' : 'player'} onExit={close} />
+    ) : (
       <DuelArenaView
         state={duelNode.state}
         onAction={sendAction}
@@ -153,6 +406,7 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
         onExit={close}
       />
     );
+    return <>{fightView}{networkOverlay}</>;
   }
 
   if (view === 'end') {
@@ -162,6 +416,7 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
           <img className="duel-logo" src={asset(base, 'game/na-rayone.webp')} alt="Файтинг на районе" />
           <h1 className="duel-result-copy">СЕТЕВАЯ ДУЭЛЬ ЗАВЕРШЕНА</h1>
         </div>
+        {networkOverlay}
       </div>
     );
   }
@@ -199,16 +454,27 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
             <img className="duel-logo" src={asset(base, 'game/na-rayone.webp')} alt="Файтинг на районе" />
             <div className="duel-roster">
               {FIGHTER_CHARACTERS.map((character) => (
-                <button type="button" key={character} className={`duel-card${selected === character ? ' is-selected' : ''}`} onClick={() => choose(character)}>
+                <button
+                  type="button"
+                  key={character}
+                  className={`duel-card${selected === character ? ' is-selected' : ''}`}
+                  onMouseEnter={() => { if (!confirmed) setSelected(character); }}
+                  onClick={() => choose(character)}
+                >
                   <img src={asset(base, FIGHTER_PORTRAITS[character])} alt={FIGHTER_LABELS[character]} draggable={false} />
                   <span>{FIGHTER_LABELS[character]}</span>
                 </button>
               ))}
             </div>
-            <p className="duel-hint">{role === 'host' ? 'ВЫБЕРИ БОЙЦА · ЖДЁМ ВЫБОР ГОСТЯ' : 'ВЫБЕРИ БОЙЦА · ЖДЁМ СТАРТА ХОЗЯИНА'}</p>
+            {confirmed && !opponentConfirmed ? (
+              <p className="duel-waiting">ЖДЁМ ПОДТВЕРЖДЕНИЯ {role === 'host' ? 'ГОСТЯ' : 'ХОЗЯИНА'}…</p>
+            ) : (
+              <p className="duel-hint">ВЫБЕРИ БОЙЦА · ← → ВЫБОР · ENTER ПОДТВЕРДИТЬ</p>
+            )}
             {error && <p className="duel-error">{error}</p>}
           </div>
         )}
+        {networkOverlay}
       </div>
     );
   }

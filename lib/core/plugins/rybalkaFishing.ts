@@ -155,12 +155,12 @@ const STAGE_ANIMATIONS: Record<string, { frames: readonly string[]; fps: number;
 
 /**
  * Усталость сужает зелёную зону: при максимуме усталости
- * остаётся половина исходного шанса.
+ * остаётся только 20% исходного шанса.
  */
 function fatigueAdjustedChance(base: number, fatigue: number, maxFatigue: number): number {
   const safeBase = Math.max(0, Math.min(1, base));
   const ratio = Math.max(0, Math.min(1, maxFatigue > 0 ? fatigue / maxFatigue : 0));
-  return Math.max(0.05, safeBase * (1 - ratio * 0.5));
+  return Math.max(0.05, safeBase * (1 - ratio * 0.8));
 }
 
 function timeMultiplier(time: number, config: RybalkaFishingConfig): number {
@@ -374,9 +374,9 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
                 chance: pending.chance,
                 label: pending.label,
                 hint: pending.kind === 'bite'
-                  ? 'Остановите маркер, когда поплавок в зелёной зоне'
-                  : 'Остановите маркер, чтобы подсечь и вытащить рыбу',
-                speed: (75 + (Math.max(0, Math.min(maxIntoxication, state.intoxication)) / Math.max(1, maxIntoxication)) * 75) * 1.1,
+                  ? 'Нажмите, когда кольцо вокруг поплавка совпадёт с зелёным'
+                  : 'Нажмите, когда кольцо у конца лески совпадёт с зелёным',
+                speed: (75 + (Math.max(0, Math.min(maxIntoxication, state.intoxication)) / Math.max(1, maxIntoxication)) * 75) * 1.32,
                 unstable: state.intoxication >= maxIntoxication,
                 fatigued: state.fatigue >= maxFatigue,
               },
@@ -622,7 +622,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
           phase: 'chance',
           message: fish ? `Поклёвка! На крючке ${fish.label}. Остановите шкалу.` : 'Поклёвка! Остановите шкалу.',
           log: [...state.log, fish ? `ПОКЛЁВКА: ${fish.label}.` : 'ПОКЛЁВКА.'],
-          animation: { kind: 'bite', title: 'ПОДСЕЧКА', detail: 'Остановите маркер в зелёной зоне.' },
+          animation: { kind: 'bite', title: 'ПОДСЕЧКА', detail: 'Жмите, когда кольцо вокруг поплавка совпадёт с зелёным.' },
         },
         effects: [],
         status: 'active',
@@ -799,7 +799,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
           resolution: undefined,
           message: `Рыба тянет леску. Время: ${formatTime(time)}.`,
           log: [...state.log, `ВЫВАЖИВАНИЕ: шкала пошла. Время: ${formatTime(time)}.`],
-          animation: { kind: 'fight', title: 'ВЫВАЖИВАНИЕ', detail: 'Остановите маркер, чтобы подсечь и вытащить рыбу.' },
+          animation: { kind: 'fight', title: 'ВЫВАЖИВАНИЕ', detail: 'Жмите, когда кольцо у конца лески совпадёт с зелёным.' },
         },
         effects: [
           { type: 'set_counter', id: 'fishingTime', value: time },
