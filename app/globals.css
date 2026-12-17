@@ -168,7 +168,6 @@ body {
   text-transform: uppercase;
 }
 
-
 /* ── системный блок ─────────────────────────────────────── */
 
 .case {
@@ -985,7 +984,6 @@ body {
 
 .volume:focus-visible { outline: 1px solid var(--amber); outline-offset: 2px; }
 
-
 /* ── бросок монеты и кубика ─────────────────────────────── */
 
 .roll-stage {
@@ -1258,7 +1256,6 @@ body {
   .lib-start { min-width: 64px; }
   .lib-details-inner { padding-left: 24px; }
 }
-
 
 /* мобильная шапка книги: кнопки-иконки вместо подписей */
 @container crt-screen (max-width: 760px) {
@@ -1548,7 +1545,6 @@ body {
 }
 .stamina-roll-choices { margin-top: 6px; }
 .stamina-roll-empty { color: #8a6a2f; font-size: 26px; }
-
 
 /* низкий/узкий десктоп: кнопки корпуса не должны вылезать */
 @media (min-width: 721px) and (max-width: 1000px) {
@@ -2484,7 +2480,6 @@ body {
   .combat-weapon.is-shooting .weapon-icon,
   .combat-weapon.is-shooting .weapon-muzzle { animation: none; opacity: 0; }
 }
-
 
 /* крупная текстовая кнопка инвентаря в шапке книги */
 .title-line .inventory-toggle {
@@ -4761,7 +4756,6 @@ body {
   z-index: 2;
 }
 
-
 /* Выпавший результат сценического броска поверх следующей сцены. */
 .core-roll-toast {
   position: fixed;
@@ -6061,7 +6055,6 @@ body {
   .core-map-node { font-size: 8px; max-width: 100px; }
 }
 
-
 .combat-dice-faces,
 .core-dice-faces,
 .combat-dice-live {
@@ -6281,7 +6274,6 @@ body {
     overflow: visible;
   }
 }
-
 
 /* Мобильный crossfade: меньше перерисовок и без прыжка opacity в конце. */
 @media (max-width: 760px) {
@@ -6888,7 +6880,6 @@ body {
   width: 9%;
   min-width: 30px;
 }
-
 
 /* Вдвое меньшие маг и снаряд. */
 .tactical-unit.is-vector { width: 9%; min-width: 30px; }
@@ -7655,7 +7646,6 @@ body {
   letter-spacing: 0;
 }
 
-
 /* Командный бой 2 на 2. */
 .duel-team-view { min-height: 100%; padding: 16px; color: #e8d9b0; background-size: cover; background-position: center; font-family: 'Press Start 2P', var(--mono); }
 .duel-team-head h2 { margin: 4px 0 10px; font-size: 12px; color: #ffb000; }
@@ -7676,9 +7666,6 @@ body {
 .duel-team-log p { margin: 0 0 4px; }
 .duel-team-result { text-align: center; }
 .duel-team-result h2 { color: #33ff00; font-size: 18px; }
-@media (max-width: 760px) { .duel-team-board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
-
 /* История: три героини равномерно по всей ширине экрана. */
 .duel-roster.is-story {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -7692,7 +7679,6 @@ body {
 @media (max-width: 760px) {
   .duel-roster.is-story { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 }
-
 
 /* Бой: экран выбора действий под ареной, как в первоисточнике. */
 .duel-team-view {
@@ -7754,11 +7740,9 @@ body {
 .duel-team-head { flex: none; border-bottom: 2px solid #5a3a00; padding-bottom: 4px; }
 .duel-team-view .duel-team-log { max-height: 130px; }
 @media (max-width: 760px) {
-  .duel-team-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .duel-team-board.is-1v1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .duel-team-panel { min-height: 130px; }
 }
-
 
 /* Убираем любые фоны/рамки у карточек бойцов внутри арены. */
 .duel-team-arena .duel-team-unit,
@@ -7768,7 +7752,6 @@ body {
   border: 0 !important;
   box-shadow: none !important;
 }
-
 
 /* Имя и HP над головой бойца. */
 .duel-team-unit {
@@ -7785,11 +7768,9 @@ body {
   flex: none;
 }
 
-
 /* Заголовок боя: одна строка арены и отдельная строка фазы. */
 .duel-team-head h2 { margin: 4px 0 3px; font-size: 11px; line-height: 1.3; }
 .duel-team-phase { font-size: 8px; line-height: 1.4; color: #8a6f3f; }
-
 
 /* Умерший боец не должен исчезать под затемнением: нужна видна анимация смерти и свечение. */
 .duel-team-unit.is-dead {
@@ -7862,7 +7843,6 @@ body {
   .duel-team-sprite .fighter-frame-current { height: min(170px, 30vh); }
 }
 
-
 /* Взаимодействующие бойцы выходят в центр арены. */
 .duel-team-clash {
   position: absolute;
@@ -7895,7 +7875,6 @@ body {
   .duel-team-clash-sprite .fighter-frame-current { height: min(190px, 32vh); }
 }
 
-
 /* Читаемая монетка. */
 .duel-team-coin {
   justify-content: center;
@@ -7915,7 +7894,6 @@ body {
   .duel-team-coin { font-size: 9px; padding: 7px 10px; }
   .duel-team-coin-disc { width: 24px; height: 24px; font-size: 11px; }
 }
-
 
 /* В центре спрайты того же размера, что и на фазе 1. */
 .duel-team-clash-sprite .fighter-frame-current {
@@ -7951,31 +7929,6 @@ body {
   z-index: 6;
 }
 
-
-/* В 2 на 2 союзные бойцы стоят вплотную друг к другу. */
-.duel-team-board.is-2v2 {
-  column-gap: 0;
-}
-
-
-/* В 2 на 2 каждая команда — отдельная плотная группа. */
-.duel-team-board.is-2v2 {
-  display: flex;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 0;
-}
-.duel-team-side {
-  display: flex;
-  align-items: stretch;
-  gap: 0;
-  min-width: 0;
-}
-.duel-team-side .duel-team-unit {
-  flex: 0 0 auto;
-  width: auto;
-}
-
 .duel-team-turn { display: flex; align-items: center; gap: 10px; font-size: 8px; color: #8a6f3f; }
 .duel-team-turn strong { color: #ffb000; font-size: 9px; }
 
@@ -7987,7 +7940,6 @@ body {
   box-shadow: 0 0 10px rgba(51, 255, 0, .55), inset 0 0 8px rgba(51, 255, 0, .18);
   text-shadow: 0 0 6px rgba(51, 255, 0, .6);
 }
-
 
 /* Лёгкая подсветка бойца, который сейчас выбирает действие. */
 .duel-team-unit.is-active-turn {
@@ -8001,7 +7953,6 @@ body {
 .duel-team-unit.is-active-turn .fighter-frame-current {
   filter: drop-shadow(0 0 8px rgba(255, 176, 0, .75));
 }
-
 
 /* Стабильный фон арены: отдельный composited-слой, чтобы transform/glow бойцов не перерисовывал задник. */
 .duel-team-arena {
@@ -8036,7 +7987,6 @@ body {
   will-change: transform;
 }
 
-
 /* Имена и здоровье противников — красные. */
 .duel-team-unit.is-enemy strong {
   color: #ff4b3e;
@@ -8045,7 +7995,6 @@ body {
 .duel-team-unit.is-enemy .duel-team-hp i.is-on {
   background: #ff4b3e;
 }
-
 
 /* Клавиатурный фокус на кнопках выбора действия. */
 .duel-team-panel .duel-button:focus {
@@ -8063,7 +8012,6 @@ body {
   border-color: #a9503d;
   color: #ffb49e;
 }
-
 
 /* Победный баннер в финале истории. */
 .duel-team-win-portrait {
@@ -8102,7 +8050,6 @@ body {
   .duel-ending-banner img { height: 110px; }
   .duel-ending-banner-copy p { font-size: 8px; }
 }
-
 
 /* Победный/финальный баннер боя — поверх всего экрана книги, а не только панели лога. */
 .duel-team-result-overlay {
@@ -8159,7 +8106,6 @@ body {
   .duel-team-result-copy { max-width: 90vw; }
 }
 
-
 /* Финальный экран книги использует тот же полноэкранный победный overlay, что и конец боя. */
 .duel-team-result-copy p {
   margin: 0;
@@ -8167,7 +8113,6 @@ body {
   font-size: 10px;
   line-height: 1.7;
 }
-
 
 /* Мобильное меню файтинга: логотип на 10% крупнее. */
 @media (max-width: 760px) {
@@ -8177,71 +8122,101 @@ body {
   }
 }
 
-/* Мобильный 2 на 2: команды делят ширину пополам, спрайты масштабируются под неё. */
-@media (max-width: 760px) {
-  .duel-team-board.is-2v2 {
-    --duel-unit-sprite-height: min(84px, 22vh);
-    display: flex;
-    gap: 2px;
-  }
-  .duel-team-board.is-2v2 .duel-team-side {
-    flex: 1 1 50%;
-    min-width: 0;
-    justify-content: center;
-  }
-  .duel-team-board.is-2v2 .duel-team-side .duel-team-unit {
-    flex: 1 1 50%;
-    min-width: 0;
-    width: auto;
-  }
-  .duel-team-board.is-2v2 .duel-team-unit strong {
-    font-size: 8px;
-  }
-  .duel-team-board.is-2v2 .duel-team-hp i {
-    width: 9px;
-    height: 5px;
-  }
-}
-
-
 /* Портреты гопников в диалоге чуть меньше по высоте, чтобы не выглядели крупнее остальных. */
 .core-dialogue-portraits img.is-gopnik {
   max-height: 80%;
 }
 
 
-/* Мобильный 2 на 2: группы у своих краёв, фон масштабируется вместе сценами. */
-@media (max-width: 760px) {
-  .duel-team-board.is-2v2 .duel-team-side.is-left {
-    justify-content: flex-start;
-  }
-  .duel-team-board.is-2v2 .duel-team-side.is-right {
-    justify-content: flex-end;
-  }
-  .duel-team-board.is-2v2 .duel-team-side {
-    gap: 0;
-  }
-  .duel-team-view.is-2v2 .duel-team-arena {
-    flex: 0 0 auto;
-    width: 100%;
-    min-height: 0;
-    aspect-ratio: 16 / 9;
-  }
+/* 2 на 2: второй боец в каждой паре придвинут к первому. */
+.duel-team-unit.is-ally-second,
+.duel-team-unit.is-enemy-second {
+  translate: -22% 0;
+}
+.duel-team-unit.is-ally-second.is-clashing,
+.duel-team-unit.is-enemy-second.is-clashing {
+  translate: 0 0;
 }
 
-/* Мобильный 2 на 2: поля вокруг карточек в idle-состоянии вдвое меньше. */
-@media (max-width: 760px) {
-  .duel-team-view.is-2v2 .duel-team-arena {
-    padding: 5px;
-  }
-  .duel-team-board.is-2v2 {
-    gap: 1px;
-  }
-  .duel-team-board.is-2v2 .duel-team-side .duel-team-unit {
-    margin: 0;
-    gap: 2px;
-  }
-  .duel-team-board.is-2v2 .duel-team-sprite {
-    margin: 0;
-  }
+/* Имя и здоровье живут в общей колонке: полоска HP по ширине совпадает с именем. */
+.duel-team-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  gap: 2px;
+}
+.duel-team-caption strong {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+.duel-team-caption .duel-team-hp {
+  width: 100%;
+  justify-content: stretch;
+}
+.duel-team-caption .duel-team-hp i {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+
+/* Имя подгоняется по ширине HP-полоски, чтобы бейджи не налезали друг на друга. */
+.duel-team-caption .duel-team-name {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  text-overflow: clip;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.duel-team-name > span {
+  display: inline-block;
+  transform-origin: center;
+}
+
+/* Второй союзник ещё на 10% ближе к первому; противники сохраняют прежний шаг. */
+.duel-team-unit.is-ally-second {
+  translate: -24.2% 0;
+}
+.duel-team-unit.is-ally-second.is-clashing {
+  translate: 0 0;
+}
+
+/* Имя центрируется внутри колонки HP даже после горизонтального сжатия. */
+.duel-team-caption .duel-team-name {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+}
+
+
+/* Idle-позиции 2 на 2: пары остаются плотными, но отодвинуты от центра, чтобы не мешать центральному бою. */
+.duel-team-unit.is-ally-first { translate: -18% 0; }
+.duel-team-unit.is-ally-second { translate: -42.2% 0; }
+.duel-team-unit.is-enemy-first { translate: 18% 0; }
+.duel-team-unit.is-enemy-second { translate: -4% 0; }
+.duel-team-unit.is-ally-first.is-clashing,
+.duel-team-unit.is-ally-second.is-clashing,
+.duel-team-unit.is-enemy-first.is-clashing,
+.duel-team-unit.is-enemy-second.is-clashing {
+  translate: 0 0;
+}
+
+/* Во время центрального обмена свободный напарник уходит на край, освобождая центр. */
+.duel-team-board:has(.is-ally-first.is-clashing) .duel-team-unit.is-ally-second:not(.is-clashing) {
+  translate: -100% 0;
+}
+.duel-team-board:has(.is-enemy-second.is-clashing) .duel-team-unit.is-enemy-first:not(.is-clashing) {
+  translate: 100% 0;
+}
+.duel-team-unit {
+  transition: transform 300ms cubic-bezier(.2, .8, .2, 1), translate 300ms cubic-bezier(.2, .8, .2, 1);
 }

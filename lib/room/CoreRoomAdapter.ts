@@ -2,6 +2,7 @@
 
 import { createSession, dispatch, type CoreSession, type CoreState, type CoreStory, type PluginRegistry } from '@/lib/core';
 import { RoomGuest } from './RoomGuest';
+import type { PeerRuntimeConfig } from '@/lib/net/peer';
 import { RoomHost } from './RoomHost';
 
 export type CoreRoomHostOptions = {
@@ -10,6 +11,7 @@ export type CoreRoomHostOptions = {
   registry: PluginRegistry;
   startScene: string;
   flags?: Record<string, string>;
+  peer?: PeerRuntimeConfig;
   onConnected: () => void;
   onState: (state: CoreState) => void;
   onLobby?: (message: Record<string, unknown>) => void;
@@ -23,7 +25,7 @@ export class CoreRoomHost {
   private session: CoreSession | null = null;
 
   constructor(private readonly options: CoreRoomHostOptions) {
-    this.room = new RoomHost({ code: options.code }, {
+    this.room = new RoomHost({ code: options.code, peer: options.peer }, {
       onConnected: options.onConnected,
       onMessage: (raw) => this.handle(raw),
       onError: options.onError,
@@ -98,6 +100,7 @@ export class CoreRoomHost {
 
 export type CoreRoomGuestOptions = {
   code: string;
+  peer?: PeerRuntimeConfig;
   onConnected: () => void;
   onState: (state: CoreState) => void;
   onError: (code: string) => void;
@@ -109,7 +112,7 @@ export class CoreRoomGuest {
   private readonly room: RoomGuest;
 
   constructor(options: CoreRoomGuestOptions) {
-    this.room = new RoomGuest({ code: options.code }, {
+    this.room = new RoomGuest({ code: options.code, peer: options.peer }, {
       onConnected: () => {
         options.onConnected();
         this.room.send({ type: 'hello', name: 'ГОСТЬ' });

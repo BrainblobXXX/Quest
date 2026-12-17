@@ -10,6 +10,7 @@ import { DuelArenaView } from '@/components/platform/DuelArenaView';
 import { DuelTeamView } from '@/components/platform/DuelTeamView';
 import type { LoadedCoreGame } from '@/lib/games-core';
 import type { FighterCharacter } from '@/lib/duel/types';
+import type { PeerRuntimeConfig } from '@/lib/net/peer';
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const makeCode = () => Array.from({ length: 6 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join('');
@@ -26,6 +27,14 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
     if (view === 'fight') return;
     audio.playMusicPlaylist(duelMenuTrackUrls(base), 1.2);
   }, [view, base]);
+  useEffect(() => {
+    fetch('/api/peer-config', { cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : null)
+      .then((config: PeerRuntimeConfig | null) => {
+        if (config?.host) setPeerConfig(config);
+      })
+      .catch(() => {});
+  }, []);
   const [code, setCode] = useState('');
   const [joinCode, setJoinCode] = useState('');
   const [error, setError] = useState('');
@@ -33,6 +42,7 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
   const [status, setStatus] = useState('');
   const [selected, setSelected] = useState<FighterCharacter>('gopnic');
   const [state, setState] = useState<CoreState | null>(null);
+  const [peerConfig, setPeerConfig] = useState<PeerRuntimeConfig | undefined>();
   const hostRef = useRef<CoreRoomHost | null>(null);
   const guestRef = useRef<CoreRoomGuest | null>(null);
   const hostChar = useRef<FighterCharacter | null>(null);
@@ -58,6 +68,7 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
       story: core.story,
       registry,
       startScene: 'network_duel',
+      peer: peerConfig,
       onConnected: () => { setStatus('ГОСТЬ ПОДКЛЮЧИЛСЯ'); setView('select'); },
       onState: (nextState) => { setState(nextState); if (nextState.scene === 'network_end') setView('end'); else setView('fight'); },
       onLobby: (message) => {
@@ -84,6 +95,7 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
     setView('join');
     guestRef.current = new CoreRoomGuest({
       code: joinCode,
+      peer: peerConfig,
       onConnected: () => { setStatus('ПОДКЛЮЧЕНО'); setView('select'); },
       onState: (nextState) => { setState(nextState); setView(nextState.scene === 'network_end' ? 'end' : 'fight'); },
       onError: (codeError) => setError(codeError === 'ROOM_NOT_FOUND' ? 'КОМНАТА НЕ НАЙДЕНА.' : `ОШИБКА: ${codeError}`),
@@ -149,7 +161,6 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
         <div className="duel-menu-body">
           <img className="duel-logo" src={asset(base, 'game/na-rayone.webp')} alt="Файтинг на районе" />
           <h1 className="duel-result-copy">СЕТЕВАЯ ДУЭЛЬ ЗАВЕРШЕНА</h1>
-          <button type="button" className="duel-button is-green" onClick={close}>В МЕНЮ</button>
         </div>
       </div>
     );
@@ -165,7 +176,6 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
             <h1>{inSelect ? 'ВЫБЕРИ БОЙЦА' : 'ПОДКЛЮЧЕНИЕ'}</h1>
             <div className="duel-hint duel-hint-left">{status || (role === 'host' ? 'ОЖИДАЕМ ВТОРОГО ИГРОКА…' : 'ПОДКЛЮЧЕНИЕ…')}</div>
           </div>
-          <button type="button" className="duel-button is-ghost" onClick={close}>← В МЕНЮ</button>
         </header>
         {!inSelect ? (
           <div className="duel-menu-body">
@@ -207,7 +217,6 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
     <div className="duel-screen duel-select duel-menu" style={{ backgroundImage: `url(${asset(base, 'game/character-select-bg.webp')})` }}>
       <header className="duel-header">
         <div><div className="duel-kicker">ФАЙТИНГ НА РАЙОНЕ · СЕТЬ</div><h1>ИГРА ПО СЕТИ</h1></div>
-        <button type="button" className="duel-button is-ghost" onClick={onExit}>← В МЕНЮ</button>
       </header>
       <div className="duel-menu-body">
         <img className="duel-logo" src={asset(base, 'game/na-rayone.webp')} alt="Файтинг на районе" />

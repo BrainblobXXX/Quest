@@ -1,8 +1,17 @@
 'use client';
 
-import Peer, { type DataConnection } from 'peerjs';
+import Peer, { type DataConnection, type PeerOptions } from 'peerjs';
 
 export const PEER_ROOM_PREFIX = 'fight-na-rayone-';
+
+export type PeerRuntimeConfig = {
+  host?: string;
+  port?: number;
+  path?: string;
+  secure?: boolean;
+  key?: string;
+  iceServers?: RTCIceServer[];
+};
 
 type MessageHandler = (message: string) => void;
 
@@ -20,8 +29,19 @@ export type PeerConnectionHandle = {
 };
 
 /** Хост PeerJS-комнаты. ID комнаты = префикс + код, который вводит гость. */
-export function createPeerHost(code: string, callbacks: PeerConnectionCallbacks): PeerConnectionHandle {
-  const peer = new Peer(`${PEER_ROOM_PREFIX}${code.toUpperCase()}`, { debug: 0 });
+function peerOptions(config?: PeerRuntimeConfig): PeerOptions {
+  const options: PeerOptions = { debug: 0 };
+  if (config?.host) options.host = config.host;
+  if (config?.port !== undefined) options.port = config.port;
+  if (config?.path) options.path = config.path;
+  if (config?.secure !== undefined) options.secure = config.secure;
+  if (config?.key) options.key = config.key;
+  if (config?.iceServers?.length) options.config = { ...(options.config ?? {}), iceServers: config.iceServers };
+  return options;
+}
+
+export function createPeerHost(code: string, callbacks: PeerConnectionCallbacks, config?: PeerRuntimeConfig): PeerConnectionHandle {
+  const peer = new Peer(`${PEER_ROOM_PREFIX}${code.toUpperCase()}`, peerOptions(config));
   let connection: DataConnection | null = null;
   let opened = false;
 
@@ -59,8 +79,8 @@ export function createPeerHost(code: string, callbacks: PeerConnectionCallbacks)
 }
 
 /** Гость подключается к хосту по коду комнаты. */
-export function connectPeerGuest(code: string, callbacks: PeerConnectionCallbacks): PeerConnectionHandle {
-  const peer = new Peer({ debug: 0 });
+export function connectPeerGuest(code: string, callbacks: PeerConnectionCallbacks, config?: PeerRuntimeConfig): PeerConnectionHandle {
+  const peer = new Peer(peerOptions(config));
   let connection: DataConnection | null = null;
 
   peer.on('open', () => {

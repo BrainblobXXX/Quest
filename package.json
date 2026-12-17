@@ -18,12 +18,14 @@
     "start:devtools": "DEV_MODE=1 NEXT_PUBLIC_DEV_MODE=1 DEV_GAMES_DIR=\"$PWD/games\" GAMES_DIR=\"$PWD/games\" next start",
     "dev:tools": "DEV_MODE=1 NEXT_PUBLIC_DEV_MODE=1 next dev -H 0.0.0.0 -p 3100",
     "dev:apply": "tsx scripts/dev-apply.ts",
+    "peer:server": "node scripts/peer-server.mjs",
     "dev:reset": "tsx scripts/dev-reset.ts",
     "build:devtools": "NEXT_PUBLIC_DEV_MODE=1 next build",
     "assets:webp": "python3 scripts/convert-assets-webp.py --quality 82 --delete-originals"
   },
   "dependencies": {
     "next": "16.4.3",
+    "peer": "^1.0.2",
     "peerjs": "^1.5.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",

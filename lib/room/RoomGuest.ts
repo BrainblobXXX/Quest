@@ -1,10 +1,11 @@
 'use client';
 
-import { connectPeerGuest, type PeerConnectionHandle } from '@/lib/net/peer';
+import { connectPeerGuest, type PeerConnectionHandle, type PeerRuntimeConfig } from '@/lib/net/peer';
 import type { RoomCallbacks } from './types';
 
 export type RoomGuestConfig = {
   code: string;
+  peer?: PeerRuntimeConfig;
 };
 
 /** Гостевая сторона комнаты. */
@@ -17,7 +18,7 @@ export class RoomGuest {
       onMessage: callbacks.onMessage,
       onClose: callbacks.onClose,
       onError: callbacks.onError,
-    });
+    }, config.peer);
   }
 
   send(message: unknown): void {

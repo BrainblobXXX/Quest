@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { FIGHTER_GENDER, FIGHTER_LABELS, FIGHTER_WIN_PORTRAITS, GAME_MAX_HP, GAME_ZONE_LABELS, GAME_ZONES, fighterActionDuration } from '@/lib/duel/config';
 import type { DuelAction, DuelZone } from '@/lib/duel/types';
@@ -19,6 +19,15 @@ type Props = {
 
 type SpriteState = 'idle' | 'attack' | 'block' | 'hurt' | 'die';
 
+/** В бою показываем имя выбранного бойца, а не техническую подпись из сцены. */
+function battleUnitName(unit: TeamUnit): string {
+  const technical = new Set(['ИГРОК', 'ГЕРОИНЯ', 'ГОСТЬ', 'БОТ']);
+  if (technical.has(unit.name.toUpperCase())) {
+    return FIGHTER_LABELS[unit.character] ?? unit.name;
+  }
+  return unit.name;
+}
+
 function Hp({ unit }: { unit: TeamUnit }) {
   return (
     <div className="duel-team-hp">
@@ -27,13 +36,34 @@ function Hp({ unit }: { unit: TeamUnit }) {
   );
 }
 
+function DuelName({ name }: { name: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const available = el.parentElement?.clientWidth ?? 0;
+    const natural = el.scrollWidth;
+    setScale(available > 0 && natural > available ? available / natural : 1);
+  }, [name]);
+
+  return (
+    <strong className="duel-team-name">
+      <span ref={ref} style={{ transform: `scaleX(${scale})` }}>{name}</span>
+    </strong>
+  );
+}
+
 function UnitCard({ unit, assetBase, sprite, actionKey, selected, onClick, enemy = false, className = '', style }: { unit: TeamUnit; assetBase: string; sprite: SpriteState; actionKey: string; selected?: boolean; onClick?: () => void; enemy?: boolean; className?: string; style?: CSSProperties }) {
   return (
     <button type="button" data-unit-id={unit.id} className={`duel-team-unit${selected ? ' is-selected' : ''}${unit.alive ? '' : ' is-dead'}${enemy ? ' is-enemy' : ''}${className}`} style={style} onClick={onClick} disabled={!onClick}>
-      <strong>{unit.name}</strong>
-      <Hp unit={unit} />
+      <div className="duel-team-caption" style={{ width: ((unit.maxHp ?? GAME_MAX_HP) * 12 + Math.max(0, (unit.maxHp ?? GAME_MAX_HP) - 1) * 2) }}>
+        <DuelName name={battleUnitName(unit)} />
+        <Hp unit={unit} />
+      </div>
       <div className="duel-team-sprite">
-        <DuelFighterSprite character={unit.character} side={unit.side === 'player' ? 'left' : 'right'} action={sprite} actionKey={actionKey} nick={unit.name} assetBase={assetBase} />
+        <DuelFighterSprite character={unit.character} side={unit.side === 'player' ? 'left' : 'right'} action={sprite} actionKey={actionKey} nick={battleUnitName(unit)} assetBase={assetBase} />
       </div>
     </button>
   );
@@ -119,7 +149,8 @@ export function DuelTeamView({ state, onAction, assetBase, onExit, localSide = '
         const event = battle.events[eventIndex];
         if (id !== runId.current) return;
         if (event.kind === 'initiative') {
-          const first = state.units[event.firstId]?.name ?? 'БОЕЦ';
+          const firstUnit = state.units[event.firstId];
+          const first = firstUnit ? battleUnitName(firstUnit) : 'БОЕЦ';
           if (event.coin) {
             setCoin({ flipping: true, text: 'БРОСОК МОНЕТКИ…', side: event.firstSide });
             await wait(850);
@@ -261,13 +292,10 @@ export function DuelTeamView({ state, onAction, assetBase, onExit, localSide = '
   const activeTargetReady = Boolean(activeUnit && targets[activeUnit.id]);
   const isOneVsOne = Object.values(state.units).filter((unit) => unit.side === 'player').length <= 1;
   const allUnitsRaw = state.mode === 'pvp' || state.phase === 'battle' ? Object.values(displayUnits) : Object.values(state.units);
-  // В 2 на 2 союзники показываются рядом: героиня слева, Захар ближе к центру; враги — справа.
-  const boardPlayers = allUnitsRaw.filter((unit) => unit.side === 'player').reverse();
-  const boardEnemies = allUnitsRaw.filter((unit) => unit.side === 'enemy');
-  const allUnits = isOneVsOne ? allUnitsRaw : [...boardPlayers, ...boardEnemies];
-  const renderUnit = (unit: TeamUnit) => {
+  const allUnits = isOneVsOne ? allUnitsRaw : [...allUnitsRaw.filter((unit) => unit.side === 'player').reverse(), ...allUnitsRaw.filter((unit) => unit.side === 'enemy')];
+  const renderUnit = (unit: TeamUnit, extraClass = '') => {
     const sprite = sprites[unit.id] ?? (unit.alive ? 'idle' : 'die');
-    return <UnitCard key={unit.id} unit={unit} assetBase={assetBase} sprite={sprite} actionKey={sprite === 'die' ? `dead-${unit.id}` : `${state.round}-${unit.id}-${sprite}`} enemy={unit.side !== localSide} className={`${clash && (unit.id === clash.attackerId || unit.id === clash.defenderId) ? ' is-clashing' : ''}${activeUnit && (state.phase === 'targets' || state.phase === 'zones') && unit.id === activeUnit.id ? ' is-active-turn' : ''}`} style={{ transform: cardTransforms[unit.id] }} />;
+    return <UnitCard key={unit.id} unit={unit} assetBase={assetBase} sprite={sprite} actionKey={sprite === 'die' ? `dead-${unit.id}` : `${state.round}-${unit.id}-${sprite}`} enemy={unit.side !== localSide} className={`${clash && (unit.id === clash.attackerId || unit.id === clash.defenderId) ? ' is-clashing' : ''}${activeUnit && (state.phase === 'targets' || state.phase === 'zones') && unit.id === activeUnit.id ? ' is-active-turn' : ''}${extraClass}`} style={{ transform: cardTransforms[unit.id] }} />;
   };
   const protections = new Set(Object.values(state.protection));
   const defenseLimit = (unit: TeamUnit) => unit.effects.defenseLimit + (protections.has(unit.id) ? 1 : 0);
@@ -295,7 +323,7 @@ export function DuelTeamView({ state, onAction, assetBase, onExit, localSide = '
   const winnerPortrait = winnerHeroine ? `${assetBase}${FIGHTER_WIN_PORTRAITS[winnerHeroine.character]}` : null;
 
   return (
-    <div className={`duel-team-view${isOneVsOne ? '' : ' is-2v2'}`}>
+    <div className="duel-team-view">
       <header className="duel-team-head">
         <div>
           <div className="duel-kicker">ФАЙТИНГ НА РАЙОНЕ · {isOneVsOne ? '1 НА 1' : '2 НА 2'}</div>
@@ -307,24 +335,19 @@ export function DuelTeamView({ state, onAction, assetBase, onExit, localSide = '
 
       <div className="duel-team-arena">
         <div className="duel-team-arena-bg" style={{ backgroundImage: `url(${assetBase}${state.background})` }} />
-        <div className={`duel-team-board${isOneVsOne ? ' is-1v1' : ' is-2v2'}`}>
-          {isOneVsOne ? allUnits.map(renderUnit) : (
-            <>
-              <div className="duel-team-side is-left">{boardPlayers.map(renderUnit)}</div>
-              <div className="duel-team-side is-right">{boardEnemies.map(renderUnit)}</div>
-            </>
-          )}
+        <div className={`duel-team-board${isOneVsOne ? ' is-1v1' : ''}`}>
+          {allUnits.map((unit, index) => renderUnit(unit, !isOneVsOne ? [' is-ally-first', ' is-ally-second', ' is-enemy-first', ' is-enemy-second'][index] ?? '' : ''))}
         </div>
       </div>
 
       {state.phase === 'targets' && activeUnit && (
         <div className="duel-team-panel">
-          <div className="duel-team-turn"><span>ШАГ {step + 1}/{localUnits.length}</span><strong>{activeUnit.name} ВЫБИРАЕТ ЦЕЛЬ</strong></div>
+          <div className="duel-team-turn"><span>ШАГ {step + 1}/{localUnits.length}</span><strong>{battleUnitName(activeUnit)} ВЫБИРАЕТ ЦЕЛЬ</strong></div>
           <div className="duel-team-row">
             <div className="duel-team-targets">
               {Object.values(state.units).filter((target) => target.alive && target.id !== activeUnit.id).map((target) => (
                 <button type="button" key={target.id} className={`duel-button is-ghost is-small${targets[activeUnit.id] === target.id ? ' is-selected' : ''}`} onClick={() => setTarget(activeUnit.id, target.id)}>
-                  {target.side === activeUnit.side ? `ЗАЩИТА: ${target.name}` : `АТАКА: ${target.name}`}
+                  {target.side === activeUnit.side ? `ЗАЩИТА: ${battleUnitName(target)}` : `АТАКА: ${battleUnitName(target)}`}
                 </button>
               ))}
             </div>
@@ -343,7 +366,7 @@ export function DuelTeamView({ state, onAction, assetBase, onExit, localSide = '
         const target = state.targets[activeUnit.id] ? state.units[state.targets[activeUnit.id]] : null;
         return (
           <div className="duel-team-panel">
-            <div className="duel-team-turn"><span>ШАГ {step + 1}/{localUnits.length}</span><strong>{activeUnit.name} · {target ? (target.side === activeUnit.side ? 'ЗАЩИЩАЕТ' : 'АТАКУЕТ') : ''} · ЗАЩИТ: {limit}</strong></div>
+            <div className="duel-team-turn"><span>ШАГ {step + 1}/{localUnits.length}</span><strong>{battleUnitName(activeUnit)} · {target ? (target.side === activeUnit.side ? 'ЗАЩИЩАЕТ' : 'АТАКУЕТ') : ''} · ЗАЩИТ: {limit}</strong></div>
             <div className="duel-team-row">
               <div className="duel-team-zones">
                 <span>УДАР:</span>
@@ -369,10 +392,10 @@ export function DuelTeamView({ state, onAction, assetBase, onExit, localSide = '
           <div className="duel-team-log">
             {shownEvents.length === 0 ? <p>РАУНД РАЗЫГРЫВАЕТСЯ…</p> : shownEvents.map((event, index) => (
               <p key={index}>
-                {event.kind === 'initiative' && (event.coin ? `МОНЕТКА: ПЕРВЫМ БЬЁТ ${state.units[event.firstId]?.name}` : `БЕЗ БРОСКА: ПЕРВЫМ БЬЁТ ${state.units[event.firstId]?.name}`)}
-                {event.kind === 'attack' && `${state.units[event.attackerId]?.name} БЬЁТ ${state.units[event.defenderId]?.name} В ${GAME_ZONE_LABELS[event.zone]}: ${event.blocked ? 'БЛОК' : `−${event.damage}`}${event.mutual ? ' (ВЗАИМНАЯ АТАКА)' : ''}`}
-                {event.kind === 'counter' && `КОНТРАТАКА ${state.units[event.attackerId]?.name} → ${state.units[event.defenderId]?.name}: ${event.blocked ? 'БЛОК' : `−${event.damage}`}`}
-                {event.kind === 'death' && `${state.units[event.unitId]?.name} ВЫБЫВАЕТ.`}
+                {event.kind === 'initiative' && (event.coin ? `МОНЕТКА: ПЕРВЫМ БЬЁТ ${state.units[event.firstId] ? battleUnitName(state.units[event.firstId]!) : 'БОЕЦ'}` : `БЕЗ БРОСКА: ПЕРВЫМ БЬЁТ ${state.units[event.firstId] ? battleUnitName(state.units[event.firstId]!) : 'БОЕЦ'}`)}
+                {event.kind === 'attack' && `${state.units[event.attackerId] ? battleUnitName(state.units[event.attackerId]!) : 'БОЕЦ'} БЬЁТ ${state.units[event.defenderId] ? battleUnitName(state.units[event.defenderId]!) : 'БОЕЦ'} В ${GAME_ZONE_LABELS[event.zone]}: ${event.blocked ? 'БЛОК' : `−${event.damage}`}${event.mutual ? ' (ВЗАИМНАЯ АТАКА)' : ''}`}
+                {event.kind === 'counter' && `КОНТРАТАКА ${state.units[event.attackerId] ? battleUnitName(state.units[event.attackerId]!) : 'БОЕЦ'} → ${state.units[event.defenderId] ? battleUnitName(state.units[event.defenderId]!) : 'БОЕЦ'}: ${event.blocked ? 'БЛОК' : `−${event.damage}`}`}
+                {event.kind === 'death' && `${state.units[event.unitId] ? battleUnitName(state.units[event.unitId]!) : 'БОЕЦ'} ВЫБЫВАЕТ.`}
               </p>
             ))}
           </div>
