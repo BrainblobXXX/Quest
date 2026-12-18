@@ -4,12 +4,13 @@ import { useEffect, useMemo, useState } from 'react';
 import CoreGameScreen from '@/components/screens/CoreGameScreen';
 import { audio } from '@/lib/audio';
 import { clearCoreSession } from '@/lib/coreStorage';
+import { FISHING_HINT_CHANGE_EVENT, loadFishingHint, saveFishingHint } from '@/lib/fishingSettings';
 import type { LoadedCoreGame } from '@/lib/games-core';
 
-type BookScreen = 'menu' | 'single' | 'story-save' | 'network' | 'network-host' | 'network-join' | 'competition' | 'game';
+type BookScreen = 'menu' | 'single' | 'story-save' | 'network' | 'network-host' | 'network-join' | 'competition' | 'options' | 'game';
 
 const MAIN_ITEMS = ['ОДИНОЧНАЯ ИГРА', 'СЕТЕВАЯ ИГРА'];
-const SINGLE_ITEMS = ['РЕЖИМ ИСТОРИИ', 'СОРЕВНОВАНИЕ С БОТОМ', 'НАЗАД'];
+const SINGLE_ITEMS = ['РЕЖИМ ИСТОРИИ', 'СОРЕВНОВАНИЕ С БОТОМ', 'ОПЦИИ', 'НАЗАД'];
 const COMPETITION_STORY_ID = 'rybalka-competition';
 const STORY_SAVE_ITEMS = ['ПРОДОЛЖИТЬ', 'НАЧАТЬ ЗАНОВО', 'НАЗАД'];
 const NETWORK_ITEMS = ['СОЗДАТЬ СЕРВЕР', 'ВВЕСТИ КОД СЕРВЕРА', 'НАЗАД'];
@@ -34,6 +35,18 @@ export function RybalkaBookScreen({ core, onExit }: { core: LoadedCoreGame; onEx
   const [networkCode, setNetworkCode] = useState('');
   const [joinCode, setJoinCode] = useState('');
   const [networkError, setNetworkError] = useState('');
+  const [optionsIndex, setOptionsIndex] = useState(0);
+  const [fishingHint, setFishingHint] = useState(() => loadFishingHint());
+
+  useEffect(() => {
+    const onHintChange = () => setFishingHint(loadFishingHint());
+    window.addEventListener(FISHING_HINT_CHANGE_EVENT, onHintChange);
+    window.addEventListener('storage', onHintChange);
+    return () => {
+      window.removeEventListener(FISHING_HINT_CHANGE_EVENT, onHintChange);
+      window.removeEventListener('storage', onHintChange);
+    };
+  }, []);
 
   const competitionCore = useMemo<LoadedCoreGame>(() => ({
     ...core,
@@ -96,8 +109,22 @@ export function RybalkaBookScreen({ core, onExit }: { core: LoadedCoreGame; onEx
     else if (index === 1) {
       clearCoreSession(COMPETITION_STORY_ID);
       setScreen('competition');
+    } else if (index === 2) {
+      setOptionsIndex(0);
+      setScreen('options');
+    } else {
+      setScreen('menu');
     }
-    else setScreen('menu');
+  };
+
+  const chooseOption = (index: number) => {
+    if (index === 0) {
+      const next = !fishingHint;
+      setFishingHint(next);
+      saveFishingHint(next);
+      return;
+    }
+    setScreen('single');
   };
 
   const chooseStorySave = (index: number) => {
@@ -133,10 +160,11 @@ export function RybalkaBookScreen({ core, onExit }: { core: LoadedCoreGame; onEx
 
   useEffect(() => {
     if (screen === 'game' || screen === 'competition' || screen === 'network-host' || screen === 'network-join') return;
-    const items = screen === 'menu' ? MAIN_ITEMS : screen === 'single' ? SINGLE_ITEMS : screen === 'story-save' ? STORY_SAVE_ITEMS : NETWORK_ITEMS;
-    const index = screen === 'menu' ? mainIndex : screen === 'single' ? singleIndex : screen === 'story-save' ? storySaveIndex : networkIndex;
-    const setIndex = screen === 'menu' ? setMainIndex : screen === 'single' ? setSingleIndex : screen === 'story-save' ? setStorySaveIndex : setNetworkIndex;
-    const choose = screen === 'menu' ? chooseMain : screen === 'single' ? chooseSingle : screen === 'story-save' ? chooseStorySave : chooseNetwork;
+    const optionItems = [`ВЫВОДИТЬ ПОДСКАЗКУ В МИНИ ИГРЕ: ${fishingHint ? 'ДА' : 'НЕТ'}`, 'НАЗАД'];
+    const items = screen === 'menu' ? MAIN_ITEMS : screen === 'single' ? SINGLE_ITEMS : screen === 'story-save' ? STORY_SAVE_ITEMS : screen === 'options' ? optionItems : NETWORK_ITEMS;
+    const index = screen === 'menu' ? mainIndex : screen === 'single' ? singleIndex : screen === 'story-save' ? storySaveIndex : screen === 'options' ? optionsIndex : networkIndex;
+    const setIndex = screen === 'menu' ? setMainIndex : screen === 'single' ? setSingleIndex : screen === 'story-save' ? setStorySaveIndex : screen === 'options' ? setOptionsIndex : setNetworkIndex;
+    const choose = screen === 'menu' ? chooseMain : screen === 'single' ? chooseSingle : screen === 'story-save' ? chooseStorySave : screen === 'options' ? chooseOption : chooseNetwork;
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (/^[1-9]$/.test(event.key)) {
@@ -162,7 +190,7 @@ export function RybalkaBookScreen({ core, onExit }: { core: LoadedCoreGame; onEx
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, mainIndex, singleIndex, storySaveIndex, networkIndex, onExit]);
+  }, [screen, mainIndex, singleIndex, storySaveIndex, networkIndex, optionsIndex, fishingHint, onExit]);
 
   useEffect(() => {
     if (screen !== 'network-host' && screen !== 'network-join') return;
@@ -194,10 +222,11 @@ export function RybalkaBookScreen({ core, onExit }: { core: LoadedCoreGame; onEx
     );
   }
 
-  const items = screen === 'network' ? NETWORK_ITEMS : screen === 'network-host' || screen === 'network-join' ? [] : screen === 'menu' ? MAIN_ITEMS : screen === 'single' ? SINGLE_ITEMS : STORY_SAVE_ITEMS;
-  const index = screen === 'network' ? networkIndex : screen === 'menu' ? mainIndex : screen === 'single' ? singleIndex : storySaveIndex;
-  const setIndex = screen === 'network' ? setNetworkIndex : screen === 'menu' ? setMainIndex : screen === 'single' ? setSingleIndex : setStorySaveIndex;
-  const choose = screen === 'network' ? chooseNetwork : screen === 'menu' ? chooseMain : screen === 'single' ? chooseSingle : chooseStorySave;
+  const optionsItems = [`ВЫВОДИТЬ ПОДСКАЗКУ В МИНИ ИГРЕ: ${fishingHint ? 'ДА' : 'НЕТ'}`, 'НАЗАД'];
+  const items = screen === 'network' ? NETWORK_ITEMS : screen === 'network-host' || screen === 'network-join' ? [] : screen === 'menu' ? MAIN_ITEMS : screen === 'single' ? SINGLE_ITEMS : screen === 'options' ? optionsItems : STORY_SAVE_ITEMS;
+  const index = screen === 'network' ? networkIndex : screen === 'menu' ? mainIndex : screen === 'single' ? singleIndex : screen === 'options' ? optionsIndex : storySaveIndex;
+  const setIndex = screen === 'network' ? setNetworkIndex : screen === 'menu' ? setMainIndex : screen === 'single' ? setSingleIndex : screen === 'options' ? setOptionsIndex : setStorySaveIndex;
+  const choose = screen === 'network' ? chooseNetwork : screen === 'menu' ? chooseMain : screen === 'single' ? chooseSingle : screen === 'options' ? chooseOption : chooseStorySave;
 
   return (
     <div className="duel-screen duel-select duel-menu rybalka-menu">
@@ -210,7 +239,8 @@ export function RybalkaBookScreen({ core, onExit }: { core: LoadedCoreGame; onEx
                 : screen === 'story-save' ? 'РЕЖИМ ИСТОРИИ'
                   : screen === 'network' ? 'СЕТЕВАЯ ИГРА'
                     : screen === 'network-host' ? 'СОЗДАТЬ СЕРВЕР'
-                      : screen === 'network-join' ? 'ВВЕСТИ КОД СЕРВЕРА'
+                      : screen === 'options' ? 'ОПЦИИ'
+                        : screen === 'network-join' ? 'ВВЕСТИ КОД СЕРВЕРА'
                         : 'РЫБАЛКА'}
           </h1>
         </div>
@@ -269,7 +299,8 @@ export function RybalkaBookScreen({ core, onExit }: { core: LoadedCoreGame; onEx
                   key={label}
                   type="button"
                   className={`duel-menu-item${optionIndex === index ? ' is-selected' : ''}`}
-                  onMouseEnter={() => setIndex(optionIndex)}
+                  autoFocus={screen === 'options' && optionIndex === 0}
+                  onMouseEnter={screen === 'options' ? undefined : () => setIndex(optionIndex)}
                   onClick={() => choose(optionIndex)}
                 >
                   <span>{optionIndex + 1}.</span> {label}

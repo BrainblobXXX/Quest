@@ -8584,3 +8584,40 @@ body {
   outline-offset: 2px;
   box-shadow: 0 0 12px rgba(255, 190, 60, .35);
 }
+
+/* Мобильная вёрстка рыболовного соревнования: панели не должны сжимать и перекрывать друг друга. */
+.rybalka-duel-control-panel > * { flex: 0 0 auto; }
+@media (max-width: 760px) {
+  .rybalka-duel.duel-screen {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .rybalka-duel .duel-header,
+  .rybalka-duel-arena,
+  .rybalka-duel-bottom { flex: 0 0 auto; }
+  .rybalka-duel-arena { height: 270px; min-height: 240px; }
+  .rybalka-duel-bottom { display: flex; flex-direction: column; gap: 8px; }
+  .rybalka-duel-control-panel { overflow-y: visible; }
+  .rybalka-duel .duel-fight-panel { flex: 0 0 auto; min-height: 170px; }
+  .rybalka-duel .rybalka-duel-log { flex: 1; min-height: 120px; }
+  .rybalka-duel-control-stats { gap: 6px; }
+  .rybalka-duel-control-chance { margin-top: 2px; }
+}
+
+@media (max-width: 760px) {
+  .rybalka-duel.duel-screen > .rybalka-duel-arena { flex: 0 0 auto !important; height: 270px; min-height: 240px; }
+  .rybalka-duel.duel-screen > .rybalka-duel-bottom {
+    flex: 0 0 auto !important;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rybalka-duel.duel-screen .rybalka-duel-control-panel > div,
+  .rybalka-duel.duel-screen .rybalka-duel-control-panel > div:nth-child(2) {
+    flex: 0 0 auto !important;
+    min-height: auto !important;
+  }
+}

@@ -64,7 +64,19 @@ test('arcade mini battle: starts at intro and transitions to wave 1', () => {
   assert.equal(state.waveNumber, 1);
   assert.ok(state.wave);
   assert.ok(state.battle);
-  assert.equal(state.stamina, 32);
+  assert.equal(state.stamina, 20);
+});
+
+test('arcade mini battle: difficulty changes the starting stamina', () => {
+  const easy = arcadeMiniBattlePlugin.createState?.({ contest: 'zombie-blood', difficulty: 'easy' }, context());
+  const normal = arcadeMiniBattlePlugin.createState?.({ contest: 'zombie-blood', difficulty: 'normal' }, context());
+  const hard = arcadeMiniBattlePlugin.createState?.({ contest: 'zombie-blood', difficulty: 'hard' }, context());
+  assert.equal(easy?.stamina, 30);
+  assert.equal(normal?.stamina, 20);
+  assert.equal(hard?.stamina, 10);
+  assert.equal(easy?.difficulty, 'easy');
+  assert.equal(normal?.difficulty, 'normal');
+  assert.equal(hard?.difficulty, 'hard');
 });
 
 test('arcade mini battle: starting a wave creates a combat view', () => {
@@ -110,6 +122,25 @@ test('arcade mini battle: finishing a won battle adds loot and opens the shop', 
   assert.ok(won.money >= 15);
   assert.ok(won.lastLoot >= 15);
   assert.equal(won.battle, undefined);
+});
+
+test('arcade mini battle: Kong has 10 armor/15 HP and Yurr has 30 HP, 1d6 fists and cold weapons only', () => {
+  const session = started();
+  const base = stateOf(session);
+  const ctx = context();
+  const kong = arcadeMiniBattlePlugin.reduce({ ...base, phase: 'shop', waveNumber: 8, money: 100 }, {
+    type: 'next-wave',
+  }, ctx).state;
+  assert.equal(kong.wave?.enemy.kind, 'kong');
+  assert.equal(kong.battle?.config.enemy.health, 15);
+  assert.equal(kong.battle?.config.threshold, 10);
+  const yurr = arcadeMiniBattlePlugin.reduce({ ...base, phase: 'shop', waveNumber: 9, money: 100 }, {
+    type: 'next-wave',
+  }, ctx).state;
+  assert.equal(yurr.wave?.enemy.kind, 'yurr');
+  assert.equal(yurr.battle?.config.enemy.health, 30);
+  assert.equal(yurr.battle?.config.enemyAttackRoll, '1d6');
+  assert.deepEqual(yurr.battle?.config.allowedWeapons, ['fists', 'penknife', 'baseball_bat', 'axe', 'crowbar', 'sword']);
 });
 
 test('arcade mini battle: restart returns to intro with fresh inventory', () => {

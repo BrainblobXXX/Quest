@@ -30,40 +30,63 @@ export function ArcadeMiniBattleView({
   assetBase: string;
 }) {
   const arcadeRef = useRef<HTMLDivElement>(null);
-  const prevStaminaRef = useRef<number | null>(null);
+  const battleLogRef = useRef(0);
   const hitTimerRef = useRef<number | null>(null);
   const healTimerRef = useRef<number | null>(null);
+  const healStartTimerRef = useRef<number | null>(null);
   const [hitFlash, setHitFlash] = useState(false);
   const [healFlash, setHealFlash] = useState(false);
 
   useEffect(() => {
-    if (state.phase !== 'battle') {
-      prevStaminaRef.current = null;
+    if (state.phase !== 'battle' || !state.battle) {
+      battleLogRef.current = 0;
+      setHitFlash(false);
+      setHealFlash(false);
       return;
     }
-    const previous = prevStaminaRef.current;
-    prevStaminaRef.current = state.stamina;
-    if (previous === null || state.stamina === previous) return;
-    if (state.stamina < previous) {
+    const log = state.battle.log ?? [];
+    const previousLength = battleLogRef.current;
+    battleLogRef.current = log.length;
+    // Первый лог нового боя — не событие урона/лечения.
+    if (previousLength === 0 || previousLength > log.length) return;
+    const fresh = log.slice(previousLength);
+    const hasDamage = fresh.some((line) => line.startsWith('ОТВЕТ:'));
+    const hasHeal = fresh.some((line) => line.startsWith('АПТЕЧКА:'));
+
+    if (hasDamage) {
       setHitFlash(true);
       if (hitTimerRef.current !== null) window.clearTimeout(hitTimerRef.current);
       hitTimerRef.current = window.setTimeout(() => {
         hitTimerRef.current = null;
         setHitFlash(false);
-      }, 700);
-    } else {
-      setHealFlash(true);
-      if (healTimerRef.current !== null) window.clearTimeout(healTimerRef.current);
-      healTimerRef.current = window.setTimeout(() => {
-        healTimerRef.current = null;
-        setHealFlash(false);
-      }, 700);
+      }, 500);
     }
-  }, [state.phase, state.stamina]);
+    if (hasHeal) {
+      const showHeal = () => {
+        setHealFlash(true);
+        if (healTimerRef.current !== null) window.clearTimeout(healTimerRef.current);
+        healTimerRef.current = window.setTimeout(() => {
+          healTimerRef.current = null;
+          setHealFlash(false);
+        }, 500);
+      };
+      if (hasDamage) {
+        // Если урон и автоаптечка пришли одним событием, сначала показываем удар.
+        if (healStartTimerRef.current !== null) window.clearTimeout(healStartTimerRef.current);
+        healStartTimerRef.current = window.setTimeout(() => {
+          healStartTimerRef.current = null;
+          showHeal();
+        }, 500);
+      } else {
+        showHeal();
+      }
+    }
+  }, [state.phase, state.battle]);
 
   useEffect(() => () => {
     if (hitTimerRef.current !== null) window.clearTimeout(hitTimerRef.current);
     if (healTimerRef.current !== null) window.clearTimeout(healTimerRef.current);
+    if (healStartTimerRef.current !== null) window.clearTimeout(healStartTimerRef.current);
   }, []);
 
   // Фокус на первой доступной кнопке меню/магазина/финала.
@@ -136,10 +159,10 @@ export function ArcadeMiniBattleView({
       <div className="battle-kicker">КРОВЬ ЗОМБИ · ВЫЖИВАНИЕ ВОЛНАМИ</div>
       <h2>ПОДВАЛ</h2>
       <p>Ты оказался в подвале вместе с Борисом и Грегором — теми, кто в истории содержит лавку. В боях они не участвуют: ты сражаешься один, а они держат лавку.</p>
-      <p>Каждый раунд вы отражаете атаку за атакой. Каждая волна случайна, но становится всё тяжелее: в первой волне половина базового отряда, во второй — базовые 3–8 противников, а дальше количество умножается на 1.5 за каждую следующую волну. До третьей волны зомби с оружием не встречаются.</p>
-      <p>Волн десять. Одиннадцатая — Зомби-Конг. Двенадцатая — Юрр. За обыск вы получаете от 15 до 25 долларов в базе, сумма тоже умножается на 1.5 за каждую волну. Между волнами можно купить оружие, аптечки и патроны у Бориса и Грегора.</p>
+      <p>Каждый раунд вы отражаете атаку за атакой. Каждая волна случайна, но становится всё тяжелее: в первой волне половина базового отряда, во второй — базовые 3–8 противников, а дальше количество умножается на 1.5 за каждую следующую волну. В первых двух волнах — только крысы или собаки, начиная с третьей — собаки, обычные зомби и зомби с оружием.</p>
+      <p>Волн восемь. Девятая — Зомби-Конг. Десятая — Юрр. За обыск вы получаете от 15 до 25 долларов в базе, сумма тоже умножается на 1.5 за каждую волну. Между волнами можно купить оружие, аптечки и патроны у Бориса и Грегора.</p>
       <p>Оружие расходует одну коробку патронов за бой. Без патронов им нельзя пользоваться.</p>
-      <div className="zombie-arcade-phone">Враги: крысы, собаки, зомби без оружия; с третьей волны — зомби с оружием.</div>
+      <div className="zombie-arcade-phone">Враги: крысы или собаки в первых двух волнах; с третьей — собаки, зомби без оружия и зомби с оружием.</div>
       <div className="zombie-arcade-buttons">
         <button type="button" className="duel-button is-green" onClick={() => onAction('start')}>НАЧАТЬ ВЫЖИВАНИЕ</button>
         <button type="button" className="duel-button is-ghost" onClick={onExit}>НАЗАД</button>

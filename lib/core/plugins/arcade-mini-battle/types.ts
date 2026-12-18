@@ -1,13 +1,15 @@
 import type { ZombieCombatState, ZombieCombatConfig } from '../zombieCombat';
 import type { CoreViewModel } from '../../view';
 import type { ZombieArcadeWeapon, ZombieArcadeWave } from '../../../zombieArcade';
+import type { ZombieDifficulty } from '../../../zombieDifficulty';
 
 export type ArcadeMiniBattlePhase = 'intro' | 'battle' | 'shop' | 'victory' | 'defeat';
-export type ArcadeMiniBattleConfig = { contest?: 'zombie-blood' };
+export type ArcadeMiniBattleConfig = { contest?: 'zombie-blood'; difficulty?: ZombieDifficulty };
 export type ArcadeMiniBattleAmmo = Record<'ammo' | 'shotgun_ammo', number>;
 
 export type ArcadeMiniBattleState = {
   contest: 'zombie-blood';
+  difficulty: ZombieDifficulty;
   phase: ArcadeMiniBattlePhase;
   waveNumber: number;
   wave?: ZombieArcadeWave;

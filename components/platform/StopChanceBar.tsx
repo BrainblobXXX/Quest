@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { FISHING_HINT_CHANGE_EVENT, loadFishingHint } from '@/lib/fishingSettings';
 import { FISHING_CHANCE_CELLS, fishingChanceCells, fishingChanceHit, fishingChanceZones } from '@/lib/core/fishingChance';
 
 type FishingChanceValue = {
@@ -227,6 +228,16 @@ export function StopChanceBar({ ringMode = false }: { ringMode?: boolean }) {
  */
 export function FishingRing({ variant = 'bobber' }: { variant?: 'bobber' | 'line' }) {
   const ctx = useContext(FishingChanceContext);
+  const [showHint, setShowHint] = useState(() => loadFishingHint());
+  useEffect(() => {
+    const onHintChange = () => setShowHint(loadFishingHint());
+    window.addEventListener(FISHING_HINT_CHANGE_EVENT, onHintChange);
+    window.addEventListener('storage', onHintChange);
+    return () => {
+      window.removeEventListener(FISHING_HINT_CHANGE_EVENT, onHintChange);
+      window.removeEventListener('storage', onHintChange);
+    };
+  }, []);
   if (!ctx) return null;
   const { chance, position, stopped, paused, frozenPosition, result, intoxication, maxIntoxication, fatigue, maxFatigue } = ctx;
   const displayPosition = stopped ? (frozenPosition ?? position) : position;
@@ -238,7 +249,7 @@ export function FishingRing({ variant = 'bobber' }: { variant?: 'bobber' | 'line
   const colorless = maxIntoxication > 0 && level >= maxIntoxication;
   const fatigueLevel = Math.max(0, Math.min(maxFatigue, fatigue));
   const fatigueBlur = Math.min(5, fatigueLevel * 0.42);
-  const cue = stopped ? (result ? 'УСПЕХ' : 'ПРОВАЛ') : paused ? '' : level >= 7 ? '' : inZone ? 'ЖМИ!' : '';
+  const cue = stopped ? (result ? 'УСПЕХ' : 'ПРОВАЛ') : paused ? '' : !showHint ? '' : level >= 7 ? '' : inZone ? 'ЖМИ!' : '';
   const ghostCount = level > 2 ? (level >= 5 ? 2 : 1) : 0;
   const strength = Math.max(0, level - 2);
   const layer = () => (

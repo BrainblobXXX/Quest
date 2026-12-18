@@ -5,11 +5,20 @@ import CoreGameScreen from '@/components/screens/CoreGameScreen';
 import { audio } from '@/lib/audio';
 import { clearCoreSession } from '@/lib/coreStorage';
 import type { LoadedCoreGame } from '@/lib/games-core';
+import {
+  ZOMBIE_DIFFICULTY_CHANGE_EVENT,
+  ZOMBIE_DIFFICULTY_ITEMS,
+  ZOMBIE_DIFFICULTY_STAMINA,
+  ZOMBIE_DIFFICULTY_TITLES,
+  loadZombieDifficulty,
+  saveZombieDifficulty,
+  zombieStartingStamina,
+} from '@/lib/zombieDifficulty';
 
-type BookScreen = 'menu' | 'single' | 'story-save' | 'network' | 'network-host' | 'network-join' | 'arcade' | 'game';
+type BookScreen = 'menu' | 'single' | 'story-save' | 'network' | 'network-host' | 'network-join' | 'arcade' | 'options' | 'game';
 
 const MAIN_ITEMS = ['ОДИНОЧНАЯ ИГРА', 'СЕТЕВАЯ ИГРА'];
-const SINGLE_ITEMS = ['РЕЖИМ ИСТОРИИ', 'АРКАДА', 'НАЗАД'];
+const SINGLE_ITEMS = ['РЕЖИМ ИСТОРИИ', 'АРКАДА', 'ОПЦИИ', 'НАЗАД'];
 const STORY_SAVE_ITEMS = ['ПРОДОЛЖИТЬ', 'НАЧАТЬ ЗАНОВО', 'НАЗАД'];
 const NETWORK_ITEMS = ['СОЗДАТЬ СЕРВЕР', 'ВВЕСТИ КОД СЕРВЕРА', 'НАЗАД'];
 const ARCADE_STORY_ID = 'zombie-arcade';
@@ -30,6 +39,8 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
   const [singleIndex, setSingleIndex] = useState(0);
   const [storySaveIndex, setStorySaveIndex] = useState(0);
   const [networkIndex, setNetworkIndex] = useState(0);
+  const [optionsIndex, setOptionsIndex] = useState(0);
+  const [difficulty, setDifficulty] = useState(() => loadZombieDifficulty());
   const [start, setStart] = useState<{ key: number; resume: boolean } | null>(null);
   const [networkCode, setNetworkCode] = useState('');
   const [joinCode, setJoinCode] = useState('');
@@ -52,7 +63,7 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
             type: 'arcade-mini-battle',
             id: 'arcade',
             autoStart: true,
-            config: { contest: 'zombie-blood' },
+            config: { contest: 'zombie-blood', difficulty },
           },
         },
       },
@@ -63,7 +74,38 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
       hiddenCounters: [],
       initial: { counters: {} },
     },
-  }), [core]);
+  }), [core, difficulty]);
+
+  const storyCore = useMemo<LoadedCoreGame>(() => {
+    const stamina = core.story.stats?.stamina;
+    if (!stamina) return core;
+    return {
+      ...core,
+      story: {
+        ...core.story,
+        stats: {
+          ...core.story.stats,
+          stamina: { ...stamina, initial: zombieStartingStamina(difficulty) },
+        },
+      },
+    };
+  }, [core, difficulty]);
+
+  useEffect(() => {
+    const onDifficultyChange = () => setDifficulty(loadZombieDifficulty());
+    window.addEventListener(ZOMBIE_DIFFICULTY_CHANGE_EVENT, onDifficultyChange);
+    window.addEventListener('storage', onDifficultyChange);
+    return () => {
+      window.removeEventListener(ZOMBIE_DIFFICULTY_CHANGE_EVENT, onDifficultyChange);
+      window.removeEventListener('storage', onDifficultyChange);
+    };
+  }, []);
+
+  const difficultyItems = [
+    ...ZOMBIE_DIFFICULTY_ITEMS.map((item) =>
+      `${ZOMBIE_DIFFICULTY_TITLES[item]} — ${ZOMBIE_DIFFICULTY_STAMINA[item]} ЖИЗНЕЙ${item === difficulty ? ' · ВЫБРАНО' : ''}`),
+    'НАЗАД',
+  ];
 
   useEffect(() => {
     if (screen === 'game' || screen === 'arcade') return;
@@ -100,7 +142,23 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
       setScreen('arcade');
       return;
     }
+    if (index === 2) {
+      setOptionsIndex(Math.max(0, ZOMBIE_DIFFICULTY_ITEMS.indexOf(difficulty)));
+      setScreen('options');
+      return;
+    }
     setScreen('menu');
+  };
+
+  const chooseOption = (index: number) => {
+    const next = ZOMBIE_DIFFICULTY_ITEMS[index];
+    if (next) {
+      setOptionsIndex(index);
+      setDifficulty(next);
+      saveZombieDifficulty(next);
+      return;
+    }
+    setScreen('single');
   };
 
   const chooseStorySave = (index: number) => {
@@ -136,10 +194,10 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
 
   useEffect(() => {
     if (screen === 'game' || screen === 'arcade' || screen === 'network-host' || screen === 'network-join') return;
-    const items = screen === 'menu' ? MAIN_ITEMS : screen === 'single' ? SINGLE_ITEMS : screen === 'story-save' ? STORY_SAVE_ITEMS : NETWORK_ITEMS;
-    const index = screen === 'menu' ? mainIndex : screen === 'single' ? singleIndex : screen === 'story-save' ? storySaveIndex : networkIndex;
-    const setIndex = screen === 'menu' ? setMainIndex : screen === 'single' ? setSingleIndex : screen === 'story-save' ? setStorySaveIndex : setNetworkIndex;
-    const choose = screen === 'menu' ? chooseMain : screen === 'single' ? chooseSingle : screen === 'story-save' ? chooseStorySave : chooseNetwork;
+    const items = screen === 'menu' ? MAIN_ITEMS : screen === 'single' ? SINGLE_ITEMS : screen === 'story-save' ? STORY_SAVE_ITEMS : screen === 'options' ? difficultyItems : NETWORK_ITEMS;
+    const index = screen === 'menu' ? mainIndex : screen === 'single' ? singleIndex : screen === 'story-save' ? storySaveIndex : screen === 'options' ? optionsIndex : networkIndex;
+    const setIndex = screen === 'menu' ? setMainIndex : screen === 'single' ? setSingleIndex : screen === 'story-save' ? setStorySaveIndex : screen === 'options' ? setOptionsIndex : setNetworkIndex;
+    const choose = screen === 'menu' ? chooseMain : screen === 'single' ? chooseSingle : screen === 'story-save' ? chooseStorySave : screen === 'options' ? chooseOption : chooseNetwork;
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (/^[1-9]$/.test(event.key)) {
@@ -160,12 +218,13 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
       } else if (event.key === 'Escape') {
         event.preventDefault();
         if (screen === 'menu') onExit();
-        else setScreen(screen === 'network' ? 'menu' : screen === 'single' ? 'menu' : 'menu');
+        else if (screen === 'options' || screen === 'story-save') setScreen('single');
+        else setScreen('menu');
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, mainIndex, singleIndex, storySaveIndex, networkIndex, onExit]);
+  }, [screen, mainIndex, singleIndex, storySaveIndex, networkIndex, optionsIndex, difficulty, onExit]);
 
   useEffect(() => {
     if (screen !== 'network-host' && screen !== 'network-join') return;
@@ -183,7 +242,7 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
     return (
       <CoreGameScreen
         key={`zombie:${start?.key ?? 0}`}
-        core={core}
+        core={storyCore}
         onExit={onExit}
         onRestart={() => {
           clearCoreSession(core.story.id);
@@ -197,10 +256,10 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
     return <CoreGameScreen key="zombie-arcade" core={arcadeCore} onExit={() => setScreen('single')} />;
   }
 
-  const items = screen === 'network' ? NETWORK_ITEMS : screen === 'network-host' || screen === 'network-join' ? [] : screen === 'menu' ? MAIN_ITEMS : screen === 'single' ? SINGLE_ITEMS : STORY_SAVE_ITEMS;
-  const index = screen === 'network' ? networkIndex : screen === 'menu' ? mainIndex : screen === 'single' ? singleIndex : storySaveIndex;
-  const setIndex = screen === 'network' ? setNetworkIndex : screen === 'menu' ? setMainIndex : screen === 'single' ? setSingleIndex : setStorySaveIndex;
-  const choose = screen === 'network' ? chooseNetwork : screen === 'menu' ? chooseMain : screen === 'single' ? chooseSingle : chooseStorySave;
+  const items = screen === 'network' ? NETWORK_ITEMS : screen === 'network-host' || screen === 'network-join' ? [] : screen === 'menu' ? MAIN_ITEMS : screen === 'single' ? SINGLE_ITEMS : screen === 'options' ? difficultyItems : STORY_SAVE_ITEMS;
+  const index = screen === 'network' ? networkIndex : screen === 'menu' ? mainIndex : screen === 'single' ? singleIndex : screen === 'options' ? optionsIndex : storySaveIndex;
+  const setIndex = screen === 'network' ? setNetworkIndex : screen === 'menu' ? setMainIndex : screen === 'single' ? setSingleIndex : screen === 'options' ? setOptionsIndex : setStorySaveIndex;
+  const choose = screen === 'network' ? chooseNetwork : screen === 'menu' ? chooseMain : screen === 'single' ? chooseSingle : screen === 'options' ? chooseOption : chooseStorySave;
 
   return (
     <div className="duel-screen duel-select duel-menu">
@@ -213,7 +272,8 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
                 : screen === 'story-save' ? 'РЕЖИМ ИСТОРИИ'
                   : screen === 'network' ? 'СЕТЕВАЯ ИГРА'
                     : screen === 'network-host' ? 'СОЗДАТЬ СЕРВЕР'
-                      : screen === 'network-join' ? 'ВВЕСТИ КОД СЕРВЕРА'
+                      : screen === 'options' ? 'ОПЦИИ'
+                        : screen === 'network-join' ? 'ВВЕСТИ КОД СЕРВЕРА'
                         : 'КРОВЬ ЗОМБИ'}
           </h1>
         </div>
@@ -261,7 +321,8 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
                   key={label}
                   type="button"
                   className={`duel-menu-item${optionIndex === index ? ' is-selected' : ''}`}
-                  onMouseEnter={() => setIndex(optionIndex)}
+                  autoFocus={screen === 'options' && optionIndex === optionsIndex}
+                  onMouseEnter={screen === 'options' ? undefined : () => setIndex(optionIndex)}
                   onClick={() => choose(optionIndex)}
                 >
                   <span>{optionIndex + 1}.</span> {label}

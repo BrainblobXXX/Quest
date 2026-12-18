@@ -3,7 +3,8 @@
   "title": "arcade-mini-battle config",
   "type": "object",
   "properties": {
-    "contest": { "enum": ["zombie-blood"] }
+    "contest": { "enum": ["zombie-blood"] },
+    "difficulty": { "enum": ["easy", "normal", "hard"] }
   },
   "additionalProperties": false
 }

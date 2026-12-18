@@ -1,5 +1,6 @@
 import type { MechanicPlugin, PluginContext, PluginResult } from '../../plugin';
 import type { CoreViewModel } from '../../view';
+import { zombieStartingStamina, type ZombieDifficulty } from '../../../zombieDifficulty';
 import { zombieCombatPlugin, type ZombieCombatConfig, type ZombieCombatState } from '../zombieCombat';
 import {
   generateZombieArcadeWave,
@@ -21,16 +22,18 @@ import type {
   ArcadeMiniBattleViewState,
 } from './types';
 
-function initialState(): ArcadeMiniBattleState {
+function initialState(config: ArcadeMiniBattleConfig = {}): ArcadeMiniBattleState {
+  const difficulty: ZombieDifficulty = config.difficulty ?? 'normal';
   return {
     contest: 'zombie-blood',
+    difficulty,
     phase: 'intro',
     waveNumber: 1,
     money: 0,
     weapons: [...ZOMBIE_ARCADE_START_WEAPONS],
     ammo: { ammo: 0, shotgun_ammo: 0 },
     medkits: 0,
-    stamina: ZOMBIE_ARCADE_MAX_STAMINA,
+    stamina: zombieStartingStamina(difficulty),
     lastLoot: 0,
     log: [],
   };
@@ -64,7 +67,8 @@ function battleConfigFor(wave: ZombieArcadeWave): ZombieCombatConfig {
     initialStamina: ZOMBIE_ARCADE_MAX_STAMINA,
     enemyAsset: enemy.asset,
     ...(enemy.enemyAttackRoll ? { enemyAttackRoll: enemy.enemyAttackRoll } : {}),
-    ...(enemy.kind === 'kong' ? { threshold: 15 } : {}),
+    ...(enemy.armor !== undefined ? { threshold: enemy.armor } : {}),
+    ...(enemy.kind === 'yurr' ? { allowedWeapons: ['fists', 'penknife', 'baseball_bat', 'axe', 'crowbar', 'sword'] } : {}),
   };
 }
 
@@ -165,8 +169,8 @@ export const arcadeMiniBattlePlugin: MechanicPlugin<ArcadeMiniBattleState, Arcad
     return [];
   },
 
-  createState() {
-    return initialState();
+  createState(config) {
+    return initialState(config);
   },
 
   view(state): CoreViewModel {
@@ -220,7 +224,7 @@ export const arcadeMiniBattlePlugin: MechanicPlugin<ArcadeMiniBattleState, Arcad
         next = { ...state, money: state.money - ZOMBIE_ARCADE_MEDKIT_PRICE, medkits: state.medkits + 1, log: [...state.log, 'КУПЛЕНО: аптечка.'] };
       }
     } else if (type === 'restart') {
-      next = initialState();
+      next = initialState({ contest: 'zombie-blood', difficulty: state.difficulty });
     }
     return { state: next, effects: [], status: 'active' };
   },

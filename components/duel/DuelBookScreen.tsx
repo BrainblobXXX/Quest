@@ -10,12 +10,21 @@ import { preloadDuelStoryAssets } from '@/lib/duel/preload';
 import { duelMenuTrackUrls } from '@/lib/duel/soundtrack';
 import type { LoadedCoreGame } from '@/lib/games-core';
 import type { FighterCharacter } from '@/lib/duel/types';
+import {
+  DUEL_DIFFICULTY_CHANGE_EVENT,
+  DUEL_DIFFICULTY_HP,
+  DUEL_DIFFICULTY_ITEMS,
+  DUEL_DIFFICULTY_TITLES,
+  applyDuelDifficultyToStory,
+  loadDuelDifficulty,
+  saveDuelDifficulty,
+} from '@/lib/duel/difficulty';
 
-type BookScreen = 'menu' | 'single' | 'story-save' | 'story-select' | 'bot-select' | 'network' | 'game';
+type BookScreen = 'menu' | 'single' | 'story-save' | 'story-select' | 'bot-select' | 'network' | 'options' | 'game';
 type StoryHeroine = 'alt_girl' | 'bimbo' | 'normie';
 const STORY_HEROINES: readonly StoryHeroine[] = ['alt_girl', 'bimbo', 'normie'];
 const MAIN_ITEMS = ['ОДИНОЧНАЯ ИГРА', 'ИГРА ПО СЕТИ'];
-const SINGLE_ITEMS = ['РЕЖИМ ИСТОРИИ', 'БИТВА С БОТОМ', 'НАЗАД'];
+const SINGLE_ITEMS = ['РЕЖИМ ИСТОРИИ', 'БИТВА С БОТОМ', 'ОПЦИИ', 'НАЗАД'];
 const STORY_SAVE_ITEMS = ['ПРОДОЛЖИТЬ', 'НАЧАТЬ ЗАНОВО', 'НАЗАД'];
 
 function asset(base: string, path: string) {
@@ -38,6 +47,8 @@ export function DuelBookScreen({ core, onExit }: { core: LoadedCoreGame; onExit:
   const [storySaveIndex, setStorySaveIndex] = useState(0);
   const [heroineIndex, setHeroineIndex] = useState(0);
   const [botIndex, setBotIndex] = useState(0);
+  const [optionsIndex, setOptionsIndex] = useState(0);
+  const [difficulty, setDifficulty] = useState(() => loadDuelDifficulty());
   const [start, setStart] = useState<{ scene: string; flags: Record<string, string>; key: number; resume?: boolean } | null>(null);
   const contentBase = `${core.assetBase}assets/`;
 
@@ -50,22 +61,39 @@ export function DuelBookScreen({ core, onExit }: { core: LoadedCoreGame; onExit:
     audio.playMusicPlaylist(duelMenuTrackUrls(contentBase), 1.2);
   }, [screen, contentBase]);
 
+  useEffect(() => {
+    const onDifficultyChange = () => setDifficulty(loadDuelDifficulty());
+    window.addEventListener(DUEL_DIFFICULTY_CHANGE_EVENT, onDifficultyChange);
+    window.addEventListener('storage', onDifficultyChange);
+    return () => {
+      window.removeEventListener(DUEL_DIFFICULTY_CHANGE_EVENT, onDifficultyChange);
+      window.removeEventListener('storage', onDifficultyChange);
+    };
+  }, []);
+
+  const difficultyItems = [
+    ...DUEL_DIFFICULTY_ITEMS.map((item) =>
+      `${DUEL_DIFFICULTY_TITLES[item]} — ${DUEL_DIFFICULTY_HP[item]} ЖИЗНИ${item === difficulty ? ' · ВЫБРАНО' : ''}`),
+    'НАЗАД',
+  ];
+
   const storyCore = useMemo<LoadedCoreGame>(() => {
-    if (!start) return core;
-    if (start.resume) return { ...core, assetBase: contentBase };
+    const baseStory = start && !start.resume
+      ? {
+          ...core.story,
+          start: start.scene,
+          initial: {
+            ...core.story.initial,
+            flags: { ...(core.story.initial?.flags ?? {}), ...start.flags },
+          },
+        }
+      : core.story;
     return {
       ...core,
       assetBase: contentBase,
-      story: {
-        ...core.story,
-        start: start.scene,
-        initial: {
-          ...core.story.initial,
-          flags: { ...(core.story.initial?.flags ?? {}), ...start.flags },
-        },
-      },
+      story: applyDuelDifficultyToStory(baseStory, difficulty),
     };
-  }, [core, start, contentBase]);
+  }, [core, start, contentBase, difficulty]);
 
   const begin = (scene: string, flags: Record<string, string>) => {
     clearCoreSession(core.id);
@@ -90,7 +118,22 @@ export function DuelBookScreen({ core, onExit }: { core: LoadedCoreGame; onExit:
       }
     }
     else if (index === 1) { setBotIndex(0); setScreen('bot-select'); }
+    else if (index === 2) {
+      setOptionsIndex(Math.max(0, DUEL_DIFFICULTY_ITEMS.indexOf(difficulty)));
+      setScreen('options');
+    }
     else setScreen('menu');
+  };
+
+  const chooseOption = (index: number) => {
+    const next = DUEL_DIFFICULTY_ITEMS[index];
+    if (next) {
+      setOptionsIndex(index);
+      setDifficulty(next);
+      saveDuelDifficulty(next);
+      return;
+    }
+    setScreen('single');
   };
 
   const chooseStorySave = (index: number) => {
@@ -124,10 +167,10 @@ export function DuelBookScreen({ core, onExit }: { core: LoadedCoreGame; onExit:
 
   useEffect(() => {
     if (screen === 'game' || screen === 'network') return;
-    const items = screen === 'menu' ? MAIN_ITEMS : screen === 'single' ? SINGLE_ITEMS : screen === 'story-save' ? STORY_SAVE_ITEMS : screen === 'story-select' ? STORY_HEROINES : FIGHTER_CHARACTERS;
-    const index = screen === 'menu' ? mainIndex : screen === 'single' ? singleIndex : screen === 'story-save' ? storySaveIndex : screen === 'story-select' ? heroineIndex : botIndex;
-    const setIndex = screen === 'menu' ? setMainIndex : screen === 'single' ? setSingleIndex : screen === 'story-save' ? setStorySaveIndex : screen === 'story-select' ? setHeroineIndex : setBotIndex;
-    const choose = screen === 'menu' ? chooseMain : screen === 'single' ? chooseSingle : screen === 'story-save' ? chooseStorySave : screen === 'story-select' ? chooseHeroine : chooseBot;
+    const items = screen === 'menu' ? MAIN_ITEMS : screen === 'single' ? SINGLE_ITEMS : screen === 'story-save' ? STORY_SAVE_ITEMS : screen === 'options' ? difficultyItems : screen === 'story-select' ? STORY_HEROINES : FIGHTER_CHARACTERS;
+    const index = screen === 'menu' ? mainIndex : screen === 'single' ? singleIndex : screen === 'story-save' ? storySaveIndex : screen === 'options' ? optionsIndex : screen === 'story-select' ? heroineIndex : botIndex;
+    const setIndex = screen === 'menu' ? setMainIndex : screen === 'single' ? setSingleIndex : screen === 'story-save' ? setStorySaveIndex : screen === 'options' ? setOptionsIndex : screen === 'story-select' ? setHeroineIndex : setBotIndex;
+    const choose = screen === 'menu' ? chooseMain : screen === 'single' ? chooseSingle : screen === 'story-save' ? chooseStorySave : screen === 'options' ? chooseOption : screen === 'story-select' ? chooseHeroine : chooseBot;
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (/^[1-9]$/.test(event.key)) {
@@ -148,12 +191,13 @@ export function DuelBookScreen({ core, onExit }: { core: LoadedCoreGame; onExit:
       } else if (event.key === 'Escape') {
         event.preventDefault();
         if (screen === 'menu') onExit();
-        else setScreen(screen === 'single' ? 'menu' : screen === 'story-save' ? 'single' : screen === 'story-select' || screen === 'bot-select' ? 'single' : 'menu');
+        else if (screen === 'options' || screen === 'story-save') setScreen('single');
+        else setScreen(screen === 'single' ? 'menu' : screen === 'story-select' || screen === 'bot-select' ? 'single' : 'menu');
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, mainIndex, singleIndex, storySaveIndex, heroineIndex, botIndex, onExit]);
+  }, [screen, mainIndex, singleIndex, storySaveIndex, heroineIndex, botIndex, optionsIndex, difficulty, onExit]);
 
   if (screen === 'game' && start) {
     const restartToSelect = () => {
@@ -213,16 +257,16 @@ export function DuelBookScreen({ core, onExit }: { core: LoadedCoreGame; onExit:
     );
   }
 
-  const items = screen === 'story-save' ? STORY_SAVE_ITEMS : screen === 'menu' ? MAIN_ITEMS : SINGLE_ITEMS;
-  const index = screen === 'story-save' ? storySaveIndex : screen === 'menu' ? mainIndex : singleIndex;
-  const choose = screen === 'story-save' ? chooseStorySave : screen === 'menu' ? chooseMain : chooseSingle;
-  const setIndex = screen === 'story-save' ? setStorySaveIndex : screen === 'menu' ? setMainIndex : setSingleIndex;
+  const items = screen === 'story-save' ? STORY_SAVE_ITEMS : screen === 'menu' ? MAIN_ITEMS : screen === 'options' ? difficultyItems : SINGLE_ITEMS;
+  const index = screen === 'story-save' ? storySaveIndex : screen === 'menu' ? mainIndex : screen === 'options' ? optionsIndex : singleIndex;
+  const choose = screen === 'story-save' ? chooseStorySave : screen === 'menu' ? chooseMain : screen === 'options' ? chooseOption : chooseSingle;
+  const setIndex = screen === 'story-save' ? setStorySaveIndex : screen === 'menu' ? setMainIndex : screen === 'options' ? setOptionsIndex : setSingleIndex;
   return (
     <div className="duel-screen duel-select duel-menu" style={{ backgroundImage: `url(${asset(contentBase, 'game/character-select-bg.webp')})` }}>
       <header className="duel-header">
         <div>
           <div className="duel-kicker">ФАЙТИНГ НА РАЙОНЕ · RELEASE</div>
-          <h1>{screen === 'menu' ? 'ГЛАВНОЕ МЕНЮ' : screen === 'story-save' ? 'РЕЖИМ ИСТОРИИ' : 'ОДИНОЧНАЯ ИГРА'}</h1>
+          <h1>{screen === 'menu' ? 'ГЛАВНОЕ МЕНЮ' : screen === 'story-save' ? 'РЕЖИМ ИСТОРИИ' : screen === 'options' ? 'ОПЦИИ' : 'ОДИНОЧНАЯ ИГРА'}</h1>
         </div>
       </header>
       <div className="duel-menu-body">
@@ -233,7 +277,8 @@ export function DuelBookScreen({ core, onExit }: { core: LoadedCoreGame; onExit:
               key={label}
               type="button"
               className={`duel-menu-item${optionIndex === index ? ' is-selected' : ''}`}
-              onMouseEnter={() => setIndex(optionIndex)}
+              autoFocus={screen === 'options' && optionIndex === optionsIndex}
+              onMouseEnter={screen === 'options' ? undefined : () => setIndex(optionIndex)}
               onClick={() => choose(optionIndex)}
             >
               <span>{optionIndex + 1}.</span> {label}
