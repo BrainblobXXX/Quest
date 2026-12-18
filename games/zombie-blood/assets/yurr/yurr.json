@@ -1,5 +1,5 @@
 {
-  "source": "pic_v2/zombie art/Zombie_Yourg.png",
+  "source": "pic_v2/zombie art/Zombie_Yourg.webp",
   "grid": {
     "rows": 5,
     "cols": 4
@@ -11,61 +11,61 @@
   "frames": [
     {
       "id": "yurr-static_1",
-      "file": "assets/yurr/yurr-static_1.png"
+      "file": "assets/yurr/yurr-static_1.webp"
     },
     {
       "id": "yurr-static_2",
-      "file": "assets/yurr/yurr-static_2.png"
+      "file": "assets/yurr/yurr-static_2.webp"
     },
     {
       "id": "yurr-static_3",
-      "file": "assets/yurr/yurr-static_3.png"
+      "file": "assets/yurr/yurr-static_3.webp"
     },
     {
       "id": "yurr-static_4",
-      "file": "assets/yurr/yurr-static_4.png"
+      "file": "assets/yurr/yurr-static_4.webp"
     },
     {
       "id": "yurr-attack_1",
-      "file": "assets/yurr/yurr-attack_1.png"
+      "file": "assets/yurr/yurr-attack_1.webp"
     },
     {
       "id": "yurr-attack_2",
-      "file": "assets/yurr/yurr-attack_2.png"
+      "file": "assets/yurr/yurr-attack_2.webp"
     },
     {
       "id": "yurr-attack_3",
-      "file": "assets/yurr/yurr-attack_3.png"
+      "file": "assets/yurr/yurr-attack_3.webp"
     },
     {
       "id": "yurr-die_1",
-      "file": "assets/yurr/yurr-die_1.png"
+      "file": "assets/yurr/yurr-die_1.webp"
     },
     {
       "id": "yurr-die_2",
-      "file": "assets/yurr/yurr-die_2.png"
+      "file": "assets/yurr/yurr-die_2.webp"
     },
     {
       "id": "yurr-die_3",
-      "file": "assets/yurr/yurr-die_3.png"
+      "file": "assets/yurr/yurr-die_3.webp"
     }
   ],
   "animations": {
     "passive": [
-      "yurr-static_1.png",
-      "yurr-static_2.png",
-      "yurr-static_3.png",
-      "yurr-static_4.png"
+      "yurr-static_1.webp",
+      "yurr-static_2.webp",
+      "yurr-static_3.webp",
+      "yurr-static_4.webp"
     ],
     "attack": [
-      "yurr-attack_1.png",
-      "yurr-attack_2.png",
-      "yurr-attack_3.png"
+      "yurr-attack_1.webp",
+      "yurr-attack_2.webp",
+      "yurr-attack_3.webp"
     ],
     "death": [
-      "yurr-die_1.png",
-      "yurr-die_2.png",
-      "yurr-die_3.png"
+      "yurr-die_1.webp",
+      "yurr-die_2.webp",
+      "yurr-die_3.webp"
     ]
   }
 }

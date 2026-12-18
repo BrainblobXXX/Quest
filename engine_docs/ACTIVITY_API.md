@@ -48,10 +48,19 @@ type PluginManifest = {
 |---|---|---|
 | `check` | — | проверка |
 | `fishing` | `generic`/`fishing` | простая рыбалка |
-| `duel` | — | дуэль |
+| `duel` | — | проверка/дуэль (legacy) |
+| `duel-arena` | `duel-arena` | файтинг: раунды, удары, защита |
+| `duel-team` | `duel-team` | командный файтинг |
+| `duel-competition` | `rybalka-competition` | соревнование двух сторон (рыбалка) |
 | `rybalka-fishing` | `fishing` | полноценная рыбалка |
 | `zombie-combat` | `combat` | бой; `prebattleOnly` — предбой |
 | `zombie-attrition` | `combat` | гранатный/браунинг-предбой |
+| `arcade-mini-battle` | `zombie-arcade` | аркадное выживание волнами |
+| `tactical` | `tactical` | тактическая мини-игра |
+
+Плагины `duel-competition` и `arcade-mini-battle` — составные мини-игры:
+они хранят собственную state-machine, а вложенный бой/раунды делегируют
+существующим механикам (`zombie-combat`, общим правилам рыбалки).
 
 `check`, `fishing`, `duel` возвращают обычные узлы ViewModel, а не activity-layout.
 
@@ -143,6 +152,8 @@ Activity возвращает `CoreViewModel`:
 Поддерживаемые узлы:
 
 - `activity` — layout со `status`, `log`, `stage`, `actions`, `chance`, `stopChance`, `dice`;
+  - необязательное поле `state?: unknown` — презентационное состояние для
+    кастомного renderer (используется `rybalka-competition` и `zombie-arcade`);
 - `text`, `meter`, `button`;
 - `sprite`, `sound`;
 - `dice`, `resolution`;
@@ -151,9 +162,13 @@ Activity возвращает `CoreViewModel`:
 - `versus`;
 - `column` / `row`.
 
-`activity`-узел используется рыбалкой. `combat` — специализированный узел
-`CombatView`. Новый renderer выбирается по `presentation` в
-`components/platform/activityRegistry.tsx`.
+`activity`-узел используется рыбалкой, соревнованиями и аркадой. `combat` —
+специализированный узел `CombatView`. Новый renderer выбирается по
+`presentation` в `components/platform/activityRegistry.tsx`.
+
+Кастомный renderer получает `node`, `onAction(action, payload?)`, `assetBase`
+и `onExit`. `state` внутри `activity`-узла — непрозрачные данные для конкретной
+презентации; ядро их не интерпретирует.
 
 ## 8. Логи
 
@@ -168,9 +183,28 @@ Activity возвращает `CoreViewModel`:
 исполнять activity в Worker. UI-страницы `/dev/studio` и `/dev/sandbox` удалены;
 sandbox остаётся библиотечным слоем для будущих инструментов.
 
-## 10. Ограничения
+## 10. Составные мини-игры
+
+### `duel-competition`
+
+- общий shell соревнования: стороны `host`/`guest`, раунды, счёт, синхронизация;
+- конкретный конкурс хранится в `contestState` (`rybalka`);
+- события: `start-round`, `stop-chance`, `guest-advance`, `drink-beer`,
+  `next-round`, `restart`;
+- презентация получает шансы и стадии через view state и не хранит правила.
+
+### `arcade-mini-battle`
+
+- фазы `intro` / `battle` / `shop` / `victory` / `defeat`;
+- хранит волну, деньги, оружие, патроны, аптечки, выносливость и лут;
+- бой ведётся через вложенный `zombie-combat`: боевые события приходят в
+  `arcade-mini-battle` как `battle`-payload и делегируются в его reducer;
+- таймеры/анимации остаются в презентации, переходы фаз — в плагине.
+
+## 11. Ограничения
 
 - actions activity остаются строковыми (`attack`, `select:...`, `bait:...`);
 - общей migration-map для activity state нет;
 - `zombie-combat` и `rybalka-fishing` используют специализированные ViewModel-узлы;
+- `CoreActivityNode.state` — непрозрачное поле, его формат не проверяется схемой;
 - presentation `generic` есть в реестре, но активного производителя сейчас нет.

@@ -4,11 +4,16 @@ import type { CoreViewNode } from '@/lib/core';
 import { CombatView } from './CombatView';
 import { GenericActivityView } from './GenericActivityView';
 import { TacticalView } from './TacticalView';
+import { RybalkaCompetitionView } from '@/components/rybalka/RybalkaCompetitionView';
+import { ArcadeMiniBattleView } from '@/components/zombie/ArcadeMiniBattleView';
+import type { ArcadeMiniBattleViewState } from '@/lib/core';
+import type { DuelCompetitionViewState } from '@/lib/core';
 
 type RendererProps = {
   node: CoreViewNode;
-  onAction: (action: string) => void;
+  onAction: (action: string, payload?: unknown) => void;
   assetBase: string;
+  onExit?: () => void;
 };
 
 /**
@@ -21,6 +26,14 @@ const renderers: Record<string, (props: RendererProps) => React.ReactNode> = {
     node.type === 'combat' ? <CombatView node={node} onAction={onAction} assetBase={assetBase} /> : null,
   fishing: ({ node, onAction, assetBase }) =>
     node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} /> : null,
+  'rybalka-competition': ({ node, onAction, assetBase, onExit }) =>
+    node.type === 'activity' && node.state
+      ? <RybalkaCompetitionView state={node.state as DuelCompetitionViewState} onAction={onAction} assetBase={assetBase} onExit={onExit} />
+      : null,
+  'zombie-arcade': ({ node, onAction, assetBase, onExit }) =>
+    node.type === 'activity' && node.state
+      ? <ArcadeMiniBattleView state={node.state as ArcadeMiniBattleViewState} onAction={onAction} assetBase={assetBase} onExit={onExit} />
+      : null,
   generic: ({ node, onAction, assetBase }) =>
     node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} /> : null,
   tactical: ({ node, onAction, assetBase }) =>
@@ -29,8 +42,8 @@ const renderers: Record<string, (props: RendererProps) => React.ReactNode> = {
 
 export const activityPresentationIds = Object.keys(renderers);
 
-export function ActivityPresentation({ node, onAction, assetBase }: RendererProps) {
+export function ActivityPresentation({ node, onAction, assetBase, onExit }: RendererProps) {
   const key = node.type === 'activity' ? node.presentation : node.type === 'combat' || node.type === 'tactical' ? node.type : undefined;
   const renderer = key ? renderers[key] : undefined;
-  return renderer ? <>{renderer({ node, onAction, assetBase })}</> : null;
+  return renderer ? <>{renderer({ node, onAction, assetBase, onExit })}</> : null;
 }

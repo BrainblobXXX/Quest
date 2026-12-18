@@ -1,8 +1,8 @@
 # План платформы
 
-Статус: Core Kernel работает на `game/1` + `story/1`; два пакета
-(`rybalka`, `zombie-blood`) используют общий runtime, activity-плагины и
-presentation registry.
+Статус: Core Kernel работает на `game/1` + `story/1`; пакеты
+(`rybalka`, `zombie-blood`, `duel-fight`, `magik-battle`, `steel-rat`)
+используют общий runtime, activity-плагины и presentation registry.
 
 ## 1. Что уже сделано
 
@@ -19,8 +19,10 @@ presentation registry.
 ### UI
 
 - ламповый story mode (`/`);
-- `CoreGameScreen`, `CoreBattleScreen`;
+- `CoreGameScreen` — story mode и хост standalone-мини-игр;
 - `CoreView`, `CombatView`, `GenericActivityView`;
+- кастомные presentations `rybalka-competition` и `zombie-arcade`;
+- клавиатурная навигация (стрелки + Enter) в соревновании и аркаде;
 - `DialogueSceneView`;
 - общий typewriter (`useTypewriter`) для истории и диалогов;
 - появление ассетов: контур + заполнение снизу вверх;
@@ -30,9 +32,13 @@ presentation registry.
 ### Пакеты
 
 - «Рыбалка»: 8 сцен, `rybalka-fishing`, лавка с динамическими ценами и
-  диалогами Гали;
+  диалогами Гали; соревнование с ботом — activity `duel-competition`
+  (presentation `rybalka-competition`, story id `rybalka-competition`);
 - «Кровь зомби»: 414 сцен, `zombie-combat` (включая `prebattleOnly`),
-  `zombie-attrition`, двери, предметы, диалоги, смерть.
+  `zombie-attrition`, двери, предметы, диалоги, смерть; аркада — activity
+  `arcade-mini-battle` (presentation `zombie-arcade`, story id `zombie-arcade`);
+- standalone-боевой режим `CoreBattleScreen` и кнопка «Сражение с зомби»
+  удалены; сюжетные бои остались.
 
 ### Ассеты
 
@@ -40,7 +46,8 @@ presentation registry.
 - 56 дверных файлов, 193 дверных пропса;
 - покрыты white/metal/wooden/double/lift/fire/gate/garage/hatch/black-metal/
   glass/cage/secret/sliding/generic/passage;
-- обложка `assets/cover.jpg`;
+- обложка остаётся в пакете, но в библиотеке не отображается (миниатюры и
+  просмотр обложек удалены);
 - музыка и SFX.
 
 ## 2. Ближайший backlog
@@ -57,7 +64,9 @@ presentation registry.
 - [ ] общая migration-map для activity state;
 - [ ] `storyHash` в сохранении;
 - [ ] asset manifest с проверкой всех ссылок до запуска;
-- [ ] убрать `generic` из реестра или назначить ему явного производителя.
+- [ ] убрать `generic` из реестра или назначить ему явного производителя;
+- [ ] описать новые составные механики в отдельных ADR/документах;
+- [ ] добавить общую migration-map для activity state.
 
 ### Инструменты
 

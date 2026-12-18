@@ -22,7 +22,7 @@ export function instructionForCore(story: CoreStory): CoreInstruction {
     } | undefined;
     const fishLabels = (fishingConfig?.fish ?? []).map((fish) => fish.label).filter(Boolean);
     const maxFatigue = fishingConfig?.maxFatigue ?? 5;
-    const maxIntoxication = fishingConfig?.maxIntoxication ?? 5;
+    const maxIntoxication = fishingConfig?.maxIntoxication ?? 10;
 
     return {
       title: 'Правила рыбалки',
@@ -63,7 +63,8 @@ export function instructionForCore(story: CoreStory): CoreInstruction {
         `• Даже при ${maxFatigue}/${maxFatigue} можно продолжать рыбачить, но зона успеха будет минимальной.`,
         '',
         'ОПЬЯНЕНИЕ',
-        `• Шкала 0–${maxIntoxication}. Определяет скорость маркера: при 0 — 82.5, при ${maxIntoxication} — 165.`,
+        `• Шкала 0–${maxIntoxication}. Определяет скорость маркера: при 0 — 99, при ${maxIntoxication} — 198.`,
+        '• При опьянении выше 2 кольцо начинает двоиться, с 5 — троиться, с 7 пропадает подсказка «ЖМИ!», на максимуме исчезает цветовое обозначение зон.',
         '• Пиво: опьянение +1, усталость −2, время +15 минут.',
         '• Сытный обед: опьянение −2, усталость −2, время +30 минут.',
         '• Крепкий кофе: опьянение −1, усталость −1, время +15 минут.',

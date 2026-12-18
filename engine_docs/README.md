@@ -7,7 +7,8 @@
 - формат пакета: `game/1` + `story/1`;
 - runtime: `lib/core`;
 - UI: `/` — ламповый story mode;
-- пакеты: `games/rybalka`, `games/zombie-blood`, `games/steel-rat` (alpha);
+- пакеты: `games/rybalka`, `games/zombie-blood`, `games/duel-fight`, `games/magik-battle`, `games/steel-rat` (alpha);
+- новые core-механики: `duel-competition` (соревнования) и `arcade-mini-battle` (аркадная мини-битва);
 - тесты: `npx tsx --test test/*.test.ts`;
 - проверка пакета: `npm run core:validate -- <game-id>`.
 
@@ -28,7 +29,9 @@
 ## Пакеты
 
 - [../games/rybalka](../games/rybalka) — «Рыбалка», 8 сцен, activity `rybalka-fishing`.
-- [../games/zombie-blood](../games/zombie-blood) — «Кровь зомби», 414 сцен, `zombie-combat`, `zombie-attrition`, диалоги и двери.
+- [../games/zombie-blood](../games/zombie-blood) — «Кровь зомби», 414 сцен, `zombie-combat`, `zombie-attrition`, диалоги и двери; аркада — activity `arcade-mini-battle`.
+- [../games/duel-fight](../games/duel-fight) — «Файтинг на районе», `duel-arena` / `duel-team`.
+- [../games/magik-battle](../games/magik-battle) — «Магическая битва», тактическая мини-игра.
 - [../games/steel-rat](../games/steel-rat) — «Стань стальной крысой!», alpha, 352 сцены, диалоги, броски, 5 концовок.
 
 ## Удалённые dev-страницы

@@ -48,6 +48,8 @@ props:
 
 - `check.schema.json`;
 - `duel.schema.json`;
+- `duel-competition.schema.json`;
+- `arcade-mini-battle.schema.json`;
 - `fishing.schema.json`;
 - `rybalka-fishing.schema.json`;
 - `zombie-combat.schema.json` (включая `prebattleOnly`);

@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { PanelButton } from './PanelButton';
 
-export type ScreenName = 'boot' | 'loading' | 'library' | 'game' | 'battle' | 'duel' | 'zombie' | 'settings' | 'error';
+export type ScreenName = 'boot' | 'loading' | 'library' | 'game' | 'duel' | 'zombie' | 'rybalka' | 'settings' | 'error';
 
 export default function Monoblock({
   screen,
@@ -99,7 +99,7 @@ export default function Monoblock({
           <div className="case-nav">
             <PanelButton
               label="Игра"
-              latched={screen === 'game' || screen === 'battle'}
+              latched={screen === 'game'}
               disabled={!gameAvailable}
               onClick={onGame}
             />

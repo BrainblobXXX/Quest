@@ -1,16 +1,16 @@
 {
-  "source": "1.png",
+  "source": "1.webp",
   "canvas": [
     512,
     512
   ],
   "states": {
-    "passive": "assets/zombies/zombie-passive.png",
-    "death": "assets/zombies/zombie-die.png",
+    "passive": "assets/zombies/zombie-passive.webp",
+    "death": "assets/zombies/zombie-die.webp",
     "attack": [
-      "assets/zombies/zombie-attack_1.png",
-      "assets/zombies/zombie-attack_2.png",
-      "assets/zombies/zombie-attack_3.png"
+      "assets/zombies/zombie-attack_1.webp",
+      "assets/zombies/zombie-attack_2.webp",
+      "assets/zombies/zombie-attack_3.webp"
     ]
   },
   "count": 1

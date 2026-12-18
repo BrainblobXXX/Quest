@@ -180,13 +180,21 @@ test('fishing stages: static rod before cast and fish only after catch', () => {
   }
 });
 
-test('chance scale has one hundred sectors', () => {
+test('chance scale has one hundred sectors and three green zones', () => {
   const sixty = fishingChanceCells(0.6);
   assert.equal(sixty.length, 100);
   assert.equal(sixty.filter(Boolean).length, 60);
   const seventyFive = fishingChanceCells(0.75);
   assert.equal(seventyFive.length, 100);
   assert.equal(seventyFive.filter(Boolean).length, 75);
+  for (const cells of [sixty, seventyFive]) {
+    const zones: boolean[] = [];
+    for (const cell of cells) {
+      if (zones.length === 0 || zones[zones.length - 1] !== cell) zones.push(cell);
+    }
+    assert.equal(zones.filter(Boolean).length, 3);
+    assert.equal(zones.length, 7);
+  }
 });
 
 test('caught fish can be sold in the shop and leaves the inventory', () => {
@@ -293,7 +301,7 @@ test('fatigue does not block fishing and only narrows the zone', () => {
   }
 });
 
-test('intoxication controls marker speed: 99 at zero, 198 at five', () => {
+test('intoxication controls marker speed: 99 at zero, 148.5 at five, 198 at ten', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   const registry = createPluginRegistry([rybalkaFishingPlugin]);
@@ -309,7 +317,10 @@ test('intoxication controls marker speed: 99 at zero, 198 at five', () => {
   if (node?.type === 'activity') assert.equal(node.layout.stopChance?.speed, 99);
 
   const state = session.state.activity?.state as RybalkaFishingState;
-  const drunk = { ...state, intoxication: 5 };
+  const tipsy = { ...state, intoxication: 5 };
+  node = rybalkaFishingPlugin.view?.(tipsy)?.body[0];
+  if (node?.type === 'activity') assert.equal(node.layout.stopChance?.speed, 148.5);
+  const drunk = { ...state, intoxication: 10 };
   node = rybalkaFishingPlugin.view?.(drunk)?.body[0];
   if (node?.type === 'activity') assert.equal(node.layout.stopChance?.speed, 198);
 });

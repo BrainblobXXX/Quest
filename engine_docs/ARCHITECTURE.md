@@ -123,10 +123,15 @@ completed → story scene / goto
 |---|---|
 | `check` | проверка с формулой и сложностью |
 | `fishing` | простая мини-игра рыбалки |
-| `duel` | дуэль |
+| `duel` | legacy-дуэль |
+| `duel-arena` | файтинг: раунды, удары, защита |
+| `duel-team` | командный файтинг |
+| `duel-competition` | соревнование двух сторон; сейчас рыболовный контест |
 | `rybalka-fishing` | полноценная рыбалка «Рыбалки» |
 | `zombie-combat` | бой и режим `prebattleOnly` |
 | `zombie-attrition` | гранатный/браунинг-предбой между сценами |
+| `arcade-mini-battle` | аркадное выживание волнами «Крови зомби» |
+| `tactical` | тактическая мини-игра |
 
 `preActions` позволяют выполнить activity перед основной:
 
@@ -147,19 +152,27 @@ zombie-combat (prebattleOnly) → zombie-combat
 
 - `combat` → `CombatView`;
 - `fishing` → `GenericActivityView`;
-- `generic` → `GenericActivityView` (резервный профиль, сейчас нет активного
-  производителя).
+- `generic` → `GenericActivityView` (резервный профиль, сейчас нет активного производителя);
+- `rybalka-competition` → `RybalkaCompetitionView` (core-соревнование);
+- `zombie-arcade` → `ArcadeMiniBattleView` (core-аркада).
+
+У `CoreView` также есть частные узлы `duel-arena` и `duel-team`, которые
+рисуют соответствующие боевые view-компоненты.
 
 `CoreView` не импортирует конкретные боевые/рыболовные компоненты.
 
-Story UI:
+Сюжетный и standalone UI:
 
-- `CoreGameScreen` — сюжетный режим;
-- `CoreBattleScreen` — боевой тренажёр на том же core-пакете;
+- `CoreGameScreen` — сюжетный режим и хост для standalone-мини-игр;
 - `CoreView` — узлы ViewModel;
 - `DialogueSceneView` — диалоги;
 - `SceneProps`, `SceneImage`, `CoreItemChanges` — ассеты и предметы;
 - `useTypewriter` — общий typewriter истории и диалогов.
+
+Standalone-мини-игры (рыболовное соревнование, аркада «Кровь зомби»)
+запускаются через `CoreGameScreen` с отдельным `story.id` и synthetic-сценой,
+а story-обвязка скрывается CSS-классом. Встроенного отдельного экрана для них
+больше нет; `CoreBattleScreen` удалён.
 
 Подробнее: [PRESENTATION.md](PRESENTATION.md), [STORY_UI.md](STORY_UI.md).
 
@@ -168,9 +181,10 @@ Story UI:
 Актуальные пакеты:
 
 - `games/rybalka` — 8 сцен, рыбалка, лавка, диалоги;
-- `games/zombie-blood` — 414 сцен, бой, предбои, двери, диалоги, смерть.
+- `games/zombie-blood` — 414 сцен, бой, предбои, двери, диалоги, смерть,
+  аркада `arcade-mini-battle`.
 
-Оба пакета используют один runtime. Легаси `quest2` в runtime отсутствует.
+Пакеты используют один runtime. Легаси `quest2` в runtime отсутствует.
 
 ## 8. Ассеты
 
@@ -199,5 +213,7 @@ Story UI:
 - actions activity остаются строковыми (`attack:...`, `select:...`);
 - activity state version хранится, но отдельной общей migration-map нет;
 - sandbox-runtime есть, UI-страницы `/dev/studio` и `/dev/sandbox` удалены;
+- activity-узел может нести `state?: unknown` для кастомной презентации;
+- таймеры ботов/анимаций остаются в React-презентации, а не в core;
 - уникальные враги «Крови зомби» пока используют общий спрайт зомби;
 - не все сцены имеют иллюстрации — это опциональный слой.

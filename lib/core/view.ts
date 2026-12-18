@@ -68,6 +68,10 @@ export type CoreActivityLayout = {
     speed?: number;
     unstable?: boolean;
     fatigued?: boolean;
+    intoxication?: number;
+    maxIntoxication?: number;
+    fatigue?: number;
+    maxFatigue?: number;
   };
 };
 
@@ -105,6 +109,8 @@ export type CoreViewNode =
       type: 'activity';
       presentation: string;
       layout: CoreActivityLayout;
+      /** Presentation-specific view state (not used by GenericActivityView). */
+      state?: unknown;
     }
   | {
       type: 'auto';

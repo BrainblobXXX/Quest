@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { FISHING_CHANCE_CELLS, fishingChanceCells, fishingChanceHit, fishingChanceZones } from '@/lib/core/fishingChance';
 
 type FishingChanceValue = {
@@ -11,8 +11,13 @@ type FishingChanceValue = {
   speed: number;
   unstable: boolean;
   fatigued: boolean;
+  intoxication: number;
+  maxIntoxication: number;
+  fatigue: number;
+  maxFatigue: number;
   position: number;
   stopped: boolean;
+  paused: boolean;
   frozenPosition: number | null;
   result: boolean | null;
   stop: () => void;
@@ -32,6 +37,10 @@ export function FishingChanceProvider({
   speed = 150,
   unstable = false,
   fatigued = false,
+  intoxication = 0,
+  maxIntoxication = 10,
+  fatigue = 0,
+  maxFatigue = 10,
   onAction,
   children,
 }: {
@@ -42,34 +51,61 @@ export function FishingChanceProvider({
   speed?: number;
   unstable?: boolean;
   fatigued?: boolean;
+  intoxication?: number;
+  maxIntoxication?: number;
+  fatigue?: number;
+  maxFatigue?: number;
   onAction: (action: string) => void;
   children: ReactNode;
 }) {
   const safeChance = Math.max(0, Math.min(1, chance));
-  const [position, setPosition] = useState(50);
+  const [position, setPosition] = useState(100);
   const [stopped, setStopped] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [result, setResult] = useState<boolean | null>(null);
   const [frozenPosition, setFrozenPosition] = useState<number | null>(null);
-  const positionRef = useRef(0);
+  const positionRef = useRef(100);
   const stoppedRef = useRef(false);
+  const pausedRef = useRef(false);
   const commitRef = useRef<number | null>(null);
 
   useEffect(() => {
     // Это не декоративная анимация, а сама механика остановки.
     // Даже при включённом «уменьшении движения» маркер должен двигаться.
     let frame = 0;
-    const started = performance.now();
-    positionRef.current = 50;
+    let cycleStarted = performance.now();
+    let pauseUntil = 0;
+    const duration = 100 / Math.max(1, speed);
+    positionRef.current = 100;
+    pausedRef.current = false;
     stoppedRef.current = false;
-    setPosition(50);
+    setPosition(100);
     setStopped(false);
+    setPaused(false);
     setResult(null);
     setFrozenPosition(null);
     const tick = (now: number) => {
       if (stoppedRef.current) return;
-      const phase = 50 + ((now - started) / 1000) * speed;
-      const cycle = phase % 200;
-      const next = cycle <= 100 ? cycle : 200 - cycle;
+      if (now < pauseUntil) {
+        frame = window.requestAnimationFrame(tick);
+        return;
+      }
+      if (pausedRef.current) {
+        pausedRef.current = false;
+        setPaused(false);
+        cycleStarted = now;
+      }
+      const elapsed = Math.max(0, (now - cycleStarted) / 1000);
+      if (elapsed >= duration) {
+        positionRef.current = 0;
+        setPosition(0);
+        pausedRef.current = true;
+        setPaused(true);
+        pauseUntil = now + (0.1 + Math.random() * 0.6) * 1000;
+        frame = window.requestAnimationFrame(tick);
+        return;
+      }
+      const next = 100 * (1 - elapsed / duration);
       positionRef.current = next;
       setPosition(next);
       frame = window.requestAnimationFrame(tick);
@@ -85,7 +121,7 @@ export function FishingChanceProvider({
   }, [action, chance, speed]);
 
   const stop = () => {
-    if (stoppedRef.current) return;
+    if (stoppedRef.current || pausedRef.current) return;
     stoppedRef.current = true;
     setStopped(true);
     const frozen = Math.round(positionRef.current);
@@ -106,8 +142,13 @@ export function FishingChanceProvider({
       speed,
       unstable,
       fatigued,
+      intoxication,
+      maxIntoxication,
+      fatigue,
+      maxFatigue,
       position,
       stopped,
+      paused,
       frozenPosition,
       result,
       stop,
@@ -120,7 +161,7 @@ export function FishingChanceProvider({
 export function StopChanceBar({ ringMode = false }: { ringMode?: boolean }) {
   const ctx = useContext(FishingChanceContext);
   if (!ctx) return null;
-  const { chance, label, hint, unstable, fatigued, position, stopped, frozenPosition, result, stop } = ctx;
+  const { chance, label, hint, unstable, fatigued, position, stopped, paused, frozenPosition, result, stop } = ctx;
 
   if (ringMode) {
     return (
@@ -130,7 +171,7 @@ export function StopChanceBar({ ringMode = false }: { ringMode?: boolean }) {
           type="button"
           className="choice stop-chance-button"
           data-shortcut="A"
-          disabled={stopped}
+          disabled={stopped || paused}
           onClick={stop}
         >
           A. ОСТАНОВИТЬ
@@ -145,7 +186,7 @@ export function StopChanceBar({ ringMode = false }: { ringMode?: boolean }) {
   const activeCell = Math.max(0, Math.min(FISHING_CHANCE_CELLS - 1, Math.floor(displayPosition / cellWidth)));
 
   return (
-    <div className={`stop-chance${stopped ? ' is-stopped' : ''}${unstable ? ' is-unstable' : ''}${fatigued ? ' is-fatigued' : ''}`} aria-label={label}>
+    <div className={`stop-chance${stopped ? ' is-stopped' : ''}${paused ? ' is-paused' : ''}${unstable ? ' is-unstable' : ''}${fatigued ? ' is-fatigued' : ''}`} aria-label={label}>
       <div className="stop-chance-head">
         <span>{label}</span>
         <span className="stop-chance-hint">{hint ?? 'Остановите маркер в зелёной зоне'}</span>
@@ -171,7 +212,7 @@ export function StopChanceBar({ ringMode = false }: { ringMode?: boolean }) {
         type="button"
         className="choice stop-chance-button"
         data-shortcut="A"
-        disabled={stopped}
+        disabled={stopped || paused}
         onClick={stop}
       >
         A. ОСТАНОВИТЬ
@@ -187,19 +228,21 @@ export function StopChanceBar({ ringMode = false }: { ringMode?: boolean }) {
 export function FishingRing({ variant = 'bobber' }: { variant?: 'bobber' | 'line' }) {
   const ctx = useContext(FishingChanceContext);
   if (!ctx) return null;
-  const { chance, position, stopped, frozenPosition, result } = ctx;
+  const { chance, position, stopped, paused, frozenPosition, result, intoxication, maxIntoxication, fatigue, maxFatigue } = ctx;
   const displayPosition = stopped ? (frozenPosition ?? position) : position;
   const inZone = result ?? fishingChanceHit(chance, displayPosition);
   const scaleAt = (progress: number) => 1.6 - 1.2 * Math.max(0, Math.min(1, progress));
   const movingScale = scaleAt(displayPosition / 100);
   const zones = fishingChanceZones(chance);
-  const cue = stopped ? (result ? 'УСПЕХ' : 'ПРОВАЛ') : inZone ? 'ЖМИ!' : '';
-
-  return (
-    <div
-      className={`fishing-ring${variant === 'line' ? ' is-line' : ''}${inZone ? ' is-in-zone' : ''}${stopped ? ' is-stopped' : ''}${result === true ? ' is-success' : result === false ? ' is-failure' : ''}`}
-      aria-hidden="true"
-    >
+  const level = Math.max(0, Math.min(maxIntoxication, intoxication));
+  const colorless = maxIntoxication > 0 && level >= maxIntoxication;
+  const fatigueLevel = Math.max(0, Math.min(maxFatigue, fatigue));
+  const fatigueBlur = Math.min(5, fatigueLevel * 0.42);
+  const cue = stopped ? (result ? 'УСПЕХ' : 'ПРОВАЛ') : paused ? '' : level >= 7 ? '' : inZone ? 'ЖМИ!' : '';
+  const ghostCount = level > 2 ? (level >= 5 ? 2 : 1) : 0;
+  const strength = Math.max(0, level - 2);
+  const layer = () => (
+    <>
       <svg className="fishing-ring-zones" viewBox="0 0 100 100" preserveAspectRatio="none">
         {zones.map((zone, index) => {
           const outerScale = scaleAt(zone.start);
@@ -214,13 +257,44 @@ export function FishingRing({ variant = 'bobber' }: { variant?: 'bobber' | 'line
               rx={radius}
               ry={radius}
               fill="none"
-              stroke={zone.success ? 'rgba(155, 232, 107, .42)' : 'rgba(255, 90, 74, .34)'}
+              stroke={colorless ? 'rgba(205, 190, 145, .24)' : zone.success ? 'rgba(155, 232, 107, .42)' : 'rgba(255, 90, 74, .34)'}
               strokeWidth={strokeWidth}
             />
           );
         })}
       </svg>
       <span className="fishing-ring-moving" style={{ transform: `scale(${movingScale})` }} />
+    </>
+  );
+  const ghosts = Array.from({ length: ghostCount }, (_, index) => {
+    const direction = index === 0 ? 1 : -1;
+    const dx = direction * (2.5 + strength * 1.05);
+    const dy = direction * (1.7 + strength * 0.65);
+    const rot = direction * (1.4 + strength * 0.55);
+    const wobble = 1.5 + strength * 0.9;
+    const style = {
+      '--dx': `${dx}px`,
+      '--dy': `${dy}px`,
+      '--rot': `${rot}deg`,
+      '--wobble': `${wobble}px`,
+      animationDelay: `${index * 0.18}s`,
+      opacity: Math.min(.62, .32 + strength * 0.035),
+    } as CSSProperties;
+    return (
+      <div key={`ghost-${index}`} className="fishing-ring-ghost" style={style} aria-hidden="true">
+        {layer()}
+      </div>
+    );
+  });
+
+  return (
+    <div
+      className={`fishing-ring${variant === 'line' ? ' is-line' : ''}${inZone ? ' is-in-zone' : ''}${paused ? ' is-paused' : ''}${stopped ? ' is-stopped' : ''}${result === true ? ' is-success' : result === false ? ' is-failure' : ''}${colorless ? ' is-colorless' : ''}`}
+      style={{ '--fatigue-blur': `${fatigueBlur}px` } as CSSProperties}
+      aria-hidden="true"
+    >
+      {layer()}
+      {ghosts}
       {cue && <span className="fishing-ring-cue">{cue}</span>}
     </div>
   );

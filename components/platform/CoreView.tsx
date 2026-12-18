@@ -109,7 +109,7 @@ function CoreNode({
     case 'activity':
     case 'combat':
     case 'tactical':
-      return <ActivityPresentation node={node} onAction={onAction} assetBase={assetBase} />;
+      return <ActivityPresentation node={node} onAction={onAction} assetBase={assetBase} onExit={onExit} />;
     case 'sound':
       return <SoundEffect src={/^(https?:|data:|\/)/.test(node.src) ? node.src : `${assetBase}${node.src.replace(/^\//, '')}`} volume={node.volume} delayMs={node.delayMs} />;
     case 'dice':

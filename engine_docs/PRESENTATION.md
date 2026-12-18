@@ -21,6 +21,13 @@ plugin.view(state)
 | `combat` | `CombatView` | `zombie-combat`, `zombie-attrition` |
 | `fishing` | `GenericActivityView` | `rybalka-fishing` |
 | `generic` | `GenericActivityView` | резерв; активного производителя нет |
+| `rybalka-competition` | `RybalkaCompetitionView` | `duel-competition` (contest `rybalka`) |
+| `zombie-arcade` | `ArcadeMiniBattleView` | `arcade-mini-battle` |
+| `tactical` | `TacticalView` | `tactical` |
+
+Дополнительно `CoreView` имеет частные узлы `duel-arena` и `duel-team` с
+renderer'ами `DuelArenaView` / `DuelTeamView`; это не activity-presentation, а
+отдельные типы ViewModel-узлов.
 
 `CoreView` не импортирует конкретные экраны.
 
@@ -40,6 +47,21 @@ manifest: {
 Если renderer не найден, activity не рисуется. Это ошибка конфигурации, а не
 повод добавлять ветку в `CoreView`.
 
+Renderer получает:
+
+```ts
+{
+  node: CoreViewNode;
+  onAction: (action: string, payload?: unknown) => void;
+  assetBase: string;
+  onExit?: () => void;
+}
+```
+
+`activity`-узел может содержать `state?: unknown` — непрозрачные данные для
+конкретного renderer'а. Именно так передают своё состояние
+`RybalkaCompetitionView` и `ArcadeMiniBattleView`.
+
 ## 4. `CombatView`
 
 `CombatView` используется:
@@ -47,7 +69,8 @@ manifest: {
 - обычным боем `zombie-combat`;
 - предбоем `zombie-combat` с `prebattleOnly`;
 - предбоем `zombie-attrition`;
-- боевым тренажёром `CoreBattleScreen`.
+- вложенным боем в `ArcadeMiniBattleView` (аркада передаёт `battleView` из
+  `zombie-combat`).
 
 Возможности:
 
@@ -75,14 +98,26 @@ manifest: {
 
 Используется рыбалкой. `generic`-id оставлен как совместимый резерв.
 
-## 6. Story mode
+## 6. Story mode и standalone-мини-игры
 
 Сюжетный режим — не presentation activity:
 
 - `CoreGameScreen` рисует сцены, выборы, props, изображения, инвентарь;
 - `DialogueSceneView` рисует диалоги;
-- `CoreView` рисует не-activity узлы ViewModel;
-- `CoreBattleScreen` запускает бой как отдельный режим.
+- `CoreView` рисует не-activity узлы ViewModel.
+
+Standalone-мини-игры используют тот же `CoreGameScreen`/`CoreView`:
+
+- рыболовное соревнование — story id `rybalka-competition`, activity
+  `duel-competition`, presentation `rybalka-competition`;
+- аркада «Кровь зомби» — story id `zombie-arcade`, activity
+  `arcade-mini-battle`, presentation `zombie-arcade`;
+- story-обвязка (`core-lamp-title`, поля книги) скрывается CSS-классом
+  `is-competition`; состояние и переходы фаз принадлежат core;
+- клавиатура и анимации остаются в React-презентации.
+
+Отдельного `CoreBattleScreen` больше нет: standalone-бой и аркада
+организованы через core-механику и presentation registry.
 
 Typewriter и появление ассетов относятся к story UI, а не к presentation registry.
 Подробнее: [STORY_UI.md](STORY_UI.md).

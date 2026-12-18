@@ -99,6 +99,10 @@ export function GenericActivityView({ node, onAction, assetBase }: { node: CoreA
       speed={layout.stopChance.speed}
       unstable={layout.stopChance.unstable}
       fatigued={layout.stopChance.fatigued}
+      intoxication={layout.stopChance.intoxication}
+      maxIntoxication={layout.stopChance.maxIntoxication}
+      fatigue={layout.stopChance.fatigue}
+      maxFatigue={layout.stopChance.maxFatigue}
       onAction={onAction}
     >
       {content}

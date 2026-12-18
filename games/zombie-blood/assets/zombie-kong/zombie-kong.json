@@ -1,5 +1,5 @@
 {
-  "source": "pic_v2/zombie art/zombie_kong.png",
+  "source": "pic_v2/zombie art/zombie_kong.webp",
   "grid": {
     "rows": 5,
     "cols": 4
@@ -11,76 +11,76 @@
   "frames": [
     {
       "id": "zombie-kong--static_1",
-      "file": "assets/zombie-kong/zombie-kong--static_1.png"
+      "file": "assets/zombie-kong/zombie-kong--static_1.webp"
     },
     {
       "id": "zombie-kong--static_2",
-      "file": "assets/zombie-kong/zombie-kong--static_2.png"
+      "file": "assets/zombie-kong/zombie-kong--static_2.webp"
     },
     {
       "id": "zombie-kong--static_3",
-      "file": "assets/zombie-kong/zombie-kong--static_3.png"
+      "file": "assets/zombie-kong/zombie-kong--static_3.webp"
     },
     {
       "id": "zombie-kong--static_4",
-      "file": "assets/zombie-kong/zombie-kong--static_4.png"
+      "file": "assets/zombie-kong/zombie-kong--static_4.webp"
     },
     {
       "id": "zombie-kong--attack_1",
-      "file": "assets/zombie-kong/zombie-kong--attack_1.png"
+      "file": "assets/zombie-kong/zombie-kong--attack_1.webp"
     },
     {
       "id": "zombie-kong--attack_2",
-      "file": "assets/zombie-kong/zombie-kong--attack_2.png"
+      "file": "assets/zombie-kong/zombie-kong--attack_2.webp"
     },
     {
       "id": "zombie-kong--attack_3",
-      "file": "assets/zombie-kong/zombie-kong--attack_3.png"
+      "file": "assets/zombie-kong/zombie-kong--attack_3.webp"
     },
     {
       "id": "zombie-kong--attack_4",
-      "file": "assets/zombie-kong/zombie-kong--attack_4.png"
+      "file": "assets/zombie-kong/zombie-kong--attack_4.webp"
     },
     {
       "id": "zombie-kong--attack_5",
-      "file": "assets/zombie-kong/zombie-kong--attack_5.png"
+      "file": "assets/zombie-kong/zombie-kong--attack_5.webp"
     },
     {
       "id": "zombie-kong--attack_6",
-      "file": "assets/zombie-kong/zombie-kong--attack_6.png"
+      "file": "assets/zombie-kong/zombie-kong--attack_6.webp"
     },
     {
       "id": "zombie-kong--die_1",
-      "file": "assets/zombie-kong/zombie-kong--die_1.png"
+      "file": "assets/zombie-kong/zombie-kong--die_1.webp"
     },
     {
       "id": "zombie-kong--die_2",
-      "file": "assets/zombie-kong/zombie-kong--die_2.png"
+      "file": "assets/zombie-kong/zombie-kong--die_2.webp"
     },
     {
       "id": "zombie-kong--die_3",
-      "file": "assets/zombie-kong/zombie-kong--die_3.png"
+      "file": "assets/zombie-kong/zombie-kong--die_3.webp"
     }
   ],
   "animations": {
     "passive": [
-      "zombie-kong--static_1.png",
-      "zombie-kong--static_2.png",
-      "zombie-kong--static_3.png",
-      "zombie-kong--static_4.png"
+      "zombie-kong--static_1.webp",
+      "zombie-kong--static_2.webp",
+      "zombie-kong--static_3.webp",
+      "zombie-kong--static_4.webp"
     ],
     "attack": [
-      "zombie-kong--attack_1.png",
-      "zombie-kong--attack_2.png",
-      "zombie-kong--attack_3.png",
-      "zombie-kong--attack_4.png",
-      "zombie-kong--attack_5.png",
-      "zombie-kong--attack_6.png"
+      "zombie-kong--attack_1.webp",
+      "zombie-kong--attack_2.webp",
+      "zombie-kong--attack_3.webp",
+      "zombie-kong--attack_4.webp",
+      "zombie-kong--attack_5.webp",
+      "zombie-kong--attack_6.webp"
     ],
     "death": [
-      "zombie-kong--die_1.png",
-      "zombie-kong--die_2.png",
-      "zombie-kong--die_3.png"
+      "zombie-kong--die_1.webp",
+      "zombie-kong--die_2.webp",
+      "zombie-kong--die_3.webp"
     ]
   }
 }

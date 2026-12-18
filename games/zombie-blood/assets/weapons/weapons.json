@@ -1,29 +1,29 @@
 {
   "source": "Кровь зомби: PDF стр. 98 + pic_v2/weapons",
   "items": {
-    "baseball_bat": "bat.png",
-    "penknife": "knife.png",
-    "pistol": "pistol.png",
-    "shotgun": "shotgun.png",
-    "sawed_off": "sawed_off.png",
-    "axe": "axe.png",
-    "submachine": "submachine.png",
-    "fists": "bare_hands.png",
-    "crowbar": "crowbar.png",
-    "sword": "sword.png",
-    "chainsaw": "chainsaw.png"
+    "baseball_bat": "bat.webp",
+    "penknife": "knife.webp",
+    "pistol": "pistol.webp",
+    "shotgun": "shotgun.webp",
+    "sawed_off": "sawed_off.webp",
+    "axe": "axe.webp",
+    "submachine": "submachine.webp",
+    "fists": "bare_hands.webp",
+    "crowbar": "crowbar.webp",
+    "sword": "sword.webp",
+    "chainsaw": "chainsaw.webp"
   },
   "files": [
-    "axe.png",
-    "bare_hands.png",
-    "bat.png",
-    "chainsaw.png",
-    "crowbar.png",
-    "knife.png",
-    "pistol.png",
-    "sawed_off.png",
-    "shotgun.png",
-    "submachine.png",
-    "sword.png"
+    "axe.webp",
+    "bare_hands.webp",
+    "bat.webp",
+    "chainsaw.webp",
+    "crowbar.webp",
+    "knife.webp",
+    "pistol.webp",
+    "sawed_off.webp",
+    "shotgun.webp",
+    "submachine.webp",
+    "sword.webp"
   ]
 }

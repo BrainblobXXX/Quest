@@ -5758,7 +5758,7 @@ scenes:
         beerItem: beer
         lunchItem: lunch
         coffeeItem: coffee
-        maxIntoxication: 5
+        maxIntoxication: 10
         success: catch
         failure: empty
         resolutionSkin: assets/animations/fishing-float/animation.yaml

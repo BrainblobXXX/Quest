@@ -1842,59 +1842,6 @@ body {
   .hud-value { font-size: 11px; }
 }
 
-/* обложки в библиотеке */
-.lib-main { display: flex; align-items: center; gap: 10px; }
-.lib-cover {
-  flex: 0 0 auto;
-  width: 34px;
-  height: 46px;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid rgba(255, 176, 0, 0.35);
-  background: rgba(26, 14, 0, 0.65);
-  cursor: zoom-in;
-}
-.lib-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.lib-cover:hover, .lib-cover:focus-visible { border-color: var(--amber); outline: none; }
-.lib-cover-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgba(5, 3, 0, 0.86);
-  cursor: zoom-out;
-}
-.lib-cover-modal img {
-  max-width: min(92vw, 900px);
-  max-height: 86vh;
-  object-fit: contain;
-  border: 1px solid rgba(255, 176, 0, 0.5);
-  box-shadow: 0 0 50px rgba(255, 176, 0, 0.18);
-  cursor: default;
-}
-.lib-cover-close {
-  position: absolute;
-  top: 18px;
-  right: 24px;
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgba(255, 176, 0, 0.5);
-  background: rgba(26, 14, 0, 0.9);
-  color: var(--amber);
-  font-family: var(--mono);
-  font-size: 22px;
-  line-height: 1;
-  cursor: pointer;
-}
-.lib-cover-close:hover { background: var(--amber); color: var(--screen-bg); }
-@media (max-width: 520px) {
-  .lib-cover { width: 28px; height: 38px; }
-  .lib-main { gap: 7px; }
-}
-
 /* первая страница книги — обложка */
 .cover-screen {
   flex: 1 1 auto;
@@ -8371,4 +8318,269 @@ body {
   height: 100%;
   overflow: visible;
   pointer-events: none;
+}
+
+/* Рыбацкая дуэль */
+.rybalka-duel { overflow-y: auto; }
+.rybalka-duel .duel-header { align-items: center; }
+.rybalka-duel-scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+.rybalka-duel-card { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 7px 12px; border: 1px solid #5a3a00; background: rgba(20, 13, 5, .5); font-size: 10px; color: #c9a24a; }
+.rybalka-duel-card b { color: #ffd27a; font-size: 22px; }
+.rybalka-duel-card.is-player { border-color: #33ff00; }
+.rybalka-duel-card.is-bot { border-color: #ff5a4a; }
+.rybalka-duel-vs { color: #8e6a36; font-size: 18px; }
+.rybalka-duel-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 12px; }
+.rybalka-duel-main { min-height: 0; display: flex; flex-direction: column; gap: 9px; }
+.rybalka-duel-stats { display: flex; flex-wrap: wrap; gap: 7px 14px; color: #c9a24a; font-size: 9px; }
+.rybalka-duel-controls { padding: 10px; border: 1px solid #5a3a00; background: rgba(20, 13, 5, .45); }
+.rybalka-duel-chances { margin-bottom: 8px; color: #e3c27a; font-size: 9px; line-height: 1.5; }
+.rybalka-duel-buttons { display: flex; flex-wrap: wrap; gap: 7px; }
+.rybalka-duel-buttons .duel-button { flex: 1 1 auto; }
+.rybalka-duel-round-result { padding: 10px; border: 1px solid #8e6a36; background: rgba(20, 13, 5, .55); text-align: center; }
+.rybalka-duel-round-result h2 { margin: 5px 0 8px; color: #ffd27a; font-size: 16px; }
+.rybalka-duel-round-result p { margin: 3px 0; color: #d8c79e; font-size: 9px; }
+.rybalka-duel-round-result .rybalka-duel-buttons { justify-content: center; margin-top: 9px; }
+.rybalka-duel-log { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px; border: 1px solid #4a3a1a; background: rgba(20, 13, 5, .32); color: #c9a24a; font-size: 9px; line-height: 1.6; }
+.rybalka-duel-log p { margin: 0 0 3px; }
+.rybalka-duel-stage { position: relative; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 10px; border: 1px solid #5a3a00; background: rgba(20, 13, 5, .45); }
+.rybalka-duel-stage .fishing-visual { width: 100%; }
+.rybalka-duel-stage .generic-stage-primary { width: 100%; }
+.rybalka-duel-stage .core-sprite { margin: 0 auto; }
+.rybalka-duel-bot-chance { color: #a8843f; font-size: 8px; text-align: center; }
+@media (max-width: 760px) {
+  .rybalka-duel-layout { grid-template-columns: 1fr; }
+  .rybalka-duel-stage { order: -1; }
+  .rybalka-duel-log { min-height: 90px; }
+}
+
+/* Опьянение: двоящиеся/троящиеся кольца и потеря цветовых подсказок. */
+.fishing-ring-ghost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: center;
+  animation: fishing-drunk-wobble 1.1s ease-in-out infinite alternate;
+}
+@keyframes fishing-drunk-wobble {
+  0%, 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+  50% { transform: translate(calc(var(--dx) + var(--wobble)), calc(var(--dy) - var(--wobble))) rotate(calc(var(--rot) + 2deg)); }
+}
+.fishing-ring.is-colorless .fishing-ring-moving {
+  border-color: #c9b27a;
+  box-shadow: 0 0 10px rgba(201, 178, 122, .45);
+}
+.fishing-ring.is-colorless .fishing-ring-cue {
+  color: #d8c79e;
+  text-shadow: 0 0 8px rgba(201, 178, 122, .8), 0 1px 2px #000;
+}
+
+
+/* Усталость размывает изображение кольца сильнее с каждым уровнем. */
+.fishing-ring-zones,
+.fishing-ring-moving {
+  filter: blur(var(--fatigue-blur, 0px));
+}
+
+/* Кровь зомби: аркадное выживание волнами. */
+.zombie-arcade { display: flex; flex-direction: column; }
+.zombie-arcade .battle-topbar { flex: none; }
+.zombie-arcade .battle-room { min-height: 0; }
+.zombie-arcade-intro, .zombie-arcade-end, .zombie-arcade-shop { max-width: 760px; margin: 16px auto 0; padding: 18px; border: 1px solid #5a3a00; background: rgba(20, 13, 5, .55); color: #d8b25a; }
+.zombie-arcade-intro h2, .zombie-arcade-end h2, .zombie-arcade-shop h2 { margin: 6px 0 10px; color: #ff9b3d; font-size: 18px; letter-spacing: 2px; }
+.zombie-arcade-intro p, .zombie-arcade-end p { margin: 8px 0; font-size: 12px; line-height: 1.65; }
+.zombie-arcade-phone { margin: 10px 0; color: #8a6a2f; font-size: 10px; }
+.zombie-arcade-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.zombie-arcade-stats { display: flex; flex-wrap: wrap; gap: 7px 16px; margin-bottom: 14px; color: #c9a24a; font-size: 10px; }
+.zombie-arcade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.zombie-arcade-offer { display: flex; align-items: center; gap: 9px; min-height: 50px; padding: 7px 9px; border: 1px solid #5a3a00; background: rgba(0, 0, 0, .22); color: #d8b25a; font: inherit; text-align: left; cursor: pointer; }
+.zombie-arcade-offer:hover:not(:disabled) { border-color: #ff9b3d; background: rgba(40, 25, 8, .65); }
+.zombie-arcade-offer:disabled { opacity: .45; cursor: default; }
+.zombie-arcade-offer.is-owned { border-color: #33ff00; }
+.zombie-arcade-offer img { width: 36px; height: 36px; flex: 0 0 36px; object-fit: contain; }
+.zombie-arcade-offer span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.zombie-arcade-offer b { font-size: 10px; color: #ffd27a; }
+.zombie-arcade-offer small { font-size: 8px; color: #8a6a2f; }
+.zombie-arcade-offer em { margin-left: auto; color: #9be86b; font-style: normal; font-size: 11px; white-space: nowrap; }
+.zombie-arcade-log { margin-top: 10px; color: #c9a24a; font-size: 9px; line-height: 1.6; }
+.zombie-arcade-log p { margin: 0 0 2px; }
+.zombie-arcade-buttons .duel-button { min-width: 150px; }
+
+
+/* Рыбалка: волна идёт от центра к краям, между волнами — случайная пауза. */
+.stop-chance.is-paused .stop-chance-marker { opacity: 0; }
+.fishing-ring.is-paused .fishing-ring-moving,
+.fishing-ring.is-paused .fishing-ring-ghost { opacity: 0; }
+
+
+/* Меню «Рыбалки» на светлом фоне: неактивные пункты — синие, чтобы не терялись. */
+.duel-menu.rybalka-menu .duel-menu-item:not(.is-selected) {
+  color: #0b4f78;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .55), 0 2px 3px rgba(0, 0, 0, .35);
+}
+.duel-menu.rybalka-menu .duel-menu-item:not(.is-selected) span {
+  color: #0b4f78;
+}
+.duel-menu.rybalka-menu .duel-menu-item:not(.is-selected):hover {
+  color: #063b5b;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .4);
+}
+.duel-menu.rybalka-menu .duel-menu-item:not(.is-selected):hover span {
+  color: #063b5b;
+}
+
+
+/* Дуэль: два параллельных «подсобных» поля и читаемый лог. */
+.rybalka-duel-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+.rybalka-duel-lanes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.rybalka-duel-lane { min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 7px; border: 1px solid #5a3a00; background: rgba(10, 7, 3, .45); }
+.rybalka-duel-lane.is-player { border-color: rgba(51, 255, 0, .42); }
+.rybalka-duel-lane.is-bot { border-color: rgba(255, 90, 74, .42); }
+.rybalka-duel-lane-head { display: flex; align-items: center; justify-content: space-between; color: #8a6a2f; font-size: 10px; letter-spacing: 1.5px; }
+.rybalka-duel-lane.is-player .rybalka-duel-lane-head b { color: #9be86b; }
+.rybalka-duel-lane.is-bot .rybalka-duel-lane-head b { color: #ff8b6b; }
+.rybalka-duel-lane .fishing-visual { width: 100%; min-height: 120px; display: flex; align-items: center; justify-content: center; }
+.rybalka-duel-lane .generic-stage-primary { width: 100%; }
+.rybalka-duel-lane .core-sprite { margin: 0 auto; max-width: 100%; }
+.rybalka-duel-lane-status { min-height: 2.6em; color: #e3c27a; font-size: 9px; line-height: 1.35; text-align: center; letter-spacing: .4px; }
+.rybalka-duel-lane.is-waiting .rybalka-duel-lane-status { color: #ffb04a; }
+.rybalka-duel-lane-chance { color: #8a6a2f; font-size: 8px; line-height: 1.4; text-align: center; }
+.rybalka-duel-log p { padding-left: 7px; border-left: 2px solid transparent; }
+.rybalka-duel-log p.is-player { color: #9be86b; border-left-color: rgba(51, 255, 0, .45); }
+.rybalka-duel-log p.is-bot { color: #ff9b7d; border-left-color: rgba(255, 90, 74, .45); }
+.rybalka-duel-log p.is-system { color: #c9a24a; border-left-color: rgba(255, 176, 0, .25); }
+@media (max-width: 760px) {
+  .rybalka-duel-lanes { gap: 6px; }
+  .rybalka-duel-lane .fishing-visual { min-height: 95px; }
+}
+
+/* Рыбацкая дуэль в компоновке файтинга: арена сверху, управление и лог снизу. */
+.rybalka-duel.duel-screen { overflow: hidden; }
+.rybalka-duel-bottom { grid-template-columns: minmax(190px, 250px) minmax(0, 1fr); }
+.rybalka-duel-arena { background-size: cover; background-position: center; }
+.rybalka-duel-arena .duel-fighter-hud { gap: 3px; }
+.rybalka-duel-arena .duel-fighter.is-left .duel-fighter-name { color: #9be86b; }
+.rybalka-duel-arena .duel-fighter.is-right .duel-fighter-name { color: #ff8b6b; }
+.rybalka-duel-fighter-score { color: #ffd27a; font-size: 22px; line-height: 1; text-shadow: 0 0 10px rgba(255, 176, 0, .35); }
+.rybalka-duel-fighter-status { min-height: 2.4em; color: #e3c27a; font-size: 8px; line-height: 1.35; text-align: center; letter-spacing: .4px; }
+.rybalka-duel-fighter-chance { color: #8a6a2f; font-size: 7px; line-height: 1.35; text-align: center; }
+.rybalka-duel-arena .duel-sprite-wrap { width: 100%; flex: 1; min-height: 0; }
+.rybalka-duel-arena .fishing-visual { width: 100%; height: 100%; padding: 2px 0; }
+.rybalka-duel-arena .generic-stage-primary { width: 100%; height: 100%; justify-content: center; }
+.rybalka-duel-arena .core-sprite { margin: 0; }
+.rybalka-duel-arena .core-sprite img { max-height: 100%; }
+.rybalka-duel-control-panel { align-items: stretch; justify-content: flex-start; gap: 7px; overflow-y: auto; }
+.rybalka-duel-control-stats { display: grid; gap: 4px; color: #c9a24a; font-size: 8px; line-height: 1.4; }
+.rybalka-duel-control-chance { color: #8a6a2f; font-size: 8px; line-height: 1.45; }
+.rybalka-duel-control-panel .stop-chance { width: 100%; margin: 0; }
+.rybalka-duel-control-panel .stop-chance-odds { font-size: 8px; }
+.rybalka-duel-control-panel .stop-chance-button { width: 100%; font-size: 8px; padding: 7px 4px; }
+.rybalka-duel-stage-row .duel-stage.is-primary { border-color: #33ff00; background: rgba(51, 255, 0, .07); color: #33ff00; }
+.rybalka-duel-stage-row .duel-stage:disabled { opacity: .35; }
+.duel-fight-panel .rybalka-duel-log { flex: 1; min-height: 72px; font-size: 10px; }
+.rybalka-duel .duel-hint { margin-top: 2px; }
+@media (max-width: 760px) {
+  .rybalka-duel-bottom { grid-template-columns: 1fr; }
+  .rybalka-duel-control-panel { overflow-y: visible; }
+  .rybalka-duel-fighter-score { font-size: 16px; }
+}
+
+.rybalka-duel-control-panel .rybalka-duel-round-result { width: 100%; padding: 4px; border: 0; background: transparent; }
+.rybalka-duel-control-panel .rybalka-duel-round-result h2 { font-size: 14px; margin: 4px 0 6px; }
+.rybalka-duel-control-panel .rybalka-duel-round-result p { font-size: 8px; }
+.rybalka-duel-control-panel .rybalka-duel-buttons { flex-direction: column; margin-top: 7px; }
+.rybalka-duel-control-panel .rybalka-duel-buttons .duel-button { width: 100%; font-size: 8px; padding: 7px 4px; }
+
+/* Аркада «Кровь зомби»: урон/лечение и выносливость как в основном режиме. */
+.zombie-arcade { position: relative; }
+.zombie-arcade .zombie-arcade-vital { display: inline-flex; align-items: center; }
+.zombie-arcade.is-hit .battle-room { animation: core-lamp-hit 260ms ease-out; }
+.zombie-arcade.is-healed .battle-room { animation: core-lamp-heal 260ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .zombie-arcade.is-hit .battle-room,
+  .zombie-arcade.is-healed .battle-room { animation: none; }
+}
+
+/* Поднимаем удочки/поплавки в арене, чтобы кольцо и низ анимации не обрезались. */
+.rybalka-duel-arena .duel-sprite-wrap { transform: translateY(-44px); }
+@media (max-width: 760px) {
+  .rybalka-duel-arena .duel-sprite-wrap { transform: translateY(-28px); }
+}
+
+/* Управление рыболовной дуэли — в левой панели, лог — в правой; 50/50. */
+.rybalka-duel-bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.rybalka-duel-actions { display: flex; flex-direction: column; gap: 7px; margin-top: 9px; }
+.rybalka-duel-actions .duel-button { width: 100%; padding: 10px 8px; font-size: 10px; }
+.rybalka-duel-control-panel .stop-chance { width: 100%; margin: 9px 0 4px; }
+.rybalka-duel-control-panel .stop-chance-odds {
+  display: block;
+  margin: 0 0 8px;
+  color: #ffd27a;
+  font-size: 15px;
+  line-height: 1.3;
+  letter-spacing: 1.5px;
+  text-align: center;
+  text-shadow: 0 0 10px rgba(255, 176, 0, .45);
+}
+.rybalka-duel-control-panel .stop-chance-button {
+  width: 100%;
+  padding: 11px 8px;
+  border: 2px solid #33ff00;
+  background: rgba(0, 50, 0, .35);
+  color: #b7ff76;
+  font-size: 11px;
+  letter-spacing: .6px;
+}
+.rybalka-duel-control-panel .stop-chance-button:hover:not(:disabled) {
+  background: #33ff00;
+  color: #0b1a05;
+}
+.rybalka-duel-control-panel .duel-hint { margin-top: 4px; font-size: 8px; line-height: 1.5; text-align: center; }
+.rybalka-duel .duel-fight-panel > .duel-control-title { flex: none; }
+.rybalka-duel .duel-fight-panel > .rybalka-duel-log { flex: 1; min-height: 0; }
+@media (max-width: 760px) {
+  .rybalka-duel-bottom { grid-template-columns: 1fr; }
+  .rybalka-duel-control-panel .stop-chance-odds { font-size: 14px; }
+}
+
+/* Клавиатурный выбор в рыболовной дуэли. */
+.rybalka-duel .is-keyboard-selected {
+  outline: 2px solid #ffd27a;
+  outline-offset: 2px;
+  box-shadow: 0 0 14px rgba(255, 190, 60, .32);
+}
+.rybalka-duel .duel-keys { margin-top: auto; padding-top: 6px; color: #8a6a2f; font-size: 7px; line-height: 1.5; text-align: center; }
+
+/* Соревнование внутри core-экрана: оставляем только саму мини-игру. */
+.core-lamp-screen.is-competition .core-lamp-title { display: none; }
+.core-lamp-screen.is-competition .scene-scroll {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  padding-bottom: 0;
+  mask-image: none;
+  -webkit-mask-image: none;
+  overflow: hidden;
+}
+.core-lamp-screen.is-competition .core-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.core-lamp-screen.is-competition .core-view-body {
+  flex: 1;
+  min-height: 0;
+}
+.core-lamp-screen.is-competition .rybalka-duel { height: 100%; min-height: 0; }
+
+/* Клавиатурный выбор в аркаде «Кровь зомби». */
+.zombie-arcade button:focus-visible,
+.zombie-arcade button:focus {
+  outline: 2px solid #ffd27a;
+  outline-offset: 2px;
+  box-shadow: 0 0 12px rgba(255, 190, 60, .35);
 }

@@ -1,27 +1,27 @@
 {
-  "source": "pic_v2/zombie art/dog.png",
+  "source": "pic_v2/zombie art/dog.webp",
   "canvas": [
     512,
     512
   ],
   "animations": {
     "passive": [
-      "dog-passive_1.png",
-      "dog-passive_2.png",
-      "dog-passive_3.png",
-      "dog-passive_4.png",
-      "dog-passive_5.png"
+      "dog-passive_1.webp",
+      "dog-passive_2.webp",
+      "dog-passive_3.webp",
+      "dog-passive_4.webp",
+      "dog-passive_5.webp"
     ],
     "attack": [
-      "dog-attack_1.png",
-      "dog-attack_2.png",
-      "dog-attack_3.png",
-      "dog-attack_4.png",
-      "dog-attack_5.png"
+      "dog-attack_1.webp",
+      "dog-attack_2.webp",
+      "dog-attack_3.webp",
+      "dog-attack_4.webp",
+      "dog-attack_5.webp"
     ],
     "death": [
-      "dog_die_2.png",
-      "dog_die_3.png"
+      "dog_die_2.webp",
+      "dog_die_3.webp"
     ]
   }
 }

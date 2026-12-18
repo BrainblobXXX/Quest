@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import CoreBattleScreen from '@/components/screens/CoreBattleScreen';
+import { useEffect, useMemo, useState } from 'react';
 import CoreGameScreen from '@/components/screens/CoreGameScreen';
 import { audio } from '@/lib/audio';
 import { clearCoreSession } from '@/lib/coreStorage';
@@ -13,6 +12,7 @@ const MAIN_ITEMS = ['ОДИНОЧНАЯ ИГРА', 'СЕТЕВАЯ ИГРА'];
 const SINGLE_ITEMS = ['РЕЖИМ ИСТОРИИ', 'АРКАДА', 'НАЗАД'];
 const STORY_SAVE_ITEMS = ['ПРОДОЛЖИТЬ', 'НАЧАТЬ ЗАНОВО', 'НАЗАД'];
 const NETWORK_ITEMS = ['СОЗДАТЬ СЕРВЕР', 'ВВЕСТИ КОД СЕРВЕРА', 'НАЗАД'];
+const ARCADE_STORY_ID = 'zombie-arcade';
 
 function hasCoreSave(storyId: string): boolean {
   if (typeof window === 'undefined') return false;
@@ -35,9 +35,39 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
   const [joinCode, setJoinCode] = useState('');
   const [networkError, setNetworkError] = useState('');
 
+  const arcadeCore = useMemo<LoadedCoreGame>(() => ({
+    ...core,
+    story: {
+      ...core.story,
+      id: ARCADE_STORY_ID,
+      title: 'АРКАДА · КРОВЬ ЗОМБИ',
+      start: 'arcade',
+      scenes: {
+        arcade: {
+          id: 'arcade',
+          title: 'АРКАДА · КРОВЬ ЗОМБИ',
+          text: '',
+          music: 'music/zombieblood-danger.mp3',
+          activity: {
+            type: 'arcade-mini-battle',
+            id: 'arcade',
+            autoStart: true,
+            config: { contest: 'zombie-blood' },
+          },
+        },
+      },
+      stats: {},
+      items: {},
+      effects: {},
+      map: undefined,
+      hiddenCounters: [],
+      initial: { counters: {} },
+    },
+  }), [core]);
+
   useEffect(() => {
     if (screen === 'game' || screen === 'arcade') return;
-    audio.playMusic(`${contentBase}music/zombieblood-tense.mp3`, 0.8, true);
+    audio.playMusic(`${core.assetBase}music/zombieblood-tense.mp3`, 0.8, true);
   }, [screen, contentBase]);
 
   const chooseStory = () => {
@@ -164,7 +194,7 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
   }
 
   if (screen === 'arcade') {
-    return <CoreBattleScreen core={core} onExit={() => setScreen('single')} />;
+    return <CoreGameScreen key="zombie-arcade" core={arcadeCore} onExit={() => setScreen('single')} />;
   }
 
   const items = screen === 'network' ? NETWORK_ITEMS : screen === 'network-host' || screen === 'network-join' ? [] : screen === 'menu' ? MAIN_ITEMS : screen === 'single' ? SINGLE_ITEMS : STORY_SAVE_ITEMS;

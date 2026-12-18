@@ -250,7 +250,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
       beerCount: config.beerItem ? (ctx.items[config.beerItem]?.count ?? 0) : 0,
       lunchCount: config.lunchItem ? (ctx.items[config.lunchItem]?.count ?? 0) : 0,
       coffeeCount: config.coffeeItem ? (ctx.items[config.coffeeItem]?.count ?? 0) : 0,
-      intoxication: Math.min(config.maxIntoxication ?? 5, Math.max(0, ctx.counters.intoxication ?? 0)),
+      intoxication: Math.min(config.maxIntoxication ?? 10, Math.max(0, ctx.counters.intoxication ?? 0)),
       time: Math.max(config.dayStart ?? 240, Math.min(config.dayEnd ?? 1320, ctx.counters.fishingTime ?? config.dayStart ?? 240)),
       money: ctx.counters.money ?? 0,
       inventoryFish: config.fish
@@ -273,7 +273,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
       beerCount: old.beerCount ?? 0,
       lunchCount: old.lunchCount ?? 0,
       coffeeCount: old.coffeeCount ?? 0,
-      intoxication: Math.min(old.config?.maxIntoxication ?? 5, Math.max(0, old.intoxication ?? 0)),
+      intoxication: Math.min(old.config?.maxIntoxication ?? 10, Math.max(0, old.intoxication ?? 0)),
       time: old.time ?? 240,
       money: old.money ?? 0,
       inventoryFish: old.inventoryFish ?? [],
@@ -283,7 +283,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
   view(state): CoreViewModel {
     const config = state.config;
     const maxFatigue = config.maxFatigue ?? 5;
-    const maxIntoxication = config.maxIntoxication ?? 5;
+    const maxIntoxication = config.maxIntoxication ?? 10;
     const dayEnd = config.dayEnd ?? 1320;
     const dayOver = state.time >= dayEnd;
     const allFish = config.fish.length > 0
@@ -379,6 +379,10 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
                 speed: (75 + (Math.max(0, Math.min(maxIntoxication, state.intoxication)) / Math.max(1, maxIntoxication)) * 75) * 1.32,
                 unstable: state.intoxication >= maxIntoxication,
                 fatigued: state.fatigue >= maxFatigue,
+                intoxication: state.intoxication,
+                maxIntoxication,
+                fatigue: state.fatigue,
+                maxFatigue,
               },
             }
           : {}),
@@ -446,7 +450,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
       }
       const dayEnd = state.config.dayEnd ?? 1320;
       if (state.time >= dayEnd) return { state, effects: [], status: 'active' };
-      const maxIntoxication = state.config.maxIntoxication ?? 5;
+      const maxIntoxication = state.config.maxIntoxication ?? 10;
       const fatigue = Math.max(0, state.fatigue - 2);
       const intoxication = Math.min(maxIntoxication, state.intoxication + 1);
       const time = Math.min(dayEnd, state.time + (state.config.beerMinutes ?? 15));
@@ -480,7 +484,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
       }
       const dayEnd = state.config.dayEnd ?? 1320;
       if (state.time >= dayEnd) return { state, effects: [], status: 'active' };
-      const maxIntoxication = state.config.maxIntoxication ?? 5;
+      const maxIntoxication = state.config.maxIntoxication ?? 10;
       const fatigue = Math.max(0, state.fatigue - 2);
       const intoxication = Math.max(0, state.intoxication - 2);
       const time = Math.min(dayEnd, state.time + (state.config.lunchMinutes ?? 30));
@@ -512,7 +516,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
       if (state.fatigue <= 0 && state.intoxication <= 0) {
         return { state, effects: [], status: 'active' };
       }
-      const maxIntoxication = state.config.maxIntoxication ?? 5;
+      const maxIntoxication = state.config.maxIntoxication ?? 10;
       const fatigue = Math.max(0, state.fatigue - 1);
       const intoxication = Math.max(0, state.intoxication - 1);
       const time = Math.min(state.config.dayEnd ?? 1320, state.time + (state.config.coffeeMinutes ?? 15));

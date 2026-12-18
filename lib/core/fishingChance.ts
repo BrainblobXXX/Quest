@@ -2,7 +2,8 @@ export const FISHING_CHANCE_CELLS = 100;
 
 /**
  * Шкала из 100 секторов. Количество успешных секторов определяется шансом;
- * они образуют две равные зелёные зоны в паттерне красный—зелёный—красный—зелёный—красный.
+ * они образуют три равные зелёные зоны в паттерне
+ * красный—зелёный—красный—зелёный—красный—зелёный—красный.
  */
 export function fishingChanceCells(chance: number): boolean[] {
   const safe = Math.max(0, Math.min(1, chance));
@@ -10,21 +11,24 @@ export function fishingChanceCells(chance: number): boolean[] {
   if (successCount <= 0) return Array.from({ length: FISHING_CHANCE_CELLS }, () => false);
   if (successCount >= FISHING_CHANCE_CELLS) return Array.from({ length: FISHING_CHANCE_CELLS }, () => true);
 
-  // Пять зон: красная — зелёная — красная — зелёная — красная.
-  // Суммарная зелёная площадь соответствует шансу; зелёные части равны
-  // между собой, красные — между собой (с точностью до одного сектора).
-  const greenA = Math.floor(successCount / 2);
-  const greenB = successCount - greenA;
+  // Семь зон: красная — зелёная — красная — зелёная — красная — зелёная — красная.
+  // Суммарная зелёная площадь соответствует шансу; три зелёные части равны
+  // между собой, четыре красные — между собой (с точностью до сектора).
+  const greenBase = Math.floor(successCount / 3);
+  const greenRemainder = successCount - greenBase * 3;
+  const green = [0, 1, 2].map((index) => greenBase + (index < greenRemainder ? 1 : 0));
   const failureCount = FISHING_CHANCE_CELLS - successCount;
-  const redA = Math.floor(failureCount / 3);
-  const redB = Math.floor((failureCount - redA) / 2);
-  const redC = failureCount - redA - redB;
+  const redBase = Math.floor(failureCount / 4);
+  const redRemainder = failureCount - redBase * 4;
+  const red = [0, 1, 2, 3].map((index) => redBase + (index < redRemainder ? 1 : 0));
   return [
-    ...Array.from({ length: redA }, () => false),
-    ...Array.from({ length: greenA }, () => true),
-    ...Array.from({ length: redB }, () => false),
-    ...Array.from({ length: greenB }, () => true),
-    ...Array.from({ length: redC }, () => false),
+    ...Array.from({ length: red[0] }, () => false),
+    ...Array.from({ length: green[0] }, () => true),
+    ...Array.from({ length: red[1] }, () => false),
+    ...Array.from({ length: green[1] }, () => true),
+    ...Array.from({ length: red[2] }, () => false),
+    ...Array.from({ length: green[2] }, () => true),
+    ...Array.from({ length: red[3] }, () => false),
   ];
 }
 

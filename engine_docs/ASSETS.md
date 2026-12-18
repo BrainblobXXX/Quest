@@ -17,7 +17,7 @@ API отдаёт файлы по `/api/games/<id>/<asset-path>`.
 
 ```text
 assets/
-  cover.jpg|png|webp       обложка книги
+  cover.webp               обложка книги
   images/                  иллюстрации сцен
   items/                   иконки предметов
   furniture/               мебель, контейнеры, двери
@@ -39,11 +39,20 @@ assets/
 В `game.yaml`:
 
 ```yaml
-cover: assets/cover.jpg
+cover: assets/cover.webp
 ```
 
-Поле читает API библиотеки; `CoreStory` его не использует.
+Поле читает API библиотеки, но в текущем UI библиотеки обложки не отображаются
+(миниатюры и просмотр удалены). `CoreStory` его не использует.
 Схема `game/1` допускает `cover`.
+
+## 3.1. Форматы
+
+- растровые изображения — WebP;
+- аудио — MP3;
+- остались три векторных SVG: `zombie-blood/assets/items/gold_locket.svg`,
+  `magik-battle/assets/vector/fireball.svg`, `magik-battle/assets/vector/stonewall.svg`;
+- исходные PNG/JPG вне пакетов игр не считаются runtime-ассетами.
 
 ## 4. Предметы
 
@@ -51,13 +60,13 @@ cover: assets/cover.jpg
 items:
   medkit:
     title: Аптечка
-    icon: assets/items/medkit.png
+    icon: assets/items/medkit.webp
 ```
 
 Правила:
 
 - у каждого предмета, который показывается в инвентаре, должна быть иконка;
-- прозрачный PNG предпочтителен;
+- растровые изображения храним в WebP (прозрачность сохраняется);
 - путь уникален в пределах пакета.
 
 Сейчас в «Крови зомби» 33 предмета, у всех есть иконки.
@@ -69,12 +78,12 @@ items:
 ```yaml
 props:
   - id: wardrobe
-    image: assets/furniture/closets/wardrobe-open.png
+    image: assets/furniture/closets/wardrobe-open.webp
     alt: Открытый шкаф
     label: Шкаф
   - id: metal-box
-    image: assets/furniture/containers/metal-box-closed.png
-    opened: assets/furniture/containers/metal-box-open.png
+    image: assets/furniture/containers/metal-box-closed.webp
+    opened: assets/furniture/containers/metal-box-open.webp
     alt: Металлическая коробка
     label: Коробка
 ```
@@ -103,7 +112,7 @@ props:
 Именование:
 
 ```text
-<family>-door-<state>.png
+<family>-door-<state>.webp
 ```
 
 Состояния:
@@ -138,9 +147,9 @@ generic (использует wooden)
 Дополнительно:
 
 ```text
-plastic-door-meat-lab.png
-plastic-door-meat-old.png
-narrow-passage-<state>.png
+plastic-door-meat-lab.webp
+plastic-door-meat-old.webp
+narrow-passage-<state>.webp
 ```
 
 Пропс двери:
@@ -148,7 +157,7 @@ narrow-passage-<state>.png
 ```yaml
 props:
   - id: door-white
-    image: assets/furniture/doors/white-door-closed.png
+    image: assets/furniture/doors/white-door-closed.webp
     alt: Белая дверь (закрыта)
     label: Дверь
 ```
@@ -168,7 +177,7 @@ props:
 ## 7. Иллюстрации сцен
 
 ```yaml
-image: assets/images/13-1.jpg
+image: assets/images/13-1.webp
 ```
 
 - иллюстрация необязательна;
@@ -182,12 +191,12 @@ image: assets/images/13-1.jpg
 
 ```yaml
 dialogue:
-  background: assets/dialogue/backgrounds/fishing-shop.png
+  background: assets/dialogue/backgrounds/fishing-shop.webp
   cast:
     seller:
       name: ГАЛЯ
       portraits:
-        neutral: assets/dialogue/seller/idle.png
+        neutral: assets/dialogue/seller/idle.webp
   lines: ...
 ```
 

@@ -250,6 +250,7 @@ export default function CoreGameScreen({
   const endingHeroine: FighterCharacter = heroineFlag === 'bimbo' ? 'bimbo' : heroineFlag === 'normie' ? 'normie' : 'alt_girl';
 
   const isDuelStory = core.story.id === 'duel-fight';
+  const isCompetition = scene.activity?.type === 'duel-competition' || session.state.activity?.pluginId === 'duel-competition' || scene.activity?.type === 'arcade-mini-battle' || session.state.activity?.pluginId === 'arcade-mini-battle';
   const isDuelBattle = isDuelStory && scene.activity?.type === 'duel-team';
   useEffect(() => {
     if (!isDuelStory) return;
@@ -1159,7 +1160,7 @@ export default function CoreGameScreen({
   }
 
   return (
-    <div className={`core-lamp-screen${hitFlash ? ' is-hit' : ''}${healFlash ? ' is-healed' : ''}`}>
+    <div className={`core-lamp-screen${hitFlash ? ' is-hit' : ''}${healFlash ? ' is-healed' : ''}${isCompetition ? ' is-competition' : ''}`}>
       {scene.deathEffect && (!scene.dialogue || dialogueDeathStarted) && (
         <DeathEffect key={`${scene.id}-death`} kind={scene.deathEffect} soundSrc={deathSoundUrl(core.assetBase, assetVersion, scene.deathEffect)} />
       )}

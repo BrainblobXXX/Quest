@@ -98,13 +98,15 @@ HUD и вспышка лечения/урона срабатывают в мом
 
 - диалог имеет высоту по содержимому, а не фиксированную;
 - все реплики и варианты доступны;
-- ползунок рыбалки двигается даже при `prefers-reduced-motion`;
+- кольцо рыбалки движется от центра к краям, между волнами пауза 0.1–0.7 с; три зелёные зоны; механика не отключается при `prefers-reduced-motion`;
 - эффекты смерти не скрываются reduced-motion.
 
 ## 9. Файлы
 
 - `lib/useTypewriter.ts`;
 - `components/screens/CoreGameScreen.tsx`;
+- `components/rybalka/RybalkaCompetitionView.tsx`;
+- `components/zombie/ArcadeMiniBattleView.tsx`;
 - `components/platform/DialogueSceneView.tsx`;
 - `components/screens/SceneProp.tsx`;
 - `components/platform/SceneImage.tsx`;
