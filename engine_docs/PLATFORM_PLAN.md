@@ -34,6 +34,8 @@
 - «Рыбалка»: 8 сцен, `rybalka-fishing`, лавка с динамическими ценами и
   диалогами Гали; соревнование с ботом — activity `duel-competition`
   (presentation `rybalka-competition`, story id `rybalka-competition`);
+  добавлен сетевой PvP-режим через тот же `duel-competition` (`mode: pvp`)
+  и PeerJS-комнату;
 - «Кровь зомби»: 414 сцен, `zombie-combat` (включая `prebattleOnly`),
   `zombie-attrition`, двери, предметы, диалоги, смерть; аркада — activity
   `arcade-mini-battle` (presentation `zombie-arcade`, story id `zombie-arcade`);

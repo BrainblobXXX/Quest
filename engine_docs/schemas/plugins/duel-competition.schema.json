@@ -4,6 +4,7 @@
   "type": "object",
   "properties": {
     "contest": { "enum": ["rybalka"] },
+    "mode": { "enum": ["bot", "pvp"] },
     "targetScore": { "type": "integer", "minimum": 1 }
   },
   "additionalProperties": false

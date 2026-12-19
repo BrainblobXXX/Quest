@@ -191,6 +191,8 @@ sandbox остаётся библиотечным слоем для будущи
 - конкретный конкурс хранится в `contestState` (`rybalka`);
 - события: `start-round`, `stop-chance`, `guest-advance`, `drink-beer`,
   `next-round`, `restart`;
+- `mode: 'bot' | 'pvp'`; в PvP стороны `host`/`guest` действуют независимо,
+  события несут `payload.side`, а `guest-advance` не используется;
 - презентация получает шансы и стадии через view state и не хранит правила.
 
 ### `arcade-mini-battle`

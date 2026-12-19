@@ -40,6 +40,27 @@ function stateOf(session: ReturnType<typeof createSession>): DuelCompetitionStat
   return session.state.activity?.state as DuelCompetitionState;
 }
 
+const pvpStory = {
+  ...story,
+  id: 'test-duel-competition-pvp',
+  scenes: {
+    competition: {
+      ...story.scenes.competition,
+      activity: {
+        ...story.scenes.competition.activity,
+        config: { contest: 'rybalka', mode: 'pvp', targetScore: 3 },
+      },
+    },
+  },
+} as CoreStory;
+
+function startPvp(seed = 1, startRound = true) {
+  let session = createSession(pvpStory, seed, registry);
+  session = dispatch(session, { type: 'activity.start' });
+  if (startRound) session = dispatch(session, { type: 'activity.event', event: { type: 'start-round' } });
+  return session;
+}
+
 function advanceBot(session: ReturnType<typeof createSession>) {
   let current = session;
   for (let i = 0; i < 5; i += 1) {
@@ -96,6 +117,48 @@ test('duel-competition: beer is only available before a round and affects state'
   session = dispatch(session, { type: 'activity.event', event: { type: 'drink-beer' } });
   state = stateOf(session);
   assert.equal(state.contestState.intoxication, 1);
+});
+
+test('duel-competition: pvp starts both sides at bite without a bot plan', () => {
+  const session = startPvp();
+  const state = stateOf(session);
+  assert.equal(state.mode, 'pvp');
+  assert.equal(state.phase, 'round');
+  assert.equal(state.contestState.hostStage, 'bite');
+  assert.equal(state.contestState.guestStage, 'bite');
+  assert.equal(state.contestState.guestPlan, undefined);
+  assert.equal(state.contestState.guestTiming, undefined);
+});
+
+test('duel-competition: both pvp players act independently and gain fatigue', () => {
+  let session = startPvp();
+  session = dispatch(session, { type: 'activity.event', event: { type: 'stop-chance', payload: { position: 10, side: 'host' } } });
+  session = dispatch(session, { type: 'activity.event', event: { type: 'stop-chance', payload: { position: 10, side: 'guest' } } });
+  let state = stateOf(session);
+  assert.equal(state.contestState.hostStage, 'catch');
+  assert.equal(state.contestState.guestStage, 'catch');
+
+  session = dispatch(session, { type: 'activity.event', event: { type: 'stop-chance', payload: { position: 10, side: 'host' } } });
+  session = dispatch(session, { type: 'activity.event', event: { type: 'stop-chance', payload: { position: 10, side: 'guest' } } });
+  state = stateOf(session);
+  assert.equal(state.phase, 'round-end');
+  assert.ok(state.host.outcome?.caught);
+  assert.ok(state.guest.outcome?.caught);
+  assert.equal(state.contestState.fatigue, 1);
+  assert.equal(state.contestState.guestFatigue, 1);
+});
+
+test('duel-competition: pvp beer affects only the drinking side', () => {
+  let session = startPvp(1, false);
+  session = dispatch(session, { type: 'activity.event', event: { type: 'drink-beer', payload: { side: 'guest' } } });
+  let state = stateOf(session);
+  assert.equal(state.contestState.intoxication, 0);
+  assert.equal(state.contestState.guestIntoxication, 1);
+
+  session = dispatch(session, { type: 'activity.event', event: { type: 'drink-beer', payload: { side: 'host' } } });
+  state = stateOf(session);
+  assert.equal(state.contestState.intoxication, 1);
+  assert.equal(state.contestState.guestIntoxication, 1);
 });
 
 test('duel-competition: next round advances only after a completed non-winning round', () => {

@@ -20,9 +20,12 @@ import type {
   DuelCompetitionConfig,
   DuelCompetitionEvent,
   DuelCompetitionOutcome,
+  DuelCompetitionSide,
   DuelCompetitionState,
   DuelCompetitionViewState,
   RybalkaCompetitionGuestStage,
+  RybalkaCompetitionHostStage,
+  RybalkaCompetitionState,
 } from './types';
 
 const INITIAL_LOG = [
@@ -37,6 +40,7 @@ function appendLog(state: DuelCompetitionState, who: 'host' | 'guest' | 'system'
 function createInitialState(config: DuelCompetitionConfig): DuelCompetitionState {
   return {
     contest: config.contest ?? 'rybalka',
+    mode: config.mode ?? 'bot',
     round: 1,
     targetScore: config.targetScore ?? RYBALKA_DUEL_TARGET,
     phase: 'ready',
@@ -47,6 +51,8 @@ function createInitialState(config: DuelCompetitionConfig): DuelCompetitionState
     contestState: {
       fatigue: 0,
       intoxication: 0,
+      guestFatigue: 0,
+      guestIntoxication: 0,
       hostStage: 'ready',
       guestStage: 'idle',
     },
@@ -55,6 +61,49 @@ function createInitialState(config: DuelCompetitionConfig): DuelCompetitionState
 
 function guestOutcomeFor(plan: DuelCompetitionOutcome | undefined): DuelCompetitionOutcome {
   return plan ?? { bite: false, caught: false };
+}
+
+function eventSide(event: { payload?: unknown }): DuelCompetitionSide {
+  const payload = event.payload as { side?: unknown } | undefined;
+  return payload?.side === 'guest' ? 'guest' : 'host';
+}
+
+function sideFatigue(state: DuelCompetitionState, side: DuelCompetitionSide): number {
+  return side === 'host' ? state.contestState.fatigue : state.contestState.guestFatigue;
+}
+
+function sideIntoxication(state: DuelCompetitionState, side: DuelCompetitionSide): number {
+  return side === 'host' ? state.contestState.intoxication : state.contestState.guestIntoxication;
+}
+
+function sideChances(state: DuelCompetitionState, side: DuelCompetitionSide): { bite: number; catch: number } {
+  if (state.mode === 'bot' && side === 'guest') {
+    return {
+      bite: duelBotChance(RYBALKA_DUEL_BASE_BITE, state.round),
+      catch: duelBotChance(RYBALKA_DUEL_BASE_CATCH, state.round),
+    };
+  }
+  const fatigue = sideFatigue(state, side);
+  return {
+    bite: duelChance(RYBALKA_DUEL_BASE_BITE, fatigue, state.round),
+    catch: duelChance(RYBALKA_DUEL_BASE_CATCH, fatigue, state.round),
+  };
+}
+
+function competitionChances(state: DuelCompetitionState): Omit<DuelCompetitionViewState, keyof DuelCompetitionState> {
+  const host = sideChances(state, 'host');
+  const guest = sideChances(state, 'guest');
+  const hostIntoxication = state.contestState.intoxication;
+  const guestIntoxication = state.mode === 'pvp' ? state.contestState.guestIntoxication : 0;
+  return {
+    hostBiteChance: host.bite,
+    hostCatchChance: host.catch,
+    guestBiteChance: guest.bite,
+    guestCatchChance: guest.catch,
+    ringSpeed: duelRingSpeed(hostIntoxication),
+    hostRingSpeed: duelRingSpeed(hostIntoxication),
+    guestRingSpeed: duelRingSpeed(guestIntoxication),
+  };
 }
 
 function finishRoundIfReady(state: DuelCompetitionState): DuelCompetitionState {
@@ -72,6 +121,9 @@ function finishRoundIfReady(state: DuelCompetitionState): DuelCompetitionState {
     guestPoint: points.botPoint,
   };
   const nextFatigue = Math.min(RYBALKA_DUEL_MAX_FATIGUE, state.contestState.fatigue + 1);
+  const nextGuestFatigue = state.mode === 'pvp'
+    ? Math.min(RYBALKA_DUEL_MAX_FATIGUE, state.contestState.guestFatigue + 1)
+    : state.contestState.guestFatigue;
   return {
     ...state,
     host: { ...state.host, score: hostScore },
@@ -79,24 +131,14 @@ function finishRoundIfReady(state: DuelCompetitionState): DuelCompetitionState {
     winner: winnerSide,
     roundResult,
     phase: winnerSide ? 'finished' : 'round-end',
-    contestState: { ...state.contestState, fatigue: nextFatigue },
+    contestState: { ...state.contestState, fatigue: nextFatigue, guestFatigue: nextGuestFatigue },
     log: appendLog(state, 'system', `Раунд ${state.round}: ${hostScore} : ${guestScore}.`),
-  };
-}
-
-function hostChances(state: DuelCompetitionState) {
-  const { fatigue, intoxication } = state.contestState;
-  return {
-    hostBiteChance: duelChance(RYBALKA_DUEL_BASE_BITE, fatigue, state.round),
-    hostCatchChance: duelChance(RYBALKA_DUEL_BASE_CATCH, fatigue, state.round),
-    guestBiteChance: duelBotChance(RYBALKA_DUEL_BASE_BITE, state.round),
-    guestCatchChance: duelBotChance(RYBALKA_DUEL_BASE_CATCH, state.round),
-    ringSpeed: duelRingSpeed(intoxication),
   };
 }
 
 function startRound(state: DuelCompetitionState, ctx: PluginContext): DuelCompetitionState {
   if (state.phase !== 'ready') return state;
+  const pvp = state.mode === 'pvp';
   return {
     ...state,
     phase: 'round',
@@ -106,12 +148,14 @@ function startRound(state: DuelCompetitionState, ctx: PluginContext): DuelCompet
     contestState: {
       ...state.contestState,
       hostStage: 'bite',
-      guestStage: 'casting',
-      guestPlan: rollDuelBot(state.round, ctx.rng),
-      guestTiming: {
-        bite: duelBotActionDuration(ctx.rng),
-        catch: duelBotActionDuration(ctx.rng),
-      },
+      guestStage: pvp ? 'bite' : 'casting',
+      guestPlan: pvp ? undefined : rollDuelBot(state.round, ctx.rng),
+      guestTiming: pvp
+        ? undefined
+        : {
+            bite: duelBotActionDuration(ctx.rng),
+            catch: duelBotActionDuration(ctx.rng),
+          },
     },
     log: [
       ...appendLog(state, 'system', `Раунд ${state.round}. Заброс.`),
@@ -120,39 +164,62 @@ function startRound(state: DuelCompetitionState, ctx: PluginContext): DuelCompet
   };
 }
 
-function stopChance(state: DuelCompetitionState, positionRaw: unknown): DuelCompetitionState {
+function withSideOutcome(
+  state: DuelCompetitionState,
+  side: DuelCompetitionSide,
+  outcome: DuelCompetitionOutcome,
+  stage: 'waiting',
+): DuelCompetitionState {
+  if (side === 'host') {
+    return {
+      ...state,
+      host: { ...state.host, outcome },
+      contestState: { ...state.contestState, hostStage: stage },
+    };
+  }
+  return {
+    ...state,
+    guest: { ...state.guest, outcome },
+    contestState: { ...state.contestState, guestStage: stage },
+  };
+}
+
+function withSideStage(
+  contestState: RybalkaCompetitionState,
+  side: DuelCompetitionSide,
+  stage: 'catch',
+): RybalkaCompetitionState {
+  if (side === 'host') return { ...contestState, hostStage: stage };
+  return { ...contestState, guestStage: stage };
+}
+
+function stopChance(state: DuelCompetitionState, side: DuelCompetitionSide, positionRaw: unknown): DuelCompetitionState {
   const position = typeof positionRaw === 'number' && Number.isFinite(positionRaw) ? positionRaw : -1;
-  const { hostStage } = state.contestState;
-  if (state.phase !== 'round' || (hostStage !== 'bite' && hostStage !== 'catch')) return state;
-  const chances = hostChances(state);
-  if (hostStage === 'bite') {
-    const success = fishingChanceHit(chances.hostBiteChance, position);
+  const stage = side === 'host' ? state.contestState.hostStage : state.contestState.guestStage;
+  if (state.phase !== 'round' || (stage !== 'bite' && stage !== 'catch')) return state;
+  const chances = sideChances(state, side);
+  if (stage === 'bite') {
+    const success = fishingChanceHit(chances.bite, position);
     if (success) {
       return {
         ...state,
-        contestState: { ...state.contestState, hostStage: 'catch' },
-        log: appendLog(state, 'host', 'поклёвка.'),
+        contestState: withSideStage(state.contestState, side, 'catch'),
+        log: appendLog(state, side, 'поклёвка.'),
       };
     }
-    const next: DuelCompetitionState = {
-      ...state,
-      host: { ...state.host, outcome: { bite: false, caught: false } },
-      contestState: { ...state.contestState, hostStage: 'waiting' },
-      log: appendLog(state, 'host', 'без поклёвки.'),
-    };
-    return finishRoundIfReady(next);
+    const next = withSideOutcome(state, side, { bite: false, caught: false }, 'waiting');
+    return finishRoundIfReady({ ...next, log: appendLog(state, side, 'без поклёвки.') });
   }
-  const caught = fishingChanceHit(chances.hostCatchChance, position);
-  const next: DuelCompetitionState = {
-    ...state,
-    host: { ...state.host, outcome: { bite: true, caught } },
-    contestState: { ...state.contestState, hostStage: 'waiting' },
-    log: appendLog(state, 'host', caught ? 'поймал рыбу.' : 'сход.'),
-  };
-  return finishRoundIfReady(next);
+  const caught = fishingChanceHit(chances.catch, position);
+  const next = withSideOutcome(state, side, { bite: true, caught }, 'waiting');
+  return finishRoundIfReady({
+    ...next,
+    log: appendLog(state, side, caught ? 'поймал рыбу.' : 'сход.'),
+  });
 }
 
 function guestAdvance(state: DuelCompetitionState): DuelCompetitionState {
+  if (state.mode !== 'bot') return state;
   const { guestStage, guestPlan } = state.contestState;
   if (state.phase !== 'round' || guestStage === 'idle' || guestStage === 'done') return state;
   if (guestStage === 'casting') {
@@ -189,6 +256,32 @@ function guestAdvance(state: DuelCompetitionState): DuelCompetitionState {
   return finishRoundIfReady(next);
 }
 
+function drinkBeer(state: DuelCompetitionState, side: DuelCompetitionSide): DuelCompetitionState {
+  if (state.phase !== 'ready') return state;
+  if (state.mode === 'pvp' && side === 'guest') {
+    const applied = applyDuelBeer(state.contestState.guestFatigue, state.contestState.guestIntoxication);
+    return {
+      ...state,
+      contestState: {
+        ...state.contestState,
+        guestFatigue: applied.fatigue,
+        guestIntoxication: applied.intoxication,
+      },
+      log: appendLog(state, 'guest', 'ПИВО: усталость −2, опьянение +1.'),
+    };
+  }
+  const applied = applyDuelBeer(state.contestState.fatigue, state.contestState.intoxication);
+  return {
+    ...state,
+    contestState: {
+      ...state.contestState,
+      fatigue: applied.fatigue,
+      intoxication: applied.intoxication,
+    },
+    log: appendLog(state, 'system', 'ПИВО: усталость −2, опьянение +1.'),
+  };
+}
+
 function resetForReady(state: DuelCompetitionState, round: number): DuelCompetitionState {
   return {
     ...state,
@@ -221,6 +314,7 @@ export const duelCompetitionPlugin: MechanicPlugin<DuelCompetitionState, DuelCom
 
   validate(config) {
     if (config.contest && config.contest !== 'rybalka') return ['unsupported contest'];
+    if (config.mode && config.mode !== 'bot' && config.mode !== 'pvp') return ['unsupported mode'];
     if (config.targetScore !== undefined && (!Number.isFinite(config.targetScore) || config.targetScore < 1)) {
       return ['targetScore must be >= 1'];
     }
@@ -232,10 +326,10 @@ export const duelCompetitionPlugin: MechanicPlugin<DuelCompetitionState, DuelCom
   },
 
   view(state): CoreViewModel {
-    const chances = hostChances(state);
+    const chances = competitionChances(state);
     const viewState: DuelCompetitionViewState = { ...state, ...chances };
     return {
-      title: 'СОРЕВНОВАНИЕ С БОТОМ',
+      title: state.mode === 'pvp' ? 'РЫБАЦКОЕ СОРЕВНОВАНИЕ' : 'СОРЕВНОВАНИЕ С БОТОМ',
       presentation: 'rybalka-competition',
       body: [{
         type: 'activity',
@@ -252,30 +346,19 @@ export const duelCompetitionPlugin: MechanicPlugin<DuelCompetitionState, DuelCom
 
   reduce(state, event, ctx): PluginResult<DuelCompetitionState> {
     const type = (event as DuelCompetitionEvent).type;
+    const side = state.mode === 'pvp' ? eventSide(event) : 'host';
     let next = state;
     if (type === 'start-round') next = startRound(state, ctx);
-    else if (type === 'drink-beer') {
-      if (state.phase === 'ready') {
-        const applied = applyDuelBeer(state.contestState.fatigue, state.contestState.intoxication);
-        next = {
-          ...state,
-          contestState: {
-            ...state.contestState,
-            fatigue: applied.fatigue,
-            intoxication: applied.intoxication,
-          },
-          log: appendLog(state, 'system', 'ПИВО: усталость −2, опьянение +1.'),
-        };
-      }
-    } else if (type === 'stop-chance') {
-      const payload = (event as { payload?: { position?: unknown } }).payload;
-      next = stopChance(state, payload?.position);
+    else if (type === 'drink-beer') next = drinkBeer(state, side);
+    else if (type === 'stop-chance') {
+      const payload = (event as { payload?: { position?: unknown; side?: unknown } }).payload;
+      next = stopChance(state, side, payload?.position);
     } else if (type === 'guest-advance') {
       next = guestAdvance(state);
     } else if (type === 'next-round') {
       if (state.phase === 'round-end' && !state.winner) next = resetForReady(state, state.round + 1);
     } else if (type === 'restart') {
-      next = createInitialState({ contest: state.contest, targetScore: state.targetScore });
+      next = createInitialState({ contest: state.contest, mode: state.mode, targetScore: state.targetScore });
     }
     return { state: next, effects: [], status: 'active' };
   },
