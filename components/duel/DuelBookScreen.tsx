@@ -96,7 +96,7 @@ export function DuelBookScreen({ core, onExit }: { core: LoadedCoreGame; onExit:
   }, [core, start, contentBase, difficulty]);
 
   const begin = (scene: string, flags: Record<string, string>) => {
-    clearCoreSession(core.id);
+    if (scene !== 'bot_battle') clearCoreSession(core.id);
     setStart({ scene, flags, key: Date.now() });
     setScreen('game');
   };
@@ -200,9 +200,9 @@ export function DuelBookScreen({ core, onExit }: { core: LoadedCoreGame; onExit:
   }, [screen, mainIndex, singleIndex, storySaveIndex, heroineIndex, botIndex, optionsIndex, difficulty, onExit]);
 
   if (screen === 'game' && start) {
+    const wasBot = start.scene === 'bot_battle';
     const restartToSelect = () => {
-      clearCoreSession(core.id);
-      const wasBot = start.scene === 'bot_battle';
+      if (!wasBot) clearCoreSession(core.id);
       setStart(null);
       if (wasBot) {
         setBotIndex(0);
@@ -212,7 +212,15 @@ export function DuelBookScreen({ core, onExit }: { core: LoadedCoreGame; onExit:
         setScreen('story-select');
       }
     };
-    return <CoreGameScreen key={start.key} core={storyCore} onExit={onExit} onRestart={restartToSelect} />;
+    return (
+      <CoreGameScreen
+        key={start.key}
+        core={storyCore}
+        onExit={onExit}
+        onRestart={restartToSelect}
+        saveProgress={!wasBot}
+      />
+    );
   }
 
   if (screen === 'network') {

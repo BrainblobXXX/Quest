@@ -1,5 +1,6 @@
 'use client';
 
+import { focusAndReveal } from '@/lib/focusAndReveal';
 import { useState } from 'react';
 import { audio } from '@/lib/audio';
 import { usePanelKeys } from '@/lib/usePanelKeys';
@@ -41,7 +42,7 @@ export default function ShopPanel({
         if (!list[next].disabled) break;
       }
       setSelected(next);
-      list[next]?.focus({ preventScroll: true });
+      focusAndReveal(list[next]);
       return true;
     }
     if (event.key === 'Enter' || event.key === ' ') {

@@ -1,5 +1,6 @@
 'use client';
 
+import { focusAndReveal } from '@/lib/focusAndReveal';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { evaluateCondition, type CoreDialogue, type CoreDialogueLine, type CoreState } from '@/lib/core';
 import { useTypewriter } from '@/lib/useTypewriter';
@@ -167,7 +168,7 @@ export function DialogueSceneView({
   useEffect(() => {
     if (!hasReplies) return;
     const frame = window.requestAnimationFrame(() => {
-      document.querySelector<HTMLButtonElement>('.core-dialogue-replies .choice')?.focus({ preventScroll: true });
+      focusAndReveal(document.querySelector<HTMLButtonElement>('.core-dialogue-replies .choice'));
     });
     return () => window.cancelAnimationFrame(frame);
   }, [lineIndex, hasReplies]);
@@ -192,7 +193,7 @@ export function DialogueSceneView({
       if (log) log.scrollTop = log.scrollHeight;
       const target = choicesRef.current?.querySelector<HTMLButtonElement>('.choice')
         ?? document.querySelector<HTMLButtonElement>('.core-dialogue-actions .choice');
-      target?.focus({ preventScroll: true });
+      focusAndReveal(target);
     });
     return () => window.cancelAnimationFrame(frame);
   }, [finished]);
@@ -213,7 +214,7 @@ export function DialogueSceneView({
           const next = current < 0
             ? (forward ? 0 : replyButtons.length - 1)
             : (current + (forward ? 1 : -1) + replyButtons.length) % replyButtons.length;
-          replyButtons[next].focus({ preventScroll: true });
+          focusAndReveal(replyButtons[next]);
         } else if (event.key === 'Enter') {
           event.preventDefault();
           event.stopImmediatePropagation();
@@ -256,7 +257,7 @@ export function DialogueSceneView({
         const next = current < 0
           ? (forward ? 0 : buttons.length - 1)
           : (current + (forward ? 1 : -1) + buttons.length) % buttons.length;
-        buttons[next].focus({ preventScroll: true });
+        focusAndReveal(buttons[next]);
         return;
       }
 

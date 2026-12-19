@@ -105,29 +105,33 @@ export function DuelTeamView({ state, onAction, assetBase, onExit, localSide = '
       return;
     }
     const arena = document.querySelector<HTMLElement>('.duel-team-arena');
-    if (!arena) return;
-    const arenaRect = arena.getBoundingClientRect();
+    const board = arena?.querySelector<HTMLElement>('.duel-team-board');
+    if (!arena || !board) return;
+    const boardRect = board.getBoundingClientRect();
     const a = state.units[clash.attackerId];
     const b = state.units[clash.defenderId];
     if (!a || !b) return;
     const leftId = a.side === 'player' ? a.id : b.id;
     const rightId = a.side === 'player' ? b.id : a.id;
-    const leftCard = arena.querySelector<HTMLElement>(`[data-unit-id="${leftId}"]`);
-    const rightCard = arena.querySelector<HTMLElement>(`[data-unit-id="${rightId}"]`);
+    const leftCard = board.querySelector<HTMLElement>(`[data-unit-id="${leftId}"]`);
+    const rightCard = board.querySelector<HTMLElement>(`[data-unit-id="${rightId}"]`);
     if (!leftCard || !rightCard) return;
     const leftSprite = leftCard.querySelector<HTMLElement>('.fighter-frame-current');
     const rightSprite = rightCard.querySelector<HTMLElement>('.fighter-frame-current');
-    const leftRect = leftCard.getBoundingClientRect();
-    const rightRect = rightCard.getBoundingClientRect();
-    const centerX = arenaRect.left + arenaRect.width / 2;
+    // offsetLeft/offsetWidth считаем от layout-позиции, а не от текущего
+    // getBoundingClientRect: иначе CSS-translate при 2×2 (is-ally-second)
+    // попадает в замер и бойцы уезжают мимо центра.
+    const leftLayoutCenter = boardRect.left + leftCard.offsetLeft + leftCard.offsetWidth / 2;
+    const rightLayoutCenter = boardRect.left + rightCard.offsetLeft + rightCard.offsetWidth / 2;
+    const centerX = boardRect.left + boardRect.width / 2;
     const gap = 12;
-    const leftHalf = (leftSprite?.getBoundingClientRect().width || leftRect.width) / 2;
-    const rightHalf = (rightSprite?.getBoundingClientRect().width || rightRect.width) / 2;
+    const leftHalf = (leftSprite?.offsetWidth || leftCard.offsetWidth) / 2;
+    const rightHalf = (rightSprite?.offsetWidth || rightCard.offsetWidth) / 2;
     const leftTarget = centerX - gap / 2 - leftHalf;
     const rightTarget = centerX + gap / 2 + rightHalf;
     setCardTransforms({
-      [leftId]: `translateX(${leftTarget - (leftRect.left + leftRect.width / 2)}px)`,
-      [rightId]: `translateX(${rightTarget - (rightRect.left + rightRect.width / 2)}px)`,
+      [leftId]: `translateX(${leftTarget - leftLayoutCenter}px)`,
+      [rightId]: `translateX(${rightTarget - rightLayoutCenter}px)`,
     });
   }, [clash, state.units]);
 
@@ -321,9 +325,11 @@ export function DuelTeamView({ state, onAction, assetBase, onExit, localSide = '
     ? localSideUnits.find((unit) => FIGHTER_GENDER[unit.character] === 'Ж') ?? localSideUnits[0]
     : null;
   const winnerPortrait = winnerHeroine ? `${assetBase}${FIGHTER_WIN_PORTRAITS[winnerHeroine.character]}` : null;
+  const enemyCount = Object.values(state.units).filter((unit) => unit.side === 'enemy').length;
+  const arenaSizeClass = enemyCount <= 1 ? 'is-enemies-1' : enemyCount === 2 ? 'is-enemies-2' : 'is-enemies-3';
 
   return (
-    <div className="duel-team-view">
+    <div className={`duel-team-view ${arenaSizeClass}`}>
       <header className="duel-team-head">
         <div>
           <div className="duel-kicker">ФАЙТИНГ НА РАЙОНЕ · {isOneVsOne ? '1 НА 1' : '2 НА 2'}</div>

@@ -21,6 +21,7 @@
 - [ASSETS.md](ASSETS.md) — правила путей и форматов ассетов.
 - [STORY_UI.md](STORY_UI.md) — typewriter, появление ассетов, эффекты и диалоги.
 - [PLATFORM_PLAN.md](PLATFORM_PLAN.md) — текущее состояние и backlog.
+- [PERSPECTIVES.md](PERSPECTIVES.md) — перспективные направления (исследование, не текущий этап).
 - [SANDBOX.md](SANDBOX.md) — runtime Worker-sandbox без UI-страниц.
 - [DOOR_ILLUSTRATION_TRANSITIONS.md](DOOR_ILLUSTRATION_TRANSITIONS.md) — карта дверных сцен.
 - [schemas/](schemas/) — JSON Schema пакета.

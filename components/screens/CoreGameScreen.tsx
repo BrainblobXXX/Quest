@@ -1,5 +1,6 @@
 'use client';
 
+import { focusAndReveal } from '@/lib/focusAndReveal';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { createPortal } from 'react-dom';
@@ -161,10 +162,13 @@ export default function CoreGameScreen({
   core,
   onExit,
   onRestart,
+  saveProgress = true,
 }: {
   core: LoadedCoreGame;
   onExit: () => void;
   onRestart?: () => void;
+  /** Отключить автосохранение и загрузку для тренировочных/сетевых режимов. */
+  saveProgress?: boolean;
 }) {
   const assetVersion = core.assetVersion ?? core.story.revision ?? core.id;
   const [hitFlash, setHitFlash] = useState(false);
@@ -197,7 +201,7 @@ export default function CoreGameScreen({
   const damageFlashKeyRef = useRef<string | null>(null);
   const hitFlashTimerRef = useRef<number | null>(null);
   const [initial] = useState(() => {
-    const saved = loadCoreSession(core.story, registry);
+    const saved = saveProgress ? loadCoreSession(core.story, registry) : null;
     const next = saved ?? createSession(core.story, undefined, registry);
     const atStart = !saved || (saved.state.scene === core.story.start && saved.state.visited.length <= 1);
     const needsRoll = atStart && !saved?.state.initialRollDone;
@@ -566,8 +570,8 @@ export default function CoreGameScreen({
     setSession((current) => dispatch(current, { type: 'activity.start' }));
   }, [scene.id, scene.activity, session.state.activity]);
   useEffect(() => {
-    if (!initialRolls.length) saveCoreSession(session);
-  }, [session, initialRolls.length]);
+    if (saveProgress && !initialRolls.length) saveCoreSession(session);
+  }, [session, initialRolls.length, saveProgress]);
 
   useEffect(() => {
     // Прогреваем звуки эффектов, чтобы удар/взрыв/газ стартовали вместе
@@ -952,7 +956,7 @@ export default function CoreGameScreen({
         const next = current < 0
           ? (step === 1 ? 0 : buttons.length - 1)
           : (current + step + buttons.length) % buttons.length;
-        buttons[next].focus({ preventScroll: true });
+        focusAndReveal(buttons[next]);
         return;
       }
 
@@ -995,7 +999,7 @@ export default function CoreGameScreen({
 
   const exitAfterEnding = () => {
     // Завершённое прохождение не должно восстанавливаться в библиотеке.
-    clearCoreSession(core.story.id);
+    if (saveProgress) clearCoreSession(core.story.id);
     onExit();
   };
 

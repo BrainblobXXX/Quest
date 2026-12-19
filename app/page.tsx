@@ -51,6 +51,8 @@ export default function Page() {
   const [soundVolume, setSoundVolume] = useState(1);
   const [musicVolume, setMusicVolume] = useState(0.7);
   const [crt, setCrt] = useState(true);
+  const [textScale, setTextScale] = useState(1.1);
+  const [buttonScale, setButtonScale] = useState(1.1);
   const [error, setError] = useState<string | null>(null);
   const [confirmRestart, setConfirmRestart] = useState(false);
   const [problems] = useState<[]>([]);
@@ -81,6 +83,8 @@ export default function Page() {
     setSoundVolume(settings.soundVolume);
     setMusicVolume(settings.musicVolume);
     setCrt(settings.crt);
+    setTextScale(settings.textScale);
+    setButtonScale(settings.buttonScale);
     audio.setCrtEnabled(settings.crt);
     audio.setEnabled(settings.sound);
     audio.setMusicEnabled(settings.music);
@@ -88,6 +92,11 @@ export default function Page() {
     audio.setMusicVolume(settings.musicVolume);
     void refreshLibrary();
   }, [refreshLibrary]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--ui-text-scale', String(textScale));
+    document.documentElement.style.setProperty('--ui-button-scale', String(buttonScale));
+  }, [textScale, buttonScale]);
 
   useEffect(() => {
     const startAudio = () => {
@@ -106,7 +115,7 @@ export default function Page() {
       window.removeEventListener('pointerdown', startAudio);
       window.removeEventListener('keydown', startAudio);
     };
-  }, [sound, music, soundVolume, musicVolume, crt]);
+  }, [sound, music, soundVolume, musicVolume, crt, textScale, buttonScale]);
 
   useEffect(() => {
     const pause = () => audio.pauseAll();
@@ -296,38 +305,50 @@ export default function Page() {
   const toggleSound = useCallback(() => {
     const next = !sound;
     setSound(next);
-    saveSettings({ sound: next, music, soundVolume, musicVolume, crt });
+    saveSettings({ sound: next, music, soundVolume, musicVolume, crt, textScale, buttonScale });
     audio.setEnabled(next);
     if (next) audio.click();
-  }, [sound, music, soundVolume, musicVolume, crt]);
+  }, [sound, music, soundVolume, musicVolume, crt, textScale, buttonScale]);
 
   const toggleMusic = useCallback(() => {
     const next = !music;
     setMusic(next);
-    saveSettings({ sound, music: next, soundVolume, musicVolume, crt });
+    saveSettings({ sound, music: next, soundVolume, musicVolume, crt, textScale, buttonScale });
     audio.setMusicEnabled(next);
-  }, [sound, music, soundVolume, musicVolume, crt]);
+  }, [sound, music, soundVolume, musicVolume, crt, textScale, buttonScale]);
 
   const changeSoundVolume = useCallback((value: number) => {
     const v = Math.min(1, Math.max(0, value));
     setSoundVolume(v);
     audio.setSoundVolume(v);
-    saveSettings({ sound, music, soundVolume: v, musicVolume, crt });
-  }, [sound, music, musicVolume, crt]);
+    saveSettings({ sound, music, soundVolume: v, musicVolume, crt, textScale, buttonScale });
+  }, [sound, music, musicVolume, crt, textScale, buttonScale]);
 
   const changeMusicVolume = useCallback((value: number) => {
     const v = Math.min(1, Math.max(0, value));
     setMusicVolume(v);
     audio.setMusicVolume(v);
-    saveSettings({ sound, music, soundVolume, musicVolume: v, crt });
+    saveSettings({ sound, music, soundVolume, musicVolume: v, crt, textScale, buttonScale });
   }, [sound, music, soundVolume, crt]);
 
   const toggleCrt = useCallback(() => {
     const next = !crt;
     setCrt(next);
-    saveSettings({ sound, music, soundVolume, musicVolume, crt: next });
+    saveSettings({ sound, music, soundVolume, musicVolume, crt: next, textScale, buttonScale });
     audio.setCrtEnabled(next);
-  }, [sound, music, soundVolume, musicVolume, crt]);
+  }, [sound, music, soundVolume, musicVolume, crt, textScale, buttonScale]);
+
+  const changeTextScale = useCallback((value: number) => {
+    const next = Math.min(1.2, Math.max(0.8, Math.round(value * 100) / 100));
+    setTextScale(next);
+    saveSettings({ sound, music, soundVolume, musicVolume, crt, textScale: next, buttonScale });
+  }, [sound, music, soundVolume, musicVolume, crt, buttonScale]);
+
+  const changeButtonScale = useCallback((value: number) => {
+    const next = Math.min(1.2, Math.max(0.8, Math.round(value * 100) / 100));
+    setButtonScale(next);
+    saveSettings({ sound, music, soundVolume, musicVolume, crt, textScale, buttonScale: next });
+  }, [sound, music, soundVolume, musicVolume, crt, textScale]);
 
   return (
     <Monoblock
@@ -352,11 +373,15 @@ export default function Page() {
           soundVolume={soundVolume}
           musicVolume={musicVolume}
           crt={crt}
+          textScale={textScale}
+          buttonScale={buttonScale}
           onToggleSound={toggleSound}
           onToggleMusic={toggleMusic}
           onSoundVolume={changeSoundVolume}
           onMusicVolume={changeMusicVolume}
           onToggleCrt={toggleCrt}
+          onTextScale={changeTextScale}
+          onButtonScale={changeButtonScale}
         />
       )}
       {screen === 'game' && coreGame && (
@@ -373,11 +398,15 @@ export default function Page() {
             soundVolume={soundVolume}
             musicVolume={musicVolume}
             crt={crt}
+            textScale={textScale}
+            buttonScale={buttonScale}
             onToggleSound={toggleSound}
             onToggleMusic={toggleMusic}
             onSoundVolume={changeSoundVolume}
             onMusicVolume={changeMusicVolume}
             onToggleCrt={toggleCrt}
+            onTextScale={changeTextScale}
+            onButtonScale={changeButtonScale}
             onClose={() => setSettingsOverlay(false)}
           />
         </div>

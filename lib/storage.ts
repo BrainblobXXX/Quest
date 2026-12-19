@@ -6,10 +6,14 @@ export type Settings = {
   soundVolume: number;
   musicVolume: number;
   crt: boolean;
+  textScale: number;
+  buttonScale: number;
 };
 
 const SAVE_KEY = (id: string) => `quest:save:${id}`;
 const SETTINGS_KEY = 'quest:settings';
+const SETTINGS_VERSION = 2;
+const DEFAULT_SCALE = 1.1;
 
 export function loadSave(id: string): GameState | null {
   if (typeof window === 'undefined') return null;
@@ -35,12 +39,39 @@ export function clearSave(id: string): void {
   window.localStorage.removeItem(SAVE_KEY(id));
 }
 
+function clampScale(value: unknown): number {
+  const parsed = typeof value === 'number' && Number.isFinite(value) ? value : DEFAULT_SCALE;
+  return Math.min(1.2, Math.max(0.8, Math.round(parsed * 100) / 100));
+}
+
 export function loadSettings(): Settings {
-  const fallback: Settings = { sound: true, music: true, soundVolume: 1, musicVolume: 0.7, crt: true };
+  const fallback: Settings = {
+    sound: true,
+    music: true,
+    soundVolume: 1,
+    musicVolume: 0.7,
+    crt: true,
+    textScale: DEFAULT_SCALE,
+    buttonScale: DEFAULT_SCALE,
+  };
   if (typeof window === 'undefined') return fallback;
   try {
     const raw = window.localStorage.getItem(SETTINGS_KEY);
-    return raw ? { ...fallback, ...(JSON.parse(raw) as Partial<Settings>) } : fallback;
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<Settings> & { version?: number };
+    const version = typeof parsed.version === 'number' ? parsed.version : 1;
+    const migrateLegacyDefault = (value: unknown) => {
+      // В первой версии настроек базовым был 100%. Меняем его на 110%,
+      // но сохранённые пользователем нестандартные значения не трогаем.
+      const resolved = typeof value === 'number' && Number.isFinite(value) ? value : DEFAULT_SCALE;
+      return clampScale(version < SETTINGS_VERSION && resolved === 1 ? DEFAULT_SCALE : resolved);
+    };
+    return {
+      ...fallback,
+      ...parsed,
+      textScale: migrateLegacyDefault(parsed.textScale),
+      buttonScale: migrateLegacyDefault(parsed.buttonScale),
+    };
   } catch {
     return fallback;
   }
@@ -48,5 +79,5 @@ export function loadSettings(): Settings {
 
 export function saveSettings(settings: Settings): void {
   if (typeof window === 'undefined') return;
-  window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...settings, version: SETTINGS_VERSION }));
 }

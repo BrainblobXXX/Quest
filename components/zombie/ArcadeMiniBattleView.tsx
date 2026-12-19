@@ -1,5 +1,6 @@
 'use client';
 
+import { focusAndReveal } from '@/lib/focusAndReveal';
 import { useEffect, useRef, useState } from 'react';
 import { CoreView } from '@/components/platform/CoreView';
 import { VitalHud } from '@/components/platform/VitalHud';
@@ -99,7 +100,7 @@ export function ArcadeMiniBattleView({
         ? '.zombie-arcade-shop button:not(:disabled)'
         : '.zombie-arcade-end button:not(:disabled)';
     const frame = window.requestAnimationFrame(() => {
-      root.querySelector<HTMLButtonElement>(selector)?.focus({ preventScroll: true });
+      focusAndReveal(root.querySelector<HTMLButtonElement>(selector));
     });
     return () => window.cancelAnimationFrame(frame);
   }, [state.phase]);
@@ -137,7 +138,7 @@ export function ArcadeMiniBattleView({
       const next = current < 0
         ? (delta > 0 ? 0 : buttons.length - 1)
         : (current + delta + buttons.length) % buttons.length;
-      buttons[next].focus({ preventScroll: true });
+      focusAndReveal(buttons[next]);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
