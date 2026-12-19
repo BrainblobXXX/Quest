@@ -207,7 +207,7 @@ export function RybalkaNetworkScreen({ core, onExit }: { core: LoadedCoreGame; o
           localSide={role}
           onAction={handleAction}
           onExit={returnToMenu}
-          assetBase={base}
+          assetBase={core.assetBase}
         />
       );
     }
