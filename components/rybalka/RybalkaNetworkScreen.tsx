@@ -33,6 +33,7 @@ function viewStateFromCore(state: CoreState | null): DuelCompetitionViewState | 
 
 export function RybalkaNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onExit: () => void }) {
   const base = `${core.assetBase}assets/`;
+  const menuBackground = { backgroundImage: `url(${base}game/rybalka-menu-bg.webp)`, backgroundSize: 'cover', backgroundPosition: 'center top' };
   const [view, setView] = useState<View>('menu');
   const [code, setCode] = useState('');
   const [joinCode, setJoinCode] = useState('');
@@ -41,6 +42,7 @@ export function RybalkaNetworkScreen({ core, onExit }: { core: LoadedCoreGame; o
   const [role, setRole] = useState<'host' | 'guest' | null>(null);
   const [state, setState] = useState<CoreState | null>(null);
   const [peerConfig, setPeerConfig] = useState<PeerRuntimeConfig | undefined>();
+  const [peerConfigReady, setPeerConfigReady] = useState(false);
   const hostRef = useRef<CoreRoomHost | null>(null);
   const guestRef = useRef<CoreRoomGuest | null>(null);
   const closingRef = useRef(false);
@@ -74,12 +76,17 @@ export function RybalkaNetworkScreen({ core, onExit }: { core: LoadedCoreGame; o
   }), [core]);
 
   useEffect(() => {
+    let alive = true;
     fetch('/api/peer-config', { cache: 'no-store' })
       .then((response) => response.ok ? response.json() : null)
       .then((config: PeerRuntimeConfig | null) => {
-        if (config?.host) setPeerConfig(config);
+        if (alive && config?.host) setPeerConfig(config);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (alive) setPeerConfigReady(true);
+      });
+    return () => { alive = false; };
   }, []);
 
   useEffect(() => {
@@ -113,6 +120,7 @@ export function RybalkaNetworkScreen({ core, onExit }: { core: LoadedCoreGame; o
   };
 
   const startHost = () => {
+    if (!peerConfigReady) return;
     closeConnections();
     closingRef.current = false;
     hostStartedRef.current = false;
@@ -152,6 +160,7 @@ export function RybalkaNetworkScreen({ core, onExit }: { core: LoadedCoreGame; o
   };
 
   const connectGuest = () => {
+    if (!peerConfigReady) return;
     const roomCode = joinCode.trim().toUpperCase();
     if (!roomCode) { setError('ВВЕДИТЕ КОД.'); return; }
     closeConnections();
@@ -210,7 +219,7 @@ export function RybalkaNetworkScreen({ core, onExit }: { core: LoadedCoreGame; o
             <h1>ПОДКЛЮЧЕНИЕ</h1>
           </div>
         </header>
-        <div className="duel-menu-body">
+        <div className="duel-menu-body" style={menuBackground}>
           <div className="duel-kicker">{role === 'guest' ? 'ВВЕДИТЕ КОД СЕРВЕРА' : 'КОД ДЛЯ ВТОРОГО ИГРОКА'}</div>
           {role === 'host' && <div className="duel-server-code">{code}</div>}
           {role === 'guest' && (
@@ -241,7 +250,7 @@ export function RybalkaNetworkScreen({ core, onExit }: { core: LoadedCoreGame; o
         <header className="duel-header">
           <div><div className="duel-kicker">РЫБАЦКОЕ СОРЕВНОВАНИЕ · СЕТЬ</div><h1>ПОДКЛЮЧЕНИЕ</h1></div>
         </header>
-        <div className="duel-menu-body">
+        <div className="duel-menu-body" style={menuBackground}>
           <div className="duel-kicker">КОД ДЛЯ ВТОРОГО ИГРОКА</div>
           <div className="duel-server-code">{code}</div>
           <p className="duel-waiting">{status || 'ОЖИДАЕМ ВТОРОГО ИГРОКА…'}</p>
@@ -258,7 +267,7 @@ export function RybalkaNetworkScreen({ core, onExit }: { core: LoadedCoreGame; o
         <header className="duel-header">
           <div><div className="duel-kicker">РЫБАЦКОЕ СОРЕВНОВАНИЕ · СЕТЬ</div><h1>ВВЕСТИ КОД СЕРВЕРА</h1></div>
         </header>
-        <div className="duel-menu-body">
+        <div className="duel-menu-body" style={menuBackground}>
           <div className="duel-kicker">КОД СЕРВЕРА</div>
           <input
             className="duel-input"
@@ -277,17 +286,21 @@ export function RybalkaNetworkScreen({ core, onExit }: { core: LoadedCoreGame; o
   }
 
   return (
-    <div className="duel-screen duel-select duel-menu" style={{ backgroundImage: `url(${base}game/character-select-bg.webp)` }}>
+    <div className="duel-screen duel-select duel-menu">
       <header className="duel-header">
         <div><div className="duel-kicker">РЫБАЦКОЕ СОРЕВНОВАНИЕ · СЕТЬ</div><h1>СЕТЕВАЯ ИГРА</h1></div>
       </header>
-      <div className="duel-menu-body">
+      <div className="duel-menu-body" style={menuBackground}>
         <img className="duel-logo" src={`${base}game/rybalka-logo.webp`} alt="Рыбалка" />
-        <div className="duel-menu-options">
-          <button type="button" className="duel-menu-item is-selected" onClick={startHost}><span>1.</span> СОЗДАТЬ СЕРВЕР</button>
-          <button type="button" className="duel-menu-item" onClick={() => { setError(''); setJoinCode(''); setView('join'); }}><span>2.</span> ВВЕСТИ КОД СЕРВЕРА</button>
-          <button type="button" className="duel-menu-item" onClick={onExit}><span>3.</span> НАЗАД</button>
-        </div>
+        {!peerConfigReady ? (
+          <p className="duel-waiting">ЗАГРУЗКА СЕТЕВОЙ КОНФИГУРАЦИИ…</p>
+        ) : (
+          <div className="duel-menu-options">
+            <button type="button" className="duel-menu-item is-selected" onClick={startHost}><span>1.</span> СОЗДАТЬ СЕРВЕР</button>
+            <button type="button" className="duel-menu-item" onClick={() => { setError(''); setJoinCode(''); setView('join'); }}><span>2.</span> ВВЕСТИ КОД СЕРВЕРА</button>
+            <button type="button" className="duel-menu-item" onClick={onExit}><span>3.</span> НАЗАД</button>
+          </div>
+        )}
         {error && <p className="duel-error">{error}</p>}
       </div>
     </div>
