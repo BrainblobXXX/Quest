@@ -119,19 +119,29 @@ test('duel-competition: beer is only available before a round and affects state'
   assert.equal(state.contestState.intoxication, 1);
 });
 
-test('duel-competition: pvp starts both sides at bite without a bot plan', () => {
+test('duel-competition: pvp starts only the side that casts first', () => {
   const session = startPvp();
   const state = stateOf(session);
   assert.equal(state.mode, 'pvp');
   assert.equal(state.phase, 'round');
   assert.equal(state.contestState.hostStage, 'bite');
-  assert.equal(state.contestState.guestStage, 'bite');
+  assert.equal(state.contestState.guestStage, 'idle');
   assert.equal(state.contestState.guestPlan, undefined);
   assert.equal(state.contestState.guestTiming, undefined);
 });
 
+test('duel-competition: both pvp players cast independently before acting', () => {
+  let session = startPvp();
+  session = dispatch(session, { type: 'activity.event', event: { type: 'start-round', payload: { side: 'guest' } } });
+  const state = stateOf(session);
+  assert.equal(state.contestState.guestStage, 'bite');
+  assert.equal(state.contestState.hostStage, 'bite');
+  assert.equal(state.contestState.guestPlan, undefined);
+});
+
 test('duel-competition: both pvp players act independently and gain fatigue', () => {
   let session = startPvp();
+  session = dispatch(session, { type: 'activity.event', event: { type: 'start-round', payload: { side: 'guest' } } });
   session = dispatch(session, { type: 'activity.event', event: { type: 'stop-chance', payload: { position: 10, side: 'host' } } });
   session = dispatch(session, { type: 'activity.event', event: { type: 'stop-chance', payload: { position: 10, side: 'guest' } } });
   let state = stateOf(session);

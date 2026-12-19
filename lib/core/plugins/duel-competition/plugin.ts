@@ -136,9 +136,30 @@ function finishRoundIfReady(state: DuelCompetitionState): DuelCompetitionState {
   };
 }
 
-function startRound(state: DuelCompetitionState, ctx: PluginContext): DuelCompetitionState {
+function startRound(state: DuelCompetitionState, ctx: PluginContext, side: DuelCompetitionSide): DuelCompetitionState {
+  if (state.mode === 'pvp') {
+    const stage = side === 'host' ? state.contestState.hostStage : state.contestState.guestStage;
+    const canCast = (stage === 'ready' || stage === 'idle') && (state.phase === 'ready' || state.phase === 'round');
+    if (!canCast) return state;
+    return {
+      ...state,
+      phase: 'round',
+      host: { ...state.host, outcome: undefined },
+      guest: { ...state.guest, outcome: undefined },
+      roundResult: undefined,
+      contestState: {
+        ...state.contestState,
+        ...(side === 'host' ? { hostStage: 'bite' as const } : { guestStage: 'bite' as const }),
+        guestPlan: undefined,
+        guestTiming: undefined,
+      },
+      log: [
+        ...(state.phase === 'ready' ? appendLog(state, 'system', `Раунд ${state.round}.`) : state.log),
+        { who: side, text: 'забрасывает удочку.' },
+      ],
+    };
+  }
   if (state.phase !== 'ready') return state;
-  const pvp = state.mode === 'pvp';
   return {
     ...state,
     phase: 'round',
@@ -148,14 +169,12 @@ function startRound(state: DuelCompetitionState, ctx: PluginContext): DuelCompet
     contestState: {
       ...state.contestState,
       hostStage: 'bite',
-      guestStage: pvp ? 'bite' : 'casting',
-      guestPlan: pvp ? undefined : rollDuelBot(state.round, ctx.rng),
-      guestTiming: pvp
-        ? undefined
-        : {
-            bite: duelBotActionDuration(ctx.rng),
-            catch: duelBotActionDuration(ctx.rng),
-          },
+      guestStage: 'casting',
+      guestPlan: rollDuelBot(state.round, ctx.rng),
+      guestTiming: {
+        bite: duelBotActionDuration(ctx.rng),
+        catch: duelBotActionDuration(ctx.rng),
+      },
     },
     log: [
       ...appendLog(state, 'system', `Раунд ${state.round}. Заброс.`),
@@ -257,7 +276,9 @@ function guestAdvance(state: DuelCompetitionState): DuelCompetitionState {
 }
 
 function drinkBeer(state: DuelCompetitionState, side: DuelCompetitionSide): DuelCompetitionState {
-  if (state.phase !== 'ready') return state;
+  const stage = side === 'host' ? state.contestState.hostStage : state.contestState.guestStage;
+  const canDrink = state.phase === 'ready' || (state.mode === 'pvp' && state.phase === 'round' && (stage === 'ready' || stage === 'idle'));
+  if (!canDrink) return state;
   if (state.mode === 'pvp' && side === 'guest') {
     const applied = applyDuelBeer(state.contestState.guestFatigue, state.contestState.guestIntoxication);
     return {
@@ -348,7 +369,7 @@ export const duelCompetitionPlugin: MechanicPlugin<DuelCompetitionState, DuelCom
     const type = (event as DuelCompetitionEvent).type;
     const side = state.mode === 'pvp' ? eventSide(event) : 'host';
     let next = state;
-    if (type === 'start-round') next = startRound(state, ctx);
+    if (type === 'start-round') next = startRound(state, ctx, side);
     else if (type === 'drink-beer') next = drinkBeer(state, side);
     else if (type === 'stop-chance') {
       const payload = (event as { payload?: { position?: unknown; side?: unknown } }).payload;

@@ -69,6 +69,7 @@ export function RybalkaCompetitionView({
 
   const isResult = state.phase === 'round-end' || state.phase === 'finished';
   const isChance = state.phase === 'round' && (meStage === 'bite' || meStage === 'catch');
+  const canCast = state.phase === 'ready' || (pvp && state.phase === 'round' && (meStage === 'ready' || meStage === 'idle') && !meOutcome);
   const meWaitingForRival = state.phase === 'round' && Boolean(meOutcome) && (pvp ? !rivalOutcome : rivalStage !== 'done');
   const rivalWaiting = state.phase === 'round' && !meOutcome && (pvp ? Boolean(rivalOutcome) : rivalStage === 'done');
 
@@ -146,7 +147,7 @@ export function RybalkaCompetitionView({
 
   const genericStatus = (outcome: DuelCompetitionOutcome | undefined, stage: string, waiting: boolean): string => {
     if (outcome) return `${outcomeText(outcome)}${waiting ? ' · ЖДЁТ СОПЕРНИКА' : ''}`;
-    if (state.phase === 'ready') return 'ГОТОВ';
+    if (stage === 'ready' || stage === 'idle') return 'ГОТОВ';
     if (stage === 'bite') return 'ЖДЁТ ПОКЛЁВКИ';
     if (stage === 'catch') return 'ВЫВАЖИВАНИЕ';
     if (stage === 'waiting') return 'ЖДЁТ СОПЕРНИКА';
@@ -291,7 +292,7 @@ export function RybalkaCompetitionView({
       <div className="duel-bottom rybalka-duel-bottom">
         <div className="duel-target-panel rybalka-duel-control-panel">
           <div className="duel-control-title">
-            {isResult ? 'ИТОГ' : state.phase === 'ready' ? 'УПРАВЛЕНИЕ' : isChance ? 'ВАШ ХОД' : 'ОЖИДАНИЕ'}
+            {isResult ? 'ИТОГ' : state.phase === 'ready' ? 'УПРАВЛЕНИЕ' : isChance || canCast ? 'ВАШ ХОД' : 'ОЖИДАНИЕ'}
           </div>
           {isResult && state.roundResult ? (
             <div className="rybalka-duel-round-result">
@@ -338,7 +339,7 @@ export function RybalkaCompetitionView({
                 <span>ОПЬЯНЕНИЕ: {meIntoxication} / {MAX_INTOXICATION}</span>
               </div>
 
-              {state.phase === 'ready' && (
+              {canCast && (
                 <>
                   <div className="rybalka-duel-control-chance">
                     ШАНС ВЫ: поклёвка {Math.round(meBiteChance * 100)}% · вылов {Math.round(meCatchChance * 100)}%
@@ -377,7 +378,7 @@ export function RybalkaCompetitionView({
               )}
             </>
           )}
-          {(state.phase === 'ready' || isChance || isResult) && (
+          {(canCast || isChance || isResult) && (
             <div className="duel-keys">
               {isChance ? 'ENTER — ОСТАНОВИТЬ' : 'СТРЕЛКИ — ВЫБОР · ENTER — ПОДТВЕРДИТЬ'}
             </div>
