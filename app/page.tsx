@@ -419,8 +419,8 @@ export default function Page() {
           <div className="confirm-box">
             <div>НАЧАТЬ ИГРУ ЗАНОВО?</div>
             <div className="choices">
-              <button className="choice" onClick={handleRestart}>1. ДА</button>
-              <button className="choice" onClick={() => setConfirmRestart(false)}>2. НЕТ</button>
+              <button className="choice" onClick={handleRestart}><span className="choice-number">1.</span> ДА</button>
+              <button className="choice" onClick={() => setConfirmRestart(false)}><span className="choice-number">2.</span> НЕТ</button>
             </div>
           </div>
         </div>

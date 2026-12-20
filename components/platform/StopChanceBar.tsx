@@ -21,6 +21,7 @@ type FishingChanceValue = {
   paused: boolean;
   frozenPosition: number | null;
   result: boolean | null;
+  breathPhase: 'inhale' | 'hold' | 'exhale' | 'rest';
   stop: () => void;
 };
 
@@ -42,6 +43,7 @@ export function FishingChanceProvider({
   maxIntoxication = 10,
   fatigue = 0,
   maxFatigue = 10,
+  pattern = 'linear',
   onAction,
   children,
 }: {
@@ -56,11 +58,14 @@ export function FishingChanceProvider({
   maxIntoxication?: number;
   fatigue?: number;
   maxFatigue?: number;
+  /** linear — обычная шкала; breath — вдох от центра к краю, задержка и выдох обратно. */
+  pattern?: 'linear' | 'breath';
   onAction: (action: string) => void;
   children: ReactNode;
 }) {
   const safeChance = Math.max(0, Math.min(1, chance));
-  const [position, setPosition] = useState(100);
+  const [position, setPosition] = useState(pattern === 'breath' ? 0 : 100);
+  const [breathPhase, setBreathPhase] = useState<'inhale' | 'hold' | 'exhale' | 'rest'>('inhale');
   const [stopped, setStopped] = useState(false);
   const [paused, setPaused] = useState(false);
   const [result, setResult] = useState<boolean | null>(null);
@@ -77,16 +82,45 @@ export function FishingChanceProvider({
     let cycleStarted = performance.now();
     let pauseUntil = 0;
     const duration = 100 / Math.max(1, speed);
-    positionRef.current = 100;
+    const inhaleMs = 4200;
+    const holdMs = 1200;
+    const exhaleMs = 4200;
+    const restMs = 500;
+    const breathCycle = inhaleMs + holdMs + exhaleMs + restMs;
+    positionRef.current = pattern === 'breath' ? 0 : 100;
     pausedRef.current = false;
     stoppedRef.current = false;
-    setPosition(100);
+    setPosition(pattern === 'breath' ? 0 : 100);
+    setBreathPhase('inhale');
     setStopped(false);
     setPaused(false);
     setResult(null);
     setFrozenPosition(null);
     const tick = (now: number) => {
       if (stoppedRef.current) return;
+      if (pattern === 'breath') {
+        const elapsed = (now - cycleStarted) % breathCycle;
+        let next = 0;
+        let phase: 'inhale' | 'hold' | 'exhale' | 'rest' = 'inhale';
+        if (elapsed < inhaleMs) {
+          next = 100 * (elapsed / inhaleMs);
+          phase = 'inhale';
+        } else if (elapsed < inhaleMs + holdMs) {
+          next = 100;
+          phase = 'hold';
+        } else if (elapsed < inhaleMs + holdMs + exhaleMs) {
+          next = 100 * (1 - (elapsed - inhaleMs - holdMs) / exhaleMs);
+          phase = 'exhale';
+        } else {
+          next = 0;
+          phase = 'rest';
+        }
+        positionRef.current = next;
+        setPosition(next);
+        setBreathPhase(phase);
+        frame = window.requestAnimationFrame(tick);
+        return;
+      }
       if (now < pauseUntil) {
         frame = window.requestAnimationFrame(tick);
         return;
@@ -119,7 +153,7 @@ export function FishingChanceProvider({
         commitRef.current = null;
       }
     };
-  }, [action, chance, speed]);
+  }, [action, chance, speed, pattern]);
 
   const stop = () => {
     if (stoppedRef.current || pausedRef.current) return;
@@ -152,6 +186,7 @@ export function FishingChanceProvider({
       paused,
       frozenPosition,
       result,
+      breathPhase,
       stop,
     }}>
       {children}

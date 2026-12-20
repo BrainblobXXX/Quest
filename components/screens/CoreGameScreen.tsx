@@ -1,7 +1,7 @@
 'use client';
 
 import { focusAndReveal } from '@/lib/focusAndReveal';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { createPortal } from 'react-dom';
 import {
@@ -220,25 +220,27 @@ export default function CoreGameScreen({
     if (initialRoll) audio.stopMusic();
   }, [initialRoll]);
 
-  // Тема книги: data-атрибут на body (работает и для порталов/модалок) +
-  // опциональный theme.css из пакета. После выхода из игры всё возвращаем.
-  useEffect(() => {
+  // Тема книги: data-атрибут и CSS применяются до первой отрисовки,
+  // чтобы при открытии и перезапуске не мигало стандартное оформление.
+  // CSS уже пришёл вместе с книгой; относительные url() в нём переписаны
+  // загрузчиком на абсолютные пути пакета.
+  const useThemeLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+  useThemeLayoutEffect(() => {
     const previousTheme = document.body.dataset.bookTheme;
     document.body.dataset.bookTheme = bookTheme;
-    let link: HTMLLinkElement | undefined;
-    if (core.themeCss) {
-      link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = core.themeCss;
-      link.dataset.bookTheme = bookTheme;
-      document.head.appendChild(link);
+    let style: HTMLStyleElement | undefined;
+    if (core.themeCssText) {
+      style = document.createElement('style');
+      style.dataset.bookTheme = bookTheme;
+      style.textContent = core.themeCssText;
+      document.head.appendChild(style);
     }
     return () => {
-      link?.remove();
+      style?.remove();
       if (previousTheme) document.body.dataset.bookTheme = previousTheme;
       else delete document.body.dataset.bookTheme;
     };
-  }, [bookTheme, core.themeCss]);
+  }, [bookTheme, core.themeCssText]);
 
   useEffect(() => {
     if (!DEV_MODE) return;
@@ -1048,10 +1050,10 @@ export default function CoreGameScreen({
       <div className="core-dialogue-choices">
         <div className="choices core-dialogue-regular">
           <button type="button" className="choice" onClick={restartGame}>
-            1. НАЧАТЬ ЗАНОВО
+            <span className="choice-number">1.</span> НАЧАТЬ ЗАНОВО
           </button>
           <button type="button" className="choice" onClick={exitAfterEnding}>
-            2. В БИБЛИОТЕКУ
+            <span className="choice-number">2.</span> В БИБЛИОТЕКУ
           </button>
         </div>
       </div>
@@ -1095,7 +1097,7 @@ export default function CoreGameScreen({
                     ) : (
                       <span className="shop-offer-icon shop-offer-placeholder" aria-hidden="true" />
                     )}
-                    <span>{index + 1}. {choice.label.toUpperCase()}</span>
+                    <span><span className="choice-number">{index + 1}.</span> {choice.label.toUpperCase()}</span>
                   </span>
                 </button>
               );
@@ -1142,7 +1144,7 @@ export default function CoreGameScreen({
               {...(choice.letter ? { 'data-variant': choice.letter } : {})}
               onClick={() => choose(choice.id)}
             >
-              {index + 1}. {choice.label}
+              <span className="choice-number">{index + 1}.</span> {choice.label}
             </button>
           ))}
         </div>
@@ -1150,7 +1152,7 @@ export default function CoreGameScreen({
       {!isFishingShop && dialogueShop.length === 0 && dialogueOther.length === 0 && !scene.roll && (
         <div className="choices core-dialogue-regular">
           <button type="button" className="choice" onClick={() => setSession((current) => dispatch(current, { type: 'advance' }))}>
-            1. {scene.ending === 'lost' ? 'ПОРАЖЕНИЕ' : scene.ending ? 'ЗАВЕРШИТЬ' : 'ДАЛЕЕ'}
+            <span className="choice-number">1.</span> {scene.ending === 'lost' ? 'ПОРАЖЕНИЕ' : scene.ending ? 'ЗАВЕРШИТЬ' : 'ДАЛЕЕ'}
           </button>
         </div>
       )}
@@ -1478,20 +1480,20 @@ export default function CoreGameScreen({
                 {...(choice.letter ? { 'data-variant': choice.letter } : {})}
                 onClick={() => choose(choice.id)}
               >
-                {index + 1}. {choice.label}
+                <span className="choice-number">{index + 1}.</span> {choice.label}
               </button>
             ))}
           </div>
         ) : session.state.status === 'active' && scene.ending ? (
           <div className="choices">
             <button type="button" className="choice" onClick={() => setSession((current) => dispatch(current, { type: 'advance' }))}>
-              1. {scene.ending === 'lost' ? 'ПОРАЖЕНИЕ' : 'ЗАВЕРШИТЬ'}
+              <span className="choice-number">1.</span> {scene.ending === 'lost' ? 'ПОРАЖЕНИЕ' : 'ЗАВЕРШИТЬ'}
             </button>
           </div>
         ) : session.state.status === 'active' ? (
           <div className="choices">
             <button type="button" className="choice" onClick={() => setSession((current) => dispatch(current, { type: 'advance' }))}>
-              1. ДАЛЕЕ
+              <span className="choice-number">1.</span> ДАЛЕЕ
             </button>
             {skipPrologueTarget && skipPrologueTarget !== scene.id && (
               <button
@@ -1499,17 +1501,17 @@ export default function CoreGameScreen({
                 className="choice"
                 onClick={() => setSession((current) => dispatch(current, { type: 'goto', scene: skipPrologueTarget }))}
               >
-                2. ПРОПУСТИТЬ ПРОЛОГ
+                <span className="choice-number">2.</span> ПРОПУСТИТЬ ПРОЛОГ
               </button>
             )}
           </div>
         ) : (
           <div className="choices">
             <button type="button" className="choice" onClick={restartGame}>
-              1. НАЧАТЬ ЗАНОВО
+              <span className="choice-number">1.</span> НАЧАТЬ ЗАНОВО
             </button>
             <button type="button" className="choice" onClick={exitAfterEnding}>
-              2. В БИБЛИОТЕКУ
+              <span className="choice-number">2.</span> В БИБЛИОТЕКУ
             </button>
           </div>
         ))}

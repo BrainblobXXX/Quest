@@ -4,11 +4,13 @@ import type { CoreActivityNode } from '@/lib/core';
 import { SpriteView } from './SpriteView';
 import { DiceView } from './DiceView';
 import { FishingChanceProvider, FishingRing, StopChanceBar } from './StopChanceBar';
+import { TaphophobiaBreathRing } from './TaphophobiaBreathRing';
 
 export function GenericActivityView({ node, onAction, assetBase }: { node: CoreActivityNode; onAction: (action: string) => void; assetBase: string }) {
   const { layout } = node;
+  const breathMode = node.presentation === 'taphophobia' && layout.stage?.kind === 'breath' && Boolean(layout.stopChance);
   const content = (
-    <div className="combat-panel combat-with-visual generic-activity-panel" role="region" aria-label={layout.stage?.title ?? 'Activity'}>
+    <div className={`combat-panel combat-with-visual generic-activity-panel${layout.stopChance ? ' has-stop-chance' : ''}${breathMode ? ' is-breath' : ''}`} role="region" aria-label={layout.stage?.title ?? 'Activity'}>
       <div className="combat-layout combat-layout-with-visual">
         <div className="combat-main">
           <div className="combat-status-line">
@@ -40,7 +42,9 @@ export function GenericActivityView({ node, onAction, assetBase }: { node: CoreA
               {layout.chance.result && ` · ${layout.chance.result === 'success' ? 'УСПЕХ' : 'ПРОВАЛ'}`}
             </div>
           )}
-          {layout.stopChance && <StopChanceBar ringMode={layout.stage?.kind === 'bite' || layout.stage?.kind === 'fight'} />}
+          {layout.stopChance && !breathMode && (
+            <StopChanceBar ringMode={layout.stage?.kind === 'bite' || layout.stage?.kind === 'fight'} />
+          )}
           <div className="choices combat-choices">
             {layout.actions.map((action) => (
               <button
@@ -57,7 +61,15 @@ export function GenericActivityView({ node, onAction, assetBase }: { node: CoreA
           </div>
         </div>
         <aside className={`fishing-visual generic-activity-stage stage-${layout.stage?.kind ?? 'idle'}`}>
-          {layout.stage?.showPrimary !== false && (
+          {breathMode && layout.stopChance ? (
+            <TaphophobiaBreathRing
+              chance={layout.stopChance.chance}
+              hint={layout.stopChance.hint}
+              title={layout.stage?.title ?? 'ДЫХАНИЕ'}
+              detail={layout.stage?.detail ?? 'Вдох — задержка — выдох'}
+              onAction={onAction}
+            />
+          ) : layout.stage?.showPrimary !== false && (
             <div className="generic-stage-primary">
               {layout.stage?.frames?.length ? (
                 <SpriteView frames={layout.stage.frames} fps={layout.stage.fps ?? 10} assetBase={assetBase} loop={layout.stage.loop !== false} animate={layout.stage.animate !== false} durationMs={layout.stage.durationMs} sound={layout.stage.sound}>
@@ -90,7 +102,7 @@ export function GenericActivityView({ node, onAction, assetBase }: { node: CoreA
     </div>
   );
 
-  return layout.stopChance ? (
+  return layout.stopChance && !breathMode ? (
     <FishingChanceProvider
       action={layout.stopChance.action}
       chance={layout.stopChance.chance}

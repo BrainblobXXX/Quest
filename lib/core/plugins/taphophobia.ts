@@ -412,6 +412,11 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
   const mode = modeOf(state);
   const config = state.config;
 
+  if (mode === 'breath') {
+    if (event.type === 'breath:success') return succeed(state, 'Дыхание выровнялось.', ctx);
+    if (event.type === 'breath:failure') return fail(state, 'Вы не справились с дыханием.', ctx);
+  }
+
   const timing = timingAction(state, event, ctx);
   if (timing) return timing;
 

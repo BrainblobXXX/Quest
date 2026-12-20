@@ -9,8 +9,8 @@ export type LoadedCoreGame = {
   assetBase: string;
   /** Идентификатор темы книги из game.yaml (если задан). */
   theme?: string;
-  /** URL пакетного theme.css, если он есть у книги. */
-  themeCss?: string;
+  /** Текст пакетного theme.css, если он есть у книги. */
+  themeCssText?: string;
   /** Версия assets/ для cache-busting (?v=). */
   assetVersion: string;
 };
@@ -47,13 +47,20 @@ export async function loadCoreGame(id: string): Promise<LoadedCoreGame | null> {
   }
 
   const theme = parsed.package.manifest.theme;
-  let themeCss: string | undefined;
+  let themeCssText: string | undefined;
   if (theme) {
-    // Тема книги лежит рядом с game.yaml. Если файла нет — просто
-    // используем data-book-theme без дополнительных стилей.
+    // Тема книги лежит рядом с game.yaml. Забираем CSS сразу вместе с
+    // книгой, чтобы при открытии/перезапуске не было вспышки старого
+    // оформления и лишнего сетевого запроса на каждый рендер.
     try {
       const themeResponse = await fetch(`${dir}/theme.css`, { cache: 'no-store' });
-      if (themeResponse.ok) themeCss = `${dir}/theme.css`;
+      if (themeResponse.ok) {
+        const css = await themeResponse.text();
+        themeCssText = css.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/g, (match, quote: string, path: string) => {
+          if (/^(?:https?:|data:|\/|#)/i.test(path)) return match;
+          return `url(${quote}${dir}/${path.replace(/^\//, '')}${quote})`;
+        });
+      }
     } catch {
       // отсутствие theme.css не мешает открыть книгу
     }
@@ -65,7 +72,7 @@ export async function loadCoreGame(id: string): Promise<LoadedCoreGame | null> {
     story: parsed.package.story,
     assetBase: `${dir}/`,
     ...(theme ? { theme } : {}),
-    ...(themeCss ? { themeCss } : {}),
+    ...(themeCssText ? { themeCssText } : {}),
     assetVersion,
   };
 }
