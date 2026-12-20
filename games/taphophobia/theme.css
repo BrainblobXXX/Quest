@@ -72,6 +72,7 @@ body[data-book-theme="taphophobia"] .core-lamp-screen {
 
 /* Шапка главы: тонкая линейка с книжным вензелем. */
 body[data-book-theme="taphophobia"] .core-lamp-title {
+  position: relative;
   justify-content: flex-start;
   align-items: center;
   gap: 10px;
@@ -101,6 +102,24 @@ body[data-book-theme="taphophobia"] .core-lamp-title .title-text::before {
   background: url("assets/ornament.svg") center / contain no-repeat;
 }
 
+/* На широком экране название главы центрируется по всей шапке,
+   а не по свободному месту между кнопками. На мобильном остаётся flex-поток. */
+@container crt-screen (min-width: 1000px) {
+  body[data-book-theme="taphophobia"] .core-lamp-title .title-text {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 1;
+    width: max-content;
+    max-width: min(32%, 420px);
+    flex: 0 0 auto;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+}
+
 body[data-book-theme="taphophobia"] .core-lamp-title .core-lamp-hud {
   color: var(--tapho-muted);
   text-shadow: none;
@@ -109,6 +128,39 @@ body[data-book-theme="taphophobia"] .core-lamp-title .core-lamp-hud {
 
 body[data-book-theme="taphophobia"] .core-lamp-title .core-lamp-hud small {
   color: var(--tapho-muted);
+}
+
+/* Ветка «Об авторах»: это чтение, а не игровая сцена — прячем HUD и инвентарь. */
+body[data-book-theme="taphophobia"] .core-lamp-screen.is-authors .core-lamp-hud,
+body[data-book-theme="taphophobia"] .core-lamp-screen.is-authors .map-toggle,
+body[data-book-theme="taphophobia"] .core-lamp-screen.is-authors .dev-toggle,
+body[data-book-theme="taphophobia"] .core-lamp-screen.is-authors .inventory-toggle {
+  display: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-title .tapho-authors-back {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--tapho-line);
+  background: transparent;
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-title .tapho-authors-back:hover,
+body[data-book-theme="taphophobia"] .core-lamp-title .tapho-authors-back:focus-visible {
+  background: var(--tapho-ink);
+  color: var(--tapho-bg);
+  outline: none;
 }
 
 body[data-book-theme="taphophobia"] .core-lamp-title .rules-btn,
@@ -233,6 +285,32 @@ body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-roll .choic
   vertical-align: middle;
   background: url("assets/choice-hand.webp") center / contain no-repeat;
   flex: 0 0 auto;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+/* Рука — только у активного варианта: при наведении, фокусе или нажатии. */
+/* Рука появляется только при выделении варианта и инвертируется на белой подсветке. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-lamp-scroll > .choices > .choice:hover::before,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-lamp-scroll > .choices > .choice:focus-visible::before,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-lamp-scroll > .choices > .choice:active::before,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-lamp-scroll > .choices > .choice.selected::before,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-replies .choice:hover::before,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-replies .choice:focus-visible::before,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-replies .choice:active::before,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-replies .choice.selected::before,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-regular .choice:hover::before,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-regular .choice:focus-visible::before,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-regular .choice:active::before,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-regular .choice.selected::before,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-roll .choice:hover::before,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-roll .choice:focus-visible::before,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-roll .choice:active::before,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-roll .choice.selected::before {
+  visibility: visible;
+  opacity: 1;
+  filter: invert(1);
 }
 
 body[data-book-theme="taphophobia"] .core-lamp-screen .choice,
@@ -671,33 +749,6 @@ body[data-book-theme="taphophobia"] .control-power .power-label {
   color: var(--tapho-muted);
 }
 
-body[data-book-theme="taphophobia"] .control-toggle {
-  font-family: var(--tapho-hand);
-  color: var(--tapho-ink);
-  border-color: var(--tapho-muted);
-  background: transparent;
-  box-shadow: none;
-}
-
-body[data-book-theme="taphophobia"] .control-toggle:hover,
-body[data-book-theme="taphophobia"] .control-toggle:focus-visible {
-  color: var(--tapho-bg);
-  border-color: var(--tapho-ink);
-  background: var(--tapho-ink);
-  outline: none;
-}
-
-body[data-book-theme="taphophobia"] .control-panel.is-collapsed .control-toggle {
-  color: var(--tapho-bg);
-  border-color: var(--tapho-ink);
-  background: var(--tapho-ink);
-}
-
-body[data-book-theme="taphophobia"] .control-panel.is-collapsed .control-toggle:hover,
-body[data-book-theme="taphophobia"] .control-panel.is-collapsed .control-toggle:focus-visible {
-  background: #d8d4c9;
-}
-
 /* Подтверждение перезапуска — тот же книжный экран. */
 body[data-book-theme="taphophobia"] .confirm-overlay {
   background: rgba(0, 0, 0, 0.88);
@@ -811,5 +862,312 @@ body[data-book-theme="taphophobia"] .tapho-screen {
   body[data-book-theme="taphophobia"] .core-lamp-screen .choice,
   body[data-book-theme="taphophobia"] .core-lamp-screen .list-item {
     font-size: 15px;
+  }
+}
+
+/* ── Главное меню «Тафофобии» ─────────────────────────────── */
+body[data-book-theme="taphophobia"] .tapho-menu {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  background: #000;
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  isolation: isolate;
+}
+
+body[data-book-theme="taphophobia"] .tapho-menu-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+body[data-book-theme="taphophobia"] .tapho-menu-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: auto;
+  height: auto;
+  min-width: 100%;
+  min-height: 100%;
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+  background-image: var(--tapho-menu-bg);
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* На широком десктопе слегка опускаем задник: край могилы и ворон
+   становятся ниже, при этом canvas всё ещё перекрывает экран. */
+@media (min-width: 1000px) and (min-aspect-ratio: 16 / 9) {
+  body[data-book-theme="taphophobia"] .tapho-menu-canvas {
+    transform: translate(-50%, calc(-50% + 24px));
+  }
+}
+
+body[data-book-theme="taphophobia"] .tapho-menu-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.02) 0%, rgba(0, 0, 0, 0.16) 56%, rgba(0, 0, 0, 0.62) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.02) 0%, rgba(0, 0, 0, 0.08) 36%, rgba(0, 0, 0, 0.52) 72%, rgba(0, 0, 0, 0.76) 100%);
+  pointer-events: none;
+}
+
+body[data-book-theme="taphophobia"] .tapho-menu-crow {
+  position: absolute;
+  z-index: 2;
+  width: clamp(76px, 12.6vw, 153px);
+  height: clamp(76px, 12.6vw, 153px);
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.65));
+}
+
+body[data-book-theme="taphophobia"] .tapho-menu-crow-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+  user-select: none;
+}
+
+body[data-book-theme="taphophobia"] .tapho-menu-crow-frame.is-active {
+  opacity: 1;
+}
+
+body[data-book-theme="taphophobia"] .tapho-menu-title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: min(51.2%, 560px);
+  max-height: 30%;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 18px rgba(0, 0, 0, 0.7));
+}
+
+body[data-book-theme="taphophobia"] .tapho-menu-options {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(98px, 23%, 210px);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  transform: translateX(-50%);
+}
+
+body[data-book-theme="taphophobia"] .tapho-menu-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: clamp(16px, 1.55vw, 22px);
+  line-height: 1.2;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  cursor: pointer;
+}
+
+body[data-book-theme="taphophobia"] .tapho-menu-option::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 48px;
+  height: 15px;
+  background: url("assets/choice-hand.webp") center / contain no-repeat;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+body[data-book-theme="taphophobia"] .tapho-menu-option.is-active::before {
+  visibility: visible;
+  opacity: 1;
+}
+
+body[data-book-theme="taphophobia"] .tapho-menu-option:hover:not(:disabled),
+body[data-book-theme="taphophobia"] .tapho-menu-option:focus-visible,
+body[data-book-theme="taphophobia"] .tapho-menu-option.is-active {
+  background: rgba(244, 241, 232, 0.055);
+  color: var(--tapho-ink);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  outline: none;
+}
+
+body[data-book-theme="taphophobia"] .tapho-menu-option:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+@media (max-width: 700px) {
+  body[data-book-theme="taphophobia"] .tapho-menu-crow {
+    width: clamp(63px, 18vw, 99px);
+    height: clamp(63px, 18vw, 99px);
+  }
+
+  body[data-book-theme="taphophobia"] .tapho-menu-title {
+    top: 47%;
+    width: 65.6%;
+    max-height: 27%;
+  }
+
+  body[data-book-theme="taphophobia"] .tapho-menu-options {
+    bottom: clamp(100px, 27%, 150px);
+    gap: 6px;
+  }
+
+  body[data-book-theme="taphophobia"] .tapho-menu-option {
+    gap: 9px;
+    padding: 3px 5px;
+    font-size: 15px;
+  }
+
+  body[data-book-theme="taphophobia"] .tapho-menu-option::before {
+    width: 38px;
+    height: 12px;
+  }
+}
+
+/* Диалог в стиле книги: чёрная страница, белая гравюра, тонкие линии. */
+body[data-book-theme="taphophobia"] .core-dialogue-stage {
+  background: var(--tapho-bg);
+  border: 1px solid var(--tapho-line);
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  text-shadow: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(244, 241, 232, 0.06),
+    inset 0 0 70px rgba(0, 0, 0, 0.9);
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-stage::after {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.24)),
+    radial-gradient(ellipse at 50% 0%, rgba(244, 241, 232, 0.035), transparent 60%);
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-backdrop {
+  filter: grayscale(1) contrast(1.05) brightness(0.42);
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-window {
+  padding: 14px 18px 12px;
+  color: var(--tapho-ink);
+  background: rgba(5, 5, 5, 0.92);
+  border: 1px solid var(--tapho-line);
+  border-top-color: var(--tapho-line-strong);
+  outline: 1px solid rgba(244, 241, 232, 0.1);
+  outline-offset: -5px;
+  font-family: var(--tapho-hand);
+  text-shadow: none;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.55);
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-head {
+  padding-bottom: 7px;
+  color: var(--tapho-muted);
+  border-bottom: 1px solid var(--tapho-line);
+  font-family: var(--tapho-hand);
+  letter-spacing: 1.5px;
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-progress {
+  color: var(--tapho-muted);
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-log {
+  scrollbar-color: var(--tapho-line) transparent;
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-log::-webkit-scrollbar-thumb,
+body[data-book-theme="taphophobia"] .core-dialogue-body::-webkit-scrollbar-thumb {
+  background: var(--tapho-line);
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-entry-name {
+  color: var(--tapho-muted);
+  font-family: var(--tapho-hand);
+  letter-spacing: 1.5px;
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-entry p,
+body[data-book-theme="taphophobia"] .core-dialogue-entry.is-current p {
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.5;
+  letter-spacing: 0.15px;
+  text-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-caret {
+  background: var(--tapho-ink);
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-actions,
+body[data-book-theme="taphophobia"] .core-dialogue-shop .shop-choices,
+body[data-book-theme="taphophobia"] .core-dialogue-regular {
+  border-top: 1px solid var(--tapho-line);
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-continue {
+  color: var(--tapho-ink);
+  border: 1px solid var(--tapho-line);
+  background: transparent;
+  font-family: var(--tapho-hand);
+  text-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-continue:hover,
+body[data-book-theme="taphophobia"] .core-dialogue-continue:focus-visible {
+  background: var(--tapho-ink);
+  color: var(--tapho-bg);
+  outline: none;
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-finished {
+  color: var(--tapho-muted);
+}
+
+/* В барных диалогах нет портретов и фона: пустую верхнюю полосу не показываем. */
+body[data-book-theme="taphophobia"] .core-dialogue-stage:not(:has(.core-dialogue-character img, .core-dialogue-objects)) .core-dialogue-character {
+  display: none;
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-stage:not(:has(.core-dialogue-character img, .core-dialogue-objects)) .core-dialogue-body {
+  padding: 18px 10px 14px;
+}
+
+@media (max-width: 760px) {
+  body[data-book-theme="taphophobia"] .core-dialogue-window {
+    padding: 12px 14px 10px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-dialogue-entry p,
+  body[data-book-theme="taphophobia"] .core-dialogue-entry.is-current p {
+    font-size: 16px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-dialogue-stage:not(:has(.core-dialogue-character img, .core-dialogue-objects)) .core-dialogue-body {
+    padding: 12px 4px 10px;
   }
 }

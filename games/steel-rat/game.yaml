@@ -1,4 +1,3 @@
-# SteelRat — game/1 (Core Kernel)
 format: game/1
 id: steel-rat
 title: Стань стальной крысой!
@@ -15,3 +14,9 @@ initial:
     belt_charges: 0
     arena_wins: 0
   items: {}
+plugins:
+  soundtrack:
+    defaultTracks:
+    - assets/sounds/music/steelrat-calm.mp3
+    - assets/sounds/music/steelrat-danger.mp3
+    - assets/sounds/music/steelrat-tense.mp3

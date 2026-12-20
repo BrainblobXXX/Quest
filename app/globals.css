@@ -8793,86 +8793,6 @@ body {
   line-height: 1;
 }
 
-/* Нижнее меню сворачивается при открытии книги и разворачивается по клику. */
-.control-panel.is-collapsed {
-  min-height: 40px;
-  padding: 6px 14px;
-  cursor: pointer;
-  background: linear-gradient(180deg, rgba(10, 7, 4, 0.1), rgba(10, 7, 4, 0.36));
-}
-
-.control-panel.is-collapsed .case-nav,
-.control-panel.is-collapsed .control-power {
-  display: none;
-}
-
-.control-panel.is-collapsed .control-brand {
-  opacity: 0.65;
-}
-
-.control-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 44px;
-  height: 34px;
-  min-height: 34px;
-  padding: 0;
-  border: 1px solid rgba(255, 176, 0, 0.5);
-  border-radius: 4px;
-  background: rgba(255, 176, 0, 0.08);
-  color: var(--amber);
-  font-family: var(--mono);
-  font-size: 13px;
-  line-height: 1;
-  cursor: pointer;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  margin: 0;
-  z-index: 2;
-}
-
-.control-panel:not(.is-collapsed) .control-toggle {
-  margin: 0;
-}
-
-.control-toggle:hover,
-.control-toggle:focus-visible {
-  color: #ffe0a0;
-  border-color: var(--amber);
-  outline: none;
-}
-
-.control-toggle-arrow {
-  font-size: 10px;
-  line-height: 1;
-}
-
-.control-panel.is-collapsed .control-toggle {
-  color: #d8b25a;
-}
-
-.menu-restore {
-  position: absolute;
-  left: 50%;
-  right: auto;
-  top: auto;
-  bottom: 12px;
-  transform: translateX(-50%);
-  z-index: 40;
-  margin: 0;
-  background: rgba(10, 7, 4, 0.92);
-}
-
-.menu-restore:hover,
-.menu-restore:focus-visible {
-  background: var(--amber);
-  color: var(--screen-bg);
-}
-
 @media (max-width: 720px) {
   .device {
     padding: 4px;
@@ -8909,21 +8829,6 @@ body {
     padding: 5px 6px;
     font-size: 9px;
     letter-spacing: 0;
-  }
-
-  .control-panel:not(.is-collapsed) {
-    min-height: 86px;
-    padding-bottom: 42px;
-  }
-
-  .control-panel:not(.is-collapsed) .control-toggle {
-    top: auto;
-    bottom: 4px;
-    transform: translateX(-50%);
-  }
-
-  .menu-restore {
-    bottom: 8px;
   }
 
   .control-power {
@@ -9024,4 +8929,26 @@ button:not(.choice-ref):not(.lib-title):not(.duel-team-unit):not(.duel-card):not
   color: var(--amber);
   padding: 1px 0;
   text-shadow: 0 0 6px rgba(255, 176, 0, 0.45);
+}
+
+/* Узкий экран: инвентарь в шапке — только иконка, чтобы не обрезалась панель. */
+@container crt-screen (max-width: 760px) {
+  .title-line .inventory-toggle,
+  .core-lamp-title .inventory-toggle {
+    width: 32px;
+    height: 30px;
+    max-width: none;
+    padding: 0;
+    gap: 0;
+  }
+
+  .title-line .inventory-toggle .inv-inline,
+  .core-lamp-title .inventory-toggle .inv-inline {
+    display: none;
+  }
+
+  .title-line .inventory-toggle .btn-icon,
+  .core-lamp-title .inventory-toggle .btn-icon {
+    display: block;
+  }
 }

@@ -1,7 +1,7 @@
 import { parse as parseYaml } from 'yaml';
 import { validateStory, CoreStoryError } from './story';
 import { validatePackageSchema } from './schema';
-import type { CoreEffect, CoreItemDef, CoreMap, CoreScene, CoreStory } from './types';
+import type { CoreEffect, CoreItemDef, CoreMap, CoreScene, CoreStory, CoreSoundtrack } from './types';
 
 export type CoreManifest = {
   format: 'game/1';
@@ -13,6 +13,7 @@ export type CoreManifest = {
   theme?: string;
   revision?: string;
   plugins?: Record<string, Record<string, unknown>>;
+  soundtrack?: CoreSoundtrack;
   initial?: CoreStory['initial'];
 };
 
@@ -65,6 +66,17 @@ function readManifest(raw: unknown): CoreManifest {
     ...(value.plugins && typeof value.plugins === 'object' && !Array.isArray(value.plugins)
       ? { plugins: value.plugins as Record<string, Record<string, unknown>> }
       : {}),
+    ...((() => {
+      // Старые клиенты знают только поле plugins, поэтому саундтрек можно
+      // положить туда как plugins.soundtrack — так пакет остаётся совместимым.
+      const plugins = value.plugins && typeof value.plugins === 'object' && !Array.isArray(value.plugins)
+        ? value.plugins as Record<string, unknown>
+        : undefined;
+      const source = value.soundtrack ?? plugins?.soundtrack;
+      return source && typeof source === 'object' && !Array.isArray(source)
+        ? { soundtrack: source as CoreSoundtrack }
+        : {};
+    })()),
     ...(value.initial && typeof value.initial === 'object' && !Array.isArray(value.initial)
       ? { initial: value.initial as CoreStory['initial'] }
       : {}),
@@ -119,6 +131,7 @@ export function assemblePackage(rawManifest: unknown, rawStory: unknown): CorePa
       ...(manifest.theme ? { theme: manifest.theme } : {}),
       ...(manifest.revision ? { revision: manifest.revision } : {}),
       ...(manifest.plugins ? { plugins: manifest.plugins } : {}),
+      ...(manifest.soundtrack ? { soundtrack: manifest.soundtrack } : {}),
       ...(manifest.initial ? { initial: manifest.initial } : {}),
       ...(storyFile.hiddenCounters ? { hiddenCounters: storyFile.hiddenCounters } : {}),
       ...(storyFile.assets ? { assets: storyFile.assets } : {}),

@@ -70,7 +70,7 @@ localStorage (quest:core:<id>)
 
 Сцена:
 
-- `title`, `text`, `speaker`, `image`, `music`, `musicTracks`;
+- `title`, `text`, `speaker`, `image`;
 - `prop` или `props`;
 - `dialogue`;
 - `choices`, `next`, `nextRoute`, `roll`, `ending`;

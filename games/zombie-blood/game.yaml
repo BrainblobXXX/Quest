@@ -14,3 +14,13 @@ initial:
     stamina: 20
     zombiesKilled: 0
   items: {}
+plugins:
+  soundtrack:
+    default: music/zombieblood-calm.mp3
+    zones:
+    - id: battle
+      src: music/zombieblood-danger.mp3
+      activities:
+      - zombie-combat
+      - zombie-attrition
+      - arcade-mini-battle

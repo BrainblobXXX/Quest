@@ -58,7 +58,6 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
           id: 'arcade',
           title: 'АРКАДА · КРОВЬ ЗОМБИ',
           text: '',
-          music: 'music/zombieblood-danger.mp3',
           activity: {
             type: 'arcade-mini-battle',
             id: 'arcade',

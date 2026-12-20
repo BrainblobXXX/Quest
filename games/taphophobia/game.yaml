@@ -8,7 +8,7 @@ status: alpha
 entry: prologue
 presentation: classic
 theme: taphophobia
-revision: '0.2'
+revision: '0.3'
 cover: assets/cover.svg
 initial:
   playerName: Погребённый
@@ -25,3 +25,18 @@ initial:
   flags:
     wounded: true
     cuffed: true
+plugins:
+  soundtrack:
+    default: assets/sounds/music/taphophobia.mp3
+    zones:
+    - id: bar
+      src: assets/sounds/music/bar-friends.mp3
+      scenes:
+      - p91
+      - p70
+      - p150
+      - p264
+      - p329
+      - p45
+      - p220
+      - p27

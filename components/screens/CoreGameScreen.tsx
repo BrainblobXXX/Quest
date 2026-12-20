@@ -23,7 +23,7 @@ import type { DevAsset } from '@/components/dev/DevPanel';
 import type { LoadedCoreGame } from '@/lib/games-core';
 import { clearCoreSession, loadCoreSession, saveCoreSession } from '@/lib/coreStorage';
 import { audio } from '@/lib/audio';
-import { MusicEffect } from '@/components/platform/MusicEffect';
+import { SoundtrackMusic } from '@/components/platform/SoundtrackMusic';
 import { CoreView } from '@/components/platform/CoreView';
 import { HeaderIcon } from '@/components/platform/HeaderIcon';
 import { instructionForCore } from '@/lib/coreInstructions';
@@ -39,6 +39,7 @@ import { MapView } from '@/components/platform/MapView';
 import { DialogueSceneView } from '@/components/platform/DialogueSceneView';
 import { DeathEffect } from '@/components/platform/DeathEffect';
 import { StateEffect } from '@/components/platform/StateEffect';
+import TaphophobiaMenu from '@/components/screens/TaphophobiaMenu';
 import { FIGHTER_WIN_PORTRAITS } from '@/lib/duel/config';
 import { DUEL_FIGHT_MUSIC, duelMenuTrackUrls } from '@/lib/duel/soundtrack';
 import type { FighterCharacter } from '@/lib/duel/types';
@@ -207,8 +208,11 @@ export default function CoreGameScreen({
     const atStart = !saved || (saved.state.scene === core.story.start && saved.state.visited.length <= 1);
     const needsRoll = atStart && !saved?.state.initialRollDone;
     const rolls = needsRoll ? startingRolls(core.story) : [];
-    return { session: next, rolls };
+    return { session: next, rolls, hasSave: Boolean(saved) };
   });
+  const [menuOpen, setMenuOpen] = useState(core.story.id === 'taphophobia');
+  const [authorsMode, setAuthorsMode] = useState(false);
+  const mainSessionRef = useRef<CoreSession | null>(null);
   const [session, setSession] = useState<CoreSession>(initial.session);
   const [initialRolls, setInitialRolls] = useState(initial.rolls);
   const initialRoll = initialRolls[0];
@@ -588,13 +592,15 @@ export default function CoreGameScreen({
 
 
   useEffect(() => {
+    if (menuOpen || authorsMode) return;
     const ref = scene.activity;
     if (!ref?.autoStart || session.state.activity) return;
     setSession((current) => dispatch(current, { type: 'activity.start' }));
-  }, [scene.id, scene.activity, session.state.activity]);
+  }, [scene.id, scene.activity, session.state.activity, menuOpen, authorsMode]);
   useEffect(() => {
+    if (menuOpen || authorsMode) return;
     if (saveProgress && !initialRolls.length) saveCoreSession(session);
-  }, [session, initialRolls.length, saveProgress]);
+  }, [session, initialRolls.length, saveProgress, menuOpen, authorsMode]);
 
   useEffect(() => {
     // Прогреваем звуки эффектов, чтобы удар/взрыв/газ стартовали вместе
@@ -893,6 +899,7 @@ export default function CoreGameScreen({
   };
 
   useEffect(() => {
+    if (menuOpen) return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target;
       if (target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
@@ -1003,7 +1010,7 @@ export default function CoreGameScreen({
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [rulesOpen, mapOpen, zoom, inventoryOpen]);
+  }, [rulesOpen, mapOpen, zoom, inventoryOpen, menuOpen]);
 
   const sendActivity = useCallback((action: string, payload?: unknown) => {
     setSession((current) => dispatch(current, { type: 'activity.event', event: { type: action, ...(payload !== undefined ? { payload } : {}) } }));
@@ -1018,6 +1025,48 @@ export default function CoreGameScreen({
     setItemChanges([]);
     setInitialRolls(startingRolls(core.story));
     setSession(createSession(core.story, undefined, registry));
+  };
+
+  const startNewFromMenu = () => {
+    clearCoreSession(core.story.id);
+    prevItems.current = null;
+    setItemChanges([]);
+    setInventoryOpen(false);
+    setRulesOpen(false);
+    setMapOpen(false);
+    setZoom(false);
+    setInitialRolls(startingRolls(core.story));
+    setSession(createSession(core.story, undefined, registry));
+    setMenuOpen(false);
+  };
+
+  const startAuthorsFromMenu = () => {
+    mainSessionRef.current = session;
+    prevItems.current = null;
+    setItemChanges([]);
+    setInventoryOpen(false);
+    setRulesOpen(false);
+    setMapOpen(false);
+    setZoom(false);
+    setDialogueProgress({ text: '', done: false });
+    setInitialRolls([]);
+    setSession(createSession({ ...core.story, start: 'authors' }, undefined, registry));
+    setAuthorsMode(true);
+    setMenuOpen(false);
+  };
+
+  const returnFromAuthors = () => {
+    const previous = mainSessionRef.current;
+    mainSessionRef.current = null;
+    prevItems.current = null;
+    setItemChanges([]);
+    setInventoryOpen(false);
+    setRulesOpen(false);
+    setMapOpen(false);
+    setZoom(false);
+    setAuthorsMode(false);
+    setSession(previous ?? createSession(core.story, undefined, registry));
+    setMenuOpen(true);
   };
 
   const exitAfterEnding = () => {
@@ -1186,9 +1235,22 @@ export default function CoreGameScreen({
     );
   }
 
+  if (menuOpen) {
+    return (
+      <TaphophobiaMenu
+        assetBase={core.assetBase}
+        assetVersion={assetVersion}
+        hasSave={initial.hasSave}
+        onContinue={() => setMenuOpen(false)}
+        onStartNew={startNewFromMenu}
+        onAuthors={startAuthorsFromMenu}
+      />
+    );
+  }
+
   return (
     <div
-      className={`core-lamp-screen${hitFlash ? ' is-hit' : ''}${healFlash ? ' is-healed' : ''}${isCompetition ? ' is-competition' : ''}`}
+      className={`core-lamp-screen${hitFlash ? ' is-hit' : ''}${healFlash ? ' is-healed' : ''}${isCompetition ? ' is-competition' : ''}${authorsMode ? ' is-authors' : ''}`}
       data-book-theme={bookTheme}
       data-book-id={core.id}
     >
@@ -1201,11 +1263,21 @@ export default function CoreGameScreen({
       <div className={`core-scene-transition${sceneTransition ? ' is-active' : ''}`} aria-hidden="true" />
       {hitFlash && <div className="combat-hit-flash is-hit core-hit-flash" aria-hidden="true" />}
       {healFlash && <div className="combat-heal-flash is-hit core-hit-flash" aria-hidden="true" />}
-      <MusicEffect
-        src={scene.music ? assetUrl(core.assetBase, scene.music, assetVersion) : undefined}
-        {...(scene.musicTracks?.length ? { tracks: scene.musicTracks.map((track) => assetUrl(core.assetBase, track, assetVersion)) } : {})}
+      <SoundtrackMusic
+        soundtrack={core.story.soundtrack}
+        sceneId={scene.id}
+        activityType={scene.activity?.type}
+        pluginId={session.state.activity?.pluginId}
+        assetBase={core.assetBase}
+        assetVersion={assetVersion}
+        immediate={Boolean(core.story.soundtrack)}
       />
       <div className="title-line core-lamp-title">
+        {authorsMode && (
+          <button type="button" className="tapho-authors-back" onClick={returnFromAuthors}>
+            ← В МЕНЮ
+          </button>
+        )}
         <button
           type="button"
           className={`rules-btn${rulesOpen ? ' on' : ''}`}

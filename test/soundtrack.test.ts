@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parsePackageYaml } from '../lib/core/package';
+import { selectSoundtrack } from '../lib/core/soundtrack';
+
+function load(id: string) {
+  const parsed = parsePackageYaml(
+    readFileSync(`games/${id}/game.yaml`, 'utf8'),
+    readFileSync(`games/${id}/story.yaml`, 'utf8'),
+  );
+  assert.equal(parsed.ok, true, `${id}: ${parsed.errors?.join('; ')}`);
+  if (!parsed.ok) throw new Error(`invalid package ${id}`);
+  return parsed.package;
+}
+
+test('soundtrack zones: bar, battle and story select their own tracks', () => {
+  const tapho = load('taphophobia');
+  assert.equal(selectSoundtrack(tapho.story.soundtrack, 'p91').src, 'assets/sounds/music/bar-friends.mp3');
+  assert.equal(selectSoundtrack(tapho.story.soundtrack, 'p138').src, 'assets/sounds/music/taphophobia.mp3');
+  assert.ok(Object.values(tapho.story.scenes).every((scene) => !('music' in scene) && !('musicTracks' in scene)));
+
+  const zombie = load('zombie-blood');
+  assert.equal(selectSoundtrack(zombie.story.soundtrack, '1').src, 'music/zombieblood-calm.mp3');
+  assert.equal(selectSoundtrack(zombie.story.soundtrack, '1', ['zombie-combat']).src, 'music/zombieblood-danger.mp3');
+  assert.equal(selectSoundtrack(zombie.story.soundtrack, 'arcade', ['arcade-mini-battle']).src, 'music/zombieblood-danger.mp3');
+
+  const steel = load('steel-rat');
+  assert.equal(selectSoundtrack(steel.story.soundtrack, 'prolog').tracks?.length, 3);
+});

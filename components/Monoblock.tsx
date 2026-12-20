@@ -1,13 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { PanelButton } from './PanelButton';
 
 export type ScreenName = 'boot' | 'loading' | 'library' | 'game' | 'duel' | 'zombie' | 'rybalka' | 'settings' | 'error';
-
-function isBookScreen(screen: ScreenName): boolean {
-  return screen === 'game' || screen === 'duel' || screen === 'zombie' || screen === 'rybalka';
-}
 
 export default function Monoblock({
   screen,
@@ -30,39 +26,18 @@ export default function Monoblock({
   onSettings: () => void;
   onPower: () => void;
 }) {
-  const [collapsed, setCollapsed] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const previousScreen = useRef<ScreenName>(screen);
-
-  useEffect(() => {
-    const openedBook = isBookScreen(screen) && !isBookScreen(previousScreen.current);
-    if (openedBook) {
-      setCollapsed(true);
-      setHidden(false);
-    }
-    if (!isBookScreen(screen)) {
-      setCollapsed(false);
-      setHidden(false);
-    }
-    previousScreen.current = screen;
-  }, [screen]);
-
   return (
     <div className="device crt-on">
       <div className="screen">
         <div className="screen-content">{children}</div>
 
-        {!hidden && (
-        <div
-          className={`control-panel${collapsed ? ' is-collapsed' : ''}`}
-          onClick={collapsed ? () => setCollapsed(false) : undefined}
-        >
+        <div className="control-panel">
           <div className="control-brand" aria-hidden="true">
             <span className="control-led" />
             <span>QUEST-166</span>
           </div>
 
-          <div className="case-nav" id="control-panel-nav" role="navigation" aria-label="Разделы Quest-166">
+          <div className="case-nav" role="navigation" aria-label="Разделы Quest-166">
             <PanelButton
               label="Игра"
               latched={screen === 'game'}
@@ -89,38 +64,7 @@ export default function Monoblock({
             </button>
             <span className="power-label">POWER</span>
           </div>
-
-          <button
-            type="button"
-            className="control-toggle"
-            onClick={(event) => {
-              event.stopPropagation();
-              if (collapsed) setCollapsed(false);
-              else setHidden(true);
-            }}
-            aria-expanded={!collapsed}
-            aria-controls="control-panel-nav"
-            aria-label={collapsed ? 'Открыть нижнее меню' : 'Скрыть нижнее меню'}
-            title={collapsed ? 'Открыть нижнее меню' : 'Скрыть нижнее меню'}
-          >
-            <span className="control-toggle-arrow" aria-hidden="true">{collapsed ? '▲' : '▼'}</span>
-          </button>
         </div>
-        )}
-        {hidden && (
-          <button
-            type="button"
-            className="control-toggle menu-restore"
-            onClick={() => {
-              setHidden(false);
-              setCollapsed(false);
-            }}
-            aria-label="Открыть нижнее меню"
-            title="Открыть нижнее меню"
-          >
-            <span className="control-toggle-arrow" aria-hidden="true">▲</span>
-          </button>
-        )}
       </div>
     </div>
   );

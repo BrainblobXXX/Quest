@@ -196,15 +196,6 @@
         "image": {
           "type": "string"
         },
-        "music": {
-          "type": "string"
-        },
-        "musicTracks": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
         "prop": {
           "type": "object",
           "required": [

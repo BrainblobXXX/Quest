@@ -100,7 +100,6 @@ scenes:
   shop:
     id: shop
     title: Лавка
-    music: assets/sounds/music/fishing-shop.mp3
     text: Небольшая рыбацкая лавка. На полках — наживка, снасти и еда.
     view: dialogue
     dialogue:
@@ -5691,7 +5690,6 @@ scenes:
     id: river
     title: Берег
     image: assets/images/10-rod.webp
-    music: assets/sounds/music/fishing1.mp3
     text: |-
       Вы устраиваетесь на берегу. Вода тёмная, поплавок почти не виден.
 

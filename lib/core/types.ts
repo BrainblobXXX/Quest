@@ -298,8 +298,6 @@ export type CoreScene = {
   title: string;
   text: string;
   image?: string;
-  music?: string;
-  musicTracks?: readonly string[];
   prop?: { image: string; alt?: string };
   props?: readonly CoreSceneProp[];
   /** Поля presentation-профиля visual-novel. */
@@ -367,6 +365,22 @@ export type CoreBleeding = {
   medkit?: string;
 };
 
+export type CoreSoundtrackZone = {
+  id?: string;
+  src?: string;
+  tracks?: readonly string[];
+  /** Сцены, в которых играет зона. */
+  scenes?: readonly string[];
+  /** Типы activity-сцен, в которых играет зона. */
+  activities?: readonly string[];
+};
+
+export type CoreSoundtrack = {
+  default?: string;
+  defaultTracks?: readonly string[];
+  zones?: readonly CoreSoundtrackZone[];
+};
+
 export type CoreStory = {
   format: 'story/1';
   id: string;
@@ -387,6 +401,7 @@ export type CoreStory = {
   items?: Record<string, CoreItemDef>;
   bleeding?: CoreBleeding;
   plugins?: Record<string, Record<string, unknown>>;
+  soundtrack?: CoreSoundtrack;
   initial?: {
     playerName?: string;
     counters?: Record<string, number>;

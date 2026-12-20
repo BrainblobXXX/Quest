@@ -220,7 +220,7 @@ dialogue:
 
 - музыка: `assets/music/`;
 - SFX: `assets/sounds/weapons`, `enemies`, `effects`, `sfx`;
-- ссылки в `story.yaml` — `music`/`musicTracks`;
+- ссылки в `game.yaml` — `plugins.soundtrack.default`, `plugins.soundtrack.defaultTracks`, `plugins.soundtrack.zones`;
 - SFX плагинов подключаются в коде (`WEAPON_SOUNDS`, `assets/sounds/effects/...`).
 
 ## 11. Проверка

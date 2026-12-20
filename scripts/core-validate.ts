@@ -20,9 +20,20 @@ const check = (path: string | undefined, label: string) => {
 };
 for (const [id, path] of Object.entries(story.assets ?? {})) check(path, `assets.${id}`);
 for (const item of Object.values(story.items ?? {})) check(item.icon, `item.icon ${item.title ?? ''}`);
+if (story.soundtrack) {
+  check(story.soundtrack.default, 'soundtrack.default');
+  for (const [index, track] of (story.soundtrack.defaultTracks ?? []).entries()) check(track, `soundtrack.defaultTracks[${index}]`);
+  for (const [zoneIndex, zone] of (story.soundtrack.zones ?? []).entries()) {
+    const label = zone.id ? `soundtrack.zone ${zone.id}` : `soundtrack.zones[${zoneIndex}]`;
+    check(zone.src, `${label}.src`);
+    for (const [index, track] of (zone.tracks ?? []).entries()) check(track, `${label}.tracks[${index}]`);
+    for (const sceneId of zone.scenes ?? []) {
+      if (!story.scenes[sceneId]) missing.push(`${label}: unknown scene ${sceneId}`);
+    }
+  }
+}
 for (const scene of Object.values(story.scenes)) {
   check(scene.image, `scene ${scene.id}.image`);
-  check(scene.music, `scene ${scene.id}.music`);
   check(scene.prop?.image, `scene ${scene.id}.prop`);
 }
 if (missing.length) {

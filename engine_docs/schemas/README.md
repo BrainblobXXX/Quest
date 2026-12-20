@@ -29,7 +29,7 @@ python3 -m json.tool engine_docs/schemas/story.schema.json >/dev/null
 - `format`, `id`, `title`, `start`;
 - `hiddenCounters`, `assets`, `stats`, `items`, `encounters`, `map`, `plugins`;
 - `initial`;
-- `scenes`: `text`, `image`, `music`, `musicTracks`, `prop`/`props`,
+- `scenes`: `text`, `image`, `prop`/`props`,
   `dialogue`, `choices`, `next`, `nextRoute`, `roll`, `ending`, `onEnter`,
   `activity`, `deathEffect`.
 

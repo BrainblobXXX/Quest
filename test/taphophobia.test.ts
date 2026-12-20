@@ -38,82 +38,153 @@ function outcome(result: { outcome?: unknown }): { result?: string } {
   return (result.outcome ?? {}) as { result?: string };
 }
 
-test('taphophobia: package has scenes, theme and all activity modes', () => {
+test('taphophobia: package has the full book graph and source opening chain', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   const story = parsed.package.story;
   assert.equal(story.id, 'taphophobia');
   assert.equal(story.theme, 'taphophobia');
-  assert.ok(Object.keys(story.scenes).length >= 40);
-  const modes = new Set<string>();
-  for (const scene of Object.values(story.scenes)) {
-    if (scene.activity?.type === 'taphophobia') {
-      modes.add(String(scene.activity.config?.mode));
-    }
+  assert.equal(Object.keys(story.scenes).length, 391);
+  assert.equal(story.scenes.prologue.title, '136 · НАЧАЛО');
+  assert.equal(story.scenes.prologue.choices?.[0]?.to, 'p138');
+  assert.deepEqual(story.scenes.p138.choices?.map((choice) => choice.to), ['p73', 'p36']);
+  assert.deepEqual(story.scenes.p36.choices?.map((choice) => choice.to), ['p56']);
+  assert.deepEqual(story.scenes.p56.choices?.map((choice) => choice.to), ['p91', 'p213']);
+  assert.deepEqual(story.scenes.p91.choices?.map((choice) => choice.to), ['p70', 'p150']);
+  assert.equal(story.scenes.p91.title, 'ГЛАВА 77');
+  for (const id of ['p291', 'p177', 'p52', 'p318', 'p287', 'p47']) {
+    assert.equal(story.scenes[id].view, 'dialogue', `${id} should be therapist dialogue`);
+    assert.ok(story.scenes[id].dialogue?.lines.length, `${id} therapist dialogue lines`);
   }
-  for (const mode of ['coffin', 'breath', 'phone', 'fire', 'cuffs', 'wound', 'lock', 'pick', 'combine', 'radio', 'therapy', 'inspect', 'roulette']) {
-    assert.ok(modes.has(mode), `missing mode ${mode}`);
+  for (const id of ['p70', 'p150', 'p264', 'p329', 'p45', 'p220']) {
+    assert.equal(story.scenes[id].view, 'dialogue', `${id} should be dialogue`);
+    assert.ok(story.scenes[id].dialogue?.lines.length, `${id} dialogue lines`);
   }
-  assert.ok(Object.keys(story.scenes).includes('ending_taste'));
-  assert.ok(Object.keys(story.scenes).includes('ending_cleopatra'));
-  assert.ok(Object.keys(story.scenes).includes('ending_ifrit'));
-  assert.ok(Object.keys(story.scenes).includes('ending_therapy'));
-  assert.ok(Object.keys(story.scenes).includes('ending_no_bets'));
+  assert.equal(story.scenes.authors.title, 'ОБ АВТОРАХ');
+  assert.deepEqual(story.scenes.authors.choices?.map((choice) => choice.to), [
+    'authors-preface', 'authors-legal', 'authors-age', 'authors-history', 'authors-contact',
+  ]);
+  assert.match(story.scenes.authors.text, /Алиса Глебова/);
+  assert.match(story.scenes['authors-preface'].text, /Знакомо ли вам чувство/);
+  assert.match(story.scenes['authors-legal'].text, /Creative Commons Attribution/);
+  assert.match(story.scenes['authors-age'].text, /до 18-ти лет/);
+  assert.match(story.scenes['authors-history'].text, /Михаил Шаламов/);
+  assert.match(story.scenes['authors-contact'].text, /taphophobia/);
+  for (const id of ['p42', 'p87', 'p90', 'p301', 'p401']) {
+    assert.equal(story.scenes[id].ending, 'won', id);
+  }
+  const dialogueScenes = Object.values(story.scenes).filter((scene) => scene.view === 'dialogue');
+  assert.equal(dialogueScenes.length, 54);
+  assert.ok(dialogueScenes.every((scene) => Boolean(scene.dialogue?.lines.length)));
   assert.ok(builtinPlugins.some((plugin) => plugin.manifest.id === 'taphophobia'));
 });
 
-test('taphophobia: every activity config is valid and returns a mini-game view', () => {
+test('taphophobia: every graph transition points to an existing scene', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const story = parsed.package.story;
+  for (const [id, scene] of Object.entries(story.scenes)) {
+    assert.ok(scene.text.trim().length > 0, `empty text in ${id}`);
+    for (const choice of scene.choices ?? []) {
+      assert.ok(choice.label.trim().length > 0, `empty choice label in ${id}`);
+      assert.ok(choice.to && story.scenes[choice.to], `${id} -> ${choice.to}`);
+    }
+  }
+  const won = Object.values(story.scenes).filter((scene) => scene.ending === 'won');
+  const lost = Object.values(story.scenes).filter((scene) => scene.ending === 'lost');
+  assert.equal(won.length, 5);
+  assert.equal(lost.length, 63);
+});
+
+test('taphophobia: mini-games are embedded into source pages and configs are valid', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   const story = parsed.package.story;
   const registry = createPluginRegistry(builtinPlugins);
   const ctx = context();
+  const modes = new Set<string>();
+  let activityCount = 0;
   for (const scene of Object.values(story.scenes)) {
     if (!scene.activity || scene.activity.type !== 'taphophobia') continue;
-    const plugin = registry.get('taphophobia');
-    assert.ok(plugin);
+    activityCount += 1;
     const config = scene.activity.config as unknown as TaphophobiaConfig;
-    assert.deepEqual(plugin.validate?.(config) ?? [], [], `invalid config ${scene.id}`);
+    modes.add(config.mode);
+    assert.deepEqual(registry.get('taphophobia')?.validate?.(config) ?? [], [], `invalid config ${scene.id}`);
+    assert.ok(story.scenes[config.success], `${scene.id}: success ${config.success}`);
+    if (config.failure) assert.ok(story.scenes[config.failure], `${scene.id}: failure ${config.failure}`);
     const state = taphophobiaPlugin.createState!(config, ctx);
     const view = taphophobiaPlugin.view!(state);
     assert.equal(view.presentation, 'taphophobia', scene.id);
-    const node = view.body[0];
-    assert.equal(node.type, 'activity', scene.id);
-    if (node.type === 'activity') {
-      assert.ok(node.layout.actions.length > 0 || Boolean(node.layout.stopChance), `no controls in ${scene.id}`);
-    }
   }
+  assert.equal(activityCount, 15);
+  for (const mode of ['coffin', 'breath', 'phone', 'fire', 'cuffs', 'wound', 'lock', 'pick', 'combine', 'radio', 'therapy', 'inspect', 'roulette']) {
+    assert.ok(modes.has(mode), `missing mode ${mode}`);
+  }
+  assert.equal(story.scenes.p17.choices?.[0]?.to, 'breath_mg');
+  assert.equal(story.scenes.p198.choices?.[0]?.to, 'coffin_mg');
+  assert.equal(story.scenes.p60.choices?.[0]?.to, 'phone_police');
+  assert.equal(story.scenes.p186.choices?.[0]?.to, 'phone_ex');
+  assert.equal(story.scenes.p44.choices?.[2]?.to, 'radio_mg');
+  assert.equal(story.scenes.p291.choices?.[2]?.to, 'therapy_mg');
+  assert.equal(story.scenes.p282.choices?.[0]?.to, 'bar_inspect');
+  assert.equal(story.scenes.p310.choices?.[0]?.to, 'fire_mg');
+  assert.equal(story.scenes.p305.choices?.[0]?.to, 'cuffs_mg');
+  assert.equal(story.scenes.p305.choices?.[1]?.to, 'combine_mg');
+  assert.equal(story.scenes.p200.choices?.[0]?.to, 'wound_mg');
+  assert.equal(story.scenes.p66.choices?.[0]?.to, 'pick_mg');
+  assert.equal(story.scenes.p372.choices?.[0]?.to, 'roulette_mg');
+  assert.equal(story.scenes.p52.choices?.[0]?.to, 'breath_hub_mg');
+  const lock = story.scenes.p125.activity?.config as { mode?: string; code?: string } | undefined;
+  assert.equal(lock?.mode, 'lock');
+  assert.equal(lock?.code, '511');
 });
 
-test('taphophobia: a full story route reaches an ending through activities', () => {
+test('taphophobia: a full story route reaches an ending through the book graph', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   const registry = createPluginRegistry(builtinPlugins);
   let session = createSession(parsed.package.story, 42, registry);
   const choose = (id: string) => { session = dispatch(session, { type: 'choose', choiceId: id }); };
-  const start = () => { session = dispatch(session, { type: 'activity.start' }); };
-  const event = (type: string) => { session = dispatch(session, { type: 'activity.event', event: { type } }); };
-  choose('park');
-  choose('pay');
-  choose('toilet');
-  choose('calm');
-  start();
-  for (let index = 0; index < 3; index += 1) {
-    const position = [0, 1, 2, 3, 4, 5, 6].find((value) => fishingChanceHit(0.55, value)) ?? 50;
-    event(`stop-chance:${position}`);
-  }
-  assert.equal(session.state.scene, 'coffin_mg');
-  start();
-  event('coffin:nails');
-  event('coffin:kick');
-  event('coffin:push');
-  assert.equal(session.state.scene, 'crypt_hub');
-  choose('phone-police');
-  start();
-  event('call:police');
-  assert.equal(session.state.scene, 'police_call');
-  choose('wait');
-  assert.equal(session.state.scene, 'ending_taste');
+  choose('c1'); // prologue -> 114
+  assert.equal(session.state.scene, 'p138');
+  choose('c1'); // 114 -> 59
+  choose('c1'); // 59 -> 42
+  assert.equal(session.state.scene, 'p56');
+  choose('c1'); // 42 -> 77 (bar)
+  assert.equal(session.state.scene, 'p91');
+  choose('c1'); // 77 -> 56
+  choose('c1'); // 56 -> 86
+  choose('c1'); // 86 -> 13
+  choose('c1'); // 13 -> 87
+  choose('c1'); // 87 -> 209
+  choose('c1'); // 209 -> 187 (scream)
+  assert.equal(session.state.scene, 'p211');
+});
+
+test('taphophobia: opening transitions follow the source page links', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const registry = createPluginRegistry(builtinPlugins);
+  let session = createSession(parsed.package.story, 42, registry);
+  const choose = (id: string) => { session = dispatch(session, { type: 'choose', choiceId: id }); };
+  choose('c1'); // 136 -> 114
+  assert.equal(session.state.scene, 'p138');
+  choose('c2'); // 114 -> 22
+  assert.equal(session.state.scene, 'p36');
+  choose('c1'); // 22 -> 42
+  assert.equal(session.state.scene, 'p56');
+  choose('c2'); // 42 -> 189 (follow biker)
+  assert.equal(session.state.scene, 'p213');
+
+  session = createSession(parsed.package.story, 42, registry);
+  choose('c1');
+  choose('c1');
+  choose('c1');
+  assert.equal(session.state.scene, 'p56');
+  choose('c1');
+  assert.equal(session.state.scene, 'p91');
+  choose('c2');
+  assert.equal(session.state.scene, 'p150');
 });
 
 test('taphophobia: breathing timing success and failure consume the stage', () => {

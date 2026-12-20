@@ -285,10 +285,6 @@ scenes:
             С этой минуты выполняй мои приказы не мешкая. Рефлекторно! Помни, что ты — агент Корпуса. Слушай приказ!
       background: assets/dialogue/backgrounds/corps-hq.webp
     next: '30'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   rules:
     id: rules
     view: classic
@@ -296,10 +292,6 @@ scenes:
     text: |-
       Последнее произведение Гарри Гаррисона из его знаменитой серии о Крысе из Нержавеющей стали представляет собой роман-игру — жанр, популярный на Западе, но неизвестный отечественному читателю. Поэтому несколько предварительных замечаний: — следуйте советам вашего инструктора; — попав в лабиринт, непременно запаситесь бумагой и карандашом, иначе вам из него не выбраться; — прервав чтение, обязательно записывайте номер главы, на которой остановились. Желаем удачи! Помните: только от вас зависит спасение Вселенной!
     next: prolog
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '1':
     id: '1'
     title: Глава 1
@@ -315,10 +307,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '347'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '2':
     id: '2'
     title: Глава 2
@@ -334,10 +322,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '138'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '3':
     id: '3'
     title: Глава 3
@@ -345,10 +329,6 @@ scenes:
       Берег совсем близок. И ты вполне благополучно выбираешься из воды. Возможно, мои опасения были беспочвенны. Ну, посмейся, может, я это заслужил… Но что за треск в кустах? Узнаешь.
     view: classic
     next: '218'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '4':
     id: '4'
     title: Глава 4
@@ -356,10 +336,6 @@ scenes:
       Возможно, слух меня подвел, но мне послышался стон из тех кустов слева. Слышишь, опять кто-то подает голос? Согласен, двигаясь на звуки, ты можешь угодить в хитроумную ловушку. Но не исключено, что в эту минуту кто-то отчаянно нуждается в твоей помощи. Взглянешь, кто там стонет? И ты смеешь именовать себя полевым агентом Спецкорпуса? Приказываю, медленно и осторожно отправляйся и выясни, кто там стонет!
     view: classic
     next: '134'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '5':
     id: '5'
     title: Глава 5
@@ -375,10 +351,6 @@ scenes:
         - min: 1
           max: 3
           to: '343'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '6':
     id: '6'
     title: Глава 6
@@ -428,10 +400,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '76'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '7':
     id: '7'
     title: Глава 7
@@ -439,10 +407,6 @@ scenes:
       Жизнь так редко дарит нам второй шанс. Вернись и хорошенько подумай.
     view: classic
     next: '94'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '8':
     id: '8'
     title: Глава 8
@@ -450,10 +414,6 @@ scenes:
       Бредя по следам в пустыне, ты незаметно для себя оказываешься среди руин города столь древнего, что он был разрушен, еще когда наши с тобой предки вычесывали из меха блох и прыгали с ветки на ветку в джунглях на легендарной планете Грязь. Подумай о бренности всего сущего во Вселенной, но не погружайся в философские мысли слишком глубоко, помни, что ты на службе. Смотри! Следы обрываются у норы в песке! Что же случилось с профом? Ты подходишь ближе и читаешь надпись на камне рядом с норой: ОСТОРОЖНО! ЗЫБУЧИЕ ПЕСКИ! МНОГИЕ, ПРОВАЛИВШИСЬ, ПОПАДАЛИ В ПЕЩЕРЫ, ОТКУДА НЕТ ВОЗВРАТА. ПОМНИ, ТЫ МОЖЕШЬ СТАТЬ СЛЕДУЮЩИМ! Что за странный шорох? Осторожно, ведь ты можешь стать следующим! Ты опускаешь глаза, но поздно! Песок под тобой проседает, и ты падаешь.
     view: classic
     next: '253'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '9':
     id: '9'
     title: Глава 9
@@ -461,10 +421,6 @@ scenes:
       Опять попал! Победа! И не просто победа, а победа всухую! Со счастливой улыбкой ты переносишься.
     view: classic
     next: '311'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '10':
     id: '10'
     title: Глава 10
@@ -472,10 +428,6 @@ scenes:
       Проф нажимает на спусковой крючок, и ты получаешь в лицо облако газа. У тебя кружится голова, и ты без чувств падаешь.
     view: classic
     next: '82'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: gas
   '11':
     id: '11'
@@ -484,10 +436,6 @@ scenes:
       У тебя есть еще три золотые монеты! Ура! Ты трясущейся от нетерпения рукой достаешь их из левого сапога. Как ты их используешь? Конечно, купишь интересующую информацию! Повесь на указателе у дороги объявление с предложением награды в три золотые монеты всякому, кто на рассвете придет к виселицам у города и сообщит тебе местонахождение безумного профессора Гейстескранка. Сделано! А теперь хочешь совет мудрой Стальной Крысы? Вокруг полно бандитов. Закопай монеты и, пока не найдешь профа, не говори никому, где они. Как тебе моя идея? Вот и отлично! Так где ты закопаешь золото? Ты не хочешь говорить даже МНЕ?!! Но я ведь все равно увижу это твоими глазами.
     view: classic
     next: '140'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '12':
     id: '12'
     title: Глава 12
@@ -495,10 +443,6 @@ scenes:
       К счастью, тебя услышали. Кто-то ломится сквозь лес, направляясь к тебе. Вытаскивает тебя за шиворот из болота. Ты спасен! Но рад ли ты этому? Узнаешь дикий смех? Я-то ее сразу узнал. Твой спаситель — Бетси На-Все-Руки-Мастерица, и ты снова ее раб. Ты вырываешься и кричишь, но она, сковав твои руки и ноги, тащит тебя через лес. На твое счастье, из кустов выскакивает Арбутнот Отверженный. Теперь-то ты знаешь, на чьей стороне выступить, так что скорее двигай.
     view: classic
     next: '65'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '13':
     id: '13'
     title: Глава 13
@@ -506,10 +450,6 @@ scenes:
       Ты достаешь стрелу, натягиваешь тетиву, внимательно целишься и… Монстр бросается на тебя! Ты стреляешь и переносишься.
     view: classic
     next: '88'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '14':
     id: '14'
     title: Глава 14
@@ -583,10 +523,6 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Отправляйся.
       background: assets/dialogue/backgrounds/forest-road.webp
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '15':
     id: '15'
     title: Глава 15
@@ -594,10 +530,6 @@ scenes:
       Фрукты растут высоко, с земли их не достать. Ты взбираешься на дерево. Оранжевые фрукты и размерами, и формой напоминают грейпфруты, различие лишь в цвете. Ты хватаешься за ближайший, тянешь, вначале слабо, потом что есть сил, но длинный прочный стебель, которым фрукт прикреплен к ветке, не поддается. Выхватив меч, ты рассекаешь стебель. Отлично, но плод падает на землю и, разбрызгивая сладкий сок, с хлопком лопается. Собирай урожай аккуратней! Ты обхватываешь шершавый ствол дерева ногами, левой рукой берешься за фрукт, зажатым в правой руке мечом перерубаешь стебель. Вернув меч в ножны, с фруктом в руке сползаешь по стволу на землю. Снова забираешься на дерево и повторяешь операцию. И так вновь и вновь. Часа через три изнурительной работы на земле набирается оранжевая горка. Ты связываешь длинные стебли узлом и, перекинув фрукты через плечо, шагаешь по тропинке.
     view: classic
     next: '113'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '16':
     id: '16'
     title: Глава 16
@@ -605,10 +537,6 @@ scenes:
       Ты торчишь у таверны уже битый час, а из нее так никто и не вышел. Тебя мучит жажда, слух раздражают звон пивных кружек и веселое пение. Не мучайся, отправляйся в таверну.
     view: classic
     next: '139'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '17':
     id: '17'
     title: Глава 17
@@ -616,10 +544,6 @@ scenes:
       Ты ползешь по тоннелям уже не первый час. Хорошо, что ты не подвержен приступам клаустрофобии… Не ругайся и извини, что напомнил о твоих болезнях. Представь, что ты на поверхности, а вокруг — тесная облачная ночь. Как нельзя кстати впереди забрезжил свет. Ты бежишь к нему.
     view: classic
     next: '115'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '18':
     id: '18'
     title: Глава 18
@@ -633,10 +557,6 @@ scenes:
         min: 0
         max: 3
     next: '87'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '19':
     id: '19'
     title: Глава 19
@@ -652,10 +572,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '49'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '20':
     id: '20'
     title: Глава 20
@@ -663,10 +579,6 @@ scenes:
       Заморил червячка? Вот и отлично. Отправляйся на перекресток дорог, а там уж решишь, в какую сторону шагать дальше.
     view: classic
     next: '339'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '21':
     id: '21'
     title: Глава 21
@@ -693,10 +605,6 @@ scenes:
         id: sleep_grenade
         count: 0
     next: '80'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '22':
     id: '22'
     title: Глава 22
@@ -704,10 +612,6 @@ scenes:
       Твой план принят. Что там принят — подхвачен с восторгом! Все рабы, потерявшие когда-то друзей из-за неумеренного аппетита Волосатого Гарри, горят желанием посчитаться с ним, а заодно и сделаться владельцами Зловонного замка, у тебе же появляется реальный шанс схватить безумного профа. Твой план прост и вполне выполним. Слюя приковывают к общей цепи, он в гневе ревет, но от немилосердных ударов своей бывшей собственности быстро теряет сознание и умолкает. Тебя приковывают к той же цепи, и процессия, возглавляемая теперь Арбутнотом, направляется к Зловонному замку.
     view: classic
     next: '34'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '23':
     id: '23'
     title: Глава 23
@@ -753,10 +657,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Стараясь не поворачиваться к властелину леса спиной, ты идешь к указанной им тропе и следуешь по ней.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '24':
     id: '24'
     title: Глава 24
@@ -772,10 +672,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '302'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '25':
     id: '25'
     title: Глава 25
@@ -792,10 +688,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '90'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '26':
     id: '26'
     title: Глава 26
@@ -803,10 +695,6 @@ scenes:
       Согласен, золотая монета — многовато за переправу через реку. Но что поделаешь? Вот ты уже на середине реки. Ты переводишь взгляд с противоположного берега на лодочника и, заметив в его глазах алчный блеск, сразу понимаешь его намерения. Но сделать уже ничего не успеваешь. Удар веслом по голове… Боже, какая боль! Бултых! Ты за бортом.
     view: classic
     next: '205'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '27':
     id: '27'
     title: Глава 27
@@ -822,10 +710,6 @@ scenes:
         - min: 1
           max: 3
           to: '163'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '28':
     id: '28'
     title: Глава 28
@@ -833,10 +717,6 @@ scenes:
       Проиграв очередной бой, ты, связанный, лежишь на полу в подвале Зловонного замка. Но тише, сюда кто-то идет. Стражники. Они грубо поднимают тебя на ноги и волокут в зал.
     view: classic
     next: '121'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '29':
     id: '29'
     title: Глава 29
@@ -858,10 +738,6 @@ scenes:
             - item:
                 id: smoke_grenade
     next: '64'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '30':
     id: '30'
     title: Глава 30
@@ -934,10 +810,6 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Я врубаю передатчик материи, а ты немедленно переносишься.
       background: assets/dialogue/backgrounds/corps-hq.webp
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '31':
     id: '31'
     title: Глава 31
@@ -1003,10 +875,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Если устройство для спуска воды, то на [В].
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '32':
     id: '32'
     title: Глава 32
@@ -1014,10 +882,6 @@ scenes:
       Сержант заявляет о своих подозрениях, но Арбутнот, не растерявшись, с ходу предлагает ему крупную взятку, и они уединяются в будке стражи. Ты стоишь рядом и потому слышишь из будки глухой удар. Запомни на будущее, как Арбутнот вручал начальнику стражи взятку и, применяя на практике его прогрессивный метод, сэкономишь кучу денег. Незначительное препятствие на пути устранено, быстрее в замок.
     view: classic
     next: '118'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '33':
     id: '33'
     title: Глава 33
@@ -1025,10 +889,6 @@ scenes:
       Говори громче, а то твои губы то и дело скрываются в болотной жиже, и я слышу только бульканье. Все еще тонешь? Так отбрось посох, от него уже нет никакого толку. И кричи громче, призывая на помощь.
     view: classic
     next: '12'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '34':
     id: '34'
     title: Глава 34
@@ -1044,10 +904,6 @@ scenes:
         - min: 1
           max: 1
           to: '32'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '35':
     id: '35'
     title: Глава 35
@@ -1055,10 +911,6 @@ scenes:
       Проф опять перехитрил тебя. Оказывается, он затаился за дверью, и как только ты выскочил в коридор, огрел тебя чем-то тяжелым по голове. Через некоторое время ты приходишь в себя, нехотя встаешь, мотаешь головой и обнаруживаешь, что тебя занесло.
     view: classic
     next: '197'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: knockout
   '36':
     id: '36'
@@ -1067,10 +919,6 @@ scenes:
       Ты, никак, рехнулся?! Пулей лети!
     view: classic
     next: '120'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '37':
     id: '37'
     title: Глава 37
@@ -1107,10 +955,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Ничего не поделаешь, отправляйся.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '38':
     id: '38'
     title: Глава 38
@@ -1163,10 +1007,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Его лесть вскружила тебе голову. Ты встаешь и, стирая носовым платком его слюну с руки, шагаешь сквозь заросли к тропинке, а затем по ней.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '39':
     id: '39'
     title: Глава 39
@@ -1174,10 +1014,6 @@ scenes:
       Ты бежишь, обливаясь потом, коридору не видно конца, повсюду обглоданные до зеркального блеска кости. Похоже, Волосатый Гарри был настоящим обжорой. Слышал? Да-да! Впереди хлопнула дверь! Жми же! Вот и дверь. Не выясняя, заперто ли, ты вышибаешь ее мощным ударом дубины и бежишь дальше. Перед тобой метрах в десяти — безумный профессор. Прибавь скорости! Проф шмыгает в дверь направо. Ты сворачиваешь за ним, влетаешь по крутой лестнице на чердак и видишь его выползающим через крошечное, размером со вход в крысиную нору, слуховое окошко. Ты стремглав кидаешься к окошку. Поздно! Проф уже на крыше замка. Но, если пролезть через окошко удалось пожилому профессору, удастся и тебе! Ползи за ним.
     view: classic
     next: '255'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '40':
     id: '40'
     title: Глава 40
@@ -1193,10 +1029,6 @@ scenes:
         - min: 1
           max: 3
           to: '254'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '41':
     id: '41'
     title: Глава 41
@@ -1283,10 +1115,6 @@ scenes:
           emotion: neutral
           speaker: СЕЙДИ-САДИСТИК
           text: Если же «дымовые гранаты», то на [В].
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '42':
     id: '42'
     title: Глава 42
@@ -1392,10 +1220,6 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Двигай туда.
       background: assets/dialogue/backgrounds/arrival.webp
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '43':
     id: '43'
     title: Глава 43
@@ -1403,10 +1227,6 @@ scenes:
       Ты совершил ошибку. Склон слишком скользкий и крутой, на берег по нему не выкарабкаться. Выбора нет, плыви к дальнему, но пологому и песчаному берегу.
     view: classic
     next: '63'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '44':
     id: '44'
     title: Глава 44
@@ -1452,10 +1272,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Этот вопрос разъяснится.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '45':
     id: '45'
     title: Глава 45
@@ -1463,10 +1279,6 @@ scenes:
       Одумайся, новобранец! Разве полевой агент Спецкорпуса лишит жизни безоружного старика? Почти рыдая, ты размышляешь, сколь чудовищную ошибку чуть было ни совершил, дружески похлопываешь стражника по плечу и отбываешь.
     view: classic
     next: '215'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '46':
     id: '46'
     title: Глава 46
@@ -1482,10 +1294,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '339'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '47':
     id: '47'
     title: Глава 47
@@ -1493,10 +1301,6 @@ scenes:
       Не без основания боясь поскользнуться, ты медленно спускаешься по мокрым ступеням. Вскоре лестница кончается, перед тобой — темный тоннель. Ну, ты знаешь, что делать. Ползи. Ты ползешь по тоннелю, к счастью, вскоре впереди появляется свет. Ты прибавляешь скорость и оказываешься в комнатенке с металлическими стенами. Кроме дыры, через которую ты сюда попал, других выходов вроде бы нет. Ты уже было решаешь возвращаться назад, но внезапно тоннель перед тобой с ужасным грохотом обваливается. Ты в ловушке! Но что это? Там, в темном углу комнатки? Ты направляешься в угол и видишь на стене ярко-красную ручку с искусно вырезанным человеческим черепом на конце. Над ручкой в металле вытравлена инструкция на тридцати четырех языках, по крайней мере половина из которых давным-давно забыта. Ты находишь понятную тебе надпись. Она проста: «Дерни за меня». Хорошенько поразмыслив и сообразив, что выбора все равно нет, ты протягиваешь к ручке дрожащие пальцы, хватаешься за нее, дергаешь, и… Пол под тобой расходится, и ты падаешь, падаешь, падаешь.
     view: classic
     next: '98'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '48':
     id: '48'
     title: Глава 48
@@ -1566,10 +1370,6 @@ scenes:
           emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Если Роберт Фрост, то на [Б].
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '49':
     id: '49'
     title: Глава 49
@@ -1585,10 +1385,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '337'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '50':
     id: '50'
     title: Глава 50
@@ -1596,10 +1392,6 @@ scenes:
       Ты, беззаботно насвистывая и помахивая сумкой с дымовыми гранатами, идешь по тропе, усеянной черепами. Сейди не соврала — часов через пять ты видишь на ближайшем холме прогнившие крыши, а у дороги указатель: «Эндсвилль. 467 жителей». Тут издалека доносится жуткий вопль, в указателе что-то щелкает и число жителей сокращается до 466. Ничего не скажешь, пренеприятный городишко этот Эндсвилль! Но выбора у тебя нет, шагай дальше! Ты направляешься к городку и вскоре слышишь за поворотом тяжелое дыхание и громкие проклятия. К тяжелому дыханию и проклятиям тебе не привыкать, и, достав из сумки гранату левой рукой, а правой крепче сжав рукоять меча, ты смело поворачиваешь.
     view: classic
     next: '164'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '51':
     id: '51'
     title: Глава 51
@@ -1616,10 +1408,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '45'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '52':
     id: '52'
     title: Глава 52
@@ -1627,10 +1415,6 @@ scenes:
       Ты поешь, вкладывая в песню всю душу. Неудивительно, ведь от успеха выступления зависит твоя жизнь! Песня кончается, и ты тяжело переводишь дыхание. Кабан, роя землю копытами, смеется: — Ха-ха-ха! Хо-хо-хо! Хрю-хрю-хрю! До чего же слаб и пуглив человек! Не бойся, я помог бы тебе, какую бы ты песню ни исполнил. Твое приключение на планете-о тюрьме подошло к логическому концу. Отправляйся с триумфом!
     view: classic
     next: '307'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '53':
     id: '53'
     title: Глава 53
@@ -1647,10 +1431,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '16'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '54':
     id: '54'
     title: Глава 54
@@ -1658,10 +1438,6 @@ scenes:
       Ты, беззаботно насвистывая и вращая над головой «утреннюю звезду», идешь по тропе, усеянной черепами. Сейди не соврала — часов через пять ты увидишь на ближайшем холме прогнившие крыши, а у дороги указатель «Эндсвилль. 467 жителей». Тут издалека доносится жуткий вопль, в указателе что-то щелкает, и число жителей сокращается до 466. Ничего не скажешь, пренеприятный городишко этот Эндсвилль! Но выбора у тебя нет, шаг ай дальше! Ты направляешься к городку и вскоре слышишь за поворотом тяжелое дыхание и громкие проклятия. К тяжелому дыханию и проклятиям тебе не привыкать, и ты, лишь крепче сжав ручку «утренней звезды», смело поворачиваешь.
     view: classic
     next: '71'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '55':
     id: '55'
     title: Глава 55
@@ -1669,10 +1445,6 @@ scenes:
       Перед тобой крутой подъем. Но ты не слабак, взберешься! Вот ты и на вершине холма. Отдохни минут пять. Теперь спустись с холма и вновь углубись в джунгли. Тропа сворачивает налево, вливается в другую.
     view: classic
     next: '206'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '56':
     id: '56'
     title: Глава 56
@@ -1680,10 +1452,6 @@ scenes:
       Удивляюсь, новобранец, как с такой дырявой головой можно попасть в Специальный Корпус! Ну, пошевели, пошевели мозгами! Вспомни, Сейди-Садистик наградила тебя десятью золотыми монетами, семь из них ты сунул в карман, остальные спрятал. Куда? Вспомнил наконец? Конечно, в левый сапог! Теперь отправляйся.
     view: classic
     next: '11'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '57':
     id: '57'
     title: Глава 57
@@ -1691,10 +1459,6 @@ scenes:
       Впереди слышна частая дробь шагов! Ты выбрал верное направление! Быстрей же! А вот и безумный проф. Стоит в дверном проеме, за ним — голубое небо. Он в ловушке! Забавно, но его вдруг не стало. Будто корова языком слизнула. Ты опасливо выглядываешь из дверного проема и видишь, как проф, уцепившись за веревку, карабкается вверх и скрывается на крыше замка. Рядом с тобой болтается веревка. Что предпримешь? Полезешь, презрев опасность, за старым безумцем на крышу? О, да ты храбрец! Преодолев головокружение.
     view: classic
     next: '255'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '58':
     id: '58'
     title: Глава 58
@@ -1710,10 +1474,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '160'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '59':
     id: '59'
     title: Глава 59
@@ -1811,10 +1571,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Щелкни пальцами, и перенесешься во времени.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '60':
     id: '60'
     title: Глава 60
@@ -1828,10 +1584,6 @@ scenes:
         min: 0
         max: 2
     next: '91'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '61':
     id: '61'
     title: Глава 61
@@ -1873,10 +1625,6 @@ scenes:
           emotion: proud
           speaker: ДЖИМ ДИ ГРИЗ
           text: Словом, отправляйся.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '62':
     id: '62'
     title: Глава 62
@@ -2018,10 +1766,6 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Если остаешься, то — к [Б].
       background: assets/dialogue/backgrounds/forest-road.webp
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '63':
     id: '63'
     title: Глава 63
@@ -2029,10 +1773,6 @@ scenes:
       Благополучно выбравшись на берег, ты отряхиваешь с себя вонючие зеленые водоросли и оглядываешься. В полумиле от тебя приземлился воздушный шар. Беги к нему, согреешься по дороге.
     view: classic
     next: '130'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '64':
     id: '64'
     title: Глава 64
@@ -2076,10 +1816,6 @@ scenes:
             - not:
                 item:
                   id: smoke_grenade
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '65':
     id: '65'
     title: Глава 65
@@ -2126,10 +1862,6 @@ scenes:
         - speaker: РАССКАЗ
           text: Ты машешь благородному Арбутноту рукой и отправляешься дальше.
     next: '48'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '66':
     id: '66'
     title: Глава 66
@@ -2137,10 +1869,6 @@ scenes:
       Ты с комфортом спускаешься, стоя на движущейся ступеньке. Проходит пять минут, десять, пятнадцать. Согласен, присесть — неплохая идея. Ты садишься на ступеньку: усталые мышцы ноют. Но что это? Почему вдруг твои глаза заливает обильный пот? Встань, посмотри вперед. Боюсь, что я тоже вижу озеро расплавленной лавы, куда сползает движущаяся лестница. Что ж, ступай назад. Ведь эскалатор опускается совсем не быстро. Спасибо, что поправил меня. Действительно, эскалатор ОПУСКАЛСЯ не быстро, а сейчас несется, как угорелый, и с каждой секундой наращивает скорость. Воздух становится все жарче, озеро лавы — все ближе… Но ты видишь свой единственный шанс на спасение — крошечный каменный островок в озере лавы. Приготовься! Прыгай!
     view: classic
     next: '181'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '67':
     id: '67'
     title: Глава 67
@@ -2269,10 +1997,6 @@ scenes:
           text: |-
             Если ты, срезав посох и убрав нож в карман, выйдешь навстречу старику, то двигайся на [А]
             Если, демонстрируя, что ты вооружен, выйдешь с раскрытым ножом в руке, то отправляйся на [Б].
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '68':
     id: '68'
     title: Глава 68
@@ -2280,10 +2004,6 @@ scenes:
       Ты поешь, вкладывая в песню всю душу. Неудивительно, ведь от успеха зависит твоя жизнь! Песня кончается, и ты тяжело переводишь дыхание. Кабан, роя землю копытами, смеется: — Ха-ха-ха! Хо-хо-хо! Хрю-х хрю-хрю! До чего же слаб и пуглив человек! Не бойся, я помог бы тебе, какую бы песню ты ни исполнил. Твое приключение на планете-тюрьме подошло к логическому концу. Отправляйся с триумфом!
     view: classic
     next: '307'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '69':
     id: '69'
     title: Глава 69
@@ -2332,10 +2052,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Если желаешь знать, что дальше, немедленно отправляйся.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '70':
     id: '70'
     title: Глава 70
@@ -2394,10 +2110,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Что ж, посмотрим, что у тебя получится.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '71':
     id: '71'
     title: Глава 71
@@ -2444,10 +2156,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Узнаешь.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: net
   '72':
     id: '72'
@@ -2456,20 +2164,12 @@ scenes:
       А Сейди-Садистик не такая уж садистка, как о ней говорят. Ты видишь ее кулак, большой палец направлен вверх. Толпа громко восхваляет милостивую правительницу и тебя — победителя. Ты раскланиваешься и, пнув напоследок поверженного врага, удаляешься.
     view: classic
     next: '348'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '73':
     id: '73'
     title: Глава 73
     text: |-
       Тропа вьется среди холмов, вокруг мрачные джунгли, из чащи доносятся таинственные звонки. Но ты ничего не боишься, идешь себе, помахивая мечом и весело насвистывая. Почему ты остановился? Вижу, вижу. Тропу перед тобой пересекает образованный землетрясением разлом. Трещина в земле слишком широка, чтобы перепрыгнуть, и слишком глубока, чтобы спуститься вниз. Как поступишь? Учти, что возвращение назад — пустая трата времени. Да, теперь и я вижу узенькую тропку, которая взбирается на холм справа от тебя. Что ж, следуй по тропке. Если взберёшься по тропке — [А]. Если решишь встретить верзилу — [Б].
     view: classic
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     choices:
       - id: choice-0
         label: Продолжить путь
@@ -2486,10 +2186,6 @@ scenes:
       Отлично сработано! Робот по инерции проносится мимо, а ты, воспользовавшись этим, бьешь его рукоятью меча по затылку. Он падает, но с удивительным проворством вскакивает на ноги и вновь атакует тебя. Примерившись, ты наносишь ему удар мечом в грудь. Что дальше, узнаешь.
     view: classic
     next: '320'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '75':
     id: '75'
     title: Глава 75
@@ -2497,10 +2193,6 @@ scenes:
       Гигант оказался гораздо проворнее, чем ты предполагал. Грязно ругаясь, он бежит за тобой, наступает на пятки, вот-вот схватит. Выбора у тебя нет, принимай бой! Ты поворачиваешься. Меч против дубины — у тебя приличные шансы на победу. Но тут же выясняется, что ты вновь недооценил гиганта — он ловким ударом дубины выбивает меч из твоей руки. Все потеряно? Ты разворачиваешься и вновь удираешь от него, но через секунду тебя останавливает грязная волосатая ручища на плече. Ты извиваешься, пытаешься вырваться, но в медвежьих объятиях гиганта ты беспомощен, как дитя. Гигант обыскивает тебя, находит Рубин Джунглей и оглашает лес победным ревом. Тычок его кулака в спину, и ты — на земле. Детина грубо хватает тебя за ноги, подтаскивает к дереву, привязывает к стволу лианами. Если желаешь знать, что дальше, смотри.
     view: classic
     next: '70'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '76':
     id: '76'
     title: Глава 76
@@ -2516,10 +2208,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '237'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '77':
     id: '77'
     title: Глава 77
@@ -2527,10 +2215,6 @@ scenes:
       Одумайся, новобранец! Разве полевой агент Спецкорпуса лишит жизни беспомощного ржавого робота? Почти рыдая, ты размышляешь, сколь чудовищную ошибку чуть было ни совершил, дружески похлопываешь робота по плечу и отбываешь.
     view: classic
     next: '78'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '78':
     id: '78'
     title: Глава 78
@@ -2578,10 +2262,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Пожелав старику сто лет без капитального ремонта, ты идешь к противоположному концу моста.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '79':
     id: '79'
     title: Глава 79
@@ -2589,10 +2269,6 @@ scenes:
       Полагая, что с тобой кончено, стражник с победным воплем кидается на тебя, но ты бьешь его обеими ногами в грудь. Он падает на край моста, ты приставляешь острие меча к его горлу, и вы оба переноситесь.
     view: classic
     next: '51'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '80':
     id: '80'
     title: Глава 80
@@ -2730,10 +2406,6 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Сожалею, но ты получишь его на [Е], а туда ты попадешь только после того, как выяснишь, что известно о профе каждому преступнику, и не раньше.
       background: assets/dialogue/backgrounds/forest-road.webp
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '81':
     id: '81'
     title: Глава 81
@@ -2741,10 +2413,6 @@ scenes:
       Ничего хорошего не получилось! Ты промахнулся, а стражник молниеносно нанес дубиной скользящий удар по твоему шлему. Оглушенный, ты падаешь: взревев от гнева, он обрушивается на тебя, но ты пинаешь его сразу двумя ногами в грудь.
     view: classic
     next: '51'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: knockout
   '82':
     id: '82'
@@ -2753,10 +2421,6 @@ scenes:
       Сознание возвращается к тебе, и ты с горечью обнаруживаешь, что на крыше, кроме тебя, никого нет. Безумный профессор исчез. Что же ты медлишь — скорее в погоню! Ты с трудом поднимаешься и, еле передвигая ноги, проходишь через чердачную дверь.
     view: classic
     next: '148'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '83':
     id: '83'
     title: Глава 83
@@ -2767,10 +2431,6 @@ scenes:
       item: sleep_grenade
       target: "170"
       fallback: "349_missing_grenade"
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '84':
     id: '84'
     title: Глава 84
@@ -2786,10 +2446,6 @@ scenes:
         - min: 1
           max: 3
           to: '166'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '85':
     id: '85'
     title: Глава 85
@@ -2797,10 +2453,6 @@ scenes:
       Если ты сказал, что на сосне сидит ворона с автоматом, то получаешь еще тридцать очков, если нет, то ноль. Ты с тоской глядишь на цель своих мучений — безумного профа. Он, похоже, утомившись от вашей игры в вопросы-ответы, улегся на полу клетки и сразу же сладко засопел. Но не отвлекайся, ибо снова, непроизвольно изрыгая пламя, вступает дракон: — Как поступит слон; увидев, что перед ним перебегает дорогу маленькая серая мышка? Хорошенько подумав, отправляйся.
     view: classic
     next: '31'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '86':
     id: '86'
     title: Глава 86
@@ -2816,10 +2468,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '25'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '87':
     id: '87'
     title: Глава 87
@@ -2827,10 +2475,6 @@ scenes:
       До чего же мастерски ты пнул двух громил ногами, с которых они стаскивали ботинки! Взгляни, как потешно отвисли челюсти у этих кретинов. Правильно, отползи от того места, где они видели тебя в последний раз. Быстро на цыпочках беги к двери и дальше по коридору к выходу из замка. Шевелись же! Через несколько секунд заряд кончится, и тебя вновь можно будет увидеть. Опять ты ругаешься… Да, вижу, вижу. Коридор перед тобой заполнен охранниками, позади них — начальник стражи. Быстро оглядись. Посмотри направо, налево, вверх, вниз. Заметил в полу рядом с собой ручку? Дерни ее на себя! Под люком — непроглядный мрак. Но у тебя нет выбора, так смелей же прыгай вниз.
     view: classic
     next: '306'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '88':
     id: '88'
     title: Глава 88
@@ -2847,10 +2491,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '131'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '89':
     id: '89'
     title: Глава 89
@@ -2858,10 +2498,6 @@ scenes:
       Звездному чудищу забава пока не наскучила, и оно задает тебе очередной вопрос: — В технике ты не силен. Посмотрим, каковы твои познания в химии. Моя сестренка в детстве отравилась, выпив из склянки с надписью H 2 SO 4. Что было в склянке? Думай быстрей, отвечай и двигай.
     view: classic
     next: '1'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '90':
     id: '90'
     title: Глава 90
@@ -2869,10 +2505,6 @@ scenes:
       Взятка вроде сделала свое дело. Указания достаточно ясны: дойти до первого переулка, свернуть направо, на следующем углу налево, затем… Ты оказываешься прямо перед вооруженными стражниками. Твой вид почему-то вызывает у них приступ ярости. Они хватают тебя и волокут.
     view: classic
     next: '175'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '91':
     id: '91'
     title: Глава 91
@@ -2880,10 +2512,6 @@ scenes:
       А Сейди-Садистик не такая уж садистка, как о ней говорят. Ты видишь ее кулак, большой палец направлен вверх. Толпа громко восхваляет милостивую правительницу и тебя — победителя. Ты раскланиваешься и, пнув напоследок поверженного врага ногой под ребра, удаляешься.
     view: classic
     next: '348'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '92':
     id: '92'
     title: Глава 92
@@ -2899,10 +2527,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '53'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '93':
     id: '93'
     title: Глава 93
@@ -2987,10 +2611,6 @@ scenes:
         label: Вариант В
         letter: В
         to: '158'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '94':
     id: '94'
     title: Глава 94
@@ -3051,10 +2671,6 @@ scenes:
           speaker: РАССКАЗ
         - text: Перед тобой новый выбор. Кому поможешь? Если громиле, то отправляйся на [А]. Если опять неблагодарной Бетси, то на [Б].
           speaker: РАССКАЗ
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '95':
     id: '95'
     title: Глава 95
@@ -3062,10 +2678,6 @@ scenes:
       Ты выскакиваешь на крошечный балкончик. Оказывается, по винтовой лестнице ты взобрался на самую высокую башню замка. Вокруг порхают, щебечут птички, твое разгоряченное лицо обдувает ласковый бриз. Идиллия. Но взгляни с балкона вниз. Черт возьми, под тобой по крыше главной постройки замка ползет безумный проф. Выбора у тебя нет, так что, преодолевая головокружение, спускайся по вертикальной стене и преследуй его. Цепляясь за трещины между камнями, ты ползешь, ползешь по башне вниз. Если бы твои пальцы не потели, то спуск шел бы гораздо легче. Но что поделаешь, такова полная трудностей жизнь полевого агента. Карабкайся, не опуская глаз.
     view: classic
     next: '255'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '96':
     id: '96'
     title: Глава 96
@@ -3092,10 +2704,6 @@ scenes:
         label: Вариант Г
         letter: Г
         to: '66'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '97':
     id: '97'
     title: Глава 97
@@ -3158,10 +2766,6 @@ scenes:
         label: Западная дорога
         letter: Г
         to: '129'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '98':
     id: '98'
     title: Глава 98
@@ -3169,10 +2773,6 @@ scenes:
       Ты — в огромном наклонном желобе, по которому струится грязная вонючая вода. Зажав нос, скользишь по нему. Вскоре наклон желоба уменьшается, и ты уже сидишь в нем. Ты всматриваешься вперед и напряженно вслушиваешься. Из темноты доносятся скрежет и шипение. Что значат эти звуки? К сожалению, очень скоро ты выясняешь их природу. Оказывается, чуть впереди в желобе дыра, под ней — огромное озеро лавы. Вода сливается вниз и, едва коснувшись раскаленной лавы, с шумом вскипает. И что самое досадное, тебя медленно, но неотвратимо несет к дыре. Пора прощаться с жизнью? Ты с надеждой вглядываешься в облака пара, и… о, радость! Видишь посреди озера лавы крошечный каменный островок. Он — твой единственный шанс на спасение! Приготовься! Прыгай!
     view: classic
     next: '181'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '99':
     id: '99'
     title: Глава 99
@@ -3234,10 +2834,6 @@ scenes:
         - min: 1
           max: 1
           to: '189'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: gas
   '100':
     id: '100'
@@ -3246,10 +2842,6 @@ scenes:
       Ты берешь сеть в левую руку, трезубец в правую; дверь перед тобой распахивается, в глаза бьет яркий солнечный свет. Ты распрямляешь спину и, гордо подняв подбородок, выходишь.
     view: classic
     next: '58'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '101':
     id: '101'
     title: Глава 101
@@ -3257,10 +2849,6 @@ scenes:
       Ну и что с того, что он пнул тебя ногой в коленную чашечку, едва ты с ним заговорил? Ведь ты же в долгу не остался и уложил его отработанным на тренировках в Корпусе апперкотом. Теперь не дергайся, стой в очереди.
     view: classic
     next: '20'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '102':
     id: '102'
     title: Глава 102
@@ -3317,10 +2905,6 @@ scenes:
         - speaker: РАССКАЗ
           text: Выбора у тебя нет. Ты следуешь за Сейди по коридору.
     next: '109'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '103':
     id: '103'
     title: Глава 103
@@ -3328,10 +2912,6 @@ scenes:
       Дракон за твоей спиной, взвыв, изрыгает струю пламени, и ты, почувствовав, что волосы на затылке опалены, хватаешь кусок первого попавшегося (шоколадного) торта, откусываешь от него и переносишься.
     view: classic
     next: '221'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '104':
     id: '104'
     title: Глава 104
@@ -3352,10 +2932,6 @@ scenes:
         label: Вариант В
         letter: В
         to: '155'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '105':
     id: '105'
     title: Глава 105
@@ -3363,10 +2939,6 @@ scenes:
       Скользить по шесту вниз несложно и даже приятно. Но когда же он наконец кончится? И вернуться ты не можешь. А воздух меж тем так и пышет жаром. Ты всматриваешься в красноватый полумрак под собой и что есть сил стискиваешь пальцами шест. Не мудрено. Ведь шест кончается в озере расплавленной лавы. Не спрашивай меня, что тебе предпринять. Решение за тобой. Но если настаиваешь, что ж, дам тебе совет. Открой глаза и уйми дрожь в коленках. Видишь под собой и чуть правее крошечный каменный островок в озере лавы? Он — твой единственный шанс на спасение. Ослабь хватку, медленно скользи по шесту вниз. Так, теперь приготовься! Прыгай!
     view: classic
     next: '181'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '106':
     id: '106'
     title: Глава 106
@@ -3396,10 +2968,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '65'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '107':
     id: '107'
     title: Глава 107
@@ -3419,10 +2987,6 @@ scenes:
         label: Вариант В
         letter: В
         to: '110'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '108':
     id: '108'
     title: Глава 108
@@ -3430,10 +2994,6 @@ scenes:
       Ты попытался обойти кабана, но не смог. Что ж, отдохни немного, а потом подберись к деревьям и понаблюдай за животным.
     view: classic
     next: '110'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '109':
     id: '109'
     title: Глава 109
@@ -3526,10 +3086,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Ты с гордым видом покидаешь здание, переходишь мост и углубляешься в джунгли.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '110':
     id: '110'
     title: Глава 110
@@ -3537,10 +3093,6 @@ scenes:
       Господи! Столь омерзительного создания не увидишь даже после дюжины бокалов Специального Альтаирского! Кабанище плещется в грязи и громко булькает. Незаметно подойди к следующему дереву и присмотрись к нему повнимательнее.
     view: classic
     next: '207'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '111':
     id: '111'
     title: Глава 111
@@ -3548,10 +3100,6 @@ scenes:
       идти все тяжелее. Согласен, тебе здесь не пробраться. Но смотри: впереди и чуть правее над болотом возвышается холм. Если сумеешь дойти до него.
     view: classic
     next: '108'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '112':
     id: '112'
     title: Глава 112
@@ -3559,10 +3107,6 @@ scenes:
       Хищник вновь промахнулся. Но, согласен, хотя он и слегка неуклюж, рано или поздно его могучие челюсти достанут тебя, и тогда… Не будем говорить, что будет тогда. Что ты делаешь? Пытаешься доказать, что человек — царь природы? Полагаешь, твой пристальный взгляд остановит волка? Бредовая… я имею в виду, великолепная идея! Волк ревет, роет песок лапами, приближается, его острые зубы сияют в лучах солнца. Удачи тебе в твой безнадежной затее! Ты стоишь, широко расставив ноги, и пристально смотришь в желтые зрачки хищника.
     view: classic
     next: '305'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '113':
     id: '113'
     title: Глава 113
@@ -3612,10 +3156,6 @@ scenes:
           text: Птица проглатывает фрукт, берёт тебя за шиворот, сажает на спину и взлетает.
       background: assets/dialogue/backgrounds/roc-nest.webp
     next: '199'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '114':
     id: '114'
     title: Глава 114
@@ -3631,10 +3171,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '25'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '115':
     id: '115'
     title: Глава 115
@@ -3642,10 +3178,6 @@ scenes:
       Ты попадаешь в вырубленную в скале комнату, но прежде чем успеваешь оглядеться, пол под тобой исчезает, и ты падаешь, падаешь… Бух! Удачно, что ты приземлился на кучу песка, а то бы костей не собрал… Но что это?! Ты вновь перед воротами и лабиринте, построенном давно вымершей расой. Ничего не поделаешь, придется тебе еще раз войти в него.
     view: classic
     next: '96'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '116':
     id: '116'
     title: Глава 116
@@ -3695,10 +3227,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Узнаешь.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: stun
   '117':
     id: '117'
@@ -3707,10 +3235,6 @@ scenes:
       Ты с трудом поворачиваешь голову птицы Рок так, чтобы клюв был направлен к левой башне. Птица на секунду заваливается на левое крыло, и вы летите прямо к цели. Но слишком низко! Сейчас птица врежется в каменную громадину, и… Должно быть, птица Рок, как летучая мышь, имеет ультразвуковой сонар и, даже не просыпаясь, взмахивает крыльями и мягко опускается на крышу. Едва она складывает крылья, как ты соскакиваешь с ее спины, выхватываешь меч и бежишь к слуховому окну. Позади раздается: — Стой, отравитель! Сейчас тебя настигнет заслуженная кара! Это проснулась птица Рок и в гневе семенит к тебе — клюв разинут, острые кривые когти оставляют в каменной крыше глубокие борозды. Ты распахиваешь слуховое окно и, не раздумывая, ныряешь в таинственный полумрак. Прокатившись по полу, вскакиваешь и, перепрыгивая через две ступеньки разом, несешься по лестнице вниз. Позади слышен грохот, стены башни сотрясаются. Птица настигнет тебя в считанные секунды! Ты прыгаешь уже не через две, а через три ступеньки; за тобой катятся камни. Ты достигаешь нижнего этажа башни. Перед тобой обшарпанная дверь. Из-за нее доносится громкий угрожающий рык. Времени на колебания нет, башня вот-вот обрушится. Резонно решив, что лучше неизвестная опасность, чем верная смерть, ты с мечом наготове распахиваешь дверь.
     view: classic
     next: '142'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '118':
     id: '118'
     title: Глава 118
@@ -3727,10 +3251,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '120'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '119':
     id: '119'
     title: Глава 119
@@ -3747,10 +3267,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '165'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '120':
     id: '120'
     title: Глава 120
@@ -3770,10 +3286,6 @@ scenes:
         label: Вариант В
         letter: В
         to: '39'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '121':
     id: '121'
     title: Глава 121
@@ -3836,10 +3348,6 @@ scenes:
         - min: 1
           max: 1
           to: '37'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '122':
     id: '122'
     title: Глава 122
@@ -3847,10 +3355,6 @@ scenes:
       Ты допрыгиваешь, но тонкий слой застывшей лавы под твоими ногами трещит, крошится. А ты шустрый парень, когда захочешь! Подскочив, ты карабкаешься на скалу, ругаясь, когда из-под ноги вылетает камень. Рядом с тобой в скале вход в тоннель. Быстрей полезай в него!
     view: classic
     next: '333'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '123':
     id: '123'
     title: Глава 123
@@ -3866,10 +3370,6 @@ scenes:
         - min: 1
           max: 1
           to: '191'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '124':
     id: '124'
     title: Глава 124
@@ -3885,10 +3385,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '337'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '125':
     id: '125'
     title: Глава 125
@@ -3908,10 +3404,6 @@ scenes:
         label: Вариант В
         letter: В
         to: '55'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '126':
     id: '126'
     title: Глава 126
@@ -3919,10 +3411,6 @@ scenes:
       Бывает, что не ладится все, что бы ни предпринял. Вот и сейчас прежде чем ты добираешься до низа корзины, проф перерезает веревку, и ты, отчаянно вопя, падаешь.
     view: classic
     next: '136'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '127':
     id: '127'
     title: Глава 127
@@ -3930,10 +3418,6 @@ scenes:
       Найдя в кустах надежное убежище, ты сооружаешь из травы и цветов мягкую подстилку, ложишься на нее, с удовольствием допиваешь вино, съедаешь сандвичи и полпачки печенья и погружаешься в глубокий сон без сновидений. Посреди ночи тебя будят громкие звуки — похоже, поблизости бродит крупный хищник. Ты беспокойно озираешься, но, не увидев горящих во тьме глаз, вновь засыпаешь и просыпаешься лишь на рассвете с головной болью и сухостью во рту — закономерными последствиями выпитого накануне дешевого вина. Облизнув пересохшие губы, ты лезешь в сумку, но печенье за ночь доели муравьи, и твое и без того неважное настроение окончательно портится. Ты подползаешь к краю обрыва и, глянув вниз, тихо ругаешься. Страж на мосту, как ты и предполагал, за ночь удалился, но его место занял огромный ржавый робот, вооруженный устрашающих размеров дубиной. Ничего не поделаешь, и, набравшись храбрости, ты спускаешься с холма и идешь к мосту.
     view: classic
     next: '252'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '128':
     id: '128'
     title: Глава 128
@@ -3953,10 +3437,6 @@ scenes:
         label: Вариант В
         letter: В
         to: '271'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '129':
     id: '129'
     title: Глава 129
@@ -3964,10 +3444,6 @@ scenes:
       Дороге не видно конца. Пыльно, жарко, но ты настойчив и бесстрашен, так что продолжай путь. Выбора у тебя нет: шагай.
     view: classic
     next: '180'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '130':
     id: '130'
     title: Глава 130
@@ -3983,10 +3459,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '192'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '131':
     id: '131'
     title: Глава 131
@@ -4040,10 +3512,6 @@ scenes:
         - min: 1
           max: 3
           to: '257'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '132':
     id: '132'
     title: Глава 132
@@ -4102,10 +3570,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Выругавшись, ты идешь по дороге дальше.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '133':
     id: '133'
     title: Глава 133
@@ -4121,10 +3585,6 @@ scenes:
         - min: 1
           max: 3
           to: '343'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '134':
     id: '134'
     title: Глава 134
@@ -4140,10 +3600,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '38'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '135':
     id: '135'
     title: Глава 135
@@ -4159,10 +3615,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '13'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '136':
     id: '136'
     title: Глава 136
@@ -4178,10 +3630,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '63'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '137':
     id: '137'
     title: Глава 137
@@ -4198,10 +3646,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '90'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '138':
     id: '138'
     title: Глава 138
@@ -4209,10 +3653,6 @@ scenes:
       Беги как можно быстрей! Оставаться на месте — смертельная ошибка.
     view: classic
     next: '4'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '139':
     id: '139'
     title: Глава 139
@@ -4232,10 +3672,6 @@ scenes:
           item:
             id: sleep_grenade
             min: 1
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '140':
     id: '140'
     title: Глава 140
@@ -4243,10 +3679,6 @@ scenes:
       Поздний вечер, ты сидишь под виселицами, сова на ближайшем надгробном камне ухает: — Ву! Ву-у! Ты закопал монеты под самой высокой виселицей, присыпал ямку землей, сверху забросал опавшими листьями, а на них для реализма кинул дохлого жука. Отлично сделано! Теперь жди рассвета. Ты, закрыв глаза, привалился спиной к виселице. У тебя, новобранец, не нервы, а стальные канаты! Говоришь, что не в нервах дело, а просто ты чертовски устал… Ты засыпаешь.
     view: classic
     next: '179'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '141':
     id: '141'
     title: Глава 141
@@ -4254,10 +3686,6 @@ scenes:
       Прием отлично сработал на арене, сработает и здесь. Ты пристально смотришь в налитые кровью глазки, а кабан, будто не замечая железной воли во взгляде, по-прежнему неотвратимо приближается. Ты взмахом руки приказываешь ему остановиться. О, как больно! Пятачком кабан подбрасывает тебя. Оказавшись там, прими другое, более мудрое решение!
     view: classic
     next: '260'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '142':
     id: '142'
     title: Глава 142
@@ -4274,10 +3702,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '171'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '143':
     id: '143'
     title: Глава 143
@@ -4355,10 +3779,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Если судорожно поползешь по веревке вверх, к корзине, то на [Б].
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '144':
     id: '144'
     title: Глава 144
@@ -4374,10 +3794,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '60'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '145':
     id: '145'
     title: Глава 145
@@ -4385,10 +3801,6 @@ scenes:
       Согласен, в тяжелой кольчуге с вооружением под обжигающими лучами солнца тебе не взобраться на этот крутой холм. Почему ты орешь, точно резаный? Понимаю, твоя нога соскользнула с камня, и ты кубарем катишься вниз.
     view: classic
     next: '108'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '146':
     id: '146'
     title: Глава 146
@@ -4420,10 +3832,6 @@ scenes:
         label: Вариант Г
         letter: Г
         to: '129'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '147':
     id: '147'
     title: Глава 147
@@ -4490,10 +3898,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Но прежде реши, попросишь ли ты на [А] у Сейди дополнительной помощи в твоей нелегкой миссии, или, быть может, удалишься на [Б], просто поблагодарив ее за доброту.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '148':
     id: '148'
     title: Глава 148
@@ -4501,10 +3905,6 @@ scenes:
       Преследуя профа по длиннющим коридорам и широченным залам замка, ты неожиданно выскакиваешь во двор, в глаза бьет ослепительный солнечный свет. Ты зажмуриваешь веки, а когда открываешь глаза, то… Оказывается, профа во дворе ожидал воздушный шар. Он забирается в корзину и перерезает веревку, которая удерживала шар у земли. Шар поднимается в воздух. Беги же! Хватайся за свисающий конец веревки! Ты успел! Ты вместе с шаром взмываешь в небо. Из корзины высовывается голова профа. Ты сдерживаешь дыхание, но, к счастью, проф смотрит по сторонам, а не вниз, и оттого, не замечая тебя, бодро и фальшиво насвистывает старинную немецкую мелодию. Умолкает. Вроде бы что-то жует. На тебя сыплются обглоданные куриные кости. От пронзительного, холодного ветра твои руки деревенеют. Когда же наконец шар сядет? Похоже, твоим мучениям придет конец.
     view: classic
     next: '143'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '149':
     id: '149'
     title: Глава 149
@@ -4594,10 +3994,6 @@ scenes:
         id: sleep_grenade
         count: 0
     next: '80'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '150':
     id: '150'
     title: Глава 150
@@ -4605,10 +4001,6 @@ scenes:
       Похоже, надпись в очередной раз обманула тебя — ты прошел через дверь, но мгновенной смерти не последовало. Ты ступаешь по узкому коридору и слышишь, как из-под ног с писком разбегаются невидимые в полумраке крысы. Вскоре ты оказываешься перед очередной дверью, из щели в стене рядом с ней струится свет, и ты, хоть и с трудом, но все же читаешь надпись на двери: ЕСЛИ ДОРОЖИШЬ ЖИЗНЬЮ, ТО ДЕРЖИСЬ ОТ ЭТОЙ ДВЕРИ ПОДАЛЬШЕ! Судя по устрашающей надписи, именно за этой дверью и находится Рубин Джунглей. Открывай же дверь и смело иди.
     view: classic
     next: '119'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '151':
     id: '151'
     title: Глава 151
@@ -4616,10 +4008,6 @@ scenes:
       Узнав от твоем решении, роботы воют от горя, целуют твои руки, молят не покидать их, но ты непреклонен. Робот-ремонтник, поклявшись, что знает кратчайший путь к владениям Сейди-Садистик, указывает направление. Ты благодаришь его, прощаешься с роботами и отправляешься своей дорогой, а как только роботы скрываются из глаз, стираешь с рук и одежды их слезы и слюни — смазку. Ты идешь через джунгли на запад и перед самым закатом.
     view: classic
     next: '270'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '152':
     id: '152'
     title: Глава 152
@@ -4627,10 +4015,6 @@ scenes:
       Согласен, щекотать хищника — не слишком эффективная идея. Животное просто отшвырнуло тебя ударом лапищи и теперь, приблизившись, вновь готовится к прыжку. Самое время отпрыгнуть.
     view: classic
     next: '112'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '153':
     id: '153'
     title: Глава 153
@@ -4638,10 +4022,6 @@ scenes:
       Мог бы перелезть через стены и в другом месте, получше! Спрыгнув со стены во двор замка, ты оказываешься перед дюжиной грозных стражников. На тебя обрушиваются болезненные удары кулаков и дубин слева, справа, спереди, сзади. В сознание ты приходишь уже.
     view: classic
     next: '28'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: knockout
   '154':
     id: '154'
@@ -4658,10 +4038,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '190'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '155':
     id: '155'
     title: Глава 155
@@ -4669,10 +4045,6 @@ scenes:
       Фрукты растут высоко, с земли их не достать. Ты взбираешься на дерево. Оранжевые и зеленые фрукты и размерами, и формой напоминают грейпфруты, различие лишь в цвете. Ты хватаешься за ближайший, тянешь, вначале слабо, потом что есть сил, но длинный прочный стебель, которым фрукт прикреплен к ветке, не поддается. Выхватив меч, ты рассекаешь стебель. Отлично, но плод падает на землю и, разбрызгивая сладкий сок, с хлопком лопается. Собирай урожай аккуратней! Ты обхватываешь шершавый ствол дерева ногами, левой рукой берешься за фрукт, зажатым в правой руке мечом перерубаешь стебель. Вернув меч в ножны, с фруктом в руке сползаешь по стволу на землю. Снова забираешься на дерево и повторяешь операцию. И так вновь и вновь. Часа через три изнурительной работы на земле набирается оранжево-зеленая горка. Ты связываешь длинные стебли узлом и, перекинув фрукты через плечо, шагаешь по тропинке.
     view: classic
     next: '113'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '156':
     id: '156'
     title: Глава 156
@@ -4776,10 +4148,6 @@ scenes:
         label: Вариант Д
         letter: Д
         to: '21'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '157':
     id: '157'
     title: Глава 157
@@ -4795,10 +4163,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '69'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '158':
     id: '158'
     title: Глава 158
@@ -4806,10 +4170,6 @@ scenes:
       На вкус — очень даже недурственно. Видимо, проф солгал тебе. Ты с аппетитом доедаешь песочный торт, а затем принимаешься за шоколадный и, одолев его, поворачиваешься к дракону.
     view: classic
     next: '299'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '159':
     id: '159'
     title: Глава 159
@@ -4836,10 +4196,6 @@ scenes:
         id: sleep_grenade
         count: 0
     next: '80'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '160':
     id: '160'
     title: Глава 160
@@ -4853,10 +4209,6 @@ scenes:
         min: 0
         max: 2
     next: '72'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '161':
     id: '161'
     title: Глава 161
@@ -4886,10 +4238,6 @@ scenes:
         id: nose_filter
         count: 0
     next: '328'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '162':
     id: '162'
     title: Глава 162
@@ -4897,10 +4245,6 @@ scenes:
       О, КАКОЙ УЖАС! Место, куда тебя занесло, столь чудовищно, что даже не поддается описанию. Быстрее возвращайся туда, откуда прибыл!
     view: classic
     ending: lost
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '163':
     id: '163'
     title: Глава 163
@@ -4916,10 +4260,6 @@ scenes:
         - min: 1
           max: 3
           to: '5'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '164':
     id: '164'
     title: Глава 164
@@ -5011,10 +4351,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Узнаешь.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: net
   '165':
     id: '165'
@@ -5039,10 +4375,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '308'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '166':
     id: '166'
     title: Глава 166
@@ -5058,10 +4390,6 @@ scenes:
         - min: 1
           max: 3
           to: '133'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '167':
     id: '167'
     title: Глава 167
@@ -5077,10 +4405,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '53'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '168':
     id: '168'
     title: Глава 168
@@ -5088,10 +4412,6 @@ scenes:
       Все пятеро обманули тебя? Ты вновь стоишь среди них. К счастью, им неизвестно, что, совершив пять прыжков по оси времени, ты выяснил, чего стоит каждый из них. Извинись, скажи, что сейчас принесешь золото и отправляйся в лес. Ты — в лесу. Теперь беги во весь дух! Позади — возмущенные крики, треск сучьев. Но ты перехитрил хитрецов и убежал! Скрывайся в лесу до сумерек, затем вернись и откопай золотые. Убедившись, что погони отстала, ты засыпаешь под деревом, а проснувшись, видишь, что солнце уже склонилось к горизонту. Опасливо озираясь, ты бредешь через лес к виселицам. Все твои недруги ушли! Откопав золотые, ты вновь идешь в лес. Но что это?! Позади — громкий треск сучьев! Тебя кто-то преследует! Он все ближе и ближе! Тебе не убежать! Ты оборачиваешься и видишь… Что предстало твоим глазам, узнаешь.
     view: classic
     next: '323'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '169':
     id: '169'
     title: Глава 169
@@ -5099,10 +4419,6 @@ scenes:
       Приятный для прогулки денек — над головой сияет солнце, в ветвях мило чирикают птички. Говоришь, тебя гложет совесть? Неудивительно. Ведь ты бросил на произвол судьбы парнишку, у которого, судя по всему, сломана нога. Настоящий полевой агент так бы не поступил. А кто тебя заставляет следовать всем моим советам? Ладно-ладно, свое мнение обо мне выскажешь позже, сейчас же вернись к парнишке.
     view: classic
     next: '38'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '170':
     id: '170'
     title: Глава 170
@@ -5193,10 +4509,6 @@ scenes:
             - item:
                 id: sleep_grenade
     next: '214'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '171':
     id: '171'
     title: Глава 171
@@ -5204,10 +4516,6 @@ scenes:
       Не дерись с хищником, а используй в борьбе мозги! Не делая резких движений, подберись к двери, через которую ты сюда вошел. Так, остановись, возьмись за ручку, подожди, пока полосатая косматая бестия подойдет ближе… Пора! Двигай.
     view: classic
     next: '213'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '172':
     id: '172'
     title: Глава 172
@@ -5215,10 +4523,6 @@ scenes:
       Ты бежишь от монстра, и я не виню тебя. Перед твоими глазами мелькают кусты, деревья, ты взбираешься на холм, спускаешься с него, огибаешь другой… Глаза твои заливает пот, каждый вдох дается с великим трудом. Ты боязливо бросаешь взгляд через плечо. Никого! Ты тяжело опускаешься в тени раскидистого дерева, приваливаешься спиной к стволу, обмахиваешь лицо раскрытой ладонью. Несколько отдышавшись, поднимаешь глаза, и… Метрах в пятнадцати от тебя к прыжку готовится смертельно опасный монстр Зеленый Пупок! Встать ты уже не успеешь! И размышлять некогда! Ты выхватываешь стрелу, натягиваешь тетиву и, почти не целясь, стреляешь и переносишься.
     view: classic
     next: '88'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '173':
     id: '173'
     title: Глава 173
@@ -5226,10 +4530,6 @@ scenes:
       Ты берешь щит в левую руку, меч — в правую; дверь перед тобой распахивается, в глаза бьет яркий солнечный свет. Ты распрямляешь спину и, гордо подняв подбородок, выходишь.
     view: classic
     next: '144'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '174':
     id: '174'
     title: Глава 174
@@ -5245,10 +4545,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '20'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '175':
     id: '175'
     title: Глава 175
@@ -5314,10 +4610,6 @@ scenes:
           emotion: proud
           speaker: ДЖИМ ДИ ГРИЗ
           text: Доставай гранату с сонным газом и отправляйся.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '176':
     id: '176'
     title: Глава 176
@@ -5325,10 +4617,6 @@ scenes:
       Ты чертовски устал, а дороге не видно конца. Ноги у тебя буквально отваливаются; зевая, ты идешь.
     view: classic
     next: '190'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '177':
     id: '177'
     title: Глава 177
@@ -5336,10 +4624,6 @@ scenes:
       Удар лапищи хищника, и ты отлетаешь в один угол комнаты, твой меч — в другой. А ты хоть и кретин, но в храбрости тебе не откажешь! Ты хватаешь меч, вновь занимаешь боевую стойку, а крысолев, хлеща себя по бокам длиннющим хвостом, вновь приближается. Может, все же выслушаешь мой совет и поживешь еще малость? Выбираешь жизнь? Отлично, тогда быстрее.
     view: classic
     next: '171'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '178':
     id: '178'
     title: Глава 178
@@ -5347,10 +4631,6 @@ scenes:
       Доски под твоими ногами скрипят, грозя рухнуть в любую секунду. Иди медленней, держись за поручни. Далеко под тобой — стремительная река. Но лучше не смотри вниз! Преодолеть осталось всего метров пять… Осторожней! Да, сразу три доски под тобой сломались. По-моему, агенту Спецкорпуса не пристало орать так громко, даже падая в реку Гремучих Змей! Ты падаешь, падаешь, падаешь, пока… Бултых!
     view: classic
     next: '205'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '179':
     id: '179'
     title: Глава 179
@@ -5399,10 +4679,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Узнаешь.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '180':
     id: '180'
     title: Глава 180
@@ -5419,10 +4695,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '46'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '181':
     id: '181'
     title: Глава 181
@@ -5442,10 +4714,6 @@ scenes:
         label: Прыгнуть прямо в лаву
         letter: В
         to: "288"
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '182':
     id: '182'
     title: Глава 182
@@ -5453,10 +4721,6 @@ scenes:
       Ты бежишь, но парни не отстают, вот-вот догонят. Ты, подобно загнанному в угол зверю, разворачиваешься, и между вами разгорается жаркая схватка.
     view: classic
     next: '194'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '183':
     id: '183'
     title: Глава 183
@@ -5464,10 +4728,6 @@ scenes:
       Твоя уловка сработала, волк прыгнул, но ты вовремя отступил в сторону, и он промахнулся. Но он вновь приближается! Самое время отпрыгнуть.
     view: classic
     next: '112'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '184':
     id: '184'
     title: Глава 184
@@ -5483,10 +4743,6 @@ scenes:
         - min: 1
           max: 3
           to: '5'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '185':
     id: '185'
     title: Глава 185
@@ -5516,10 +4772,6 @@ scenes:
         id: nose_filter
         count: 0
     next: '328'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '186':
     id: '186'
     title: Глава 186
@@ -5535,10 +4787,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '33'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '187':
     id: '187'
     title: Глава 187
@@ -5593,10 +4841,6 @@ scenes:
           text: Кабан устремляется в джунгли, а ты идёшь по тропинке.
       background: assets/dialogue/backgrounds/jungle.webp
     next: '104'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '188':
     id: '188'
     title: Глава 188
@@ -5612,10 +4856,6 @@ scenes:
         - min: 1
           max: 1
           to: '267'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '189':
     id: '189'
     title: Глава 189
@@ -5659,10 +4899,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '65'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '190':
     id: '190'
     title: Глава 190
@@ -5678,10 +4914,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '194'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '191':
     id: '191'
     title: Глава 191
@@ -5689,10 +4921,6 @@ scenes:
       Ты ползешь по тоннелю, но вскоре впереди появляется свет. Ты прибавляешь скорость и оказываешься в комнатенке с металлическими стенами. Кроме дыры, через которую ты сюда попал, других выходов вроде бы нет. Ты уже было решаешь ползти назад, но тоннель перед тобой с ужасным грохотом обваливается. Ты — в ловушке! Но что это? Там, в темном углу комнатки? Ты направляешься в угол и видишь на стене ярко-красную ручку с искусно вырезанным человеческим черепом на конце. Над ручкой в металле вытравлена инструкция на тридцати четырех языках, по крайней мере половина из которых давным-давно забыта. Ты находишь понятную тебе надпись. Она проста: «Дерни за меня». Хорошенько поразмыслив и поняв, что выбора у тебя нет, ты протягиваешь к ручке дрожащие пальцы, хватаешься за нее, дергаешь и… Пол под тобой расходится, и ты падаешь, падаешь, падаешь.
     view: classic
     next: '98'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '192':
     id: '192'
     title: Глава 192
@@ -5700,10 +4928,6 @@ scenes:
       Затаив дыхание, ты крадешься вокруг шара. Эх, если бы в твоей руке была окованная железом дубинка! Но, ухватившись за свисающую с воздушного шара веревку, ты расстался с верным оружием. Не отчаивайся, у тебя же есть сила, храбрость и полная экипировка полевого агента. Услышав подозрительный звук, ты замираешь. Не бойся, это всего лишь ветер теребит ткань полуспущенного баллона. Ты продолжаешь движение и тут видишь на песке свежие отпечатки подошв. Следы, без сомнений, оставил профессор! Следуй за ним.
     view: classic
     next: '225'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '193':
     id: '193'
     title: Глава 193
@@ -5719,10 +4943,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '86'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '194':
     id: '194'
     title: Глава 194
@@ -5730,10 +4950,6 @@ scenes:
       Ты силен и храбр, но ты устал. Кожаные парни окружают тебя и сбивают с ног. Как только перед твоими глазами рассеивается багровая пелена, ты обнаруживаешь, что руки твои заломлены за спину и крепко связаны, а кожаные волокут тебя.
     view: classic
     next: '334'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '195':
     id: '195'
     title: Глава 195
@@ -5741,10 +4957,6 @@ scenes:
       Ты хватаешь стрелу, натягиваешь тетиву, целишься и… Монстр бросается на тебя! Ты стреляешь и переносишься.
     view: classic
     next: '88'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '196':
     id: '196'
     title: Глава 196
@@ -5752,10 +4964,6 @@ scenes:
       Да ты, оказывается, не только отличный пловец, но и превосходный боец. Любо-дорого было смотреть, как ты уложил верзилу всего двумя мощными ударами в челюсть и пах! А теперь беги помедленней. Что там за холмом? Обшарпанные серые стены с бойницами, над ними — башенки… Да это Зловонный Замок! И главные ворота нараспашку. Мотаешь головой? Не желаешь идти в ворота? Да, уроки этой планеты не прошли для тебя даром. Правильно, дождавшись темноты, перелезь через стену.
     view: classic
     next: '153'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '197':
     id: '197'
     title: Глава 197
@@ -5763,20 +4971,12 @@ scenes:
       Ты слышишь топот убегающих шагов в тоннеле. Позабыл о задании? Беги же быстрей за профом!
     view: classic
     next: '242'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '198':
     id: '198'
     title: Глава 198
     text: |-
       Тебе пришлось нелегко, но ты справился. Знай же, я горжусь тобой! И не бубни под нос, что одним достается вся работа, другие только языком трепать горазды. Учти, я слышу твои проклятия, и они, может статься, весьма пагубно отразятся на твоем личном деле. Так-то лучше. А теперь малость пробегись вдоль берега — быстро обсохнешь и согреешься. Но кто это? Очередной громила! Да, согласен, у него устрашающий вид, но и у тебя видок тоже, будь здоров! По-моему, самое время подбросить Двусторонний Определитель Случайных Процессов и выяснить свою дальнейшую судьбу. Если выпадет орёл — один исход, если решка — другой.
     view: classic
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     roll:
       formula: 1d2
       outcomes:
@@ -5855,10 +5055,6 @@ scenes:
         - min: 1
           max: 1
           to: '117'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '200':
     id: '200'
     title: Глава 200
@@ -5866,10 +5062,6 @@ scenes:
       Не теряй напрасно времени, ведь и дураку ясно, что что указатели на перекрестке были перевернуты и ты попал вовсе не туда, куда надо. Сейчас же беги.
     view: classic
     next: '53'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '201':
     id: '201'
     title: Глава 201
@@ -5917,10 +5109,6 @@ scenes:
           text: Знаешь ли ты ответ или нет, отправляйся.
           actor: dragon
           emotion: neutral
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '202':
     id: '202'
     title: Глава 202
@@ -5936,10 +5124,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '210'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '203':
     id: '203'
     title: Глава 203
@@ -5956,10 +5140,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '264'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '204':
     id: '204'
     title: Глава 204
@@ -5967,10 +5147,6 @@ scenes:
       Ты допрыгиваешь, но тонкий слой застывшей лавы под твоими ногами трещит, крошится. А ты шустрый парень, когда захочешь! Подскочив, карабкаешься на скалу, ругаешься, когда из-под ног летят камни. Рядом с тобой в скале вход в тоннель. Быстрей полезай в него!
     view: classic
     next: '333'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '205':
     id: '205'
     title: Глава 205
@@ -5986,10 +5162,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '3'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '206':
     id: '206'
     title: Глава 206
@@ -5997,10 +5169,6 @@ scenes:
       Тропа все поднимается и поднимается; следуя по ней, ты вскоре забираешься на гребень крутого холма, и… Споткнувшись, ты летишь вниз.
     view: classic
     next: '107'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '207':
     id: '207'
     title: Глава 207
@@ -6066,10 +5234,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: А может (только не иронизируй), подойдешь к кабану и споешь с ним дуэтом на [Б] ?
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '208':
     id: '208'
     title: Глава 208
@@ -6077,10 +5241,6 @@ scenes:
       Наконец-то! Ты перелезаешь через полуобвалившуюся стену и выбираешься из древних руин. Позади со страшным грохотом рушится потолок тоннеля, из которого ты только что выполз. Ты шагаешь вдоль цепочки хорошо знакомых следов за безумным профом. Следы приводят тебя.
     view: classic
     next: '261'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '209':
     id: '209'
     title: Глава 209
@@ -6088,10 +5248,6 @@ scenes:
       Ты счастливчик! Сейди-Садистик выставляет правую руку, ее большой палец направлен вверх. Всхлипывая, ты отправляешься.
     view: classic
     next: '348'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '210':
     id: '210'
     title: Глава 210
@@ -6099,10 +5255,6 @@ scenes:
       Люди порой ошибаются. Даже я. Ты попал не в соседнюю комнату, а всего лишь в небольшую нишу в стене. Рядом с тобой, грозя смертью, носятся хищные птицы. Но другого выхода нет. Набери в грудь побольше воздуха и мчись.
     view: classic
     next: '202'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '211':
     id: '211'
     title: Глава 211
@@ -6122,10 +5274,6 @@ scenes:
         label: Вариант В
         letter: В
         to: '281'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '212':
     id: '212'
     title: Глава 212
@@ -6141,10 +5289,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '296'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '213':
     id: '213'
     title: Глава 213
@@ -6152,10 +5296,6 @@ scenes:
       Ты рывком распахиваешь дверь и отступаешь в сторону. На крысольва с грохотом обрушиваются тонны камней и пыли. Пыль вскоре оседает, и ты видишь торчащий из-под камней кончик облезлого розового хвоста. Хвост судорожно дергается и замирает. Ты победил! Убил хищную тварь! Вложи меч в ножны, пересеки комнату, открой дверь в дальней стене и смело шагай через нее.
     view: classic
     next: '188'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '214':
     id: '214'
     title: Глава 214
@@ -6171,10 +5311,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '178'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '215':
     id: '215'
     title: Глава 215
@@ -6219,10 +5355,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Пожелав стражнику крепкого здоровья и долголетия, ты идешь к противоположному концу моста.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '216':
     id: '216'
     title: Глава 216
@@ -6331,10 +5463,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Ты на секунду задумываешься над его дельным предложением и, приняв решение.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '217':
     id: '217'
     title: Глава 217
@@ -6342,10 +5470,6 @@ scenes:
       Да, мне тоже не по душе наполненная едким, сизым дымом и пропитанная серной вонью комнатенка с раскаленными докрасна стенами, в углах которой то вспыхивают, то угасают багровые языки пламени. Опасливо осмотрев ее, ты выясняешь, что здесь только одна-единственная дверь. Та, через которую ты попал сюда. Ничего не поделаешь, возвращайся на запад.
     view: classic
     next: '300'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '218':
     id: '218'
     title: Глава 218
@@ -6353,10 +5477,6 @@ scenes:
       Громилы! Да как много! Они с легкостью подавляют твое сопротивление, сбивают с ног, ударом дубины по голове прерывают на полуслове проклятие в мой адрес. В сознание ты приходишь уже.
     view: classic
     next: '28'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: knockout
   '219':
     id: '219'
@@ -6365,10 +5485,6 @@ scenes:
       Рекрут, клянусь, ты мне нравишься! Ты не слышишь меня? Нет?.. Так освободи уши от грязи! Теперь слышишь? Если считаешь, что битва — единственный шанс на спасение, дерись с кабаном, а я, чтобы не видеть героической гибели своего любимца под копытами разъяренного зверя, отвернусь. А может, ты все-таки споешь? Споешь с кабаном дуэтом несколько тактов и проследуешь?
     view: classic
     next: '266'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '220':
     id: '220'
     title: Глава 220
@@ -6389,10 +5505,6 @@ scenes:
         label: Вариант В
         letter: В
         to: '234'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '221':
     id: '221'
     title: Глава 221
@@ -6400,10 +5512,6 @@ scenes:
       На вкус — очень даже недурственно. Видимо, проф солгал тебе. Ты с аппетитом доедаешь шоколадный торт, а затем принимаешься за песочный и, одолев его поворачиваешься к дракону
     view: classic
     next: '299'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '222':
     id: '222'
     title: Глава 222
@@ -6419,10 +5527,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '235'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '223':
     id: '223'
     title: Глава 223
@@ -6430,10 +5534,6 @@ scenes:
       Набрался сил? Ну, судьба не ждет, отправляйся за профом в лабиринт.
     view: classic
     next: '96'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '224':
     id: '224'
     title: Глава 224
@@ -6441,10 +5541,6 @@ scenes:
       Громадный толстый кабан, не пропустив ни единой ноты, опрокинул тебя в грязь ударом копыта. Вот он приближаемся вновь, неотвратимый, словно локомотив, но уже не поет, а утробно рычит. Подними же свой меч, сразись с чудовищем! Полагаешь, что твоим коротеньким мечом не пробить толстую шкуру борова? Тогда увернись от него.
     view: classic
     next: '219'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '225':
     id: '225'
     title: Глава 225
@@ -6461,10 +5557,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '223'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '226':
     id: '226'
     title: Глава 226
@@ -6484,10 +5576,6 @@ scenes:
         label: Вариант В
         letter: В
         to: '296'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '227':
     id: '227'
     title: Глава 227
@@ -6507,10 +5595,6 @@ scenes:
         label: Вариант В
         letter: В
         to: '297'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '228':
     id: '228'
     title: Глава 228
@@ -6518,10 +5602,6 @@ scenes:
       Надо же, вода выливается из небольшого отверстия под потолкам, а выход из комнаты только один. Возвращайся на запад.
     view: classic
     next: '222'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '229':
     id: '229'
     title: Глава 229
@@ -6537,10 +5617,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '197'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '230':
     id: '230'
     title: Глава 230
@@ -6548,10 +5624,6 @@ scenes:
       Ты бежишь от монстра, и я не виню тебя. Перед твоими глазами мелькают кусты, деревья, ты взбираешься на холм, спускаешься с него, огибаешь другой… Глаза твои заливает пот, каждый вдох дается с великим трудом. Ты боязливо бросаешь взгляд через плечо. Никого! Ты тяжело опускаешься в тени раскидистого дерева, приваливаешься спиной к стволу, обмахиваешь лицо раскрытой ладонью. Несколько отдышавшись, поднимаешь глаза и… Метрах в пятнадцати от тебя к прыжку готовится смертельно опасный монстр Зеленый Пупок! Встать ты уже не успеешь! И размышлять некогда! Ты выхватываешь стрелу, натягиваешь тетиву и, почти не целясь, стреляешь и переносишься.
     view: classic
     next: '88'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '231':
     id: '231'
     title: Глава 231
@@ -6559,10 +5631,6 @@ scenes:
       Атакуешь! Прыгаешь прямо на пистолет! Да ты, оказывается, смельчак! Или безумец! Но ты слегка опаздываешь — проф нажимает на курок, и ты получаешь в лицо облако газа. У тебя кружится голова, и ты без чувств падаешь.
     view: classic
     next: '82'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: gas
   '232':
     id: '232'
@@ -6571,10 +5639,6 @@ scenes:
       Отлично сработано! Стражник по инерции проносится мимо, и, воспользовавшись этим, ты бьешь его рукоятью меча по затылку. Он падает, но с удивительным проворством вскакивает на ноги и вновь атакует тебя. Примерившись, ты наносишь ему удар мечом в грудь. Что дальше, узнаешь.
     view: classic
     next: '81'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '233':
     id: '233'
     title: Глава 233
@@ -6582,10 +5646,6 @@ scenes:
       Ты счастливчик! Сейди-Садистик выставляет правую руку, ее большой палец направлен вверх. Всхлипывая, ты отправляешься.
     view: classic
     next: '348'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '234':
     id: '234'
     title: Глава 234
@@ -6601,10 +5661,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '241'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '235':
     id: '235'
     title: Глава 235
@@ -6620,10 +5676,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '220'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '236':
     id: '236'
     title: Глава 236
@@ -6631,10 +5683,6 @@ scenes:
       ОХ! АХ! КАКОЙ КОШМАР! Быстрее туда, откуда попал сюда.
     view: classic
     ending: lost
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '237':
     id: '237'
     title: Глава 237
@@ -6642,10 +5690,6 @@ scenes:
       Не слишком удачный прием! Стражник, размахивая кинжалом, отливающим в лучах заходящего солнца багровым светом, уклоняется от твоего меча и через миг оказывается рядом с тобой. Ты уворачиваешься, но недостаточно проворно. Удар кинжалом приходится по твоему шлему, и ты, оглушенный, падаешь.
     view: classic
     next: '79'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: knockout
   '238':
     id: '238'
@@ -6654,10 +5698,6 @@ scenes:
       Ты попал в крошечную, увешанную паутиной и пропыленную каморку всего с одним выходом. Именно тем, через который ты сюда и вошел. Ну хоть погрейся немного. А потом ступай в комнату-холодильник.
     view: classic
     next: '241'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '239':
     id: '239'
     title: Глава 239
@@ -6719,10 +5759,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '318'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '240':
     id: '240'
     title: Глава 240
@@ -6738,10 +5774,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '212'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '241':
     id: '241'
     title: Глава 241
@@ -6761,10 +5793,6 @@ scenes:
         label: Вариант В
         letter: В
         to: '238'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '242':
     id: '242'
     title: Глава 242
@@ -6772,10 +5800,6 @@ scenes:
       Оставив наконец за спиной мрачное лежбище звездного чудища, ты выскакиваешь из тоннеля в ослепительно яркий день. Перед тобой на песке цепочка следов. Их, конечно же, оставил безумный проф! Не забывая об опасности, следуй за ним.
     view: classic
     next: '8'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '243':
     id: '243'
     title: Глава 243
@@ -6783,10 +5807,6 @@ scenes:
       Ты счастливчик! Сейди-Садистик выставляет правую руку, ее большой палец направлен вверх. Всхлипывая, ты отправляешься.
     view: classic
     next: '348'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '244':
     id: '244'
     title: Глава 244
@@ -6802,10 +5822,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '295'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '245':
     id: '245'
     title: Глава 245
@@ -6821,10 +5837,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '6'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '246':
     id: '246'
     title: Глава 246
@@ -6840,10 +5852,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '262'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '247':
     id: '247'
     title: Глава 247
@@ -6851,10 +5859,6 @@ scenes:
       Уф! До чего здесь приятно дышится после комнаты с воздухом-киселем. Ты находишься в длиннющем коридоре со множеством изгибов. Ты несешься по нему, лихо вписываясь в повороты. Пол под ногами заметно идет под уклон, и ты еще больше прибавляешь прыти. Ты беззаботен и счастлив, как вдруг… Поверь, я рыдаю вместе с тобой. Дальше пути нет. Ты уперся в стену. Внимательно осмотрись, может, отыщешь потайные двери. Дверей нет? Ничего не поделаешь. Иди по коридору назад до самой ненавистной комнаты с густым воздухом.
     view: classic
     next: '296'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '248':
     id: '248'
     title: Глава 248
@@ -6862,10 +5866,6 @@ scenes:
       Ты вновь протягиваешь к рубину руку и вновь замираешь. Да, я тоже вижу тонюсенькие провода, которые тянутся от рубина к дырке в столе. Если ты поднимешь рубин, провода оборвутся, и тогда… Будь осторожен и останешься цел! Отступи на шаг, вытащи из ножен меч и поддень рубин.
     view: classic
     next: '165'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '249':
     id: '249'
     title: Глава 249
@@ -6873,10 +5873,6 @@ scenes:
       Ты забираешься под куст и убеждаешься, что с тропы тебя не видно. Шаги приближаются и вдруг а замирают. Раздается шелест листвы, затем хриплый голос: — Я — властелин этих джунглей, от меня здесь не скроется никто! Выходи, чужак! Я знаю, где ты! Выбора у тебя нет, и, дрожа, ты вылезаешь из кустов.
     view: classic
     next: '131'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '250':
     id: '250'
     title: Глава 250
@@ -6884,10 +5880,6 @@ scenes:
       Полагая, что с тобой кончено, робот с победным воплем бросается на тебя, но ты бьешь его обеими ногами в грудь. Он падает на край моста, ты приставляешь острие своего меча к его горлу, и вы оба переноситесь.
     view: classic
     next: '316'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '251':
     id: '251'
     title: Глава 251
@@ -6895,10 +5887,6 @@ scenes:
       Ты в комнате, освещенной лишь тусклой вонючей свечкой. Здесь жарко, душно, тесно, низкий потолок почти физически давит на тебя… Да не бейся же, как сумасшедший, плечом в дверь! Ведь слышал, как в замке за твоей спиной повернулся ключ. Есть ли отсюда другой выход? И это спрашивает полевой агент Спецкорпуса! Немедленно обойди комнату и выясни. Так, окон нет, дверей нет, кроме той, через которую ты вошел. Мне понятны твои чувства, новобранец. Заперт без пищи, без воды, без будущего… Остается лишь сесть на каменный пол и впасть в депрессию. Именно так ты и поступаешь. Ты тоже заметил? Не отвечай, мне ясен ответ по тому, с какой скоростью ты вскакиваешь на ноги и кидаешься к стене. В едва видимой нише — ручка! Дерни за нее, и в стене откроется потайной ход, который выведет тебя на свободу! Прямо как в телесериалах для домохозяек! Извини, я не заметил надпись под ручкой. Что там? Понятно: ЗА РУЧКУ НЕ ДЕРГАТЬ!!! Хорошенькое дело! На стене ручка, но дергать за нее нельзя! Что ж, посиди, раскинь мозгами. Кстати, как ты думаешь, сколько времени ты уже провел в этой комнате? Не знаешь?! Так взгляни на свечу. Я тоже считаю, что не меньше трех часов. Согласен, пробил час, пора действовать. Да, ты можешь сделать только одно: дернуть злополучную ручку. Ты встаешь, медленно подходишь к стене, сжимаешь ручку и, набравшись храбрости, дергаешь ее на себя. Под твоими ногами открывается потайной люк, и ты падаешь.
     view: classic
     next: '239'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '252':
     id: '252'
     title: Глава 252
@@ -6950,10 +5938,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '246'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '253':
     id: '253'
     title: Глава 253
@@ -6969,10 +5953,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '227'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '254':
     id: '254'
     title: Глава 254
@@ -6988,10 +5968,6 @@ scenes:
         - min: 1
           max: 3
           to: '163'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '255':
     id: '255'
     title: Глава 255
@@ -7058,10 +6034,6 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Что ж, диспозиция понятна. Если, презрев опасность, бросишься на профессора, то ты — на [А]. Если остановишься в нерешительности, то на [Б].
       background: assets/dialogue/backgrounds/roof.webp
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '256':
     id: '256'
     title: Глава 256
@@ -7069,10 +6041,6 @@ scenes:
       Затаив дыхание, ты крадешься вокруг шара. Эх, если бы в твоей руке была окованная железом дубинка! Но, ухватившись за свисающую с воздушного шара веревку, ты расстался с верным оружием. Не отчаивайся, у тебя есть сила, храбрость и полная экипировка полевого агента. Услышав подозрительный звук, ты замираешь. Не бойся, это всего лишь ветер теребит ткань полуспущенного баллона. Ты продолжаешь движение и тут видишь на песке свежие отпечатки подошв. Следы, без сомнения, оставил профессор! Следуй за ним.
     view: classic
     next: '225'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '257':
     id: '257'
     title: Глава 257
@@ -7088,10 +6056,6 @@ scenes:
         - min: 1
           max: 3
           to: '84'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '258':
     id: '258'
     title: Глава 258
@@ -7099,10 +6063,6 @@ scenes:
       Не слишком удачный прием! Робот, бешено вращая молотом, перепрыгивает через твой меч и вмиг оказывается рядом с тобой. Ты уворачиваешься, но недостаточно проворно. Скользящий удар молотом приходится по твоему шлему, и ты, оглушенный, падаешь.
     view: classic
     next: '250'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: knockout
   '259':
     id: '259'
@@ -7111,10 +6071,6 @@ scenes:
       Попался, как мышь в мышеловку! Прекрати истерику и еще раз внимательно осмотрись! Что я говорил? Незапертая дверь! Та самая, через которую ты сюда и попал. Отправляйся назад на юг.
     view: classic
     next: '244'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '260':
     id: '260'
     title: Глава 260
@@ -7145,10 +6101,6 @@ scenes:
         label: Вариант Г
         letter: Г
         to: '187'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '261':
     id: '261'
     title: Глава 261
@@ -7164,10 +6116,6 @@ scenes:
         - min: 1
           max: 1
           to: '190'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '262':
     id: '262'
     title: Глава 262
@@ -7175,10 +6123,6 @@ scenes:
       Не слишком удачный прием! Робот, бешено вращая молотом, уклоняется от твоего меча и через миг оказывается рядом с тобой. Ты уворачиваешься, но недостаточно быстро. Скользящий удар молотом приходится по твоему шлему, и ты, оглушенный, падаешь.
     view: classic
     next: '250'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: knockout
   '263':
     id: '263'
@@ -7195,10 +6139,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '195'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '264':
     id: '264'
     title: Глава 264
@@ -7214,10 +6154,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '203'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '265':
     id: '265'
     title: Глава 265
@@ -7233,10 +6169,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '263'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '266':
     id: '266'
     title: Глава 266
@@ -7334,10 +6266,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Тебе по этой тропе.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '267':
     id: '267'
     title: Глава 267
@@ -7345,10 +6273,6 @@ scenes:
       Надпись не обманула — ты прошел через дверь, но мгновенной смерти не последовало. Ты идешь по узкому коридору и слышишь, как из-под ног с писком разбегаются невидимые в полумраке крысы. Вскоре ты оказываешься перед очередной дверью, из щели в стене рядом с ней струится свет, и ты хоть, и с трудом, но все же читаешь очередную надпись: ЕСЛИ ДОРОЖИШЬ ЖИЗНЬЮ, ТО ДЕРЖИСЬ ОТ ЭТОЙ ДВЕРИ ПОДАЛЬШЕ! Судя по всему, именно за этой дверью и находится Рубин Джунглей. Открывай же и смело иди.
     view: classic
     next: '119'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '268':
     id: '268'
     title: Глава 268
@@ -7356,10 +6280,6 @@ scenes:
       Едва ты удаляешься на несколько шагов, как до тебя доносятся глухие удары, жалобный плач и презрительный смех — гигант избивает несчастных роботов. Твое сердце не выдерживает, ты разворачиваешься и с криком гнева бросаешься в бой.
     view: classic
     next: '157'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '269':
     id: '269'
     title: Глава 269
@@ -7379,10 +6299,6 @@ scenes:
         label: Вариант В
         letter: В
         to: '341'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '270':
     id: '270'
     title: Глава 270
@@ -7390,10 +6306,6 @@ scenes:
       Впереди ты слышишь тяжелую поступь, и, прежде чем успеваешь спрятаться в кустах, на тропинку выбегает волосатый гигант с огромной дубиной в руках. Гигант широк в плечах, мускулист и высок, ты что вряд ли ты одержишь над ним победу в бою, но сомнительно, чтобы он был быстр на ногу. Не опасаясь прослыть трусом, беги от него!
     view: classic
     next: '75'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '271':
     id: '271'
     title: Глава 271
@@ -7408,10 +6320,6 @@ scenes:
         id: helmet
         count: 0
     next: '265'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '272':
     id: '272'
     title: Глава 272
@@ -7419,10 +6327,6 @@ scenes:
       Ты в комнате, освещенной лишь тусклой вонючей свечкой. Здесь жарко, душно, тесно, низкий потолок почти физически давит на тебя… Да не бейся же, как сумасшедший, плечом в дверь! Сам же слышал, как в замке за твоей спиной повернулся ключ. Есть ли отсюда другой выход? И это спрашивает у меня полевой агент Спецкорпуса! Немедленно обойди комнату и выясни, что тут есть! Так, окон нет, дверей тоже. Мне понятны твои чувства, новобранец. Заперт без пищи, без воды, без будущего… Остается лишь сесть на каменный пол и впасть в депрессию. Именно так ты и поступаешь. Ты тоже заметил? Не отвечай, мне ясен ответ по тому, с какой скоростью ты вскакиваешь на ноги и кидаешься к стене. В едва видимой нише — ручка! Дерни за нее, и в стене откроется потайной ход, который выведет тебя на свободу! Прямо как в телесериалах для домохозяек! Нет, я не сразу заметил надпись под ручкой, но теперь вижу: ЗА РУЧКУ НЕ ДЕРГАТЬ!!! Хорошенькое дело! На стене ручка, но дергать за нее нельзя! Что ж, посиди, подумай, как поступить. Кстати, как полагаешь, сколько времени ты уже провел в этой комнате? Не знаешь?! Так взгляни на свечу. Я тоже считаю, что не меньше трех часов. Согласен, пробил час, пора действовать. Да, в твоих силах лишь одно: дернуть злополучную ручку. Ты встаешь, медленно подходишь к дальней стене, сжимаешь ручку и, набравшись храбрости, дергаешь ее на себя. Под твоими ногами открывается потайной люк, и ты падаешь с небольшой высоты, поспешно встаешь и оглядываешься.
     view: classic
     next: '280'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '273':
     id: '273'
     title: Глава 273
@@ -7507,10 +6411,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Дверь 4 — смертельная — [Г].
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '274':
     id: '274'
     title: Глава 274
@@ -7518,10 +6418,6 @@ scenes:
       Ты счастливчик! Сейди-Садистик выставляет правую руку, ее большой палец направлен вверх. Всхлипывая, ты отправляешься.
     view: classic
     next: '348'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '275':
     id: '275'
     title: Глава 275
@@ -7529,10 +6425,6 @@ scenes:
       Ты прав — на помощь нытиков рассчитывать не стоит. Едва между тобой и гигантом завязался бой, как роботы, вопя от ужаса, разбежались кто куда. Не чуя под собой ног, ты удираешь, но гигант оказывается проворнее, чем ты предполагал. Он бежит за тобой, грязно ругаясь, наступает на пятки, вот-вот схватит. Выбора у тебя нет, поворачивайся и принимай бой! Тут тебе на плечо ложится грязная волосатая ручища. Ты извиваешься, силишься вырваться, но в медвежьих объятиях гиганта беспомощен, как дитя. Гигант обыскивает тебя и, найдя Рубин Джунглей, оглашает лес победным ревом. Тычок его кулака в спину, и ты оказываешься на земле. Детина грубо хватает тебя за ноги, подтаскивает к дереву, привязывает к стволу лианами. Если желаешь знать, что дальше, смотри.
     view: classic
     next: '70'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '276':
     id: '276'
     title: Глава 276
@@ -7540,10 +6432,6 @@ scenes:
       Что есть духу ты несешься по коридору, который приводит тебя к винтовой лестнице. Ты колеблешься? Почему? А-а-а, теперь и я слышу. Действительно, похоже, что на верхних ступенях скребутся крысы. Ты полагаешь, что звуки сверху скорее напоминают частую дробь человеческих шагов? Что ж, задание твое: что делать — решай сам. Ты несешься вверх по ступенькам, с каждым шагом бежать все труднее, дыхание становится хриплым и прерывистым. Похоже, сынок, ты не в лучшей спортивной форме? Ясно, ясно. Ты бы предпочел, чтобы по крутым лестницам бегал я, а ты бы, сидя в удобном кресле, комментировал мои действия. Что ж, мне твоя точка зрения понятна, но, нравится тебе или нет, пока не выполнишь задания, каждый из нас останется на своем месте. Осторожно перед тобой дверь! Ты бьешься в нее плечом. Заперто. Но вспомни, что в твоей руке верная дубинка. Высади дверь.
     view: classic
     next: '95'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '277':
     id: '277'
     title: Глава 277
@@ -7551,10 +6439,6 @@ scenes:
       Уже третий час ты бредешь по дороге, вокруг — ни души. Ветер колышет ветви сухих деревьев, и они скрипят, будто жалуясь. Впереди показался длинный старый мост через бездонное ущелье, середина моста обвалилась. Как же ты переберешься на противоположную сторону? Действительно, и ребенку ясно, что раз перебраться на ту сторону не по силам даже тебе, то старому профу и подавно. Следовательно, ты пошел по дороге в неправильном направлении.. Ничего не поделаешь, поворачивай на сто восемьдесят градусов и отправляйся.
     view: classic
     next: '190'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '278':
     id: '278'
     title: Глава 278
@@ -7595,10 +6479,6 @@ scenes:
         id: ruby
         count: 0
     next: '147'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '279':
     id: '279'
     title: Глава 279
@@ -7606,10 +6486,6 @@ scenes:
       Удар лапищи хищника, и ты отлетаешь в один угол комнаты, твой меч — в другой. А ты хоть и кретин, но в храбрости тебе не откажешь! Ты хватаешь меч, вновь занимаешь боевую стойку, а саблезубый тигр, хлеща себя по бокам длиннющим хвостом, вновь приближается. Может, все же выслушаешь мой совет и поживешь еще малость? Отлично, тогда быстрее.
     view: classic
     next: '326'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '280':
     id: '280'
     title: Глава 280
@@ -7649,10 +6525,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '173'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '281':
     id: '281'
     title: Глава 281
@@ -7668,10 +6540,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '211'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '282':
     id: '282'
     title: Глава 282
@@ -7687,10 +6555,6 @@ scenes:
         - min: 1
           max: 1
           to: '209'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '283':
     id: '283'
     title: Глава 283
@@ -7706,10 +6570,6 @@ scenes:
         - min: 1
           max: 1
           to: '274'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: knockout
   '284':
     id: '284'
@@ -7726,10 +6586,6 @@ scenes:
         - min: 1
           max: 3
           to: '184'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '285':
     id: '285'
     title: Глава 285
@@ -7807,10 +6663,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Отказаться выходить на арену — [В].
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '286':
     id: '286'
     title: Глава 286
@@ -7818,10 +6670,6 @@ scenes:
       Опять промахнулся, а Роббин Гут опять попал! Ты проиграл поединок, и не просто проиграл, что само по себе обидно, а проиграл всухую! С перекошенным от злости лицом ты переносишься.
     view: classic
     next: '44'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '287':
     id: '287'
     title: Глава 287
@@ -7829,10 +6677,6 @@ scenes:
       Спастись бегством — не такое уж разумное решение, каким казалось поначалу. Кабан не только пыхтит, как локомотив, но и несется с той же скоростью. Ты уже ощущаешь на затылке его зловонное дыхание. Ударом пятачка он отбрасывает тебя. Оказавшись там, прими другое, более мудрое решение!
     view: classic
     next: '260'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '288':
     id: '288'
     title: Глава 288
@@ -7840,10 +6684,6 @@ scenes:
       Тебя, не иначе, занесло в преисподнюю! Быстрее возвращайся туда, откуда начал путь!
     view: classic
     ending: lost
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '289':
     id: '289'
     title: Глава 289
@@ -7859,10 +6699,6 @@ scenes:
         - min: 1
           max: 3
           to: '133'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '290':
     id: '290'
     title: Глава 290
@@ -7886,10 +6722,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '154'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '291':
     id: '291'
     title: Глава 291
@@ -7897,10 +6729,6 @@ scenes:
       Похоже, невзгоды, перенесенные тобой на этой планете, действительно превратили тебя в идиота! Быстрее вернись и хорошенько раскинь мозгами!
     view: classic
     next: '350'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '292':
     id: '292'
     title: Глава 292
@@ -7908,10 +6736,6 @@ scenes:
       Ты совершенно прав, действительно, клиренс — расстояние между низшей точкой корпуса автомобиля и дорогой. Получай в актив еще сто очков и двигай сразу.
     view: classic
     next: '229'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '293':
     id: '293'
     title: Глава 293
@@ -7927,10 +6751,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '269'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '294':
     id: '294'
     title: Глава 294
@@ -7946,10 +6766,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '264'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '295':
     id: '295'
     title: Глава 295
@@ -7965,10 +6781,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '293'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '296':
     id: '296'
     title: Глава 296
@@ -7988,10 +6800,6 @@ scenes:
         label: Вариант В
         letter: В
         to: '212'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '297':
     id: '297'
     title: Глава 297
@@ -8007,10 +6815,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '211'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '298':
     id: '298'
     title: Глава 298
@@ -8018,10 +6822,6 @@ scenes:
       Если ты ответил, что в 1492 году от рождества Христова Колумб открыл Америку, отправляйся. Если нет, считай себя уволенным и выбирайся как знаешь.
     view: classic
     next: '229'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '299':
     id: '299'
     title: Глава 299
@@ -8074,10 +6874,6 @@ scenes:
         - speaker: РАССКАЗ
           text: Ты неохотно киваешь.
     next: '350'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '300':
     id: '300'
     title: Глава 300
@@ -8093,10 +6889,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '281'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: gas
   '301':
     id: '301'
@@ -8113,10 +6905,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '271'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '302':
     id: '302'
     title: Глава 302
@@ -8124,10 +6912,6 @@ scenes:
       Твоя уловка сработала, лев прыгнул, ты вовремя отступил в сторону, и он промахнулся. Но он вновь приближается и вновь готовится к прыжку! Тебе самое время отпрыгнуть.
     view: classic
     next: '331'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '303':
     id: '303'
     title: Глава 303
@@ -8141,10 +6925,6 @@ scenes:
         min: 0
         max: 2
     next: '335'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '304':
     id: '304'
     title: Глава 304
@@ -8152,10 +6932,6 @@ scenes:
       Ты поудобней устраиваешься в кресле, нажимаешь кнопку и… В полу открывается люк, кресло сбрасывает тебя вниз, и ты летишь, летишь.
     view: classic
     next: '93'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '305':
     id: '305'
     title: Глава 305
@@ -8169,10 +6945,6 @@ scenes:
         min: 0
         max: 2
     next: '335'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '306':
     id: '306'
     title: Глава 306
@@ -8192,10 +6964,6 @@ scenes:
         label: Вариант В
         letter: В
         to: '2'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '307':
     id: '307'
     title: Глава 307
@@ -8247,10 +7015,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Ты бежишь на крик.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '308':
     id: '308'
     title: Глава 308
@@ -8258,10 +7022,6 @@ scenes:
       По тропинке мимо кустов, где ты сидишь, бредет колонна роботов. Их не меньше пятидесяти, они стонут и рыдают. Причина масляных слез понятна — через дыры в их головах продета толстая стальная цепь, конец которой держит в руке грозный надсмотрщик. В другой его руке пистолет, в третьей — хлыст. Не сомневайся, я умею считать до трех. Я сказал, в третьей руке, потому что у огромного робота-надсмотрщика именно три руки, и он… Берегись! Услышав наш с тобой спор, он наводит на тебя пистолет. Беги! Дерись! Делай же что-нибудь! Поздно! Пока ты решал, как поступить, он нажал на курок. Что с тобой случится дальше, узнаешь.
     view: classic
     next: '324'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '309':
     id: '309'
     title: Глава 309
@@ -8329,10 +7089,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Чем кончится дело, узнаешь.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '310':
     id: '310'
     title: Глава 310
@@ -8340,10 +7096,6 @@ scenes:
       Не слишком удачный прием! Стражник с поблескивающим в лучах заходящего солнца кинжалом перепрыгивает через твой меч и вмиг оказывается рядом с тобой. Ты уворачиваешься, но недостаточно проворно. Удар кинжалом приходится по твоему шлему, и ты, оглушенный, падаешь.
     view: classic
     next: '79'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: knockout
   '311':
     id: '311'
@@ -8376,10 +7128,6 @@ scenes:
         - speaker: РАССКАЗ
           text: Откуда он знает, что тебе нужно? Этот вопрос разъяснится позже.
     next: '23'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '312':
     id: '312'
     title: Глава 312
@@ -8393,10 +7141,6 @@ scenes:
         min: 0
         max: 3
     next: '260'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '313':
     id: '313'
     title: Глава 313
@@ -8404,10 +7148,6 @@ scenes:
       Склон холма оказывается весьма крутым. Ты, цепляясь за пучки травы, настойчиво ползешь вверх, соленый пот заливает тебе глаза, дыхание с хрипом вырывается из горла. Не отчаивайся, осталось всего несколько метров. Что я говорил? Ты уже на вершине.
     view: classic
     next: '245'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '314':
     id: '314'
     title: Глава 314
@@ -8415,10 +7155,6 @@ scenes:
       Фрукты растут высоко, с земли их не достать. Ты взбираешься на дерево. Зеленые фрукты и размерами, и формой напоминают грейпфруты, различие лишь в цвете. Ты хватаешься за ближайший, тянешь, вначале слабо, потом что есть сил, но длинный прочный стебель, которым фрукт прикреплен к ветке, не поддается. Выхватив меч, ты рассекаешь стебель. Отлично, но плод падает на землю и, разбрызгав сладкий сок, с хлопком лопается. Собирай урожай аккуратней! Ты обхватываешь шершавый ствол дерева ногами, левой рукой берешься за фрукт, зажатым в правой руке мечом перерубаешь стебель. Вернув меч в ножны, с фруктом в руке сползаешь по стволу на землю. Снова забираешься на дерево и повторяешь операцию. И так вновь и вновь. Часа через три изнурительной работы на земле набирается зеленая горка. Ты связываешь длинные стебли узлом и, перекинув фрукты через плечо, шагаешь по тропинке.
     view: classic
     next: '113'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '315':
     id: '315'
     title: Глава 315
@@ -8426,10 +7162,6 @@ scenes:
       Беззаботно насвистывая и помахивая луком, ты идешь по тропе, усеянной черепами. Сейди не соврала — часов через пять ты видишь на ближайшем холме прогнившие крыши, а у дороги указатель «Эндсвилль. 467 жителей». Тут издалека доносится жуткий вопль, в указателе что-то щелкает, и число жителей сокращается до 466. Ничего не скажешь, пренеприятный городишко этот Эндсвилль! Но выбора у тебя нет, шагай дальше! Ты направляешься к городку и вскоре слышишь за поворотом тяжелое дыхание и громкие проклятия. К тяжелому дыханию и проклятиям тебе не привыкать, и ты, достав стрелу, смело поворачиваешь.
     view: classic
     next: '116'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '316':
     id: '316'
     title: Глава 316
@@ -8446,10 +7178,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '77'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '317':
     id: '317'
     title: Глава 317
@@ -8465,10 +7193,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '268'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '318':
     id: '318'
     title: Глава 318
@@ -8484,10 +7208,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '183'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '319':
     id: '319'
     title: Глава 319
@@ -8495,10 +7215,6 @@ scenes:
       Раскинь еще раз мозгами, новобранец! У тебя против всех преступников Эндсвилля всего лишь короткий меч. Не глупи, попроси у Сейди какого-нибудь оружия.
     view: classic
     next: '41'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '320':
     id: '320'
     title: Глава 320
@@ -8506,10 +7222,6 @@ scenes:
       Ничего хорошего не получилось! Ты промахнулся, а робот молниеносно наносит дубиной скользящий удар по твоему шлему. Оглушенный, ты падаешь; взревев от гнева, робот обрушивается на тебя, но ты пинаешь его сразу двумя ногами в грудь.
     view: classic
     next: '316'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: knockout
   '321':
     id: '321'
@@ -8527,10 +7239,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '326'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '322':
     id: '322'
     title: Глава 322
@@ -8538,10 +7246,6 @@ scenes:
       Ты рывком распахиваешь дверь и отступаешь в сторону. На саблезубого тигра с грохотом обрушиваются тонны камней. Пыль вскоре оседает, и ты видишь торчащий из-под камней кончик полосатого хвоста. Хвост судорожно дергается и замирает. Ты победил! Вложи меч в ножны, пересеки комнату, открой дверь в дальней стене и смело шагай.
     view: classic
     next: '188'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '323':
     id: '323'
     title: Глава 323
@@ -8629,10 +7333,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Если же свинг, то на [Б].
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '324':
     id: '324'
     title: Глава 324
@@ -8700,10 +7400,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '317'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '325':
     id: '325'
     title: Глава 325
@@ -8711,10 +7407,6 @@ scenes:
       Звуки с каждой секундой приближаются, становятся громче, твои же коленки начинают дрожать. Нет-нет, я вовсе не утверждаю, что они дрожат от страха. Скорее от усталости. Почему бы тебе не отдохнуть в джунглях? Ты соглашаешься с разумным предложением и бесшумно прячешься в кустах.
     view: classic
     next: '308'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '326':
     id: '326'
     title: Глава 326
@@ -8722,10 +7414,6 @@ scenes:
       Не дерись с хищником, используй с борьбе с ним мозги! Не делая резких движений, подберись к двери, через которую ты сюда вошел. Так, остановись, возьмись за ручку, подожди, пока саблезубая бестия подойдет ближе… Пора! Двигай.
     view: classic
     next: '322'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '327':
     id: '327'
     title: Глава 327
@@ -8733,10 +7421,6 @@ scenes:
       Ты с трудом поворачиваешь голову птицы Рок вправо, так, чтобы клюв был обращен к башне. Птица на секунду заваливается на правое крыло, и вы летите прямо к цели. Но слишком низко! Сейчас птица врежется в каменную громадину, и… Должно быть, у птицы Рок, как и у летучей мыши, есть ультразвуковой сонар, и она, даже не просыпаясь, взмахивает крыльями и мягко опускается на крышу. Едва она складывает крылья, как ты соскакиваешь с ее спины, выхватываешь меч и бежишь к слуховому окну. Позади раздается: — Стой, отравитель! Сейчас тебя настигнет заслуженная кара! Это проснулась птица Рок и в гневе семенит к тебе — клюв разинут, острые кривые когти оставляют в каменной крыше глубокие борозды. Ты распахиваешь слуховое окно и, не раздумывая, ныряешь в таинственный полумрак. Прокатившись по полу, вскакиваешь и, перепрыгивая через две ступеньки разом, несешься по лестнице вниз. Позади слышен грохот, сотрясающий стены башни. Птица будет здесь через считанные секунды! Ты бежишь вниз, а рядом, обгоняя, катятся камни. Ты достигаешь нижнего этажа башни. Перед тобой обшарпанная дверь. Из-за нее доносится громкий угрожающий рык. Времени на колебания нет, башня вот-вот опрокинется. Резонно решив, что лучше неизвестная опасность, чем верная смерть, ты с мечом наготове распахиваешь дверь.
     view: classic
     next: '321'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '328':
     id: '328'
     title: Глава 328
@@ -8753,10 +7437,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '56'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '329':
     id: '329'
     title: Глава 329
@@ -8783,10 +7463,6 @@ scenes:
         id: nose_filter
         count: 0
     next: '328'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '330':
     id: '330'
     title: Глава 330
@@ -8867,10 +7543,6 @@ scenes:
         id: sleep_grenade
         count: 0
     next: '80'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '331':
     id: '331'
     title: Глава 331
@@ -8878,10 +7550,6 @@ scenes:
       Хищник вновь промахнулся. Но, согласен, хоть он и слегка неуклюж, рано или поздно его могучие челюсти достанут тебя, и тогда… Не будем говорить, что будет тогда. Что ты делаешь?! Пытаешься доказать, что человек — царь природы? Полагаешь, твой пристальный взгляд остановит льва? Бредовая… я хотел сказать, великолепная идея! Зверь ревет, роет песок лапами, приближается, его острые зубы сияют в лучах солнца. Удачи тебе в твоей безнадежной затее! Ты стоишь, широко расставив ноги, и пристально смотришь в зеленые зрачки хищника.
     view: classic
     next: '303'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '332':
     id: '332'
     title: Глава 332
@@ -8889,10 +7557,6 @@ scenes:
       Согласен, щекотать хищника — не слишком умная идея. Животное просто отшвырнуло тебя ударом лапищи и теперь, приблизившись, вновь готовится к прыжку. Самое время отпрыгнуть.
     view: classic
     next: '331'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '333':
     id: '333'
     title: Глава 333
@@ -8900,10 +7564,6 @@ scenes:
       Хотя и основательно поцарапавшись, ты все же влезаешь в узкий тоннель. Считай, что зачет по альпинизму ты сдал. Теперь глубоко вздохни. Надеюсь, что проф — не менее ловкий парень, чем ты, а иначе… Передохнешь? Правильно, скорее ползи по прямому, но чертовски узкому тоннелю. Почему ты остановился? Действительно, стены тоннеля перед тобой расступаются. Осторожно высунь голову из отверстия, медленно, внимательно осмотрись. Перед тобой — небольшая, залитая светом, пустая комната, у ее противоположной стены — выход, на стене небрежно намалевана стрелка, указывающая острием на вход, рядом со стрелкой надпись «АЛ ЛА СТЕЛБЕСТО», что значит — «звездный зверь». Не дрожи, как осиновый лист. Зверь был заключен сюда более миллиона лет назад и, поди, давным-давно сдох. Да, я тоже слышу глухой раскатистый рев. Не обращай на него внимания, наверное, это проседает грунт. Мой тебе совет: расправь спину, гордо подними подбородок и ступай в тоннель. Тем более, что выбора у тебя все равно нет.
     view: classic
     next: '19'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '334':
     id: '334'
     title: Глава 334
@@ -8988,10 +7648,6 @@ scenes:
           text: |-
             — Статистика утверждает, что в живых остаётся лишь один из девяноста девяти тысяч девятисот девяноста девяти. Так умрите же с улыбкой!
     next: '273'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '335':
     id: '335'
     title: Глава 335
@@ -9020,10 +7676,6 @@ scenes:
             id: arena_wins
             op: '>='
             value: 2
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '336':
     id: '336'
     title: Глава 336
@@ -9031,10 +7683,6 @@ scenes:
       Слушай меня внимательно, новобранец! Если ты нырнешь в кольчуге, то камнем пойдешь ко дну и, соответственно, уже никогда не станешь настоящим полевым агентом Спецкорпуса! Взвесь еще раз печальные последствия чуть было ни совершенного тобой опрометчивого поступка и двигай.
     view: classic
     next: '271'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '337':
     id: '337'
     title: Глава 337
@@ -9042,10 +7690,6 @@ scenes:
       Обойдя кресло, ты входишь в тоннель и двигаешься к свету. В полу под твоими ногами распахивается люк, ты падаешь в него, и летишь, летишь.
     view: classic
     next: '93'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '338':
     id: '338'
     title: Глава 338
@@ -9053,10 +7697,6 @@ scenes:
       ПОЗДРАВЛЯЮ!!! Ты справился с заданием! Преуспел там, где другие спасовали! Доставил живым и невредимым безумного профа в штаб-квартиру Специального Корпуса! Профа уводит вооруженная охрана, и его проклятия в твой адрес для тебя слаще всякой музыки. Итак, сынок, шаг вперед. Я приколю к твоей груди крылышки полноправного полевого агента Специального Корпуса! Вздернув подбородок, ты краснеешь от гордости Еще бы, ведь ты уже не слабый и глупый штатский, поющий с кабанами на два голоса. Ты агент Корпуса! Ты изменил мир! Ты победитель!
     view: classic
     ending: won
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '339':
     id: '339'
     title: Глава 339
@@ -9080,10 +7720,6 @@ scenes:
         label: Вариант Г
         letter: Г
         to: '129'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '340':
     id: '340'
     title: Глава 340
@@ -9091,10 +7727,6 @@ scenes:
       Ты идешь по тропе, которая петляет среди деревьев. Ты уже было подумываешь, а не соврал ли тебе Роббин Гут. Тропка узкая, часто теряется среди травы, но на деревьях и камнях вдоль нее — красные метки, и ты ни разу не сбиваешься с пути. Спрашиваешь, чем же нанесены метки? Уж не кровью ли? Не знаю, но ты лучше не думай на эту тему. Ты продолжаешь путь. Тебе попадаются уже не только бесформенные красные пятна, но надписи типа: ВСЕ ЕЩЕ ИДЕШЬ? А Я-ТО ДУМАЛ, ЧТО ТЫ ДАВНО МЕРТВ. Или: БЕРЕГИСЬ! ВПЕРЕДИ ПАУК-ЛЮДОЕД! И даже: НАДЕЮСЬ, ТЫ НАПИСАЛ ЗАВЕЩАНИЕ! Ничего не скажешь, пикантно. Но ты ведь не трус, страх и усталость полевому агенту Спецкорпуса неведомы!.. Устал, говоришь? Что ж, присядь, вреда от непродолжительного отдыха не будет. Вот это да! В жизни не видел, чтобы кто-нибудь так высоко подпрыгивал! Говоришь, камень, на который ты сел, впился в тебя острыми зубами и откусил от правой ягодицы приличный кусок? Извини: говоря, что вреда не будет, если ты присядешь и немного отдохнешь, я не предполагал, что ты усядешься на кусачий камень. Пришел в себя? Тогда иди дальше. Ты шагаешь дальше. К тропе вплотную придвигаются непроходимые джунгли, густые кроны деревьев и лианы смыкаются над твоей головой так, что уже не виден солнечный свет, со всех сторон доносится рев неизвестных, наверное, смертельно опасных животных, с ветвей капает густая, видимо, ядовитая жидкость. Впереди раздается отчаянный вопль боли, затем трещат кости, и звук обрывается на высокой ноте. Нет-нет, не убегай! Что бы ни подстерегало тебя впереди, ты с ним встретишься. А иначе остаток своей, без сомнения, короткой жизни проведешь на этой планете. Не скрипи зубами и не ругайся! Лучше смело ступай вперед. Решился-таки? Вот и славно. Ты медленно идешь к источнику страшных звуков, раздвигаешь перед собой листву и видишь небольшую поляну, на ней кабанище — как минимум вдвое больших размеров, чем встреченный тобой прежде, — с утробным рыком пожирает убитого им только что бронтозавра. Ну и аппетит у чудовища! Меньше всего на свете тебе улыбается знакомство с огромными клыками. Ты медленно отступаешь… Но поздно! Кабан, втянув носом воздух, фыркает, отшвыривает полуобглоданный скелет ящера и рысью направляется к тебе. Он тебя учуял! Как поступишь? Не спрашивай меня, ведь это твоя работа. Ну, хорошо-хорошо, помогу, перечислю все возможные варианты твоего поведения в данной ситуации. Тихо, чтобы не зашуршал ни единый листок, отправляйся за списком.
     view: classic
     next: '260'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '341':
     id: '341'
     title: Глава 341
@@ -9102,10 +7734,6 @@ scenes:
       Я так и знал: ничего не видно. Что, ты потерял дверь?! Идиот, зачем было ее закрывать? Ищи дверь на ощупь. Еще-еще… Нашел? Твое счастье. Теперь ступай.
     view: classic
     next: '269'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '342':
     id: '342'
     title: Глава 342
@@ -9113,10 +7741,6 @@ scenes:
       Промахнулся! А Роббин Гут? Роббин Гут попал! Ты проиграл поединок. Хотя и не всухую, но все равно обидно! С перекошенным от досады лицом ты переносишься.
     view: classic
     next: '44'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '343':
     id: '343'
     title: Глава 343
@@ -9124,10 +7748,6 @@ scenes:
       Ты попал, а Роббин Гут промахнулся! Победа! Правда, не всухую, но все же победа! Со счастливой улыбкой ты переносишься.
     view: classic
     next: '311'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '344':
     id: '344'
     title: Глава 344
@@ -9135,10 +7755,6 @@ scenes:
       Ты опять ошибся. Двигай быстрей.
     view: classic
     next: '89'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '345':
     id: '345'
     title: Глава 345
@@ -9146,10 +7762,6 @@ scenes:
       Коридор был слишком узок. Охранники поймали тебя, выволокли из тюрьмы, а у городских ворот отключили ударом древка копья по голове. Что с тобой произошло дальше, ты не знаешь. Поскольку твой мозг был на время вырублен, то я тоже ничего не видел. Открывай быстрее глаза и выясняй, куда ты угодил.
     view: classic
     next: '339'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
     stateEffect: knockout
   '346':
     id: '346'
@@ -9158,10 +7770,6 @@ scenes:
       Ты опять ошибся. Двигай быстрей.
     view: classic
     next: '89'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '347':
     id: '347'
     title: Глава 347
@@ -9202,10 +7810,6 @@ scenes:
         - speaker: РАССКАЗ
           hidePortrait: true
           text: Тогда отвечай и смотри.
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '348':
     id: '348'
     title: Глава 348
@@ -9230,10 +7834,6 @@ scenes:
             id: arena_wins
             op: '>='
             value: 2
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '349':
     id: '349'
     title: Глава 349
@@ -9241,10 +7841,6 @@ scenes:
       Ну и дела! Одумайся, новобранец! Быстрее возвращайся туда, откуда явился!
     view: classic
     ending: lost
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   '350':
     id: '350'
     title: Глава 350
@@ -9288,10 +7884,6 @@ scenes:
         label: Вариант Б
         letter: Б
         to: '291'
-    musicTracks:
-      - assets/sounds/music/steelrat-calm.mp3
-      - assets/sounds/music/steelrat-danger.mp3
-      - assets/sounds/music/steelrat-tense.mp3
   349_missing_grenade:
     id: 349_missing_grenade
     title: Без гранаты
