@@ -171,6 +171,7 @@ export default function CoreGameScreen({
   saveProgress?: boolean;
 }) {
   const assetVersion = core.assetVersion ?? core.story.revision ?? core.id;
+  const bookTheme = core.theme ?? core.story.theme ?? core.id;
   const [hitFlash, setHitFlash] = useState(false);
   const [healFlash, setHealFlash] = useState(false);
   const [inventoryOpen, setInventoryOpen] = useState(false);
@@ -218,6 +219,26 @@ export default function CoreGameScreen({
   useEffect(() => {
     if (initialRoll) audio.stopMusic();
   }, [initialRoll]);
+
+  // Тема книги: data-атрибут на body (работает и для порталов/модалок) +
+  // опциональный theme.css из пакета. После выхода из игры всё возвращаем.
+  useEffect(() => {
+    const previousTheme = document.body.dataset.bookTheme;
+    document.body.dataset.bookTheme = bookTheme;
+    let link: HTMLLinkElement | undefined;
+    if (core.themeCss) {
+      link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = core.themeCss;
+      link.dataset.bookTheme = bookTheme;
+      document.head.appendChild(link);
+    }
+    return () => {
+      link?.remove();
+      if (previousTheme) document.body.dataset.bookTheme = previousTheme;
+      else delete document.body.dataset.bookTheme;
+    };
+  }, [bookTheme, core.themeCss]);
 
   useEffect(() => {
     if (!DEV_MODE) return;
@@ -1164,7 +1185,11 @@ export default function CoreGameScreen({
   }
 
   return (
-    <div className={`core-lamp-screen${hitFlash ? ' is-hit' : ''}${healFlash ? ' is-healed' : ''}${isCompetition ? ' is-competition' : ''}`}>
+    <div
+      className={`core-lamp-screen${hitFlash ? ' is-hit' : ''}${healFlash ? ' is-healed' : ''}${isCompetition ? ' is-competition' : ''}`}
+      data-book-theme={bookTheme}
+      data-book-id={core.id}
+    >
       {scene.deathEffect && (!scene.dialogue || dialogueDeathStarted) && (
         <DeathEffect key={`${scene.id}-death`} kind={scene.deathEffect} soundSrc={deathSoundUrl(core.assetBase, assetVersion, scene.deathEffect)} />
       )}
@@ -1197,6 +1222,7 @@ export default function CoreGameScreen({
               value={displayedCounters[id] ?? 0}
               max={stat.max}
               icon={stat.icon}
+              glyph={stat.glyph}
             />
           ))}
           {fishingTime !== undefined && (

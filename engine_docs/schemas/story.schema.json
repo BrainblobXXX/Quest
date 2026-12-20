@@ -99,6 +99,11 @@
               "beer"
             ]
           },
+          "glyph": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4
+          },
           "hud": {
             "type": "boolean"
           },

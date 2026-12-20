@@ -10,6 +10,7 @@ export type CoreManifest = {
   entry: string;
   author?: string;
   presentation?: string;
+  theme?: string;
   revision?: string;
   plugins?: Record<string, Record<string, unknown>>;
   initial?: CoreStory['initial'];
@@ -59,6 +60,7 @@ function readManifest(raw: unknown): CoreManifest {
     entry: value.entry as string,
     ...(typeof value.author === 'string' ? { author: value.author } : {}),
     ...(typeof value.presentation === 'string' ? { presentation: value.presentation } : {}),
+    ...(typeof value.theme === 'string' && value.theme.trim() ? { theme: value.theme.trim() } : {}),
     ...(typeof value.revision === 'string' ? { revision: value.revision } : {}),
     ...(value.plugins && typeof value.plugins === 'object' && !Array.isArray(value.plugins)
       ? { plugins: value.plugins as Record<string, Record<string, unknown>> }
@@ -114,6 +116,7 @@ export function assemblePackage(rawManifest: unknown, rawStory: unknown): CorePa
       start: manifest.entry,
       ...(manifest.author ? { author: manifest.author } : {}),
       ...(manifest.presentation ? { presentation: manifest.presentation } : {}),
+      ...(manifest.theme ? { theme: manifest.theme } : {}),
       ...(manifest.revision ? { revision: manifest.revision } : {}),
       ...(manifest.plugins ? { plugins: manifest.plugins } : {}),
       ...(manifest.initial ? { initial: manifest.initial } : {}),

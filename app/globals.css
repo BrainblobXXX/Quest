@@ -5240,6 +5240,18 @@ body {
   font-weight: 700;
   text-shadow: 0 0 7px rgba(255, 220, 100, .75);
 }
+.core-lamp-vital .vital-glyph {
+  width: 12px;
+  flex: 0 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 11px;
+  line-height: 1;
+  color: currentColor;
+}
+
 .core-lamp-vital .vital-icon {
   width: 18px;
   height: 18px;

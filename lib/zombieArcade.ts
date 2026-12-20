@@ -84,11 +84,11 @@ export const ZOMBIE_ARCADE_START_WEAPONS = ['fists'] as const;
 export const ZOMBIE_ARCADE_WEAPON_DEFS: readonly ZombieArcadeWeapon[] = [
   { id: 'fists', title: 'Кулаки', damage: '1d6-3', icon: 'assets/weapons/bare_hands.webp' },
   { id: 'penknife', title: 'Перочинный ножик', damage: '1d6-2', icon: 'assets/weapons/knife.webp' },
-  { id: 'baseball_bat', title: 'Бейсбольная бита', damage: '1d6', icon: 'assets/weapons/bat.webp' },
-  { id: 'axe', title: 'Топор', damage: '1d6', icon: 'assets/weapons/axe.webp' },
+  { id: 'baseball_bat', title: 'Бейсбольная бита', damage: '1d6-1', icon: 'assets/weapons/bat.webp' },
   { id: 'crowbar', title: 'Лом', damage: '1d6', icon: 'assets/weapons/crowbar.webp' },
-  { id: 'sword', title: 'Меч', damage: '1d6', icon: 'assets/weapons/sword.webp' },
-  { id: 'pistol', title: 'Пистолет', damage: '1d6+2', icon: 'assets/weapons/pistol.webp', ammo: 'ammo' },
+  { id: 'axe', title: 'Топор', damage: '1d6+1', icon: 'assets/weapons/axe.webp' },
+  { id: 'sword', title: 'Меч', damage: '1d6+2', icon: 'assets/weapons/sword.webp' },
+  { id: 'pistol', title: 'Пистолет', damage: '1d6+3', icon: 'assets/weapons/pistol.webp', ammo: 'ammo' },
   { id: 'sawed_off', title: 'Обрез дробовика', damage: '1d6+4', icon: 'assets/weapons/sawed_off.webp', ammo: 'shotgun_ammo' },
   { id: 'shotgun', title: 'Дробовик', damage: '1d6+5', icon: 'assets/weapons/shotgun.webp', ammo: 'shotgun_ammo' },
   { id: 'submachine', title: 'Пистолет-пулемет', damage: '2d6+5', icon: 'assets/weapons/submachine.webp', ammo: 'ammo' },
@@ -97,16 +97,20 @@ export const ZOMBIE_ARCADE_WEAPON_DEFS: readonly ZombieArcadeWeapon[] = [
 
 export const ZOMBIE_ARCADE_WEAPON_PRICES: Record<string, number> = {
   penknife: 15,
-  baseball_bat: 25,
-  axe: 35,
-  crowbar: 30,
+  baseball_bat: 20,
+  crowbar: 25,
+  axe: 40,
   sword: 50,
-  pistol: 45,
+  pistol: 50,
   sawed_off: 55,
   shotgun: 65,
   submachine: 80,
   chainsaw: 75,
 };
+
 export const ZOMBIE_ARCADE_AMMO_PRICES: Record<string, number> = { ammo: 10, shotgun_ammo: 15 };
 export const ZOMBIE_ARCADE_MEDKIT_PRICE = 25;
+export const ZOMBIE_ARCADE_GRENADE_PRICE = 20;
+export const ZOMBIE_ARCADE_GRENADE_ITEM = 'grenade';
+export const ZOMBIE_ARCADE_GRENADE_DAMAGE = '2d6+1';
 

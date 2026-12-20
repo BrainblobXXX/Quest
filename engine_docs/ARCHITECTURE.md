@@ -45,13 +45,17 @@ localStorage (quest:core:<id>)
 
 - `format: game/1`;
 - `id`, `title`, `entry`, `author`;
-- `presentation`, `revision`;
+- `presentation`, `revision`, `theme`;
 - `genre`, `type`, `status`, `cover`;
 - `initial` (playerName, counters, items, flags);
 - `plugins`.
 
 `cover` — путь относительно пакета; его читает API библиотеки. Обложка не входит
 в `CoreStory` и не участвует в навигации.
+
+`theme` — необязательный id темы книги. Если рядом с `game.yaml` есть
+`theme.css`, движок подключает его при открытии книги и ставит
+`data-book-theme` на экран игры. Подробнее: [THEMES.md](THEMES.md).
 
 ### `story.yaml`
 
@@ -132,6 +136,7 @@ completed → story scene / goto
 | `zombie-attrition` | гранатный/браунинг-предбой между сценами |
 | `arcade-mini-battle` | аркадное выживание волнами «Крови зомби» |
 | `tactical` | тактическая мини-игра |
+| `taphophobia` | мини-игры «Тафофобии» (дыхание, телефон, огонь, замки, рулетка и др.) |
 
 `preActions` позволяют выполнить activity перед основной:
 

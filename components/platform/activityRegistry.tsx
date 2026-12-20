@@ -26,6 +26,8 @@ const renderers: Record<string, (props: RendererProps) => React.ReactNode> = {
     node.type === 'combat' ? <CombatView node={node} onAction={onAction} assetBase={assetBase} /> : null,
   fishing: ({ node, onAction, assetBase }) =>
     node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} /> : null,
+  taphophobia: ({ node, onAction, assetBase }) =>
+    node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} /> : null,
   'rybalka-competition': ({ node, onAction, assetBase, onExit }) =>
     node.type === 'activity' && node.state
       ? <RybalkaCompetitionView state={node.state as DuelCompetitionViewState} onAction={onAction} assetBase={assetBase} onExit={onExit} />

@@ -1,0 +1,390 @@
+/*
+ * Тема книги «Тафофобия».
+ * Подключается через game.yaml:
+ *   theme: taphophobia
+ * и файл games/taphophobia/theme.css рядом с манифестом.
+ *
+ * Палитра строго чёрно-белая: чёрная страница, белая гравюра,
+ * тонкие линии и книжный шрифт с засечками.
+ */
+
+body[data-book-theme="taphophobia"] {
+  --screen-bg: #050505;
+  --amber: #f4f1e8;
+  --green: #f4f1e8;
+  --cyan: #d8d4c9;
+  --magenta: #f4f1e8;
+  --outside: #000;
+  --mono: Georgia, "Times New Roman", "DejaVu Serif", serif;
+
+  /* tokens для будущих экранов «Тафофобии» */
+  --tapho-bg: #050505;
+  --tapho-ink: #f4f1e8;
+  --tapho-muted: #a8a39a;
+  --tapho-line: #4b4b4b;
+  --tapho-line-strong: #f4f1e8;
+  --tapho-shadow: rgba(0, 0, 0, 0.75);
+
+  background: #000;
+  color: #f4f1e8;
+}
+
+body[data-book-theme="taphophobia"] .screen {
+  background: var(--tapho-bg);
+  box-shadow:
+    0 0 0 3px #b9ad97,
+    inset 0 0 80px rgba(0, 0, 0, 0.95);
+}
+
+body[data-book-theme="taphophobia"] .screen-content {
+  color: var(--tapho-ink);
+  font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+  text-shadow: none;
+  padding: 24px 30px 18px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen {
+  color: var(--tapho-ink);
+  background: var(--tapho-bg);
+}
+
+/* Шапка главы: тонкая линейка с книжным вензелем. */
+body[data-book-theme="taphophobia"] .core-lamp-title {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--tapho-line);
+  background: transparent;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-title .title-text {
+  text-align: center;
+  letter-spacing: 2px;
+  color: var(--tapho-ink);
+  text-shadow: none;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-title .title-text::before {
+  content: "";
+  display: block;
+  width: 132px;
+  height: 18px;
+  margin: 0 auto 4px;
+  background: url("assets/ornament.svg") center / contain no-repeat;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-title .core-lamp-hud {
+  color: var(--tapho-muted);
+  text-shadow: none;
+  letter-spacing: 1px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-title .core-lamp-hud small {
+  color: var(--tapho-muted);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-title .rules-btn,
+body[data-book-theme="taphophobia"] .core-lamp-title .inventory-toggle {
+  color: var(--tapho-ink);
+  border-color: var(--tapho-line);
+  background: transparent;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-title .rules-btn:hover,
+body[data-book-theme="taphophobia"] .core-lamp-title .inventory-toggle:hover {
+  background: var(--tapho-ink);
+  color: var(--tapho-bg);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .inventory-toggle,
+body[data-book-theme="taphophobia"] .core-lamp-screen .stats-toggle,
+body[data-book-theme="taphophobia"] .core-lamp-screen .dev-toggle {
+  color: var(--tapho-ink);
+  border-color: var(--tapho-line);
+  background: transparent;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .inventory-toggle .inv-inline,
+body[data-book-theme="taphophobia"] .core-lamp-screen .inventory-toggle .btn-icon,
+body[data-book-theme="taphophobia"] .core-lamp-screen .stats-toggle .stats-inline {
+  color: inherit;
+  text-shadow: none;
+  filter: grayscale(1);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .inventory-toggle:hover,
+body[data-book-theme="taphophobia"] .core-lamp-screen .inventory-toggle.is-open,
+body[data-book-theme="taphophobia"] .core-lamp-screen .stats-toggle:hover,
+body[data-book-theme="taphophobia"] .core-lamp-screen .dev-toggle:hover,
+body[data-book-theme="taphophobia"] .core-lamp-screen .dev-toggle.is-active {
+  background: var(--tapho-ink);
+  color: var(--tapho-bg);
+  border-color: var(--tapho-ink);
+  box-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-scroll {
+  padding-right: 10px;
+  padding-bottom: 46px;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent 100%);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .scene-text {
+  color: var(--tapho-ink);
+  font-size: 18px;
+  line-height: 1.62;
+  letter-spacing: 0.1px;
+  text-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .scene-text mark,
+body[data-book-theme="taphophobia"] .core-lamp-screen .choice-ref {
+  color: var(--tapho-ink);
+  text-decoration-color: var(--tapho-ink);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .choices {
+  gap: 5px;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--tapho-line);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .choice,
+body[data-book-theme="taphophobia"] .core-lamp-screen .list-item {
+  color: var(--tapho-ink);
+  font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+  font-size: 17px;
+  line-height: 1.45;
+  text-align: left;
+  text-shadow: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  padding: 3px 0;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .choice:hover,
+body[data-book-theme="taphophobia"] .core-lamp-screen .choice:focus-visible,
+body[data-book-theme="taphophobia"] .core-lamp-screen .choice.selected,
+body[data-book-theme="taphophobia"] .core-lamp-screen .list-item:hover,
+body[data-book-theme="taphophobia"] .core-lamp-screen .list-item:focus-visible {
+  background: var(--tapho-ink);
+  color: var(--tapho-bg);
+  text-decoration: none;
+  box-shadow: none;
+  outline: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .choice.pressed,
+body[data-book-theme="taphophobia"] .core-lamp-screen .choice.selected.pressed {
+  background: var(--tapho-ink);
+  color: var(--tapho-bg);
+  box-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .choice-ref.pressed {
+  background: var(--tapho-ink);
+  color: var(--tapho-bg);
+  box-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-lamp-speaker {
+  color: var(--tapho-ink);
+  font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+  letter-spacing: 2px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-lamp-log {
+  border-top: 1px solid var(--tapho-line);
+  color: var(--tapho-muted);
+  font-size: 11px;
+  text-shadow: none;
+}
+
+/* Инвентарь, HUD и служебные панели — в том же книжном ключе. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-lamp-inventory-panel,
+body[data-book-theme="taphophobia"] .core-lamp-screen .rules-dialog,
+body[data-book-theme="taphophobia"] .core-lamp-screen .map-dialog,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-view,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-lamp-note {
+  border-color: var(--tapho-line);
+  background: #090909;
+  color: var(--tapho-ink);
+  box-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-view h3,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-lamp-speaker,
+body[data-book-theme="taphophobia"] .core-lamp-screen .rules-head {
+  color: var(--tapho-ink);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-view-text,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-view-meter {
+  color: var(--tapho-ink);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-view-button,
+body[data-book-theme="taphophobia"] .core-lamp-screen .rules-close,
+body[data-book-theme="taphophobia"] .core-lamp-screen .raw-btn {
+  border-color: var(--tapho-ink);
+  color: var(--tapho-ink);
+  background: transparent;
+  font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+  text-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-view-button:hover,
+body[data-book-theme="taphophobia"] .core-lamp-screen .rules-close:hover,
+body[data-book-theme="taphophobia"] .core-lamp-screen .raw-btn:hover {
+  background: var(--tapho-ink);
+  color: var(--tapho-bg);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-window,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-log,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-actions,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-choices-slot {
+  border-color: var(--tapho-line);
+  background: #090909;
+  color: var(--tapho-ink);
+  box-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-character {
+  color: var(--tapho-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .shop-panel,
+body[data-book-theme="taphophobia"] .core-lamp-screen .shop-offer {
+  border-color: var(--tapho-line);
+  background: #090909;
+  color: var(--tapho-ink);
+  box-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .shop-offer:hover {
+  background: #1a1a1a;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .shop-offer-icon {
+  filter: grayscale(1) contrast(1.1);
+}
+
+/* Иллюстрации и портреты — только чёрно-белая гравюра. */
+body[data-book-theme="taphophobia"] .core-lamp-screen img {
+  filter: grayscale(1) contrast(1.06);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .scene-scroll::-webkit-scrollbar-thumb {
+  background: #555;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .scene-scroll {
+  scrollbar-color: #555 #111;
+}
+
+/* Мини-игры используют тот же каркас, что и рыбалка: статус, журнал,
+   stage, действия и тайминговая шкала. Приводим его к чёрно-белой книге. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .generic-activity-panel,
+body[data-book-theme="taphophobia"] .core-lamp-screen .combat-panel {
+  color: var(--tapho-ink);
+  background: transparent;
+  border-color: var(--tapho-line);
+  box-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .combat-status-line,
+body[data-book-theme="taphophobia"] .core-lamp-screen .combat-log {
+  color: var(--tapho-muted);
+  text-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .combat-log-last {
+  color: var(--tapho-ink);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .fishing-visual,
+body[data-book-theme="taphophobia"] .core-lamp-screen .generic-activity-stage {
+  color: var(--tapho-ink);
+  background: transparent;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .fishing-stage {
+  border-color: var(--tapho-line);
+  background: #090909;
+  box-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .fishing-glyph,
+body[data-book-theme="taphophobia"] .core-lamp-screen .fishing-title {
+  color: var(--tapho-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .fishing-detail {
+  color: var(--tapho-muted);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .stop-chance {
+  border-color: var(--tapho-line);
+  background: #090909;
+  color: var(--tapho-ink);
+  filter: grayscale(1);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .stop-chance-head,
+body[data-book-theme="taphophobia"] .core-lamp-screen .stop-chance-result {
+  color: var(--tapho-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .stop-chance-hint,
+body[data-book-theme="taphophobia"] .core-lamp-screen .stop-chance-scale {
+  color: var(--tapho-muted);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-hud {
+  filter: grayscale(1);
+  color: var(--tapho-ink);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-vital .vital-glyph,
+body[data-book-theme="taphophobia"] .core-lamp-vital b {
+  color: var(--tapho-ink);
+}
+
+/* Будущие элементы мини-игр могут наследовать эти токены. */
+body[data-book-theme="taphophobia"] [data-tapho-surface],
+body[data-book-theme="taphophobia"] .tapho-screen {
+  background: var(--tapho-bg);
+  color: var(--tapho-ink);
+  font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+}
+
+@media (max-width: 700px) {
+  body[data-book-theme="taphophobia"] .screen-content {
+    padding: 16px 18px 12px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .scene-text {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .choice,
+  body[data-book-theme="taphophobia"] .core-lamp-screen .list-item {
+    font-size: 15px;
+  }
+}

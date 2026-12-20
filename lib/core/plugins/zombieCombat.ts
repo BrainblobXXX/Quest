@@ -42,6 +42,10 @@ export type ZombieCombatConfig = {
   prebattle?: ZombiePrebattleConfig;
   damageModifierFlag?: string;
   damageModifier?: number;
+  /** Предмет, который можно бросить в бою (в аркаде — grenade). */
+  grenadeItem?: string;
+  /** Формула урона гранаты (по умолчанию 2d6+1). */
+  grenadeDamage?: string;
 };
 
 export type ZombiePrebattleConfig = {
@@ -98,6 +102,10 @@ export type ZombieCombatState = {
   lastEnemyAttack?: boolean;
   damageModifier: number;
   lastWeaponTitle?: string;
+  /** Какой тип атаки был последним: нужен для анимации гранаты. */
+  lastAttackKind?: 'weapon' | 'grenade';
+  /** Сколько гранат доступно в бою (если включён grenadeItem). */
+  grenades?: number;
   selectedWeaponId: string;
   usableWeaponIds: string[];
   pending?: {
@@ -169,6 +177,11 @@ const PREBATTLE_FRAME_FALLBACK: Record<string, string[]> = {
   browning: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `assets/effects/browning/machinegun-${String(n).padStart(2, '0')}.webp`),
 };
 
+const GRENADE_ACTION_FRAMES: string[] = [
+  ...PREBATTLE_FRAME_FALLBACK.grenade,
+  ...[1, 2, 3, 4, 5].map((n) => `assets/effects/grenade/explosion/explosion-0${n}.webp`),
+];
+
 function createPrebattleState(
   config: ZombiePrebattleConfig,
   ctx: Parameters<NonNullable<MechanicPlugin['createState']>>[1],
@@ -188,6 +201,10 @@ function createPrebattleState(
 
 function medkitCount(state: ZombieCombatState): number {
   return state.medkits ?? (state.hasMedkit ? 1 : 0);
+}
+
+function grenadeCount(state: ZombieCombatState): number {
+  return state.grenades ?? 0;
 }
 
 function prebattleApplies(state: ZombiePrebattleState): boolean {
@@ -412,6 +429,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       enemyCount,
       initialEnemyCount: enemyCount,
       ...(config.enemy?.health !== undefined ? { enemyHealth: config.enemy.health, maxEnemyHealth: config.enemy.health } : {}),
+      ...(config.grenadeItem ? { grenades: ctx.items[config.grenadeItem]?.count ?? 0 } : {}),
       round: 1,
       log: [
         `${config.enemy?.name ?? prebattleConfig?.enemyName ?? 'ПРОТИВНИК'}: ${enemyCount}.`,
@@ -461,6 +479,8 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       ...(old.lastEnemyAttack !== undefined ? { lastEnemyAttack: old.lastEnemyAttack } : {}),
       ...(old.pending ? { pending: old.pending } : {}),
       ...(old.lastWeaponTitle ? { lastWeaponTitle: old.lastWeaponTitle } : {}),
+      ...(old.lastAttackKind ? { lastAttackKind: old.lastAttackKind } : {}),
+      ...(old.grenades !== undefined ? { grenades: old.grenades } : {}),
       ...(old.hasMedkit !== undefined ? { hasMedkit: old.hasMedkit } : {}),
       ...(old.medkits !== undefined
         ? { medkits: old.medkits }
@@ -503,11 +523,19 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       });
       actions.push({ id: 'start', label: `${String.fromCharCode(65 + weapons.length)}. НАЧАТЬ БОЙ`, tone: 'primary' });
     } else if (phase === 'fight') {
-      actions.push({ id: 'attack', label: 'A. АТАКОВАТЬ', tone: 'primary' });
+      let actionIndex = 0;
+      const addFightAction = (id: string, text: string, tone: 'primary' | 'secondary' | 'danger', icon?: string) => {
+        actions.push({ id, label: `${String.fromCharCode(65 + actionIndex)}. ${text}`, tone, ...(icon ? { icon } : {}) });
+        actionIndex += 1;
+      };
+      addFightAction('attack', 'АТАКОВАТЬ', 'primary');
       if (medkitCount(state) > 0 && state.stamina < state.restoreStamina) {
-        actions.push({ id: 'use:medkit', label: 'B. АПТЕЧКА', tone: 'secondary' });
+        addFightAction('use:medkit', 'АПТЕЧКА', 'secondary');
       }
-      actions.push({ id: 'loadout', label: 'C. СМЕНИТЬ ОРУЖИЕ', tone: 'secondary' });
+      if (grenadeCount(state) > 0) {
+        addFightAction('use:grenade', 'КИНУТЬ ГРАНАТУ', 'secondary', 'assets/items/grenade.webp');
+      }
+      addFightAction('loadout', 'СМЕНИТЬ ОРУЖИЕ', 'secondary');
     } else if (phase === 'victory' || phase === 'defeat') {
       actions.push({ id: 'finish', label: 'A. ПРОДОЛЖИТЬ', tone: 'primary' });
     }
@@ -528,7 +556,9 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
         ...(config.enemy.boss ? { boss: true } : {}),
       },
       weapons: weapons.map((weapon) => ({ ...weapon, sound: WEAPON_SOUNDS[weapon.id] ?? 'fists.mp3' })),
-      ...(state.lastWeaponTitle ? { playerWeapon: state.lastWeaponTitle } : {}),
+      ...(state.lastAttackKind === 'grenade' && (state.phase === 'rolling' || state.phase === 'enemy' || state.phase === 'dying')
+        ? { effectFrames: GRENADE_ACTION_FRAMES, effectLabel: 'ГРАНАТА', playerWeapon: 'ГРАНАТА' }
+        : state.lastWeaponTitle ? { playerWeapon: state.lastWeaponTitle } : {}),
       selectedWeaponId: state.selectedWeaponId,
       ...(notes.length ? { notes } : {}),
       ...(config.threshold !== undefined ? { threshold: config.threshold } : {}),
@@ -542,7 +572,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       ...(state.pending?.enemyHealthAfter !== undefined ? { nextEnemyHealth: state.pending.enemyHealthAfter } : {}),
       ...(state.pending?.playerEnemyCount !== undefined ? { playerEnemyCount: state.pending.playerEnemyCount } : {}),
       ...(state.pending?.playerEnemyHealth !== undefined ? { playerEnemyHealth: state.pending.playerEnemyHealth } : {}),
-      ...(state.lastSound ? { playerSound: { ...state.lastSound, src: `assets/sounds/weapons/${state.lastSound.src}` } } : {}),
+      ...(state.lastSound ? { playerSound: { ...state.lastSound, src: state.lastSound.src.startsWith('assets/') ? state.lastSound.src : `assets/sounds/weapons/${state.lastSound.src}` } } : {}),
       ...(state.lastEnemySound ? { enemySound: { ...state.lastEnemySound, src: `assets/sounds/enemies/${state.lastEnemySound.src}` } } : {}),
       ...(enemySoundFile(config.enemy.name) ? { enemySoundFile: enemySoundFile(config.enemy.name)! } : {}),
       ...(state.lastRoll ? { lastRoll: state.lastRoll } : {}),
@@ -603,7 +633,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
     if (state.phase === 'dying') {
       if (event.type !== 'victory:done') return { state, effects: [], status: 'active' };
       return {
-        state: { ...state, phase: 'victory' },
+        state: { ...state, phase: 'victory', lastAttackKind: undefined },
         effects: [],
         status: 'active',
         outcome: { result: 'victory' },
@@ -711,6 +741,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
           log,
           pending: undefined,
           lastEnemyAttack: false,
+          lastAttackKind: undefined,
           done: stamina <= 0,
           ...(autoMedkit ? { medkits: medkits - 1, hasMedkit: medkits > 1 } : {}),
         },
@@ -720,14 +751,20 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       };
     }
 
-    if (state.done || state.phase !== 'fight' || !(event.type === 'attack' || event.type.startsWith('attack:'))) {
+    const isGrenade = event.type === 'use:grenade';
+    if (state.done || state.phase !== 'fight' || !(isGrenade || event.type === 'attack' || event.type.startsWith('attack:'))) {
       return { state, effects: [], status: state.done ? 'completed' : 'active' };
     }
-    const id = event.type.startsWith('attack:') ? event.type.slice('attack:'.length) : state.selectedWeaponId;
+    const id = isGrenade ? 'grenade' : event.type.startsWith('attack:') ? event.type.slice('attack:'.length) : state.selectedWeaponId;
     const allowed = state.config.allowedWeapons;
-    if (allowed && !allowed.includes(id)) return { state, effects: [], status: 'active' };
-    const weapon = (state.config.weapons ?? defaultWeapons()).find((item) => item.id === id);
-    if (!weapon || !isUsableWeapon(state, id)) return { state, effects: [], status: 'active' };
+    if (!isGrenade && allowed && !allowed.includes(id)) return { state, effects: [], status: 'active' };
+    if (isGrenade && (!state.config.grenadeItem || grenadeCount(state) <= 0)) {
+      return { state, effects: [], status: 'active' };
+    }
+    const weapon = isGrenade
+      ? { id: 'grenade', title: 'Граната', damage: state.config.grenadeDamage ?? '2d6+1' }
+      : (state.config.weapons ?? defaultWeapons()).find((item) => item.id === id);
+    if (!weapon || (!isGrenade && !isUsableWeapon(state, id))) return { state, effects: [], status: 'active' };
 
     const roll = rollFormula(weapon.damage, ctx.rng);
     const damage = Math.max(0, roll.total + state.damageModifier);
@@ -802,7 +839,9 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
         lastEnemySound = { id: `enemy-${state.round}-${state.config.enemy.name}`, src: enemySoundFile(state.config.enemy.name)! };
       }
     }
-    const lastSound = { id: `attack-${state.round}-${id}`, src: WEAPON_SOUNDS[id] ?? 'fists.mp3' };
+    const lastSound = isGrenade
+      ? { id: `grenade-${state.round}`, src: 'assets/sounds/effects/grenade-throw.mp3' }
+      : { id: `attack-${state.round}-${id}`, src: WEAPON_SOUNDS[id] ?? 'fists.mp3' };
     const allyTotal = totalDamage - damage;
     const sumLog = state.config.allies?.length
       ? `СУММА: ${damage} + ${allyTotal} = ${totalDamage}.`
@@ -815,6 +854,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
     const log = [...state.log, playerLog, ...allyLogs, ...(sumLog ? [sumLog] : []), ...(armorLog ? [armorLog] : [])];
     const killed = Math.max(0, state.enemyCount - enemyCountAfter);
     const effects: CoreEffect[] = [
+      ...(isGrenade && state.config.grenadeItem ? [{ type: 'add_item' as const, id: state.config.grenadeItem, count: -1 }] : []),
       ...(killed ? [{ type: 'add_counter' as const, id: 'zombiesKilled', delta: killed }] : []),
       ...(state.config.encounterId ? [{ type: 'set_encounter' as const, id: state.config.encounterId, count: enemyCountAfter }] : []),
       { type: 'log', text: playerLog },
@@ -832,7 +872,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
         lastSound,
         lastAllyRolls,
         lastEnemySound: undefined,
-        lastWeaponTitle: weapon.title,
+        ...(isGrenade ? { grenades: Math.max(0, grenadeCount(state) - 1), lastAttackKind: 'grenade' as const } : { lastWeaponTitle: weapon.title, lastAttackKind: 'weapon' as const }),
         lastEnemyAttack: false,
         pending: {
           weaponTitle: weapon.title,

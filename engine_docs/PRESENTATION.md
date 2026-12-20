@@ -20,6 +20,7 @@ plugin.view(state)
 |---|---|---|
 | `combat` | `CombatView` | `zombie-combat`, `zombie-attrition` |
 | `fishing` | `GenericActivityView` | `rybalka-fishing` |
+| `taphophobia` | `GenericActivityView` | `taphophobia` (все мини-игры «Тафофобии») |
 | `generic` | `GenericActivityView` | резерв; активного производителя нет |
 | `rybalka-competition` | `RybalkaCompetitionView` | `duel-competition` (contest `rybalka`) |
 | `zombie-arcade` | `ArcadeMiniBattleView` | `arcade-mini-battle` |
@@ -136,3 +137,10 @@ Typewriter и появление ассетов относятся к story UI, 
 - renderer-профили не подгружаются лениво;
 - у `CoreViewNode` пока есть частные узлы `combat` и `activity`;
 - `/dev/studio` и `/dev/sandbox` удалены.
+
+
+## 9. Темы книг
+
+Книга может иметь собственное оформление: `theme` в `game.yaml`, файл
+`theme.css` рядом с манифестом и `data-book-theme` на экране игры.
+Подробнее: [THEMES.md](THEMES.md).

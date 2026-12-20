@@ -7,6 +7,10 @@ export type LoadedCoreGame = {
   title: string;
   story: CoreStory;
   assetBase: string;
+  /** Идентификатор темы книги из game.yaml (если задан). */
+  theme?: string;
+  /** URL пакетного theme.css, если он есть у книги. */
+  themeCss?: string;
   /** Версия assets/ для cache-busting (?v=). */
   assetVersion: string;
 };
@@ -42,11 +46,26 @@ export async function loadCoreGame(id: string): Promise<LoadedCoreGame | null> {
     // версия не критична: без неё ассеты просто кэшируются на 5 минут
   }
 
+  const theme = parsed.package.manifest.theme;
+  let themeCss: string | undefined;
+  if (theme) {
+    // Тема книги лежит рядом с game.yaml. Если файла нет — просто
+    // используем data-book-theme без дополнительных стилей.
+    try {
+      const themeResponse = await fetch(`${dir}/theme.css`, { cache: 'no-store' });
+      if (themeResponse.ok) themeCss = `${dir}/theme.css`;
+    } catch {
+      // отсутствие theme.css не мешает открыть книгу
+    }
+  }
+
   return {
     id,
     title: parsed.package.manifest.title,
     story: parsed.package.story,
     assetBase: `${dir}/`,
+    ...(theme ? { theme } : {}),
+    ...(themeCss ? { themeCss } : {}),
     assetVersion,
   };
 }

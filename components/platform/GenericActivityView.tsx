@@ -69,7 +69,7 @@ export function GenericActivityView({ node, onAction, assetBase }: { node: CoreA
                 <SpriteView asset={layout.stage.asset} state={layout.stage.state ?? 'passive'} fps={layout.stage.fps ?? 7} assetBase={assetBase} loop={layout.stage.loop !== false} durationMs={layout.stage.durationMs} />
               ) : (
                 <div className="fishing-stage">
-                  <div className="fishing-glyph" aria-hidden="true">⌁</div>
+                  <div className="fishing-glyph" aria-hidden="true">{layout.stage?.glyph ?? '⌁'}</div>
                   <div className="fishing-title">{layout.stage?.title ?? 'СЦЕНА'}</div>
                   {layout.stage?.detail && <div className="fishing-detail">{layout.stage.detail}</div>}
                 </div>

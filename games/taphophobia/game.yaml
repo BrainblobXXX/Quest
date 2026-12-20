@@ -1,0 +1,27 @@
+format: game/1
+id: taphophobia
+title: Тафофобия
+author: Алиса Глебова
+genre: хоррор · интерактивная книга
+type: интерактивная история
+status: alpha
+entry: prologue
+presentation: classic
+theme: taphophobia
+revision: '0.2'
+cover: assets/cover.svg
+initial:
+  playerName: Погребённый
+  counters:
+    oxygen: 100
+    panic: 15
+    charge: 5
+    blood: 100
+  items:
+    phone: 1
+    matches: 1
+    belt: 1
+    ankh: 1
+  flags:
+    wounded: true
+    cuffed: true

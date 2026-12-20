@@ -6,6 +6,9 @@ import {
   generateZombieArcadeWave,
   zombieArcadeLoot,
   ZOMBIE_ARCADE_AMMO_PRICES,
+  ZOMBIE_ARCADE_GRENADE_DAMAGE,
+  ZOMBIE_ARCADE_GRENADE_ITEM,
+  ZOMBIE_ARCADE_GRENADE_PRICE,
   ZOMBIE_ARCADE_MAX_STAMINA,
   ZOMBIE_ARCADE_MEDKIT_PRICE,
   ZOMBIE_ARCADE_TOTAL_WAVES,
@@ -33,6 +36,7 @@ function initialState(config: ArcadeMiniBattleConfig = {}): ArcadeMiniBattleStat
     weapons: [...ZOMBIE_ARCADE_START_WEAPONS],
     ammo: { ammo: 0, shotgun_ammo: 0 },
     medkits: 0,
+    grenades: 0,
     stamina: zombieStartingStamina(difficulty),
     lastLoot: 0,
     log: [],
@@ -68,6 +72,8 @@ function battleConfigFor(wave: ZombieArcadeWave): ZombieCombatConfig {
     enemyAsset: enemy.asset,
     ...(enemy.enemyAttackRoll ? { enemyAttackRoll: enemy.enemyAttackRoll } : {}),
     ...(enemy.armor !== undefined ? { threshold: enemy.armor } : {}),
+    grenadeItem: ZOMBIE_ARCADE_GRENADE_ITEM,
+    grenadeDamage: ZOMBIE_ARCADE_GRENADE_DAMAGE,
     ...(enemy.kind === 'yurr' ? { allowedWeapons: ['fists', 'penknife', 'baseball_bat', 'axe', 'crowbar', 'sword'] } : {}),
   };
 }
@@ -77,6 +83,7 @@ function battleContext(state: ArcadeMiniBattleState, ctx: PluginContext): Plugin
     ammo: { count: state.ammo.ammo },
     shotgun_ammo: { count: state.ammo.shotgun_ammo },
     medkit: { count: state.medkits },
+    [ZOMBIE_ARCADE_GRENADE_ITEM]: { count: state.grenades ?? 0 },
   };
   for (const weapon of ZOMBIE_ARCADE_WEAPON_DEFS) {
     if (weapon.id === 'fists') continue;
@@ -98,6 +105,7 @@ function syncBattle(state: ArcadeMiniBattleState, battle: ZombieCombatState): Ar
     battle,
     stamina: battle.stamina,
     medkits: battle.medkits ?? state.medkits,
+    grenades: battle.grenades ?? state.grenades ?? 0,
   };
 }
 
@@ -117,6 +125,7 @@ function finishBattle(state: ArcadeMiniBattleState, ctx: PluginContext): ArcadeM
       phase: 'defeat',
       stamina: state.battle.stamina,
       medkits: state.battle.medkits ?? state.medkits,
+      grenades: state.battle.grenades ?? state.grenades ?? 0,
       battle: undefined,
     };
   }
@@ -128,6 +137,7 @@ function finishBattle(state: ArcadeMiniBattleState, ctx: PluginContext): ArcadeM
     phase: won ? 'victory' : 'shop',
     stamina: state.battle.stamina,
     medkits: state.battle.medkits ?? state.medkits,
+    grenades: state.battle.grenades ?? state.grenades ?? 0,
     money: state.money + loot,
     lastLoot: loot,
     battle: undefined,
@@ -222,6 +232,10 @@ export const arcadeMiniBattlePlugin: MechanicPlugin<ArcadeMiniBattleState, Arcad
     } else if (type === 'buy-medkit') {
       if (state.phase === 'shop' && state.money >= ZOMBIE_ARCADE_MEDKIT_PRICE) {
         next = { ...state, money: state.money - ZOMBIE_ARCADE_MEDKIT_PRICE, medkits: state.medkits + 1, log: [...state.log, 'КУПЛЕНО: аптечка.'] };
+      }
+    } else if (type === 'buy-grenade') {
+      if (state.phase === 'shop' && state.money >= ZOMBIE_ARCADE_GRENADE_PRICE) {
+        next = { ...state, money: state.money - ZOMBIE_ARCADE_GRENADE_PRICE, grenades: (state.grenades ?? 0) + 1, log: [...state.log, 'КУПЛЕНО: граната.'] };
       }
     } else if (type === 'restart') {
       next = initialState({ contest: 'zombie-blood', difficulty: state.difficulty });

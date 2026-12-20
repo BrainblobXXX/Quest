@@ -127,7 +127,7 @@ export function CombatStage({
             <div className="combat-fighter-stage">
               {effectFrames?.length ? (
                 <div className={`combat-weapon combat-prebattle-effect${phase === 'enemy' ? ' is-shooting' : ''}`}>
-                  <SpriteView frames={effectFrames} loop={false} animate={phase === 'enemy'} fps={4} assetBase={assetBase} />
+                  <SpriteView frames={effectFrames} loop={false} animate={phase === 'enemy' || shot} fps={4} assetBase={assetBase} />
                 </div>
               ) : weaponTitle ? (
                 <div className={`combat-weapon${shot ? ' is-shooting' : ''}`}>

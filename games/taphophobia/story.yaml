@@ -1,0 +1,1025 @@
+format: story/1
+stats:
+  oxygen:
+    title: КИСЛОРОД
+    initial: 100
+    max: 100
+    hud: true
+    glyph: О₂
+  panic:
+    title: ПАНИКА
+    initial: 15
+    max: 100
+    hud: true
+    glyph: ▲
+  charge:
+    title: ЗАРЯД
+    initial: 5
+    max: 5
+    hud: true
+    glyph: ▮
+  blood:
+    title: КРОВЬ
+    initial: 100
+    max: 100
+    hud: true
+    glyph: ✚
+items:
+  phone:
+    title: Телефон
+    description: Старый телефон с почти севшей батареей.
+  matches:
+    title: Спички
+    description: Коробок спичек из гроба.
+  belt:
+    title: Ремень
+    description: Ремень с тяжёлой пряжкой.
+  ankh:
+    title: Анх
+    description: Коптский крест на шее.
+  shovel:
+    title: Лопата
+    description: Лопата со следами свежей земли.
+  scissors:
+    title: Ножницы
+    description: Большие портновские ножницы.
+  paperclip:
+    title: Скрепка
+    description: Большая скрепка из письма.
+  coin:
+    title: Монета
+    description: Новая блестящая монета.
+  key:
+    title: Ключ
+    description: Большой медный ключ мертвеца.
+  uv_lamp:
+    title: УФ-лампа
+    description: Ультрафиолетовая лампа на батарейках.
+  vhs:
+    title: Кассета
+    description: Старая видеокассета.
+  flashlight:
+    title: Фонарик
+    description: Погасший электрический фонарик.
+  rite_kit:
+    title: Ритуальный набор
+    description: Анх и спички, приготовленные для ритуала.
+scenes:
+  prologue:
+    id: prologue
+    title: 136 · НАЧАЛО
+    text: |-
+      Эта история началась в неназванном месте, в неизвестном году, поздним октябрьским вечером. Уставший молодой человек, слушая грустный, как улыбка покойника, джаз, ехал по личному делу в один загородный бар. Вечерний пригород светился всеми оттенками жёлтого и красного, но герой не замечал этого великолепия.
+
+      На днях ему исполнилось тридцать три года, а он ещё ничего не достиг. Отец, с которым они были очень дружны, умер от рака три месяца назад. Женщина, с которой он встречался последний год, бросила его. Он сам был виноват в этом и чувствовал, как вина душит его. Но вот вдали показался съезд к бару.
+    choices:
+      - id: park
+        label: Заехать на стоянку перед баром
+        to: bar_parking
+  awakening:
+    id: awakening
+    title: ПРОБУЖДЕНИЕ
+    text: |-
+      Руки упираются в обитую тканью крышку. С боков, сверху и за головой — тесные стенки. Пульс ускоряется, дыхание сбивается. В кармане вибрирует телефон, но экран не горит. На ноге ноет порез, а запястья стянуты пластиком.
+
+      Нужно что-то делать. Немедленно.
+    choices:
+      - id: calm
+        label: Справиться с паникой и начать дышать
+        to: breath_mg
+      - id: scream
+        label: Заорать и звать на помощь
+        to: coffin_mg
+  breath_mg:
+    id: breath_mg
+    title: ДЫХАНИЕ
+    text: "Вы вспоминаете слова психотерапевта: задержать дыхание, потом медленно дышать диафрагмой, считать вдохи и выдохи. Паника не исчезнет сама — её нужно пережить."
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: breath
+        title: ДЫХАНИЕ
+        stageTitle: ДЫХАНИЕ
+        stageDetail: Вдох — задержка — выдох
+        intro: Вы считаете вдохи, стараясь не думать о темноте.
+        success: coffin_mg
+        failure: coffin_mg
+        successFlag: breath_calm
+        failureFlag: breath_panic
+        steps: 3
+        chance: 0.55
+        maxMisses: 3
+  coffin_mg:
+    id: coffin_mg
+    title: ГРОБ
+    text: Крышка не поддаётся. Гвозди держат её крепко. Воздуха становится меньше. Нужно вытащить гвозди пряжкой ремня, расшатать доски и толкнуть.
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: coffin
+        title: ГРОБ
+        stageTitle: КРЫШКА ГРОБА
+        stageDetail: Пряжка, гвозди, земля и кислород
+        intro: Вы шарите по крышке руками.
+        success: crypt_hub
+        failure: death_coffin
+        successFlag: escaped_coffin
+        failureFlag: dead_coffin
+  death_coffin:
+    id: death_coffin
+    title: ТЬМА
+    text: Кислород заканчивается. Вы делаете последний вдох и остаётесь в земле навсегда.
+    ending: lost
+  crypt_hub:
+    id: crypt_hub
+    title: СКЛЕП
+    text: |-
+      Вы сидите на куче земли в открытой яме-саркофаге. Вокруг — мрачное каменное помещение, похожее на склеп. В одной стене — кирпичная кладка, в другой — тяжёлая дверь. Над головой — люк с верёвочной лестницей. Рядом стоит окованный сундук, в углу темнеет печь, а в воздухе пахнет пылью и старой кровью.
+
+      В карманах: телефон, спички, анх и ремень. Наручники всё ещё на запястьях, рана ноет.
+    choices:
+      - id: phone-police
+        label: Позвонить в службу спасения
+        to: phone_police
+      - id: phone-ex
+        label: Позвонить бывшей девушке
+        to: phone_ex
+      - id: radio
+        label: Позвонить на радио «Cool FM»
+        to: radio_mg
+      - id: therapy
+        label: Позвонить психотерапевту
+        to: therapy_mg
+      - id: bar
+        label: Закрыть глаза и вспомнить бар «Анх»
+        to: bar_ankh
+        if:
+          not:
+            flag:
+              id: bar_visited
+      - id: fire
+        label: Осмотреть печь и растопить её
+        to: fire_mg
+        if:
+          not:
+            flag:
+              id: fire_lit
+      - id: cuffs
+        label: Снять пластиковые наручники
+        to: cuffs_mg
+        if:
+          not:
+            flag:
+              id: hands_free
+      - id: wound
+        label: Перевязать рану на ноге
+        to: wound_mg
+        if:
+          not:
+            flag:
+              id: wound_stopped
+      - id: chest
+        label: Осмотреть окованный сундук
+        to: chest_mg
+        if:
+          not:
+            flag:
+              id: chest_open
+      - id: second
+        label: Осмотреть второй саркофаг
+        to: second_sarcophagus
+      - id: trash
+        label: Обыскать хлам в углу
+        to: trash_scene
+        if:
+          not:
+            flag:
+              id: trash_searched
+      - id: body
+        label: Осмотреть труп в яме
+        to: dead_body_scene
+        if:
+          flag:
+            id: second_opened
+      - id: door
+        label: Осмотреть тяжёлую дверь
+        to: door_scene
+      - id: hatch
+        label: Посмотреть на люк в потолке
+        to: hatch_scene
+      - id: combine
+        label: Соединить анх и спички
+        to: combine_mg
+        if:
+          not:
+            flag:
+              id: rite_ready
+      - id: game
+        label: Ответить на предложение игры
+        to: game_master
+        if:
+          flag:
+            id: radio_heard
+      - id: breath
+        label: Попытаться успокоить дыхание
+        to: breath_hub_mg
+  phone_police:
+    id: phone_police
+    title: СЛУЖБА СПАСЕНИЯ
+    text: Вы открываете телефон. Заряд тает на глазах. Нужно выбрать номер, пока связь ещё есть.
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: phone
+        title: ТЕЛЕФОН
+        stageTitle: ТЕЛЕФОН
+        stageDetail: "Заряд: на экране пять делений"
+        intro: На экране — список номеров. Один из них может спасти.
+        success: police_call
+        failure: phone_fail
+        successFlag: called_police
+        failureFlag: phone_dead
+        contacts:
+          - id: police
+            label: Служба спасения
+            reply: Заявка принята. Оставайтесь на линии.
+            target: true
+          - id: funeral
+            label: Похоронный дом «В тиши дубравы»
+            reply: "В трубке — ледяной женский голос: «Не смей больше звонить»."
+          - id: ex
+            label: Бывшая девушка
+            reply: "Автоответчик: «Оставьте сообщение после писка»."
+  phone_ex:
+    id: phone_ex
+    title: БЫВШАЯ
+    text: Телефон снова в руке. Вы набираете номер, который помните наизусть. В трубке — гудки.
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: phone
+        title: ТЕЛЕФОН
+        stageTitle: ТЕЛЕФОН
+        stageDetail: "Заряд: на экране пять делений"
+        intro: Вы ищете в списке её имя.
+        success: ex_call
+        failure: phone_fail
+        successFlag: called_ex
+        contacts:
+          - id: ex
+            label: Бывшая девушка
+            reply: Она снимает трубку. Голос сонный, но вы его узнали.
+            target: true
+          - id: police
+            label: Служба спасения
+            reply: Оператор просит назвать адрес. Вы не знаете адреса.
+          - id: funeral
+            label: Похоронный дом «В тиши дубравы»
+            reply: В трубке — тишина, потом короткие гудки.
+  police_call:
+    id: police_call
+    title: НА ЛИНИИ
+    text: Оператор отвечает. Вы слышите, как в трубке щёлкает запись.
+    view: dialogue
+    dialogue:
+      lines:
+        - speaker: ОПЕРАТОР
+          text: Служба спасения. Назовите ваше местоположение.
+        - speaker: ВЫ
+          text: Я не знаю! Я заперт в склепе, под землёй. У меня кровь на ноге и почти сел телефон.
+        - speaker: ОПЕРАТОР
+          text: Оставайтесь на линии. Мы попробуем определить ваш номер.
+    choices:
+      - id: wait
+        label: Ждать спасения
+        to: ending_taste
+      - id: back
+        label: Вернуться к осмотру склепа
+        to: crypt_hub
+  ex_call:
+    id: ex_call
+    title: ЕЁ ГОЛОС
+    text: В трубке слышно дыхание.
+    view: dialogue
+    dialogue:
+      lines:
+        - speaker: БЫВШАЯ
+          text: Ты? Я думала, ты уже... Впрочем, неважно. Ты где?
+        - speaker: ВЫ
+          text: Меня похоронили заживо. Я в гробу, под землёй. Помоги мне.
+        - speaker: БЫВШАЯ
+          text: Я знаю, где ты. Я всегда знала, что ты вернёшься к этому месту. Теперь послушай меня...
+    choices:
+      - id: listen
+        label: Слушать её до конца
+        to: ending_cleopatra
+      - id: back
+        label: Попросить помощи у других
+        to: crypt_hub
+  phone_fail:
+    id: phone_fail
+    title: СВЯЗЬ ПРЕРВАНА
+    text: Экран гаснет. Телефон больше не отвечает. В темноте слышно только ваше дыхание.
+    choices:
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  radio_mg:
+    id: radio_mg
+    title: ЭФИР
+    text: На другом конце провода — весёлый голос ведущего. Вам не верят. Но эфир слушают люди.
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: radio
+        title: РАДИО «COOL FM»
+        stageTitle: РАДИО «COOL FM»
+        stageDetail: Ночь всех святых. Прямой эфир.
+        intro: Ведущий решает, шутите вы или нет.
+        success: radio_result
+        failure: radio_fail
+        successFlag: radio_heard
+        questions:
+          - prompt: "Ведущий: «Вы разыгрываете нас?»"
+            options:
+              - Да, это розыгрыш
+              - Я действительно в гробу. Помогите!
+              - Мне всё равно
+            answer: 1
+          - prompt: Что сказать, чтобы вас услышали?
+            options:
+              - Назвать приметы места и просить полицию
+              - Шутить в ответ
+              - Молчать
+            answer: 0
+        minCorrect: 2
+  radio_result:
+    id: radio_result
+    title: В ЭФИРЕ
+    text: Ведущий замолкает. В эфире повисает пауза.
+    view: dialogue
+    dialogue:
+      lines:
+        - speaker: ВЕДУЩИЙ
+          text: Чёрт побери... Ребята, кажется, это не розыгрыш. Вы слышите?
+        - speaker: ВЫ
+          text: Я не шучу. Меня закопали. Найдите меня.
+        - speaker: ВЕДУЩИЙ
+          text: Слушайте, у нас сегодня ночной конкурс. Если вы действительно в игре — докажите. Примите наше предложение.
+    choices:
+      - id: game
+        label: Принять предложение игры
+        to: game_master
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  radio_fail:
+    id: radio_fail
+    title: ШУТКА ДЛЯ ЭФИРА
+    text: Вас принимают за пранкера. В трубке смеются и отключаются. Эфир больше не отвечает.
+    choices:
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  therapy_mg:
+    id: therapy_mg
+    title: СЕАНС
+    text: "Вы вспоминаете кабинет психотерапевта: мягкие кресла, фотографии кладбищ на столе, запах кофе. Она просит только одного — говорить честно."
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: therapy
+        title: ПСИХОТЕРАПЕВТ
+        stageTitle: СЕАНС
+        stageDetail: Она задаёт вопросы и ждёт ответа.
+        intro: Вы отвечаете, стараясь не сорваться.
+        success: therapy_result
+        failure: therapy_fail
+        successFlag: therapy_passed
+        questions:
+          - prompt: Что вы чувствуете, глядя на фотографии кладбищ и гробов?
+            options:
+              - Страх и отвращение
+              - Спокойствие
+              - Радость
+            answer: 0
+          - prompt: Что помогает справиться с паникой?
+            options:
+              - Считать вдохи и выдохи
+              - Кричать
+              - Бежать
+            answer: 0
+          - prompt: Готовы ли вы посмотреть страху в глаза?
+            options:
+              - Да, я хочу понять
+              - Нет, отпустите меня
+              - Мне всё равно
+            answer: 0
+        minCorrect: 2
+  therapy_result:
+    id: therapy_result
+    title: ОТКРОВЕНИЕ
+    text: Психотерапевт снимает очки и смотрит на вас.
+    view: dialogue
+    dialogue:
+      lines:
+        - speaker: ПСИХОТЕРАПЕВТ
+          text: Я понимаю, вам страшно. Но то, что вы переживаете, — это не только наказание. Это возможность увидеть себя.
+        - speaker: ВЫ
+          text: Я не хочу себя видеть. Я хочу выбраться.
+        - speaker: ПСИХОТЕРАПЕВТ
+          text: Тогда продолжим. Скажите, что вы видите, когда закрываете глаза?
+    choices:
+      - id: continue
+        label: Продолжить сеанс
+        to: ending_therapy
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  therapy_fail:
+    id: therapy_fail
+    title: СЕАНС ПРЕРВАН
+    text: Вы не можете ответить. Психотерапевт отводит взгляд и замолкает. В трубке — тишина.
+    choices:
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  bar_ankh:
+    id: bar_ankh
+    title: БАР «АНХ»
+    text: Память возвращает вас за столик в старом баре. Играет bossa nova, пахнет пивом и чесночными гренками. Друзья поднимают руки. На столе — подарки. Где-то здесь спрятана разгадка.
+    onEnter:
+      - type: set_flag
+        id: bar_visited
+        value: true
+    view: dialogue
+    dialogue:
+      lines:
+        - speaker: ДРУГ
+          text: Ну что, именинник, как тебе подарок? Мы старались.
+        - speaker: ВЫ
+          text: Ребята, это не смешно. Я чуть не умер.
+        - speaker: ДРУГ
+          text: Да ладно тебе. Ты же сам говорил, что хочешь встряхнуться. Посмотри вокруг, может, что-нибудь вспомнишь.
+    choices:
+      - id: inspect
+        label: Осмотреться в баре
+        to: bar_inspect
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  bar_inspect:
+    id: bar_inspect
+    title: ПАМЯТЬ
+    text: "Вы осматриваетесь в баре. Воспоминания цепляются за мелочи: монета, записка, разговор у стойки."
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: inspect
+        title: БАР «АНХ»
+        stageTitle: ВОСПОМИНАНИЕ
+        stageDetail: Найдите в памяти две детали.
+        intro: Что здесь важно?
+        success: bar_clue
+        successFlag: bar_clue
+        reward: coin
+        hotspots:
+          - id: coin
+            label: Монета в писсуаре
+            detail: В писсуаре блестит новая монета. Вы моете её и прячете в карман.
+            required: true
+          - id: note
+            label: Записка на стене
+            detail: "На стене — записка, написанная почерком бывшей: «Умри, предатель!»"
+            required: true
+          - id: friends
+            label: Друзья за столом
+            detail: Друзья смеются. Кто-то из них держит телефон и явно ждёт звонка.
+          - id: photo
+            label: Фотография на стене
+            detail: Старая фотография бара. На обороте — дата и странный символ.
+  bar_clue:
+    id: bar_clue
+    title: СИМВОЛ
+    text: "Вы вспоминаете: друзья говорили об «игре», а бывшая — о «подарке со смыслом». Возможно, это всё связано."
+    view: dialogue
+    dialogue:
+      lines:
+        - speaker: ДРУГ
+          text: Ты слишком много думаешь. Просто расслабься. Завтра всё будет как прежде.
+        - speaker: ВЫ
+          text: Что за игра? И почему здесь повсюду этот знак?
+        - speaker: ДРУГ
+          text: Хочешь узнать — прими предложение. Или вернись к своему склепу.
+    choices:
+      - id: game
+        label: Принять предложение друзей
+        to: game_master
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  fire_mg:
+    id: fire_mg
+    title: ПЕЧЬ
+    text: В углу стоит печь-буржуйка. Рядом — дрова и старые бумаги. Если разжечь огонь, станет светлее и теплее. Но сухая обивка гроба слишком близко.
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: fire
+        title: ОГОНЬ
+        stageTitle: ПЕЧЬ
+        stageDetail: Удержите пламя, не подожгите склеп.
+        intro: Вы чиркаете спичкой.
+        success: crypt_hub
+        failure: death_fire
+        successFlag: fire_lit
+        steps: 2
+        chance: 0.45
+        maxMisses: 2
+  cuffs_mg:
+    id: cuffs_mg
+    title: НАРУЧНИКИ
+    text: Пластиковые стяжки впились в запястья. Ремень с тяжёлой пряжкой может помочь, но действовать нужно осторожно.
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: cuffs
+        title: НАРУЧНИКИ
+        stageTitle: ПЛАСТИКОВЫЕ СТЯЖКИ
+        stageDetail: Перетрите пластик или нагрейте его спичкой.
+        intro: Вы примеряетесь к стяжке.
+        success: crypt_hub
+        failure: death_burn
+        successFlag: hands_free
+        steps: 2
+        chance: 0.45
+        maxMisses: 2
+  wound_mg:
+    id: wound_mg
+    title: РАНА
+    text: Из пореза на ноге сочится кровь. Ремень может стать жгутом. Главное — затянуть его достаточно туго и не ослабить.
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: wound
+        title: ЖГУТ
+        stageTitle: РАНА НА НОГЕ
+        stageDetail: Наложите жгут выше раны.
+        intro: Вы берёте ремень.
+        success: crypt_hub
+        failure: death_blood
+        successFlag: wound_stopped
+        steps: 1
+        chance: 0.55
+        maxMisses: 2
+  chest_mg:
+    id: chest_mg
+    title: СУНДУК
+    text: "Старый окованный сундук заперт на современный кодовый замок. На металле процарапано: «1-7-4-6»."
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: lock
+        title: КОДОВЫЙ ЗАМОК
+        stageTitle: СУНДУК
+        stageDetail: Введите четыре цифры.
+        intro: Диски замка щёлкают под пальцами.
+        success: chest_result
+        failure: crypt_hub
+        successFlag: chest_open
+        code: "1746"
+  chest_result:
+    id: chest_result
+    title: В СУНДУКЕ
+    text: Замок поддаётся. Внутри — старая видеокассета и УФ-лампа на батарейках. Лампа работает.
+    onEnter:
+      - type: add_item
+        id: uv_lamp
+        count: 1
+        if:
+          not:
+            flag:
+              id: chest_looted
+      - type: add_item
+        id: vhs
+        count: 1
+        if:
+          not:
+            flag:
+              id: chest_looted
+      - type: set_flag
+        id: chest_looted
+        value: true
+        if:
+          not:
+            flag:
+              id: chest_looted
+    choices:
+      - id: painting
+        label: Осмотреть картину с УФ-лампой
+        to: painting_scene
+        if:
+          item:
+            id: uv_lamp
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  painting_scene:
+    id: painting_scene
+    title: КАРТИНА
+    text: "Под ультрафиолетом на холсте проступают строки. Это не подпись художника. Это часть ритуала: «Анх, огонь и кровь откроют дверь». Вы запоминаете символ."
+    choices:
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  trash_scene:
+    id: trash_scene
+    title: ХЛАМ
+    text: В углу склепа — сломанные рамы, старые тряпки и ящики. Вы находите лопату, большие ножницы и большую скрепку.
+    onEnter:
+      - type: add_item
+        id: shovel
+        count: 1
+        if:
+          not:
+            flag:
+              id: trash_searched
+      - type: add_item
+        id: scissors
+        count: 1
+        if:
+          not:
+            flag:
+              id: trash_searched
+      - type: add_item
+        id: paperclip
+        count: 1
+        if:
+          not:
+            flag:
+              id: trash_searched
+      - type: set_flag
+        id: trash_searched
+        value: true
+        if:
+          not:
+            flag:
+              id: trash_searched
+    choices:
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  second_sarcophagus:
+    id: second_sarcophagus
+    title: ВТОРОЙ САРКОФАГ
+    text: Каменная плита закрывает второй саркофаг. Она тяжёлая. Без лопаты её не сдвинуть.
+    choices:
+      - id: open
+        label: Сдвинуть плиту лопатой
+        to: second_open
+        if:
+          item:
+            id: shovel
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  second_open:
+    id: second_open
+    title: ЯМА
+    text: Плита с грохотом падает. Под ней — глубокая яма. Вниз ведёт верёвочная лестница. В нос ударяет запах тлена.
+    onEnter:
+      - type: set_flag
+        id: second_opened
+        value: true
+    choices:
+      - id: down
+        label: Спуститься к трупу
+        to: dead_body_scene
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  dead_body_scene:
+    id: dead_body_scene
+    title: ТРУП
+    text: На дне ямы лежит истлевшее тело. В руке — клочок бумаги и погасший фонарик. На шее — большой медный ключ.
+    onEnter:
+      - type: add_item
+        id: key
+        count: 1
+        if:
+          not:
+            flag:
+              id: dead_body_looted
+      - type: add_item
+        id: flashlight
+        count: 1
+        if:
+          not:
+            flag:
+              id: dead_body_looted
+      - type: set_flag
+        id: dead_body_looted
+        value: true
+        if:
+          not:
+            flag:
+              id: dead_body_looted
+    view: dialogue
+    dialogue:
+      lines:
+        - speaker: ВЫ
+          text: «Клео! Клео! Твоя бывшая девушка — опасная психопатка. Надо срочно выбираться и бежать в полицию!»
+        - speaker: ВЫ
+          text: В карманах — пусто. Но ключ и записка могут спасти жизнь.
+    choices:
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  door_scene:
+    id: door_scene
+    title: ДВЕРЬ
+    text: Тяжёлая дубовая дверь окована железом. Замок старый, но крепкий. Рядом — замочная скважина, в которой темнота.
+    choices:
+      - id: key
+        label: Открыть ключом
+        to: door_open
+        if:
+          item:
+            id: key
+      - id: pick
+        label: Взломать отмычкой
+        to: pick_mg
+        if:
+          item:
+            id: paperclip
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  pick_mg:
+    id: pick_mg
+    title: ОТМЫЧКА
+    text: Вы разгибаете скрепку и вставляете её в замок. Нужно нащупать штифты и повернуть отмычку в нужный момент.
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: pick
+        title: ОТМЫЧКА
+        stageTitle: ЗАМОК
+        stageDetail: Найдите штифт и поверните отмычку.
+        intro: Скрепка гнётся в пальцах.
+        success: door_open
+        failure: crypt_hub
+        successFlag: door_picked
+        steps: 2
+        chance: 0.5
+        maxMisses: 2
+  door_open:
+    id: door_open
+    title: ДВЕРЬ ОТКРЫТА
+    text: Замок щёлкает. Дверь со скрипом поддаётся. За ней — холодный ночной воздух и запах осенней листвы.
+    choices:
+      - id: out
+        label: Выйти на поверхность
+        to: surface
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  hatch_scene:
+    id: hatch_scene
+    title: ЛЮК
+    text: В потолке — тяжёлый люк. Рядом висит свёрнутая верёвочная лестница. Можно попробовать подняться, но без инструмента люк не открыть.
+    choices:
+      - id: cut
+        label: Срезать лестницу ножницами и выбраться
+        to: surface
+        if:
+          item:
+            id: scissors
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  combine_mg:
+    id: combine_mg
+    title: РИТУАЛ
+    text: Анх и спички. Если соединить их правильно, получится то, что можно использовать в ритуале.
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: combine
+        title: РИТУАЛ
+        stageTitle: ПРЕДМЕТЫ
+        stageDetail: Выберите два предмета для комбинации.
+        intro: Вы раскладываете вещи на полу.
+        success: combine_result
+        failure: crypt_hub
+        successFlag: rite_ready
+        reward: rite_kit
+        items:
+          - id: ankh
+            label: Анх
+          - id: matches
+            label: Спички
+          - id: paperclip
+            label: Скрепка
+          - id: coin
+            label: Монета
+        recipe:
+          - ankh
+          - matches
+  combine_result:
+    id: combine_result
+    title: ГОТОВО
+    text: Анх и спички сложены вместе. Вы чувствуете, что теперь можете провести ритуал, если найдёте выход.
+    choices:
+      - id: back
+        label: Вернуться в склеп
+        to: crypt_hub
+  surface:
+    id: surface
+    title: ПОВЕРХНОСТЬ
+    text: Ночной воздух обжигает лицо. Вы стоите на заброшенном кладбище. Где-то вдалеке горят фонари. За спиной — склеп, впереди — дорога.
+    choices:
+      - id: road
+        label: Бежать к дороге
+        to: ending_taste
+      - id: ritual
+        label: Провести ритуал
+        to: ritual_scene
+        if:
+          flag:
+            id: rite_ready
+      - id: game
+        label: Принять предложение игры
+        to: game_master
+        if:
+          flag:
+            id: radio_heard
+  game_master:
+    id: game_master
+    title: РАСПОРЯДИТЕЛЬ
+    text: На кладбищенском дворике стоят люди в чёрных капюшонах. Один из них выходит вперёд с книгой в руках.
+    view: dialogue
+    dialogue:
+      lines:
+        - speaker: РАСПОРЯДИТЕЛЬ
+          text: Поздравляю. Вы дошли до финала. Теперь остался последний шаг.
+        - speaker: ВЫ
+          text: Что это? Игра? Вы закопали меня живьём!
+        - speaker: РАСПОРЯДИТЕЛЬ
+          text: Некоторые влиятельные люди любят подобные развлечения. Одолейте меня — и уйдёте живым. Или откажитесь.
+    choices:
+      - id: play
+        label: Сесть за стол и сыграть
+        to: roulette_mg
+      - id: back
+        label: Отказаться и вернуться в склеп
+        to: crypt_hub
+  roulette_mg:
+    id: roulette_mg
+    title: РУЛЕТКА
+    text: На столе — револьвер. В барабане один патрон. Распорядитель предлагает испытать удачу.
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: roulette
+        title: ИГРА
+        stageTitle: РЕВОЛЬВЕР
+        stageDetail: В барабане один патрон из шести.
+        intro: Распорядитель улыбается.
+        success: ending_no_bets
+        failure: death_roulette
+        successFlag: no_bets
+        chambers: 6
+        bullets:
+          - 2
+        targetPulls: 3
+  ritual_scene:
+    id: ritual_scene
+    title: РИТУАЛ
+    text: Вы достаёте анх и спички. Символ на картине, огонь и кровь — всё сходится. Осталось произнести слова.
+    choices:
+      - id: finish
+        label: Завершить ритуал
+        to: ending_ifrit
+      - id: back
+        label: Отступить
+        to: surface
+  death_fire:
+    id: death_fire
+    title: ОГОНЬ
+    text: Пламя перекидывается на сухую обивку. Вы не успеваете выбраться. Склеп становится вашей кремацией.
+    ending: lost
+  death_burn:
+    id: death_burn
+    title: ОЖОГ
+    text: Пластик плавится, но вместе с ним загорается ткань. Боль становится невыносимой.
+    ending: lost
+  death_blood:
+    id: death_blood
+    title: КРОВЬ
+    text: Вы теряете сознание от потери крови. Холод поднимается от ног к сердцу.
+    ending: lost
+  death_roulette:
+    id: death_roulette
+    title: ВЫСТРЕЛ
+    text: Щелчок. Вспышка. Тишина. Ваша игра окончена.
+    ending: lost
+  ending_taste:
+    id: ending_taste
+    title: ВКУС К ЖИЗНИ
+    ending: true
+    text: |-
+      Вы добираетесь до дороги и останавливаете машину. Утро встречает вас светом фар и запахом мокрого асфальта. Впервые за долгое время вы чувствуете вкус к жизни.
+
+      Концовка «Вкус к жизни».
+  ending_cleopatra:
+    id: ending_cleopatra
+    title: КЛЕОПАТРА
+    ending: true
+    text: |-
+      Вы слушаете её до конца. Она приезжает за вами и увозит в ночь. В её глазах — не любовь, а холодный расчёт. Вы понимаете, что теперь принадлежите ей.
+
+      Концовка «Клеопатра».
+  ending_ifrit:
+    id: ending_ifrit
+    title: ИФРИТ
+    ending: true
+    text: |-
+      Слова ритуала срываются с губ. Анх вспыхивает, и в темноте открывается дверь, которой не было. Оттуда смотрит нечто древнее. Вы не знаете, что ждёт вас по ту сторону.
+
+      Концовка «Ифрит».
+  ending_therapy:
+    id: ending_therapy
+    title: ТЕРАПИЯ
+    ending: true
+    text: |-
+      Сеанс заканчивается. Вы понимаете, что страх не исчез, но теперь у него есть имя. Психотерапевт улыбается и говорит, что на сегодня достаточно.
+
+      Концовка «Терапия».
+  ending_no_bets:
+    id: ending_no_bets
+    title: СТАВОК БОЛЬШЕ НЕТ
+    ending: true
+    text: |-
+      Барабан пуст. Распорядитель медленно опускает револьвер. Вы выиграли. Но за столом больше нечего ставить — игра закончена.
+
+      Концовка «Ставок больше нет».
+  breath_hub_mg:
+    id: breath_hub_mg
+    title: ДЫХАНИЕ
+    text: Вы пытаетесь снова выровнять дыхание. Паника всё ещё рядом, но её можно пережить.
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: breath
+        title: ДЫХАНИЕ
+        stageTitle: ДЫХАНИЕ
+        stageDetail: Вдох — задержка — выдох
+        intro: Вы считаете вдохи.
+        success: crypt_hub
+        failure: crypt_hub
+        successFlag: breath_hub_calm
+        failureFlag: breath_hub_panic
+        steps: 2
+        chance: 0.55
+        maxMisses: 3
+  bar_parking:
+    id: bar_parking
+    title: БАР «АНХ»
+    text: |-
+      Бар назывался «Анх». По слухам, в нём обосновались чудаки, исповедующие эзотерические учения. Вы посмотрели в зеркало заднего вида, отметив нервно дёргающийся глаз, и стали задом подкатываться к свободному месту.
+
+      Вдруг стоящий рядом мотоцикл с грохотом упал на бок, хотя вы его не задевали. Из бара вышел здоровый пьяный байкер в косухе.
+
+      — Слышь, мужик, ты зря это сделал. Смотри, хром поцарапал, надо возместить.
+      — Это не я уронил ваш байк. Он упал сам по себе, когда я подъехал.
+    choices:
+      - id: pay
+        label: Извиниться и предложить оплатить ремонт
+        to: bar_meeting
+      - id: argue
+        label: "Возразить: байк упал сам"
+        to: bar_meeting
+  bar_meeting:
+    id: bar_meeting
+    title: ДЕНЬ РОЖДЕНИЯ
+    text: В баре вас уже ждут друзья. На столе — подарки, бутылка виски и коробка со спичками с логотипом «Анх». Вы садитесь за столик, но разговор не клеится. Голова гудит, в глазах темнеет. Вам нужно выйти в туалет и прийти в себя.
+    choices:
+      - id: toilet
+        label: Выйти в туалет
+        to: awakening

@@ -15,6 +15,8 @@ export type CoreActivityStage = {
   kind: string;
   title: string;
   detail?: string;
+  /** Символ-заглушка, если у stage нет ассета (например, иконка темы). */
+  glyph?: string;
   asset?: string;
   frames?: readonly string[];
   state?: 'passive' | 'attack' | 'death' | 'static';

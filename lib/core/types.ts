@@ -193,6 +193,8 @@ export type CoreStatDef = {
   hiddenUntilVisited?: readonly string[];
   /** Иконка важного показателя в HUD. */
   icon?: 'heart' | 'money' | 'fatigue' | 'beer';
+  /** Текстовый символ вместо стандартной иконки (для тем книг). */
+  glyph?: string;
 };
 
 export type CoreSceneProp = {
@@ -373,6 +375,8 @@ export type CoreStory = {
   start: string;
   scenes: Record<string, CoreScene>;
   presentation?: string;
+  /** Идентификатор темы книги. Оформление подключается из пакета (theme.css). */
+  theme?: string;
   revision?: string;
   hiddenCounters?: readonly string[];
   assets?: Readonly<Record<string, string>>;

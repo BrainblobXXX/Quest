@@ -17,6 +17,7 @@ export type ArcadeMiniBattleState = {
   weapons: string[];
   ammo: ArcadeMiniBattleAmmo;
   medkits: number;
+  grenades: number;
   stamina: number;
   lastLoot: number;
   battle?: ZombieCombatState;
@@ -36,4 +37,5 @@ export type ArcadeMiniBattleEvent =
   | { type: 'buy-weapon'; payload?: { id?: string } }
   | { type: 'buy-ammo'; payload?: { id?: string } }
   | { type: 'buy-medkit' }
+  | { type: 'buy-grenade' }
   | { type: 'battle'; payload?: { type?: string; payload?: unknown } };

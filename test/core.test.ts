@@ -155,6 +155,7 @@ format: game/1
 id: yaml-test
 title: YAML Test
 entry: start
+theme: taphophobia
 initial:
   counters: { hp: 5 }
   items: { lantern: 1 }
@@ -181,6 +182,7 @@ scenes:
   if (!result.ok) return;
   assert.equal(result.package.story.id, 'yaml-test');
   assert.equal(result.package.story.start, 'start');
+  assert.equal(result.package.story.theme, 'taphophobia');
   assert.equal(result.package.story.initial?.counters?.hp, 5);
 });
 

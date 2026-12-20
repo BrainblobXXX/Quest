@@ -57,6 +57,7 @@ type PluginManifest = {
 | `zombie-attrition` | `combat` | гранатный/браунинг-предбой |
 | `arcade-mini-battle` | `zombie-arcade` | аркадное выживание волнами |
 | `tactical` | `tactical` | тактическая мини-игра |
+| `taphophobia` | `taphophobia` | мини-игры «Тафофобии» |
 
 Плагины `duel-competition` и `arcade-mini-battle` — составные мини-игры:
 они хранят собственную state-machine, а вложенный бой/раунды делегируют

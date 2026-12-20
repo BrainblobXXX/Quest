@@ -32,17 +32,19 @@ export function VitalHud({
   value,
   max,
   icon = 'heart',
+  glyph,
 }: {
   title: string;
   value: number;
   max?: number;
   icon?: VitalIcon;
+  glyph?: string;
 }) {
   return (
     <span className={`core-lamp-vital is-${icon}`} title={`${title}: ${value}${max !== undefined ? ` / ${max}` : ''}`}>
-      <svg className={`vital-icon vital-${icon}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        {ICONS[icon]}
-      </svg>
+      {glyph
+        ? <span className="vital-glyph" aria-hidden="true">{glyph}</span>
+        : <svg className={`vital-icon vital-${icon}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">{ICONS[icon]}</svg>}
       <b>{value}</b>
     </span>
   );
