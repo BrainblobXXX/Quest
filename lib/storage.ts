@@ -8,12 +8,20 @@ export type Settings = {
   crt: boolean;
   textScale: number;
   buttonScale: number;
+  /** Скорость появления текста: 1 = 100%, 0.75–1.25. */
+  textSpeed: number;
 };
 
 const SAVE_KEY = (id: string) => `quest:save:${id}`;
 const SETTINGS_KEY = 'quest:settings';
 const SETTINGS_VERSION = 2;
 const DEFAULT_SCALE = 1.1;
+const DEFAULT_TEXT_SPEED = 1;
+
+function clampTextSpeed(value: unknown): number {
+  const parsed = typeof value === 'number' && Number.isFinite(value) ? value : DEFAULT_TEXT_SPEED;
+  return Math.min(1.25, Math.max(0.75, Math.round(parsed * 100) / 100));
+}
 
 export function loadSave(id: string): GameState | null {
   if (typeof window === 'undefined') return null;
@@ -53,6 +61,7 @@ export function loadSettings(): Settings {
     crt: true,
     textScale: DEFAULT_SCALE,
     buttonScale: DEFAULT_SCALE,
+    textSpeed: DEFAULT_TEXT_SPEED,
   };
   if (typeof window === 'undefined') return fallback;
   try {
@@ -71,6 +80,7 @@ export function loadSettings(): Settings {
       ...parsed,
       textScale: migrateLegacyDefault(parsed.textScale),
       buttonScale: migrateLegacyDefault(parsed.buttonScale),
+      textSpeed: clampTextSpeed(parsed.textSpeed),
     };
   } catch {
     return fallback;

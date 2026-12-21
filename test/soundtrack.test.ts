@@ -17,7 +17,10 @@ function load(id: string) {
 test('soundtrack zones: bar, battle and story select their own tracks', () => {
   const tapho = load('taphophobia');
   assert.equal(selectSoundtrack(tapho.story.soundtrack, 'p91').src, 'assets/sounds/music/bar-friends.mp3');
-  assert.equal(selectSoundtrack(tapho.story.soundtrack, 'p138').src, 'assets/sounds/music/taphophobia.mp3');
+  assert.equal(selectSoundtrack(tapho.story.soundtrack, 'prologue').src, 'assets/sounds/music/ulybka-pokoynika.mp3');
+  assert.equal(selectSoundtrack(tapho.story.soundtrack, 'p138').src, 'assets/sounds/music/ulybka-pokoynika.mp3');
+  assert.equal(selectSoundtrack(tapho.story.soundtrack, 'p213').src, 'assets/sounds/music/ulybka-pokoynika.mp3');
+  assert.equal(selectSoundtrack(tapho.story.soundtrack, 'p101').src, 'assets/sounds/music/taphophobia.mp3');
   assert.ok(Object.values(tapho.story.scenes).every((scene) => !('music' in scene) && !('musicTracks' in scene)));
 
   const zombie = load('zombie-blood');

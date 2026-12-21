@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { getTypingSpeed, subscribeTypingSpeed } from './typingSpeed';
 
 type Options = {
   /** Пауза между порциями символов, мс. */
@@ -23,8 +24,15 @@ type Options = {
  */
 export function useTypewriter(text: string, options: Options = {}) {
   const { speedMs = 24, charsPerTick = 1, enabled = true, resetKey, commaPauseMs = 56, periodPauseMs = 110 } = options;
+  const typingSpeed = useSyncExternalStore(subscribeTypingSpeed, getTypingSpeed, () => 1);
   const [count, setCount] = useState(0);
   const timerRef = useRef<number | null>(null);
+  const speedRef = useRef(speedMs);
+  const commaPauseRef = useRef(commaPauseMs);
+  const periodPauseRef = useRef(periodPauseMs);
+  speedRef.current = Math.max(1, speedMs / typingSpeed);
+  commaPauseRef.current = Math.max(1, commaPauseMs / typingSpeed);
+  periodPauseRef.current = Math.max(1, periodPauseMs / typingSpeed);
   const finishedRef = useRef(false);
   const activeResetRef = useRef(resetKey);
   const activeTextRef = useRef(text);
@@ -54,17 +62,17 @@ export function useTypewriter(text: string, options: Options = {}) {
       if (index < text.length) {
         const previous = text[index - 1] ?? '';
         const punctuationPause = /^[,;]$/.test(previous)
-          ? commaPauseMs
+          ? commaPauseRef.current
           : /^[.!?…]$/.test(previous)
-            ? periodPauseMs
+            ? periodPauseRef.current
             : 0;
-        timerRef.current = window.setTimeout(tick, Math.max(1, speedMs + punctuationPause));
+        timerRef.current = window.setTimeout(tick, Math.max(1, speedRef.current + punctuationPause));
       } else {
         timerRef.current = null;
         finishedRef.current = true;
       }
     };
-    timerRef.current = window.setTimeout(tick, Math.max(1, speedMs));
+    timerRef.current = window.setTimeout(tick, Math.max(1, speedRef.current));
     return () => {
       finishedRef.current = true;
       if (timerRef.current !== null) {
@@ -72,7 +80,7 @@ export function useTypewriter(text: string, options: Options = {}) {
         timerRef.current = null;
       }
     };
-  }, [text, speedMs, charsPerTick, enabled, resetKey, commaPauseMs, periodPauseMs]);
+  }, [text, charsPerTick, enabled, resetKey]);
 
   const skip = useCallback(() => {
     activeResetRef.current = resetKey;

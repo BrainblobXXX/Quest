@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { parsePackageYaml } from '../lib/core/package';
 import { builtinPlugins } from '../lib/core/plugins';
 import { createPluginRegistry, createSession, dispatch } from '../lib/core';
@@ -45,6 +45,16 @@ test('taphophobia: package has the full book graph and source opening chain', ()
   assert.equal(story.id, 'taphophobia');
   assert.equal(story.theme, 'taphophobia');
   assert.equal(Object.keys(story.scenes).length, 391);
+  for (const id of ['p36', 'p56', 'p73', 'p138', 'p213']) {
+    const cast = story.scenes[id].dialogue?.cast?.biker;
+    assert.ok(cast, `${id} biker cast`);
+    assert.equal(cast.portraits?.neutral, 'assets/dialogue/biker/neutral.webp');
+    for (const emotion of ['neutral', 'angry', 'furious', 'aggressive', 'menacing']) {
+      assert.ok(cast.portraits?.[emotion], `${id} biker portrait ${emotion}`);
+      assert.ok(existsSync(`games/taphophobia/${cast.portraits[emotion]}`), `${id} asset ${emotion}`);
+    }
+    assert.ok(story.scenes[id].dialogue?.lines.some((line) => line.actor === 'biker' && line.emotion), `${id} biker line`);
+  }
   assert.equal(story.scenes.prologue.title, '136 · НАЧАЛО');
   assert.equal(story.scenes.prologue.choices?.[0]?.to, 'p138');
   assert.deepEqual(story.scenes.p138.choices?.map((choice) => choice.to), ['p73', 'p36']);
@@ -52,6 +62,13 @@ test('taphophobia: package has the full book graph and source opening chain', ()
   assert.deepEqual(story.scenes.p56.choices?.map((choice) => choice.to), ['p91', 'p213']);
   assert.deepEqual(story.scenes.p91.choices?.map((choice) => choice.to), ['p70', 'p150']);
   assert.equal(story.scenes.p91.title, 'ГЛАВА 77');
+  assert.equal(story.scenes.p91.dialogue?.background, 'assets/dialogue/backgrounds/bar-ank.webp');
+  assert.equal(story.scenes.p138.dialogue?.background, 'assets/dialogue/backgrounds/parking-lot.webp');
+  assert.equal(story.scenes.p213.dialogue?.background, 'assets/dialogue/backgrounds/back-bar.webp');
+  assert.equal(story.scenes.p291.dialogue?.background, 'assets/dialogue/backgrounds/therapist-office.webp');
+  assert.equal(story.scenes.p18.dialogue?.background, 'assets/dialogue/backgrounds/coffin.webp');
+  assert.equal(story.scenes.p128.dialogue?.background, 'assets/dialogue/backgrounds/boiler-room.webp');
+  assert.equal(Object.values(story.scenes).filter((scene) => scene.dialogue?.background).length, 36);
   for (const id of ['p291', 'p177', 'p52', 'p318', 'p287', 'p47']) {
     assert.equal(story.scenes[id].view, 'dialogue', `${id} should be therapist dialogue`);
     assert.ok(story.scenes[id].dialogue?.lines.length, `${id} therapist dialogue lines`);

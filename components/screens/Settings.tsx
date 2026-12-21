@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-const ITEMS = ['sound', 'soundVolume', 'music', 'musicVolume', 'textScale', 'buttonScale', 'crt'] as const;
+const ITEMS = ['sound', 'soundVolume', 'music', 'musicVolume', 'textScale', 'textSpeed', 'buttonScale', 'crt'] as const;
 
 export default function Settings({
   sound,
@@ -11,6 +11,7 @@ export default function Settings({
   musicVolume,
   crt,
   textScale,
+  textSpeed,
   buttonScale,
   onToggleSound,
   onToggleMusic,
@@ -18,6 +19,7 @@ export default function Settings({
   onMusicVolume,
   onToggleCrt,
   onTextScale,
+  onTextSpeed,
   onButtonScale,
   onClose,
 }: {
@@ -27,6 +29,7 @@ export default function Settings({
   musicVolume: number;
   crt: boolean;
   textScale: number;
+  textSpeed: number;
   buttonScale: number;
   onToggleSound: () => void;
   onToggleMusic: () => void;
@@ -34,6 +37,7 @@ export default function Settings({
   onMusicVolume: (value: number) => void;
   onToggleCrt: () => void;
   onTextScale: (value: number) => void;
+  onTextSpeed: (value: number) => void;
   onButtonScale: (value: number) => void;
   onClose?: () => void;
 }) {
@@ -62,13 +66,14 @@ export default function Settings({
       }
 
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        if (!focus || !['soundVolume', 'musicVolume', 'textScale', 'buttonScale'].includes(focus)) return;
+        if (!focus || !['soundVolume', 'musicVolume', 'textScale', 'textSpeed', 'buttonScale'].includes(focus)) return;
         e.preventDefault();
         const step = e.key === 'ArrowRight' ? 0.05 : -0.05;
         const round = (value: number) => Math.round(value * 100) / 100;
         if (focus === 'soundVolume') onSoundVolume(Math.min(1, Math.max(0, round(soundVolume + step))));
         else if (focus === 'musicVolume') onMusicVolume(Math.min(1, Math.max(0, round(musicVolume + step))));
         else if (focus === 'textScale') onTextScale(Math.min(1.2, Math.max(0.8, round(textScale + step))));
+        else if (focus === 'textSpeed') onTextSpeed(Math.min(1.25, Math.max(0.75, round(textSpeed + step))));
         else onButtonScale(Math.min(1.2, Math.max(0.8, round(buttonScale + step))));
         return;
       }
@@ -82,7 +87,7 @@ export default function Settings({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [focus, soundVolume, musicVolume, textScale, buttonScale, onSoundVolume, onMusicVolume, onTextScale, onButtonScale, onToggleSound, onToggleMusic, onToggleCrt, onClose]);
+  }, [focus, soundVolume, musicVolume, textScale, textSpeed, buttonScale, onSoundVolume, onMusicVolume, onTextScale, onTextSpeed, onButtonScale, onToggleSound, onToggleMusic, onToggleCrt, onClose]);
 
   useEffect(() => {
     if (!focus) return;
@@ -167,6 +172,25 @@ export default function Settings({
             <span className="volume-value">{Math.round(textScale * 100)}%</span>
           </div>
           <div className="settings-note">диалоги, история, логи битв и библиотека</div>
+        </div>
+
+        <div className="settings-block">
+          <div className="settings-slider-head">СКОРОСТЬ ТЕКСТА: {Math.round(textSpeed * 100)}%</div>
+          <div className="volume-row">
+            <input
+              className={`volume${focusClass('textSpeed')}`}
+              data-menu-key="textSpeed"
+              type="range"
+              min={75}
+              max={125}
+              step={5}
+              value={Math.round(textSpeed * 100)}
+              onChange={(e) => onTextSpeed(Number(e.target.value) / 100)}
+              aria-label="Скорость появления текста"
+            />
+            <span className="volume-value">{Math.round(textSpeed * 100)}%</span>
+          </div>
+          <div className="settings-note">появление текста в истории и диалогах</div>
         </div>
 
         <div className="settings-block">

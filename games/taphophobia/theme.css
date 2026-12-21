@@ -1060,19 +1060,18 @@ body[data-book-theme="taphophobia"] .core-dialogue-stage {
 }
 
 body[data-book-theme="taphophobia"] .core-dialogue-stage::after {
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.24)),
-    radial-gradient(ellipse at 50% 0%, rgba(244, 241, 232, 0.035), transparent 60%);
+  background: none;
 }
 
-body[data-book-theme="taphophobia"] .core-dialogue-backdrop {
-  filter: grayscale(1) contrast(1.05) brightness(0.42);
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-stage .core-dialogue-backdrop {
+  display: block;
+  filter: grayscale(1) contrast(1.05) brightness(0.85);
 }
 
 body[data-book-theme="taphophobia"] .core-dialogue-window {
   padding: 14px 18px 12px;
   color: var(--tapho-ink);
-  background: rgba(5, 5, 5, 0.92);
+  background: #090909;
   border: 1px solid var(--tapho-line);
   border-top-color: var(--tapho-line-strong);
   outline: 1px solid rgba(244, 241, 232, 0.1);
@@ -1148,14 +1147,6 @@ body[data-book-theme="taphophobia"] .core-dialogue-finished {
   color: var(--tapho-muted);
 }
 
-/* В барных диалогах нет портретов и фона: пустую верхнюю полосу не показываем. */
-body[data-book-theme="taphophobia"] .core-dialogue-stage:not(:has(.core-dialogue-character img, .core-dialogue-objects)) .core-dialogue-character {
-  display: none;
-}
-
-body[data-book-theme="taphophobia"] .core-dialogue-stage:not(:has(.core-dialogue-character img, .core-dialogue-objects)) .core-dialogue-body {
-  padding: 18px 10px 14px;
-}
 
 @media (max-width: 760px) {
   body[data-book-theme="taphophobia"] .core-dialogue-window {
@@ -1167,7 +1158,4 @@ body[data-book-theme="taphophobia"] .core-dialogue-stage:not(:has(.core-dialogue
     font-size: 16px;
   }
 
-  body[data-book-theme="taphophobia"] .core-dialogue-stage:not(:has(.core-dialogue-character img, .core-dialogue-objects)) .core-dialogue-body {
-    padding: 12px 4px 10px;
-  }
 }

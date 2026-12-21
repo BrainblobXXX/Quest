@@ -276,7 +276,7 @@
 
 ## 9. Что уже реализовано в alpha
 
-- `games/taphophobia/game.yaml`, `story.yaml`, `assets/cover.svg`, `theme.css`;
+- `games/taphophobia/game.yaml`, `story.yaml`, `assets/cover.webp`, `theme.css`;
 - 371 сцена — полный граф книги по PDF-страницам (373 нумерованные
   страницы минус две служебные: «параграф-сирота» и «Эпизоды»);
 - 15 мини-игровых сцен и 13 режимов плагина `taphophobia`:

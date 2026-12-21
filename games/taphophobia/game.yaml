@@ -9,7 +9,7 @@ entry: prologue
 presentation: classic
 theme: taphophobia
 revision: '0.3'
-cover: assets/cover.svg
+cover: assets/cover.webp
 initial:
   playerName: Погребённый
   counters:
@@ -29,6 +29,15 @@ plugins:
   soundtrack:
     default: assets/sounds/music/taphophobia.mp3
     zones:
+    - id: opening
+      src: assets/sounds/music/ulybka-pokoynika.mp3
+      scenes:
+      - prologue
+      - p138
+      - p73
+      - p36
+      - p56
+      - p213
     - id: bar
       src: assets/sounds/music/bar-friends.mp3
       scenes:
