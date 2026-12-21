@@ -68,7 +68,7 @@ test('taphophobia: package has the full book graph and source opening chain', ()
   assert.equal(story.scenes.p291.dialogue?.background, 'assets/dialogue/backgrounds/therapist-office.webp');
   assert.equal(story.scenes.p18.dialogue?.background, 'assets/dialogue/backgrounds/coffin.webp');
   assert.equal(story.scenes.p128.dialogue?.background, 'assets/dialogue/backgrounds/boiler-room.webp');
-  assert.equal(Object.values(story.scenes).filter((scene) => scene.dialogue?.background).length, 36);
+  assert.equal(Object.values(story.scenes).filter((scene) => scene.dialogue?.background).length, 37);
   for (const id of ['p291', 'p177', 'p52', 'p318', 'p287', 'p47']) {
     assert.equal(story.scenes[id].view, 'dialogue', `${id} should be therapist dialogue`);
     assert.ok(story.scenes[id].dialogue?.lines.length, `${id} therapist dialogue lines`);
@@ -91,7 +91,7 @@ test('taphophobia: package has the full book graph and source opening chain', ()
     assert.equal(story.scenes[id].ending, 'won', id);
   }
   const dialogueScenes = Object.values(story.scenes).filter((scene) => scene.view === 'dialogue');
-  assert.equal(dialogueScenes.length, 54);
+  assert.equal(dialogueScenes.length, 55);
   assert.ok(dialogueScenes.every((scene) => Boolean(scene.dialogue?.lines.length)));
   assert.ok(builtinPlugins.some((plugin) => plugin.manifest.id === 'taphophobia'));
 });
@@ -133,8 +133,8 @@ test('taphophobia: mini-games are embedded into source pages and configs are val
     const view = taphophobiaPlugin.view!(state);
     assert.equal(view.presentation, 'taphophobia', scene.id);
   }
-  assert.equal(activityCount, 15);
-  for (const mode of ['coffin', 'breath', 'phone', 'fire', 'cuffs', 'wound', 'lock', 'pick', 'combine', 'radio', 'therapy', 'inspect', 'roulette']) {
+  assert.equal(activityCount, 14);
+  for (const mode of ['coffin', 'breath', 'phone', 'fire', 'cuffs', 'wound', 'lock', 'pick', 'combine', 'radio', 'inspect', 'roulette']) {
     assert.ok(modes.has(mode), `missing mode ${mode}`);
   }
   assert.equal(story.scenes.p17.choices?.[0]?.to, 'breath_mg');
@@ -143,6 +143,13 @@ test('taphophobia: mini-games are embedded into source pages and configs are val
   assert.equal(story.scenes.p186.choices?.[0]?.to, 'phone_ex');
   assert.equal(story.scenes.p44.choices?.[2]?.to, 'radio_mg');
   assert.equal(story.scenes.p291.choices?.[2]?.to, 'therapy_mg');
+  assert.equal(story.scenes.therapy_mg.activity, undefined, 'therapy is a dialogue quiz, not an activity');
+  assert.equal(story.scenes.therapy_mg.view, 'dialogue');
+  assert.equal(story.scenes.therapy_mg.dialogue?.lines.filter((line) => line.choices?.length).length, 3);
+  assert.equal(story.scenes.therapy_mg.dialogue?.background, 'assets/dialogue/backgrounds/therapist-office.webp');
+  assert.equal(story.scenes.therapy_mg.choices?.[0]?.to, 'p52');
+  assert.equal(story.scenes.therapy_mg.choices?.[1]?.to, 'p177');
+  assert.ok(story.hiddenCounters?.includes('therapy_correct'));
   assert.equal(story.scenes.p282.choices?.[0]?.to, 'bar_inspect');
   assert.equal(story.scenes.p310.choices?.[0]?.to, 'fire_mg');
   assert.equal(story.scenes.p305.choices?.[0]?.to, 'cuffs_mg');

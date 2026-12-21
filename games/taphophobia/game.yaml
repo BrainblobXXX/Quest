@@ -17,6 +17,7 @@ initial:
     panic: 15
     charge: 5
     blood: 100
+    therapy_correct: 0
   items:
     phone: 1
     matches: 1
