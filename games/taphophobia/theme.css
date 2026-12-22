@@ -680,6 +680,32 @@ body[data-book-theme="taphophobia"] .core-lamp-screen .breath-ring-hint {
   text-align: center;
 }
 
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-ring-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 92px;
+  margin-top: 3px;
+  padding: 4px 12px;
+  border: 1px solid var(--tapho-ink);
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: 11px;
+  line-height: 1.1;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-ring.is-success .breath-ring-action {
+  border-color: var(--tapho-grass);
+  color: var(--tapho-grass);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-ring.is-failure .breath-ring-action {
+  border-color: var(--tapho-blood);
+  color: var(--tapho-blood);
+}
+
 body[data-book-theme="taphophobia"] .core-lamp-hud {
   filter: grayscale(1);
   color: var(--tapho-ink);

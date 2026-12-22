@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { audio } from '@/lib/audio';
 import { fishingChanceHit } from '@/lib/core/fishingChance';
 
 type BreathPhase = 'inhale' | 'hold' | 'exhale' | 'rest';
@@ -22,12 +23,14 @@ export function TaphophobiaBreathRing({
   hint,
   title,
   detail,
+  assetBase,
   onAction,
 }: {
   chance: number;
   hint?: string;
   title: string;
   detail: string;
+  assetBase?: string;
   onAction: (action: string) => void;
 }) {
   const safeChance = Math.max(0, Math.min(1, chance));
@@ -102,6 +105,14 @@ export function TaphophobiaBreathRing({
     if (finishedRef.current) return;
     const inZone = fishingChanceHit(safeChance, positionRef.current);
     const currentPhase = phaseRef.current;
+    if (assetBase) {
+      const sound = currentPhase === 'inhale' && !inhaleDoneRef.current
+        ? 'assets/sounds/effects/inhale.mp3'
+        : currentPhase === 'exhale' && inhaleDoneRef.current && !exhaleDoneRef.current
+          ? 'assets/sounds/effects/exhale.mp3'
+          : undefined;
+      if (sound) audio.sfx(`${assetBase}${sound}`, 0.8);
+    }
     if (currentPhase === 'inhale' && !inhaleDoneRef.current && inZone) {
       inhaleDoneRef.current = true;
       setInhaleDone(true);
@@ -137,12 +148,21 @@ export function TaphophobiaBreathRing({
   const currentHint = result ? undefined : inhaleDone
     ? 'Теперь нажмите на выдохе в зелёной зоне.'
     : (hint ?? 'Нажмите на вдохе в зелёной зоне.');
+  const actionLabel = result
+    ? (result === 'success' ? 'УСПЕХ' : 'ПРОВАЛ')
+    : phase === 'inhale'
+      ? (inhaleDone ? 'ЗАДЕРЖКА' : 'ВДОХ')
+      : phase === 'hold'
+        ? 'ЗАДЕРЖКА'
+        : phase === 'exhale'
+          ? (exhaleDone ? 'ПАУЗА' : 'ВЫДОХ')
+          : 'ПАУЗА';
 
   return (
     <button
       type="button"
       className={`breath-ring breath-ring-card${inZone ? ' is-success' : ' is-failure'}${result ? ' is-stopped' : ''}`}
-      aria-label="Дыхание: нажать"
+      aria-label={`Дыхание: ${actionLabel.toLowerCase()}`}
       onClick={press}
       disabled={Boolean(result)}
     >
@@ -158,6 +178,7 @@ export function TaphophobiaBreathRing({
         <span className={exhaleDone ? 'is-done' : ''}>ВЫДОХ</span>
       </span>
       {currentHint && <span className="breath-ring-hint">{currentHint}</span>}
+      <span className="breath-ring-action">{actionLabel}</span>
     </button>
   );
 }

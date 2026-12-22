@@ -50,6 +50,8 @@ export type TaphophobiaConfig = {
   intro?: string;
   /** Требуемое число успешных действий для тайминговых мини-игр. */
   steps?: number;
+  /** Обучающий режим: подсказки объясняют управление. */
+  tutorial?: boolean;
   /** Базовый шанс попадания в зелёную зону (0..1). */
   chance?: number;
   maxMisses?: number;
@@ -277,14 +279,18 @@ function buildView(state: TaphophobiaState): CoreViewModel {
       chance: timingChance(state),
       label,
       hint: mode === 'breath'
-        ? 'Нажмите, когда кольцо совпадёт с зелёным. Дышите медленно.'
+        ? config.tutorial
+          ? 'Обучение: нажмите, когда кольцо в зелёной зоне. Это вдох.'
+          : 'Нажмите, когда кольцо совпадёт с зелёным. Дышите медленно.'
         : 'Нажмите, когда маркер в зелёной зоне.',
       speed: mode === 'breath' ? 95 : 135,
       fatigued: state.misses >= maxMisses - 1,
       fatigue: state.misses,
       maxFatigue: maxMisses,
     };
-    actions.push({ id: 'timing:cancel', label: 'ОТСТУПИТЬ', tone: 'danger', shortcut: 'B' });
+    if (mode !== 'breath' || !config.tutorial) {
+      actions.push({ id: 'timing:cancel', label: 'ОТСТУПИТЬ', tone: 'danger', shortcut: 'B' });
+    }
   } else if (mode === 'phone') {
     actions.push(...phoneActions(state));
   } else if (mode === 'lock') {

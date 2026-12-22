@@ -68,8 +68,8 @@ test('taphophobia: package has the full book graph and source opening chain', ()
   assert.equal(story.scenes.p291.dialogue?.background, 'assets/dialogue/backgrounds/therapist-office.webp');
   assert.equal(story.scenes.p18.dialogue?.background, 'assets/dialogue/backgrounds/coffin.webp');
   assert.equal(story.scenes.p128.dialogue?.background, 'assets/dialogue/backgrounds/boiler-room.webp');
-  assert.equal(Object.values(story.scenes).filter((scene) => scene.dialogue?.background).length, 37);
-  for (const id of ['p291', 'p177', 'p52', 'p318', 'p287', 'p47']) {
+  assert.equal(Object.values(story.scenes).filter((scene) => scene.dialogue?.background).length, 36);
+  for (const id of ['p291', 'p177', 'p318', 'p287', 'p47']) {
     assert.equal(story.scenes[id].view, 'dialogue', `${id} should be therapist dialogue`);
     assert.ok(story.scenes[id].dialogue?.lines.length, `${id} therapist dialogue lines`);
   }
@@ -91,7 +91,7 @@ test('taphophobia: package has the full book graph and source opening chain', ()
     assert.equal(story.scenes[id].ending, 'won', id);
   }
   const dialogueScenes = Object.values(story.scenes).filter((scene) => scene.view === 'dialogue');
-  assert.equal(dialogueScenes.length, 55);
+  assert.equal(dialogueScenes.length, 54);
   assert.ok(dialogueScenes.every((scene) => Boolean(scene.dialogue?.lines.length)));
   assert.ok(builtinPlugins.some((plugin) => plugin.manifest.id === 'taphophobia'));
 });
@@ -133,7 +133,7 @@ test('taphophobia: mini-games are embedded into source pages and configs are val
     const view = taphophobiaPlugin.view!(state);
     assert.equal(view.presentation, 'taphophobia', scene.id);
   }
-  assert.equal(activityCount, 14);
+  assert.equal(activityCount, 15);
   for (const mode of ['coffin', 'breath', 'phone', 'fire', 'cuffs', 'wound', 'lock', 'pick', 'combine', 'radio', 'inspect', 'roulette']) {
     assert.ok(modes.has(mode), `missing mode ${mode}`);
   }
@@ -149,6 +149,10 @@ test('taphophobia: mini-games are embedded into source pages and configs are val
   assert.equal(story.scenes.therapy_mg.dialogue?.background, 'assets/dialogue/backgrounds/therapist-office.webp');
   assert.equal(story.scenes.therapy_mg.choices?.[0]?.to, 'p52');
   assert.equal(story.scenes.therapy_mg.choices?.[1]?.to, 'p177');
+  assert.equal(story.scenes.p52.activity?.config?.mode, 'breath');
+  assert.equal(story.scenes.p52.activity?.config?.tutorial, true);
+  assert.equal(story.scenes.p52.activity?.config?.success, 'breath_hub_mg');
+  assert.equal(story.scenes.p52.activity?.config?.failure, 'p52');
   assert.ok(story.hiddenCounters?.includes('therapy_correct'));
   assert.equal(story.scenes.p282.choices?.[0]?.to, 'bar_inspect');
   assert.equal(story.scenes.p310.choices?.[0]?.to, 'fire_mg');
@@ -157,7 +161,6 @@ test('taphophobia: mini-games are embedded into source pages and configs are val
   assert.equal(story.scenes.p200.choices?.[0]?.to, 'wound_mg');
   assert.equal(story.scenes.p66.choices?.[0]?.to, 'pick_mg');
   assert.equal(story.scenes.p372.choices?.[0]?.to, 'roulette_mg');
-  assert.equal(story.scenes.p52.choices?.[0]?.to, 'breath_hub_mg');
   const lock = story.scenes.p125.activity?.config as { mode?: string; code?: string } | undefined;
   assert.equal(lock?.mode, 'lock');
   assert.equal(lock?.code, '511');

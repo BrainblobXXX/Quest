@@ -67,6 +67,7 @@ export function GenericActivityView({ node, onAction, assetBase }: { node: CoreA
               hint={layout.stopChance.hint}
               title={layout.stage?.title ?? 'ДЫХАНИЕ'}
               detail={layout.stage?.detail ?? 'Вдох — задержка — выдох'}
+              assetBase={assetBase}
               onAction={onAction}
             />
           ) : layout.stage?.showPrimary !== false && (
