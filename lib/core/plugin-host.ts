@@ -144,7 +144,7 @@ export function sendActivityEvent(
       }
     : nextState;
   let next = target
-    ? enterScene(story, cleanState, target, rng)
+    ? enterScene(story, cleanState, target, rng, { forceTransitionCost: true })
     : cleanState;
   if (result.status === 'active' && !target) {
     next = {

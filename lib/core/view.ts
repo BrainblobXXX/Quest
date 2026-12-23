@@ -73,6 +73,36 @@ export type CoreActivityLayout = {
     hints?: string[];
     hintTotal?: number;
   };
+  /** Рана: удержание и натяжение жгута. */
+  wound?: {
+    safeMin: number;
+    safeMax: number;
+    speed: number;
+    misses: number;
+    maxMisses: number;
+    bandageAssets: readonly string[];
+  };
+  /** Русская рулетка: ход игрока (метка) или распорядителя (шанс). */
+  roulette?: {
+    turn: 'player' | 'host';
+    chambers: number;
+    bullets: number;
+    safeDegrees: number;
+    guard: boolean;
+    double: boolean;
+    pistolAsset: string;
+  };
+  /** Гвозди в крышке гроба: 4 гвоздя, у каждого до двух вытягиваний. */
+  nails?: {
+    items: readonly {
+      asset: string;
+      state: number;
+      selected: boolean;
+      greenDegrees: number;
+      speed: number;
+    }[];
+    selected: number | null;
+  };
   /** Интерактивная шкала: игрок останавливает маркер в зелёной зоне. */
   stopChance?: {
     action: string;

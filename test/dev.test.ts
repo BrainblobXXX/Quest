@@ -60,6 +60,27 @@ test('dev patch can edit player choices without mutating the source', () => {
   assert.equal(source.scenes.a.choices?.[0].label, 'Идти');
 });
 
+test('dev patch can edit player reply variants inside a dialogue line', () => {
+  const source = story();
+  source.scenes.a.dialogue!.lines[0].choices = [
+    { id: 'q1', label: 'А. Страх', text: 'Мне страшно.', response: 'Ответ услышан.' },
+  ];
+  let patch = setDialogueLine(emptyPatch('test'), 'a', 0, {
+    choices: [
+      { id: 'q1', label: 'А. Сильный страх', text: 'Мне очень страшно.', response: 'Понятно.' },
+      { id: 'q2', label: 'Б. Спокойствие', text: 'Я спокоен.' },
+    ],
+  });
+  let merged = applyDevPatch(source, patch);
+  assert.equal(merged.scenes.a.dialogue?.lines[0].choices?.length, 2);
+  assert.equal(merged.scenes.a.dialogue?.lines[0].choices?.[0].label, 'А. Сильный страх');
+  assert.equal(merged.scenes.a.dialogue?.lines[0].choices?.[0].text, 'Мне очень страшно.');
+  assert.equal(source.scenes.a.dialogue?.lines[0].choices?.length, 1);
+  patch = setDialogueLine(patch, 'a', 0, { choices: null });
+  merged = applyDevPatch(source, patch);
+  assert.equal(merged.scenes.a.dialogue?.lines[0].choices, undefined);
+});
+
 test('dev patch can make a dialogue line narrator again', () => {
   const source = story();
   let patch = setDialogueLine(emptyPatch('test'), 'a', 0, { actor: null, emotion: null });

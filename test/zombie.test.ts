@@ -13,6 +13,7 @@ import {
 } from '../lib/core';
 import { parsePackageYaml } from '../lib/core/package';
 import { instructionForCore } from '../lib/coreInstructions';
+import { withZombieStoryAmmoOption } from '../lib/zombieStoryAmmo';
 
 const root = resolve(process.cwd(), 'games/zombie-blood');
 const parsed = parsePackageYaml(
@@ -77,6 +78,42 @@ test('zombie combat activity starts with existing enemy sprite and weapons', () 
   session = dispatch(session, { type: 'activity.event', event: { type: 'start' } });
   session = dispatch(session, { type: 'activity.event', event: { type: 'attack' } });
   assert.ok(session.state.log.some((line) => line.includes('ИГРОК:')));
+});
+
+test('zombie story ammo option can be enabled without changing the default story', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const enabled = withZombieStoryAmmoOption(parsed.package.story, true);
+  assert.equal((enabled.scenes['8'].activity?.config as { consumeAmmo?: boolean } | undefined)?.consumeAmmo, true);
+  assert.equal((parsed.package.story.scenes['8'].activity?.config as { consumeAmmo?: boolean } | undefined)?.consumeAmmo, undefined);
+
+  const registry = createPluginRegistry([zombieCombatPlugin]);
+  const prepare = (story: typeof parsed.package.story) => {
+    let session = createSession(story, 1, registry);
+    session = dispatch(session, { type: 'goto', scene: '8' });
+    session = dispatch(session, {
+      type: 'effects',
+      effects: [
+        { type: 'add_item', id: 'ammo', count: 1 },
+        { type: 'add_item', id: 'pistol', count: 1 },
+      ],
+    });
+    session = dispatch(session, { type: 'activity.start' });
+    session = dispatch(session, { type: 'activity.event', event: { type: 'skip' } });
+    session = completePrebattle(session);
+    session = dispatch(session, { type: 'activity.event', event: { type: 'select:pistol' } });
+    return session;
+  };
+
+  const withAmmo = prepare(enabled);
+  assert.equal(withAmmo.state.player.items.ammo?.count, 1);
+  const spent = dispatch(withAmmo, { type: 'activity.event', event: { type: 'start' } });
+  assert.equal(spent.state.player.items.ammo, undefined);
+  assert.ok(spent.state.activity?.state && JSON.stringify(spent.state.activity.state).includes('ПАТРОНЫ'));
+
+  const withoutAmmo = prepare(parsed.package.story);
+  const kept = dispatch(withoutAmmo, { type: 'activity.event', event: { type: 'start' } });
+  assert.equal(kept.state.player.items.ammo?.count, 1);
 });
 
 test('zombie roll scene can be resolved', () => {

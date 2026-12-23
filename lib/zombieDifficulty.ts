@@ -4,9 +4,9 @@ export type ZombieDifficulty = 'easy' | 'normal' | 'hard';
 
 export const ZOMBIE_DIFFICULTY_ITEMS: readonly ZombieDifficulty[] = ['easy', 'normal', 'hard'];
 export const ZOMBIE_DIFFICULTY_STAMINA: Record<ZombieDifficulty, number> = {
-  easy: 30,
-  normal: 20,
-  hard: 10,
+  easy: 40,
+  normal: 30,
+  hard: 20,
 };
 export const ZOMBIE_DIFFICULTY_TITLES: Record<ZombieDifficulty, string> = {
   easy: 'ЛЕГКО',

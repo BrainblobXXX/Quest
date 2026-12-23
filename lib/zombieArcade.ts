@@ -79,7 +79,7 @@ export type ZombieArcadeWeapon = {
   ammo?: string;
 };
 
-export const ZOMBIE_ARCADE_MAX_STAMINA = 32;
+export const ZOMBIE_ARCADE_MAX_STAMINA = 40;
 export const ZOMBIE_ARCADE_START_WEAPONS = ['fists'] as const;
 export const ZOMBIE_ARCADE_WEAPON_DEFS: readonly ZombieArcadeWeapon[] = [
   { id: 'fists', title: 'Кулаки', damage: '1d6-3', icon: 'assets/weapons/bare_hands.webp' },

@@ -46,6 +46,8 @@ export type ZombieCombatConfig = {
   grenadeItem?: string;
   /** Формула урона гранаты (по умолчанию 2d6+1). */
   grenadeDamage?: string;
+  /** Расход одной коробки патронов при старте боя с оружием. */
+  consumeAmmo?: boolean;
 };
 
 export type ZombiePrebattleConfig = {
@@ -602,10 +604,26 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       }
       if (event.type === 'start') {
         const weapon = (state.config.weapons ?? defaultWeapons()).find((item) => item.id === state.selectedWeaponId);
+        const ammoId = state.config.consumeAmmo ? weapon?.ammo : undefined;
+        const ammoCount = ammoId ? ctx.items[ammoId]?.count ?? 0 : 0;
+        if (ammoId && ammoCount <= 0) {
+          const soldOut = `ПАТРОНЫ: для ${weapon?.title ?? 'оружия'} больше нет подходящих патронов.`;
+          return {
+            state: { ...state, log: [...state.log, soldOut] },
+            effects: [],
+            status: 'active',
+          };
+        }
         const autoEffects: CoreEffect[] = state.autoMedkit
           ? [
               { type: 'add_item', id: 'medkit', count: -1 },
               { type: 'log', text: `АПТЕЧКА: Выносливость восстановлена до ${state.stamina}.` },
+            ]
+          : [];
+        const ammoEffects: CoreEffect[] = ammoId
+          ? [
+              { type: 'add_item', id: ammoId, count: -1 },
+              { type: 'log', text: `ПАТРОНЫ: ${weapon?.title ?? 'оружие'} — израсходована коробка.` },
             ]
           : [];
         return {
@@ -616,9 +634,11 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
             medkits: Math.max(0, (ctx.items.medkit?.count ?? 0) - (state.autoMedkit ? 1 : 0)),
             hasMedkit: (ctx.items.medkit?.count ?? 0) - (state.autoMedkit ? 1 : 0) > 0,
             ...(weapon ? { lastWeaponTitle: weapon.title } : {}),
+            ...(ammoId ? { log: [...state.log, `ПАТРОНЫ: ${weapon?.title ?? 'оружие'} — израсходована коробка.`] } : {}),
           },
           effects: [
             ...autoEffects,
+            ...ammoEffects,
             { type: 'set_counter', id: state.config.staminaCounter ?? 'stamina', value: state.stamina },
             { type: 'log', text: `ОРУЖИЕ: ${weapon?.title ?? 'Кулаки'}.` },
           ],

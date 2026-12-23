@@ -17,6 +17,57 @@
         "type": "string"
       }
     },
+    "transitionCost": {
+      "type": "object",
+      "properties": {
+        "counter": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "deathScene": {
+          "type": "string"
+        },
+        "unlessFlag": {
+          "type": "string"
+        },
+        "if": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": [
+        "counter"
+      ],
+      "additionalProperties": false
+    },
+    "transitionCosts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "counter": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "deathScene": {
+            "type": "string"
+          },
+          "unlessFlag": {
+            "type": "string"
+          },
+          "if": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "required": [
+          "counter"
+        ],
+        "additionalProperties": false
+      }
+    },
     "assets": {
       "type": "object",
       "additionalProperties": {

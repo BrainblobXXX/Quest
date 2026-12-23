@@ -32,7 +32,7 @@ function initialState(config: ArcadeMiniBattleConfig = {}): ArcadeMiniBattleStat
     difficulty,
     phase: 'intro',
     waveNumber: 1,
-    money: 0,
+    money: 15,
     weapons: [...ZOMBIE_ARCADE_START_WEAPONS],
     ammo: { ammo: 0, shotgun_ammo: 0 },
     medkits: 0,

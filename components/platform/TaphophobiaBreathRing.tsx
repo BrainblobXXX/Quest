@@ -78,9 +78,9 @@ export function TaphophobiaBreathRing({
   };
 
   // Сердечный цикл: 3 красных удара → зелёная точка → 1 секунда на нажатие.
-  // Во время анимации вдоха сердечный цикл и его звук ставятся на паузу.
+  // Во время анимации вдоха и выдоха сердечный цикл и его звук ставятся на паузу.
   useEffect(() => {
-    if (stage === 'done' || stage === 'inhale-anim') return;
+    if (stage === 'done' || stage === 'inhale-anim' || stage === 'exhale-anim') return;
     let cancelled = false;
     const timers: number[] = [];
     const schedule = (delay: number, callback: () => void) => {
@@ -244,15 +244,6 @@ export function TaphophobiaBreathRing({
     }
   };
 
-  const phaseLabel = stage === 'done'
-    ? 'УСПЕХ'
-    : stage === 'inhale-anim'
-      ? 'ВДОХ'
-      : stage === 'exhale-wait'
-        ? 'ВЫДОХ'
-        : stage === 'exhale-anim'
-          ? 'ВЫДОХ'
-          : 'ВДОХ';
   const actionLabel = stage === 'done'
     ? 'УСПЕХ'
     : stage === 'exhale-wait' || stage === 'exhale-anim'
@@ -339,7 +330,6 @@ export function TaphophobiaBreathRing({
               data-stage={stage}
               aria-hidden="true"
             />
-            <span className="breath-ring-caption">{phaseLabel}</span>
           </div>
           <div className="breath-ring-title">{title}</div>
           <div className="breath-ring-detail">{detail}</div>

@@ -67,13 +67,24 @@ export function applyDevPatchToYaml(
         set([...base, 'text'], line.text);
         set([...base, 'actor'], line.actor);
         set([...base, 'emotion'], line.emotion);
+        set([...base, 'choices'], line.choices);
       }
     }
   }
 
   if (changes === 0) return { ok: true, changes: 0, scenes: sceneIds };
 
-  const next = doc.toString({ lineWidth: 0 });
+  let next: string;
+  try {
+    next = doc.toString({ lineWidth: 0 });
+  } catch (error) {
+    return {
+      ok: false,
+      changes,
+      scenes: sceneIds,
+      error: `E_YAML_SERIALIZE: ${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
   const validation = parsePackageYaml(readFileSync(join(dir, 'game.yaml'), 'utf8'), next);
   if (!validation.ok) {
     return { ok: false, changes, scenes: sceneIds, error: `E_INVALID_YAML: ${validation.errors.slice(0, 4).join(' | ')}` };

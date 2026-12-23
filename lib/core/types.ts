@@ -389,6 +389,19 @@ export type CoreSoundtrack = {
   zones?: readonly CoreSoundtrackZone[];
 };
 
+export type CoreTransitionCost = {
+  /** Счётчик, который тратится при переходе в другую сцену. */
+  counter: string;
+  /** Сколько единиц тратится за переход. */
+  amount?: number;
+  /** Сцена смерти, если счётчик дошёл до нуля при переходе. */
+  deathScene?: string;
+  /** Флаг, при котором переходы перестают тратить счётчик. */
+  unlessFlag?: string;
+  /** Дополнительное условие, при котором правило перехода действует. */
+  if?: CoreCondition;
+};
+
 export type CoreStory = {
   format: 'story/1';
   id: string;
@@ -401,6 +414,8 @@ export type CoreStory = {
   theme?: string;
   revision?: string;
   hiddenCounters?: readonly string[];
+  transitionCost?: CoreTransitionCost;
+  transitionCosts?: readonly CoreTransitionCost[];
   assets?: Readonly<Record<string, string>>;
   stats?: Readonly<Record<string, CoreStatDef>>;
   effects?: Readonly<Record<string, { title: string; description?: string; icon?: string; value?: number }>>;

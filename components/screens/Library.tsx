@@ -350,7 +350,7 @@ export default function Library({
                   onStart(openGame.id);
                 }}
               >
-                {openProgress ? '► ПРОДОЛЖИТЬ' : '► ИГРАТЬ'}
+                ► СТАРТ
               </button>
 
               {openProgress && (

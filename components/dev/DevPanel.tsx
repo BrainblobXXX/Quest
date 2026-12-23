@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import type { CoreChoice, CoreScene, CoreStory } from '@/lib/core';
+import type { CoreChoice, CoreDialogueReply, CoreScene, CoreStory } from '@/lib/core';
 import type { DevStoryPatch } from '@/lib/dev/patch';
 import { setDialogueLine, setDialogueLines, setSceneChoices, setSceneImage, setSceneText } from '@/lib/dev/patch';
 import { buildStoryGraph } from '@/lib/dev/storyGraph';
@@ -68,6 +68,25 @@ export default function DevPanel({
   const updateChoice = (index: number, changes: Partial<CoreChoice>) => {
     const next = sceneChoices.map((choice, choiceIndex) => choiceIndex === index ? { ...choice, ...changes } : choice);
     onPatch(setSceneChoices(patch, scene.id, next));
+  };
+  const updateLineChoices = (lineIndex: number, replies: CoreDialogueReply[]) => {
+    onPatch(setDialogueLine(patch, scene.id, lineIndex, { choices: replies }));
+  };
+  const updateLineReply = (lineIndex: number, replyIndex: number, changes: Partial<CoreDialogueReply>) => {
+    const line = dialogueLines[lineIndex];
+    const replies = line?.choices ?? [];
+    updateLineChoices(lineIndex, replies.map((reply, index) => index === replyIndex ? { ...reply, ...changes } : reply));
+  };
+  const addLineReply = (lineIndex: number) => {
+    const line = dialogueLines[lineIndex];
+    const replies = line?.choices ?? [];
+    let attempt = replies.length + 1;
+    let id = `reply-${lineIndex + 1}-${attempt}`;
+    while (replies.some((reply) => reply.id === id)) {
+      attempt += 1;
+      id = `reply-${lineIndex + 1}-${attempt}`;
+    }
+    updateLineChoices(lineIndex, [...replies, { id, label: 'Новый вариант', text: 'Реплика игрока' }]);
   };
   const sceneText = scenePatch.text ?? scene.text;
   const sceneImage = scenePatch.image !== undefined ? scenePatch.image ?? '' : scene.image ?? '';
@@ -193,6 +212,60 @@ export default function DevPanel({
                       onChange={(event) => onPatch(setDialogueLine(patch, scene.id, index, { text: event.target.value }))}
                       rows={Math.max(2, Math.min(8, Math.ceil(line.text.length / 55)))}
                     />
+                    <div className="dev-line-choices">
+                      <div className="dev-subhead">ОТВЕТЫ ИГРОКА · {(line.choices ?? []).length}</div>
+                      {(line.choices ?? []).map((reply, replyIndex) => (
+                        <div className="dev-reply" key={`${scene.id}-${index}-reply-${reply.id}-${replyIndex}`}>
+                          <div className="dev-line-top">
+                            <b>#{index + 1}.{replyIndex + 1}</b>
+                            <span>{reply.id}</span>
+                            <button
+                              type="button"
+                              className="dev-small dev-line-delete"
+                              onClick={() => updateLineChoices(index, (line.choices ?? []).filter((_, itemIndex) => itemIndex !== replyIndex))}
+                            >
+                              УДАЛИТЬ
+                            </button>
+                          </div>
+                          <label className="dev-field">
+                            <span>Текст варианта</span>
+                            <input
+                              className="dev-input"
+                              value={reply.label}
+                              onChange={(event) => updateLineReply(index, replyIndex, { label: event.target.value })}
+                            />
+                          </label>
+                          <label className="dev-field">
+                            <span>Реплика игрока</span>
+                            <textarea
+                              className="dev-textarea dev-line-text"
+                              value={reply.text}
+                              onChange={(event) => updateLineReply(index, replyIndex, { text: event.target.value })}
+                              rows={Math.max(2, Math.min(6, Math.ceil(reply.text.length / 55)))}
+                            />
+                          </label>
+                          {reply.response !== undefined && (
+                            <label className="dev-field">
+                              <span>Ответ собеседника</span>
+                              <textarea
+                                className="dev-textarea dev-line-text"
+                                value={Array.isArray(reply.response) ? reply.response.join('\n') : reply.response}
+                                onChange={(event) => {
+                                  const value = event.target.value;
+                                  updateLineReply(index, replyIndex, {
+                                    response: Array.isArray(reply.response) ? value.split('\n') : value,
+                                  });
+                                }}
+                                rows={Math.max(2, Math.min(6, Math.ceil((Array.isArray(reply.response) ? reply.response.join(' ') : reply.response).length / 55)))}
+                              />
+                            </label>
+                          )}
+                        </div>
+                      ))}
+                      <button type="button" className="dev-action dev-reply-add" onClick={() => addLineReply(index)}>
+                        + ДОБАВИТЬ ВАРИАНТ ОТВЕТА
+                      </button>
+                    </div>
                   </div>
                 );
               })}
@@ -207,7 +280,7 @@ export default function DevPanel({
           )}
 
           <section className="dev-section">
-            <h3>ВАРИАНТЫ ОТВЕТА · {sceneChoices.length}</h3>
+            <h3>{scene.dialogue ? 'ПЕРЕХОДЫ ПОСЛЕ ДИАЛОГА' : 'ВАРИАНТЫ ОТВЕТА'} · {sceneChoices.length}</h3>
             {sceneChoices.length === 0 ? (
               <div className="dev-hint">У этой сцены нет вариантов выбора. Переход идёт по next или activity.</div>
             ) : sceneChoices.map((choice, index) => (

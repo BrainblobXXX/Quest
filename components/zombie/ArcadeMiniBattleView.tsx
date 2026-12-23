@@ -14,6 +14,7 @@ import {
   type ZombieArcadeWeapon,
 } from '@/lib/zombieArcade';
 import type { ArcadeMiniBattleViewState } from '@/lib/core';
+import { ZOMBIE_DIFFICULTY_TITLES } from '@/lib/zombieDifficulty';
 
 const AMMO_ITEMS = [
   { id: 'ammo', title: 'Коробки патронов', icon: 'assets/items/ammo.webp' },
@@ -159,7 +160,7 @@ export function ArcadeMiniBattleView({
 
   const content = state.phase === 'intro' ? (
     <div className="zombie-arcade-intro">
-      <div className="battle-kicker">КРОВЬ ЗОМБИ · ВЫЖИВАНИЕ ВОЛНАМИ</div>
+      <div className="battle-kicker">КРОВЬ ЗОМБИ · ВЫЖИВАНИЕ ВОЛНАМИ · {ZOMBIE_DIFFICULTY_TITLES[state.difficulty]}</div>
       <h2>ПОДВАЛ</h2>
       <p>Ты оказался в подвале вместе с Борисом и Грегором — теми, кто в истории содержит лавку. В боях они не участвуют: ты сражаешься один, а они держат лавку.</p>
       <p>Каждый раунд вы отражаете атаку за атакой. Каждая волна случайна, но становится всё тяжелее: в первой волне половина базового отряда, во второй — базовые 3–8 противников, а дальше количество умножается на 1.5 за каждую следующую волну. В первых двух волнах — только крысы или собаки, начиная с третьей — собаки, обычные зомби и зомби с оружием.</p>
@@ -280,6 +281,7 @@ export function ArcadeMiniBattleView({
           {state.phase === 'battle' && state.wave && (
             <span className="battle-progress">{state.wave.enemy.name} × {state.wave.count}</span>
           )}
+          <span className="battle-progress">СЛОЖНОСТЬ: {ZOMBIE_DIFFICULTY_TITLES[state.difficulty]}</span>
           <span className="zombie-arcade-vital">
             <VitalHud title="Выносливость" value={state.stamina} max={ZOMBIE_ARCADE_MAX_STAMINA} />
           </span>

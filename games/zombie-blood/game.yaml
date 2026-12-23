@@ -8,6 +8,7 @@ status: release
 cover: assets/cover.webp
 entry: prolog
 presentation: classic
+theme: zombie-blood
 initial:
   playerName: Выживший
   counters:

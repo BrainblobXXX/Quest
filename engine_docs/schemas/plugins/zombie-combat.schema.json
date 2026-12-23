@@ -198,6 +198,9 @@
         }
       },
       "additionalProperties": false
+    },
+    "consumeAmmo": {
+      "type": "boolean"
     }
   },
   "additionalProperties": false

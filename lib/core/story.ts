@@ -157,15 +157,55 @@ function applyBleeding(story: CoreStory, state: CoreState): CoreState {
 }
 
 /** Войти в сцену и применить её onEnter. */
-export function enterScene(story: CoreStory, state: CoreState, id: string, rng: Rng = Math.random): CoreState {
+export function enterScene(
+  story: CoreStory,
+  state: CoreState,
+  id: string,
+  rng: Rng = Math.random,
+  options?: { skipTransitionCost?: boolean; forceTransitionCost?: boolean },
+): CoreState {
   const scene = story.scenes[id];
   if (!scene) throw new CoreStoryError('E_SCENE_MISSING', `scene ${id}`);
   const carried = state.scene !== id ? openSingleProp(story, state, state.scene) : state;
+  let sceneCarried = carried;
+  const transitionCosts = [
+    ...(story.transitionCost ? [story.transitionCost] : []),
+    ...(story.transitionCosts ?? []),
+  ];
+  if ((carried.scene !== id || options?.forceTransitionCost) && !options?.skipTransitionCost && transitionCosts.length > 0 && carried.status === 'active') {
+    for (const transitionCost of transitionCosts) {
+      if (transitionCost.if && !evaluateCondition(sceneCarried, transitionCost.if)) continue;
+      const transitionBlocked = Boolean(transitionCost.unlessFlag && sceneCarried.flags[transitionCost.unlessFlag] === true);
+      if (!transitionBlocked) {
+        const current = sceneCarried.player.counters[transitionCost.counter] ?? 0;
+        const max = story.stats?.[transitionCost.counter]?.max;
+        const nextValue = current - (transitionCost.amount ?? 1);
+        const remaining = Math.max(0, max !== undefined ? Math.min(max, nextValue) : nextValue);
+        sceneCarried = {
+          ...sceneCarried,
+          player: {
+            ...sceneCarried.player,
+            counters: { ...sceneCarried.player.counters, [transitionCost.counter]: remaining },
+          },
+        };
+      }
+      const remaining = sceneCarried.player.counters[transitionCost.counter] ?? 0;
+      if (remaining <= 0 && transitionCost.deathScene) {
+        return enterScene(
+          story,
+          { ...sceneCarried, status: 'lost' },
+          transitionCost.deathScene,
+          rng,
+          { skipTransitionCost: true },
+        );
+      }
+    }
+  }
   const entered: CoreState = {
-    ...carried,
+    ...sceneCarried,
     scene: id,
-    visited: carried.visited[carried.visited.length - 1] === id ? carried.visited : [...carried.visited, id],
-    sceneLogStart: carried.log.length,
+    visited: sceneCarried.visited[sceneCarried.visited.length - 1] === id ? sceneCarried.visited : [...sceneCarried.visited, id],
+    sceneLogStart: sceneCarried.log.length,
   };
   let next = applyEffects(entered, scene.onEnter, story.items, rng);
   if (carried.scene !== id) next = applyBleeding(story, next);
@@ -254,6 +294,7 @@ export function validateStory(story: CoreStory): string[] {
   for (const [id, scene] of Object.entries(story.scenes)) {
     if (scene.id !== id) errors.push(`E_SCENE_ID:${id}`);
     const targets = [
+      ...(story.transitionCost?.deathScene ? [story.transitionCost.deathScene] : []),
       scene.next,
       ...(scene.nextRoute ? [scene.nextRoute.target, scene.nextRoute.fallback] : []),
       ...(scene.nextRoutes ?? []).map((route) => route.target),

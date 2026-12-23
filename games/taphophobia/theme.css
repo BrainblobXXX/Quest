@@ -93,18 +93,31 @@ body[data-book-theme="taphophobia"] .core-lamp-title .title-text {
   letter-spacing: 1.6px;
 }
 
-body[data-book-theme="taphophobia"] .core-lamp-title .title-text::before {
+body[data-book-theme="taphophobia"] .core-lamp-title .title-text::before,
+body[data-book-theme="taphophobia"] .core-lamp-title .title-text::after {
   content: "";
   display: block;
   width: 132px;
   height: 18px;
-  margin: 0 auto 4px;
   background: url("assets/ornament.svg") center / contain no-repeat;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-title .title-text::before {
+  margin: 0 auto 4px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-title .title-text::after {
+  margin: 4px auto 0;
+  transform: scaleY(-1);
 }
 
 /* На широком экране название главы центрируется по всей шапке,
    а не по свободному месту между кнопками. На мобильном остаётся flex-поток. */
 @container crt-screen (min-width: 1000px) {
+  body[data-book-theme="taphophobia"] .core-lamp-title {
+    min-height: 78px;
+  }
+
   body[data-book-theme="taphophobia"] .core-lamp-title .title-text {
     position: absolute;
     left: 50%;
@@ -1896,5 +1909,869 @@ body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-number
 
   body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-number {
     font-size: 8.5px;
+  }
+}
+
+/* Читаемость телефона: крупнее корпус, экран и шрифты. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone {
+  width: min(100%, 340px);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-screen {
+  padding: 14px 14px 36px;
+  gap: 9px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-screen-head {
+  font-size: 17px;
+  letter-spacing: 2.2px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-prompt {
+  font-size: 13px;
+  letter-spacing: 1.5px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-pin {
+  font-size: 30px;
+  letter-spacing: 4px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-detail {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-actions {
+  gap: 5px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-button {
+  padding: 8px 5px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-forgot {
+  bottom: 7px;
+  font-size: 12px;
+  letter-spacing: 1.1px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-screen.has-forgot {
+  padding-bottom: 34px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-top {
+  padding-bottom: 8px;
+  font-size: 14px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-count {
+  font-size: 12px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-detail {
+  margin: 6px 3px 5px;
+  font-size: 12px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact {
+  min-height: 50px;
+  gap: 10px;
+  padding: 6px 4px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 15px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-name {
+  font-size: 16px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-number {
+  font-size: 11px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-key {
+  font-size: 10px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-hints-head {
+  font-size: 12px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-hint-index {
+  font-size: 14px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-hints-list p {
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-back {
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone {
+    width: min(100%, 280px);
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-screen {
+    padding: 10px 10px 30px;
+    gap: 7px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-screen.has-forgot {
+    padding-bottom: 28px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-screen-head {
+    font-size: 15px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-prompt {
+    font-size: 12px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-pin {
+    font-size: 26px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-detail {
+    font-size: 12px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-actions {
+    gap: 4px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-button {
+    padding: 6px 3px;
+    font-size: 12.5px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-forgot {
+    bottom: 5px;
+    font-size: 12px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-top {
+    padding-bottom: 6px;
+    font-size: 12px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-count {
+    font-size: 10px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-detail {
+    margin: 5px 2px 4px;
+    font-size: 11px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact {
+    min-height: 46px;
+    gap: 8px;
+    padding: 5px 3px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-name {
+    font-size: 15px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-number {
+    font-size: 11px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-hints-head {
+    font-size: 11px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-hint-index {
+    font-size: 13px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-hints-list p {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-back {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+}
+
+/* Гвозди в крышке гроба: 4 гвоздя, метка-целик вокруг шляпки. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-layout {
+  align-items: start;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-main {
+  min-width: 0;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-control-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--tapho-line);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-hint {
+  max-width: 520px;
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-keyboard-hint {
+  margin-top: 8px;
+  color: var(--tapho-muted);
+  font-size: 12px;
+  line-height: 1.35;
+  letter-spacing: .2px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-pull-button {
+  align-self: flex-start;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-pull-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-stage {
+  --nails-h: 250px;
+  --nails-aspect: 0.204;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 14px;
+  min-height: 450px;
+  padding: 18px 14px 14px;
+  border: 0;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  box-shadow: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-board {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+  gap: 4px;
+  width: 100%;
+  min-height: calc(var(--nails-h) + 28px);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-nail {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 42px;
+  height: calc(var(--nails-h) + 28px);
+  min-width: 0;
+  margin: 0;
+  padding: 24px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--tapho-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-nail:hover:not(:disabled) {
+  background: radial-gradient(ellipse at 50% 30%, rgba(244, 241, 232, .08), transparent 68%);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-nail.is-selected {
+  background: radial-gradient(ellipse at 50% 30%, rgba(167, 229, 142, .24) 0%, rgba(167, 229, 142, .09) 36%, transparent 70%);
+  border-radius: 999px 999px 42% 42%;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-nail:focus-visible {
+  outline: 1px solid var(--tapho-ink);
+  outline-offset: 2px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-nail:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-nail-clip {
+  position: relative;
+  display: block;
+  width: calc(var(--nails-h) * var(--nails-aspect));
+  height: calc(var(--nails-h) * var(--nail-visible, .105));
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-nail-img {
+  display: block;
+  width: 100%;
+  height: var(--nails-h);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 84px;
+  height: 84px;
+  overflow: visible;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target-rest {
+  fill: none;
+  stroke: #5b1d1d;
+  stroke-width: 8;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target-zone {
+  fill: none;
+  stroke: #83c16e;
+  stroke-width: 8;
+  stroke-linecap: butt;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target line {
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target .is-green {
+  stroke: #a7e58e;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target .is-red {
+  stroke: #e24a58;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target .is-green:not(line),
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target circle.is-green {
+  fill: #a7e58e;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-removed {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 96px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(244, 241, 232, .22);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-removed-empty {
+  color: var(--tapho-muted);
+  font-family: var(--tapho-hand);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-removed-img {
+  display: block;
+  width: auto;
+  height: 140px;
+  object-fit: contain;
+  transform: rotate(78deg);
+  opacity: 0.8;
+}
+
+@media (max-width: 700px) {
+  body[data-book-theme="taphophobia"] .core-lamp-screen .nails-stage {
+    --nails-h: 160px;
+    min-height: 330px;
+    padding: 12px 8px 10px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .nails-board {
+    min-height: calc(var(--nails-h) + 22px);
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .nails-nail {
+    height: calc(var(--nails-h) + 22px);
+    padding-top: 18px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .nails-nail-clip {
+    width: calc(var(--nails-h) * var(--nails-aspect));
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target {
+    top: -6px;
+    width: 64px;
+    height: 64px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target-rest,
+  body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target-zone {
+    stroke-width: 9;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .nails-removed {
+    min-height: 72px;
+    gap: 10px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .nails-removed-img {
+    width: auto;
+    height: 90px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .nails-control-panel {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .nails-hint {
+    font-size: 13px;
+  }
+}
+
+/* Русская рулетка: барабан, метка и ходы распорядителя. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-layout {
+  align-items: start;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-main {
+  min-width: 0;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-control-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--tapho-line);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-hint {
+  max-width: 530px;
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-actions .choice {
+  margin: 0;
+  text-align: left;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 450px;
+  padding: 14px;
+  border: 1px solid var(--tapho-line);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(124, 35, 30, .22), transparent 46%),
+    linear-gradient(180deg, #11100e, #080807);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, .7);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-stage-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-drum {
+  display: block;
+  width: 100%;
+  max-width: 390px;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 16px rgba(0, 0, 0, .8));
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-body {
+  fill: #171614;
+  stroke: #6f6a5e;
+  stroke-width: 3;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-chamber {
+  fill: #0c0c0b;
+  stroke: #b9b3a5;
+  stroke-width: 2.5;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-chamber.is-loaded {
+  fill: #4a1414;
+  stroke: #e0525a;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-hub {
+  fill: #25221c;
+  stroke: #8f8878;
+  stroke-width: 2;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-hub-ring {
+  fill: #0b0b0a;
+  stroke: #c7c0ae;
+  stroke-width: 2;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-target-rest {
+  fill: none;
+  stroke: #5b1d1d;
+  stroke-width: 8;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-target-zone {
+  fill: none;
+  stroke: #83c16e;
+  stroke-width: 8;
+  stroke-linecap: butt;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-marker.is-green {
+  fill: #a7e58e;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-marker.is-red {
+  fill: #e24a58;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-stage-caption {
+  color: var(--tapho-muted);
+  font-family: var(--tapho-hand);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+@media (max-width: 700px) {
+  body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-stage {
+    min-height: 330px;
+    padding: 8px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-drum {
+    max-width: 300px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-hint {
+    font-size: 13px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-control-panel {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+}
+
+/* Пистолет в сцене русской рулетки. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-pistol {
+  display: block;
+  width: min(100%, 410px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .75));
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-drum {
+  max-width: 250px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-stage {
+  min-height: 560px;
+}
+
+@media (max-width: 700px) {
+  body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-pistol {
+    width: min(100%, 280px);
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-drum {
+    max-width: 190px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .roulette-stage {
+    min-height: 430px;
+  }
+}
+
+/* Перевязка раны: удержание и натяжение жгута. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-layout {
+  align-items: start;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-main {
+  min-width: 0;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-control-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--tapho-line);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-hint {
+  max-width: 520px;
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-keyboard-hint {
+  margin-top: 8px;
+  color: var(--tapho-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-tighten-button {
+  align-self: flex-start;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 330px;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--tapho-line);
+  background: radial-gradient(circle at 50% 50%, rgba(92, 20, 20, .2), transparent 62%), #0a0a09;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-gauge {
+  width: 100%;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-gauge-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  color: var(--tapho-muted);
+  font-family: var(--tapho-hand);
+  font-size: 12px;
+  letter-spacing: 1.2px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-readout {
+  color: var(--tapho-ink);
+  font-size: 16px;
+  letter-spacing: 0;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-readout.is-safe {
+  color: #a7e58e;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-readout.is-danger {
+  color: #e24a58;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-track {
+  position: relative;
+  height: 22px;
+  border: 1px solid #69512f;
+  background: #130d09;
+  overflow: visible;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-safe-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(131, 193, 110, .42);
+  border-left: 1px solid #a7e58e;
+  border-right: 1px solid #a7e58e;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-tension-fill {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: 1px;
+  background: rgba(226, 74, 88, .55);
+  pointer-events: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-marker {
+  position: absolute;
+  top: -6px;
+  width: 4px;
+  height: 34px;
+  margin-left: -2px;
+  background: var(--tapho-ink);
+  box-shadow: 0 0 8px rgba(244, 241, 232, .5);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-marker.is-safe {
+  background: #a7e58e;
+  box-shadow: 0 0 12px rgba(167, 229, 142, .75);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-marker.is-danger {
+  background: #e24a58;
+  box-shadow: 0 0 12px rgba(226, 74, 88, .75);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  color: var(--tapho-muted);
+  font-size: 11px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-gauge-caption {
+  margin-top: 16px;
+  color: var(--tapho-muted);
+  font-family: var(--tapho-hand);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@media (max-width: 700px) {
+  body[data-book-theme="taphophobia"] .core-lamp-screen .wound-stage {
+    min-height: 230px;
+    padding: 12px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .wound-hint {
+    font-size: 13px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .wound-control-panel {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+}
+
+/* Перевязка ноги в мини-игре раны. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-stage {
+  flex-direction: column;
+  gap: 10px;
+  min-height: 470px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-bandage-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 190px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .7));
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-gauge {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (max-width: 700px) {
+  body[data-book-theme="taphophobia"] .core-lamp-screen .wound-stage {
+    min-height: 360px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .wound-bandage-img {
+    height: 140px;
+  }
+}
+
+/* Перевязка: подсветка бинта вместо шкалы натяжения. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-stage {
+  min-height: 300px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 8px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-bandage-frame {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-bandage-img {
+  height: 240px;
+  width: auto;
+  max-width: 100%;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .wound-bandage-tint {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  mix-blend-mode: color;
+  opacity: 0.85;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 13%, black 43%, transparent 49%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 13%, black 43%, transparent 49%, transparent 100%);
+  transition: background-color 0.22s linear, opacity 0.22s linear;
+}
+
+@media (max-width: 700px) {
+  body[data-book-theme="taphophobia"] .core-lamp-screen .wound-stage {
+    min-height: 220px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .wound-bandage-img {
+    height: 190px;
   }
 }

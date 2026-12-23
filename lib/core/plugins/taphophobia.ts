@@ -5,6 +5,7 @@ import { fishingChanceHit } from '../fishingChance';
 
 export type TaphophobiaMode =
   | 'coffin'
+  | 'nails'
   | 'breath'
   | 'phone'
   | 'fire'
@@ -17,6 +18,16 @@ export type TaphophobiaMode =
   | 'therapy'
   | 'inspect'
   | 'roulette';
+
+export type TaphophobiaNail = {
+  asset?: string;
+  /** Начальное состояние гвоздя: 0 — забит, 1 — наполовину, 2 — уже вытащен. */
+  initialState?: number;
+  /** Ширина зелёной зоны в градусах при первом вытаскивании. */
+  greenDegrees?: number;
+  /** Скорость метки, градусов в секунду. */
+  speed?: number;
+};
 
 export type TaphophobiaContact = {
   id: string;
@@ -48,6 +59,8 @@ export type TaphophobiaConfig = {
   failure?: string;
   successFlag?: string;
   failureFlag?: string;
+  /** Куда вернуть после не смертельного провала дыхательной активности. */
+  failureWarning?: string;
   title?: string;
   stageTitle?: string;
   stageDetail?: string;
@@ -59,10 +72,25 @@ export type TaphophobiaConfig = {
   /** Базовый шанс попадания в зелёную зону (0..1). */
   chance?: number;
   maxMisses?: number;
+  /** Рана: сколько крови тратится за каждый промах. */
+  bloodCost?: number;
+  /** Рана: границы зелёной зоны натяжения (0..100). */
+  tensionMin?: number;
+  tensionMax?: number;
+  /** Рана: скорость роста натяжения в единицах в секунду. */
+  tensionSpeed?: number;
+  /** Рана: кадры перевязки (слабый/натяжение/фиксация). */
+  bandageAssets?: string[];
+  /** Флаг, который снимается при успешном завершении активности. */
+  successClearFlag?: string;
+  /** Гвозди: четыре гвоздя с разной шириной зелёной зоны. */
+  nails?: TaphophobiaNail[];
   /** Телефон: варианты звонков. */
   contacts?: TaphophobiaContact[];
   /** Телефон: PIN-код и стартовый экран. */
   pin?: string;
+  /** Телефон: куда перейти после правильного PIN (если не открывать контакты). */
+  pinUnlockTarget?: string;
   /** Телефон: сколько неверных попыток PIN допускается до блокировки. */
   pinAttempts?: number;
   /** Телефон: подсказки-воспоминания; первая видна до первой попытки. */
@@ -83,10 +111,18 @@ export type TaphophobiaConfig = {
   minCorrect?: number;
   /** Осмотр: горячие точки. */
   hotspots?: TaphophobiaHotspot[];
-  /** Рулетка. */
+  /** Рулетка: 6 камор, ход игрока или распорядителя. */
   chambers?: number;
-  bullets?: number[];
-  targetPulls?: number;
+  /** Рулетка: количество патронов в барабане. */
+  bulletCount?: number;
+  /** Рулетка: чей ход. */
+  turn?: 'player' | 'host';
+  /** Рулетка: ассет пистолета. */
+  pistolAsset?: string;
+  /** Рулетка: выстрел в охранника. */
+  guardTarget?: string;
+  /** Рулетка: двойной выстрел в себя. */
+  doubleTarget?: string;
 };
 
 export type TaphophobiaState = {
@@ -111,12 +147,15 @@ export type TaphophobiaState = {
   pulls: number;
   message: string;
   phoneScreen: 'pin' | 'contacts';
+  nailProgress: number[];
+  nailSelected: number | null;
 };
 
 const TIMING_MODES: readonly TaphophobiaMode[] = ['breath', 'fire', 'cuffs', 'wound', 'pick'];
 
 const DEFAULT_TITLES: Record<TaphophobiaMode, string> = {
   coffin: 'ГРОБ',
+  nails: 'ГВОЗДИ',
   breath: 'ДЫХАНИЕ',
   phone: 'ТЕЛЕФОН',
   fire: 'СВЕЧА И ПЕЧЬ',
@@ -133,6 +172,7 @@ const DEFAULT_TITLES: Record<TaphophobiaMode, string> = {
 
 const DEFAULT_GLYPHS: Record<TaphophobiaMode, string> = {
   coffin: '✟',
+  nails: '⛏',
   breath: '◉',
   phone: '☎',
   fire: '✦',
@@ -168,6 +208,31 @@ function timingChance(state: TaphophobiaState): number {
   return clamp(asNumber(state.config.chance, 0.5), 0.05, 0.95);
 }
 
+function addPanic(state: TaphophobiaState, amount: number, ctx: PluginContext): void {
+  const multiplier = ctx.flags.effect_stress_vulnerable === true ? 2 : 1;
+  state.panic = clamp(state.panic + amount * multiplier, 0, 100);
+}
+
+function woundBounds(config: TaphophobiaConfig): { min: number; max: number } {
+  const chance = clamp(asNumber(config.chance, 0.5), 0.05, 0.95);
+  const half = chance * 30;
+  const min = clamp(asNumber(config.tensionMin, 70 - half), 0, 100);
+  const max = clamp(asNumber(config.tensionMax, 70 + half), min + 1, 100);
+  return { min, max: Math.max(min + 1, max) };
+}
+
+const DEFAULT_BANDAGE_ASSETS = [
+  'assets/wound/bandage-1.webp',
+  'assets/wound/bandage-2.webp',
+  'assets/wound/bandage-3.webp',
+];
+
+function bandageAssetsOf(config: TaphophobiaConfig): string[] {
+  return Array.isArray(config.bandageAssets) && config.bandageAssets.length > 0
+    ? config.bandageAssets
+    : DEFAULT_BANDAGE_ASSETS;
+}
+
 function addLog(state: TaphophobiaState, line: string): void {
   state.log = [...state.log.slice(-16), line];
 }
@@ -188,6 +253,9 @@ function finish(
   ];
   const flag = outcome === 'success' ? config.successFlag : config.failureFlag;
   if (flag) effects.push({ type: 'set_flag', id: flag, value: true });
+  if (outcome === 'success' && config.successClearFlag) {
+    effects.push({ type: 'set_flag', id: config.successClearFlag, value: false });
+  }
   const reward = extra?.reward ?? (outcome === 'success' ? config.reward : undefined);
   if (reward) effects.push({ type: 'add_item', id: reward, count: extra?.rewardCount ?? config.rewardCount ?? 1 });
   effects.push({ type: 'goto', scene: target });
@@ -227,9 +295,20 @@ function timingAction(state: TaphophobiaState, event: PluginEvent, ctx: PluginCo
     return { state, effects: [], status: 'active' };
   }
   state.misses += 1;
-  state.panic = clamp(state.panic + 8, 0, 100);
+  addPanic(state, 8, ctx);
   addLog(state, 'СБИЛИСЬ. Попробуйте ещё раз.');
+  if (state.mode === 'wound') {
+    const bloodCost = Math.max(0, asNumber(state.config.bloodCost, 10));
+    state.blood = clamp(state.blood - bloodCost, 0, 100);
+    addLog(state, `Кровь уходит: ${state.blood}/100.`);
+    if (state.blood <= 0) {
+      return fail(state, 'Кровь больше не может ждать.', ctx);
+    }
+  }
   if (state.misses >= maxMisses) {
+    if (state.mode === 'wound' && state.config.failureWarning) {
+      return finish(state, 'failure', ctx, { target: state.config.failureWarning });
+    }
     return fail(state, 'Больше не получается.', ctx);
   }
   state.message = `Промахов: ${state.misses} из ${maxMisses}.`;
@@ -238,6 +317,19 @@ function timingAction(state: TaphophobiaState, event: PluginEvent, ctx: PluginCo
 
 function contactsOf(config: TaphophobiaConfig): TaphophobiaContact[] {
   return Array.isArray(config.contacts) ? config.contacts : [];
+}
+
+const DEFAULT_NAILS: readonly TaphophobiaNail[] = [
+  { asset: 'assets/coffin/nail.webp', greenDegrees: 80, speed: 150 },
+  { asset: 'assets/coffin/nail.webp', greenDegrees: 64, speed: 150 },
+  { asset: 'assets/coffin/nail.webp', greenDegrees: 48, speed: 150 },
+  { asset: 'assets/coffin/nail.webp', greenDegrees: 36, speed: 150 },
+];
+
+function nailsOf(config: TaphophobiaConfig): TaphophobiaNail[] {
+  return Array.isArray(config.nails) && config.nails.length > 0
+    ? config.nails
+    : [...DEFAULT_NAILS];
 }
 
 function phoneActions(state: TaphophobiaState): CoreActivityAction[] {
@@ -291,7 +383,18 @@ function buildView(state: TaphophobiaState): CoreViewModel {
       { id: 'coffin:rest', label: 'ПЕРЕВЕСТИ ДУХ', tone: 'secondary', shortcut: 'C' },
       { id: 'coffin:push', label: 'РАЗДВИНУТЬ ДОСКИ', tone: 'primary', shortcut: 'D', disabled: progress < 2 },
     );
-  } else if (TIMING_MODES.includes(mode)) {
+  } else if (mode === 'nails') {
+    const nails = nailsOf(config);
+    nails.forEach((_, index) => {
+      actions.push({
+        id: `nail:select:${index}`,
+        label: `ГВОЗДЬ ${index + 1}`,
+        shortcut: String(index + 1),
+        tone: state.nailSelected === index ? 'primary' : 'secondary',
+        disabled: (state.nailProgress[index] ?? 0) >= 2,
+      });
+    });
+  } else if (TIMING_MODES.includes(mode) && mode !== 'wound') {
     const labels: Record<string, string[]> = {
       breath: ['ВДОХ', 'ЗАДЕРЖКА', 'ВЫДОХ'],
       fire: ['УДЕРЖАТЬ ПЛАМЯ', 'НЕ ДАТЬ ПОГАСНУТЬ', 'ПОДБРОСИТЬ ТОПЛИВО'],
@@ -355,10 +458,13 @@ function buildView(state: TaphophobiaState): CoreViewModel {
       });
     }
   } else if (mode === 'roulette') {
-    actions.push(
-      { id: 'roulette:pull', label: 'СПУСТИТЬ КУРОК', tone: 'danger', shortcut: 'A' },
-      { id: 'roulette:pass', label: 'ОТКАЗАТЬСЯ ОТ ИГРЫ', tone: 'secondary', shortcut: 'B' },
-    );
+    if ((config.turn ?? 'player') === 'host') {
+      actions.push({ id: 'roulette:host', label: 'ВЫСТРЕЛ РАСПОРЯДИТЕЛЯ', tone: 'danger', shortcut: 'A' });
+    } else {
+      actions.push({ id: 'roulette:fire', label: 'СПУСТИТЬ КУРОК', tone: 'danger', shortcut: 'A' });
+      if (config.guardTarget) actions.push({ id: 'roulette:guard', label: 'ВЫСТРЕЛИТЬ В ОХРАННИКА', tone: 'secondary', shortcut: 'B' });
+      if (config.doubleTarget) actions.push({ id: 'roulette:double', label: 'ВЫСТРЕЛИТЬ В СЕБЯ ДВА РАЗА', tone: 'secondary', shortcut: 'C' });
+    }
   }
 
   const status: CoreActivityStatusItem[] = [
@@ -374,6 +480,10 @@ function buildView(state: TaphophobiaState): CoreViewModel {
   if (mode === 'coffin') {
     status.push({ label: 'ГВОЗДИ', value: clamp(state.progress, 0, 3), max: 3 });
   }
+  if (mode === 'nails') {
+    const nails = nailsOf(config);
+    status.push({ label: 'ГВОЗДИ', value: nails.filter((_, index) => (state.nailProgress[index] ?? 0) >= 2).length, max: nails.length });
+  }
   if (mode === 'lock' || mode === 'pick') {
     status.push({ label: 'ПОПЫТКИ', value: state.attempts, max: 3 });
   }
@@ -384,7 +494,9 @@ function buildView(state: TaphophobiaState): CoreViewModel {
     status.push({ label: 'НАЙДЕНО', value: state.found.length, max: config.hotspots?.length ?? 1 });
   }
   if (mode === 'roulette') {
-    status.push({ label: 'ВЫСТРЕЛОВ', value: state.pulls, max: asNumber(config.targetPulls, 3) });
+    const chambers = Math.max(1, asNumber(config.chambers, 6));
+    const bullets = Math.max(0, Math.min(chambers, asNumber(config.bulletCount, 1)));
+    status.push({ label: 'ПАТРОНЫ', value: bullets, max: chambers });
   }
   if (mode === 'combine') {
     status.push({ label: 'ВЫБРАНО', value: state.selected.length, max: 2 });
@@ -421,6 +533,53 @@ function buildView(state: TaphophobiaState): CoreViewModel {
             pinLength: (config.pin ?? '').length,
             hints: state.phoneScreen === 'pin' ? allHints.slice(0, Math.min(allHints.length, state.attempts + 1)) : [],
             hintTotal: allHints.length,
+          },
+        };
+      })() : {}),
+      ...(mode === 'nails' ? (() => {
+        const nails = nailsOf(config);
+        return {
+          nails: {
+            items: nails.map((nail, index) => {
+              const progress = state.nailProgress[index] ?? 0;
+              const baseDegrees = Math.max(4, Math.min(180, asNumber(nail.greenDegrees, 60)));
+              return {
+                asset: nail.asset ?? 'assets/coffin/nail.webp',
+                state: progress,
+                selected: state.nailSelected === index,
+                greenDegrees: Math.min(180, progress === 1 ? baseDegrees * 2 : baseDegrees),
+                speed: Math.max(30, asNumber(nail.speed, 150)),
+              };
+            }),
+            selected: state.nailSelected,
+          },
+        };
+      })() : {}),
+      ...(mode === 'wound' ? (() => {
+        const bounds = woundBounds(config);
+        return {
+          wound: {
+            safeMin: bounds.min,
+            safeMax: bounds.max,
+            speed: Math.max(10, asNumber(config.tensionSpeed, 42)),
+            misses: state.misses,
+            maxMisses: Math.max(1, asNumber(config.maxMisses, 2)),
+            bandageAssets: bandageAssetsOf(config),
+          },
+        };
+      })() : {}),
+      ...(mode === 'roulette' ? (() => {
+        const chambers = Math.max(1, asNumber(config.chambers, 6));
+        const bullets = Math.max(0, Math.min(chambers, asNumber(config.bulletCount, 1)));
+        return {
+          roulette: {
+            turn: config.turn ?? 'player',
+            chambers,
+            bullets,
+            safeDegrees: 360 * ((chambers - bullets) / chambers),
+            guard: Boolean(config.guardTarget),
+            double: Boolean(config.doubleTarget),
+            pistolAsset: config.pistolAsset ?? 'assets/roulette/pistol.webp',
           },
         };
       })() : {}),
@@ -464,6 +623,8 @@ function createState(config: TaphophobiaConfig, ctx: PluginContext): Taphophobia
     phoneScreen: config.mode === 'phone'
       ? (config.startScreen ?? (config.pin ? 'pin' : 'contacts'))
       : 'contacts',
+    nailProgress: nailsOf(config).map((nail) => clamp(asNumber(nail.initialState, 0), 0, 2)),
+    nailSelected: null,
   };
 }
 
@@ -476,11 +637,14 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
     if (event.type === 'breath:penalty') {
       if (!config.tutorial) {
         state.oxygen = clamp(state.oxygen - 8, 0, 100);
-        state.panic = clamp(state.panic + 12, 0, 100);
+        addPanic(state, 12, ctx);
         addLog(state, 'Дыхание сбилось. Кислород уходит, паника растёт.');
       } else {
         const line = 'Ничего страшного. Попробуйте ещё раз.';
         if (state.log[state.log.length - 1] !== line) addLog(state, line);
+      }
+      if (!config.tutorial && (state.oxygen <= 0 || state.panic >= 100)) {
+        return fail(state, 'Вы не справились с дыханием.', ctx);
       }
       return {
         state,
@@ -492,7 +656,49 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
       };
     }
     if (event.type === 'breath:success') return succeed(state, 'Дыхание выровнялось.', ctx);
-    if (event.type === 'breath:failure') return fail(state, 'Вы не справились с дыханием.', ctx);
+    if (event.type === 'breath:failure') {
+      if (!config.tutorial) {
+        state.oxygen = clamp(state.oxygen - 8, 0, 100);
+        addPanic(state, 12, ctx);
+        addLog(state, 'Дыхание сбилось. Кислород уходит, паника растёт.');
+      }
+      if (!config.tutorial && (state.oxygen <= 0 || state.panic >= 100)) {
+        return fail(state, 'Вы не справились с дыханием.', ctx);
+      }
+      if (!config.tutorial && config.failureWarning) {
+        return finish(state, 'failure', ctx, { target: config.failureWarning });
+      }
+      return fail(state, 'Вы не справились с дыханием.', ctx);
+    }
+  }
+
+  if (mode === 'wound') {
+    if (!event.type.startsWith('wound:release:')) return { state, effects: [], status: 'active' };
+    const raw = Number(event.type.slice('wound:release:'.length));
+    if (!Number.isFinite(raw)) return { state, effects: [], status: 'active' };
+    const value = clamp(raw, 0, 100);
+    const bounds = woundBounds(config);
+    if (value >= bounds.min && value <= bounds.max) {
+      state.progress = Math.min(Math.max(1, asNumber(config.steps, 1)), state.progress + 1);
+      addLog(state, 'Жгут затянут. Кровь остановлена.');
+      return succeed(state, 'Кровь остановлена.', ctx);
+    }
+    state.misses += 1;
+    addPanic(state, 8, ctx);
+    const bloodCost = Math.max(0, asNumber(config.bloodCost, 10));
+    state.blood = clamp(state.blood - bloodCost, 0, 100);
+    addLog(state, value < bounds.min ? 'Слишком слабо — жгут не держит.' : 'Слишком туго — ткань повреждена.');
+    addLog(state, `Кровь уходит: ${state.blood}/100.`);
+    if (state.blood <= 0) return fail(state, 'Кровь больше не может ждать.', ctx);
+    state.message = 'Жгут не затянут. Кровь продолжает уходить.';
+    return {
+      state,
+      effects: [
+        { type: 'set_counter', id: 'blood', value: clamp(Math.round(state.blood), 0, 100) },
+        { type: 'set_counter', id: 'panic', value: clamp(Math.round(state.panic), 0, 100) },
+      ],
+      status: 'active',
+    };
   }
 
   const timing = timingAction(state, event, ctx);
@@ -518,7 +724,7 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
       if (state.progress >= 3) return { state, effects: [], status: 'active' };
       state.progress += 1;
       spendAir(11);
-      state.panic = clamp(state.panic + 4, 0, 100);
+      addPanic(state, 4, ctx);
       addLog(state, 'Вы выдираете гвоздь пряжкой ремня. Воздух уходит.');
       state.message = state.progress >= 2 ? 'Доски шатаются. Осталось толкнуть.' : 'Крышка держится на гвоздях.';
       return failFromResources() ?? { state, effects: [], status: 'active' };
@@ -527,7 +733,7 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
       if (state.progress >= 3) return { state, effects: [], status: 'active' };
       state.progress += 1;
       spendAir(15);
-      state.panic = clamp(state.panic + 12, 0, 100);
+      addPanic(state, 12, ctx);
       addLog(state, 'Вы бьёте по крышке. Она трещит, а сердце колотится.');
       state.message = state.progress >= 2 ? 'Доски шатаются. Осталось толкнуть.' : 'Крышка держится на гвоздях.';
       return failFromResources() ?? { state, effects: [], status: 'active' };
@@ -542,13 +748,60 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
     if (event.type === 'coffin:push') {
       if (state.progress < 2) {
         spendAir(9);
-        state.panic = clamp(state.panic + 8, 0, 100);
+        addPanic(state, 8, ctx);
         addLog(state, 'Доски ещё крепки. Вы тратите силы и воздух, но они не поддаются.');
         state.message = 'Рано толкать: нужно ослабить ещё гвозди.';
         return failFromResources() ?? { state, effects: [], status: 'active' };
       }
       return succeed(state, 'Вы раздвигаете доски и выбираетесь из гроба.', ctx);
     }
+    return { state, effects: [], status: 'active' };
+  }
+
+  if (mode === 'nails') {
+    const nails = nailsOf(config);
+    if (event.type.startsWith('nail:select:')) {
+      const index = Number(event.type.slice('nail:select:'.length));
+      if (!Number.isInteger(index) || index < 0 || index >= nails.length) return { state, effects: [], status: 'active' };
+      if ((state.nailProgress[index] ?? 0) >= 2) return { state, effects: [], status: 'active' };
+      state.nailSelected = index;
+      state.message = `Гвоздь ${index + 1}: выберите момент.`;
+      return { state, effects: [], status: 'active' };
+    }
+    if (!event.type.startsWith('nail:press:')) return { state, effects: [], status: 'active' };
+    const parts = event.type.split(':');
+    const index = Number(parts[2]);
+    const rawAngle = Number(parts[3]);
+    if (!Number.isInteger(index) || index < 0 || index >= nails.length || state.nailSelected !== index || !Number.isFinite(rawAngle)) {
+      return { state, effects: [], status: 'active' };
+    }
+    const progress = state.nailProgress[index] ?? 0;
+    if (progress >= 2) return { state, effects: [], status: 'active' };
+    const baseDegrees = Math.max(4, Math.min(180, asNumber(nails[index].greenDegrees, 60)));
+    const greenDegrees = Math.min(180, progress === 1 ? baseDegrees * 2 : baseDegrees);
+    const angle = ((rawAngle % 360) + 360) % 360;
+    const distance = Math.min(angle, 360 - angle);
+    if (distance <= greenDegrees / 2) {
+      state.nailProgress = [...state.nailProgress];
+      state.nailProgress[index] = progress + 1;
+      state.misses = 0;
+      if (state.nailProgress[index] >= 2) {
+        addLog(state, `Гвоздь ${index + 1} вытащен.`);
+        state.nailSelected = null;
+        if (nails.every((_, i) => (state.nailProgress[i] ?? 0) >= 2)) {
+          return succeed(state, 'Все гвозди вынуты. Крышка поддалась.', ctx);
+        }
+        state.message = 'Гвоздь вытащен. Выберите следующий.';
+      } else {
+        addLog(state, `Гвоздь ${index + 1} вытянут наполовину.`);
+        state.message = `Гвоздь ${index + 1}: вытяните его до конца — зелёная зона шире.`;
+      }
+      return { state, effects: [], status: 'active' };
+    }
+    state.misses += 1;
+    addPanic(state, 4, ctx);
+    addLog(state, 'Мимо. Метка пошла по кругу дальше.');
+    state.message = 'Мимо. Попробуйте ещё раз.';
     return { state, effects: [], status: 'active' };
   }
 
@@ -569,6 +822,9 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
         return { state, effects: [], status: 'active' };
       }
       if (state.entered === pin) {
+        if (config.pinUnlockTarget) {
+          return succeed(state, 'Экран разблокирован.', ctx, { target: config.pinUnlockTarget });
+        }
         state.phoneScreen = 'contacts';
         state.entered = '';
         state.message = 'Выберите контакт.';
@@ -602,7 +858,7 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
     return { state, effects: [], status: 'active' };
   }
 
-  if (mode === 'fire' || mode === 'cuffs' || mode === 'wound' || mode === 'pick') {
+  if (mode === 'fire' || mode === 'cuffs' || mode === 'pick') {
     // Для этих режимов основной ввод идёт через stop-chance; сюда попадают
     // только служебные события.
     return { state, effects: [], status: 'active' };
@@ -701,18 +957,30 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
   }
 
   if (mode === 'roulette') {
-    if (event.type === 'roulette:pass') return fail(state, 'Вы отказываетесь от игры.', ctx);
-    if (event.type !== 'roulette:pull') return { state, effects: [], status: 'active' };
-    const bullets = Array.isArray(config.bullets) ? config.bullets : [2];
     const chambers = Math.max(1, asNumber(config.chambers, 6));
-    const chamber = state.chamber % chambers;
-    if (bullets.includes(chamber)) return fail(state, 'Выстрел.', ctx);
-    state.chamber += 1;
-    state.pulls += 1;
-    addLog(state, 'Щелчок. Барабан пуст.');
-    if (state.pulls >= asNumber(config.targetPulls, 3)) return succeed(state, 'Вы выиграли игру.', ctx);
-    state.message = `Пустых камер: ${state.pulls}.`;
-    return { state, effects: [], status: 'active' };
+    const bullets = Math.max(0, Math.min(chambers, asNumber(config.bulletCount, 1)));
+    if (event.type === 'roulette:guard' && config.guardTarget) {
+      return finish(state, 'failure', ctx, { target: config.guardTarget });
+    }
+    if (event.type === 'roulette:double' && config.doubleTarget) {
+      return finish(state, 'failure', ctx, { target: config.doubleTarget });
+    }
+    if ((config.turn ?? 'player') === 'host') {
+      if (event.type !== 'roulette:host') return { state, effects: [], status: 'active' };
+      const hostDies = ctx.rng() < bullets / chambers;
+      return hostDies
+        ? fail(state, 'Распорядитель проиграл.', ctx)
+        : succeed(state, 'Щелчок. Распорядитель жив.', ctx);
+    }
+    if (!event.type.startsWith('roulette:fire:')) return { state, effects: [], status: 'active' };
+    const rawAngle = Number(event.type.slice('roulette:fire:'.length));
+    if (!Number.isFinite(rawAngle)) return { state, effects: [], status: 'active' };
+    const angle = ((rawAngle % 360) + 360) % 360;
+    const safeDegrees = 360 * ((chambers - bullets) / chambers);
+    const distance = Math.min(angle, 360 - angle);
+    return distance <= safeDegrees / 2
+      ? succeed(state, 'Щелчок. Барабан пуст.', ctx)
+      : fail(state, 'Выстрел.', ctx);
   }
 
   return { state, effects: [], status: 'active' };
@@ -735,6 +1003,14 @@ export const taphophobiaPlugin: MechanicPlugin<TaphophobiaState, TaphophobiaConf
     if (!config.mode) errors.push('mode is required');
     if (!config.success) errors.push('success is required');
     if (config.mode === 'phone' && !config.contacts?.some((contact) => contact.target || contact.route)) errors.push('phone mode needs a target contact');
+    if (config.mode === 'roulette') {
+      const chambers = asNumber(config.chambers, 6);
+      const bullets = asNumber(config.bulletCount, 1);
+      if (chambers < 1) errors.push('roulette needs at least one chamber');
+      if (bullets < 0 || bullets > chambers) errors.push('roulette bullets must be between zero and chambers');
+      if (config.turn && config.turn !== 'player' && config.turn !== 'host') errors.push('roulette turn must be player or host');
+    }
+    if (config.mode === 'nails' && config.nails && config.nails.length !== 4) errors.push('nails mode needs exactly four nails');
     if (config.mode === 'lock' && !/^\d{1,8}$/.test(String(config.code ?? ''))) errors.push('lock code must be digits');
     if (config.mode === 'combine' && !(config.recipe?.length === 2 || config.recipes?.some((recipe) => recipe.length === 2))) errors.push('combine mode needs a recipe');
     if ((config.mode === 'radio' || config.mode === 'therapy') && !config.questions?.length) errors.push('quiz mode needs questions');

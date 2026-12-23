@@ -1,0 +1,713 @@
+/*
+ * Тема книги «Кровь зомби»: спокойная изумрудная гамма и шрифт
+ * печатной машинки. Тема подключается через theme: zombie-blood.
+ */
+
+@font-face {
+  font-family: "PT Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/PTMono-Regular.ttf") format("truetype");
+}
+
+body[data-book-theme="zombie-blood"] {
+  --screen-bg: #04120d;
+  --amber: #c4dfcf;
+  --green: #8fceb0;
+  --cyan: #a6d8c2;
+  --magenta: #c4dfcf;
+  --outside: #010806;
+  --mono: "PT Mono", "Courier New", Courier, monospace;
+  --zombie-bg: #04120d;
+  --zombie-bg-deep: #020a07;
+  --zombie-ink: #c4dfcf;
+  --zombie-muted: #83a995;
+  --zombie-line: rgba(137, 190, 160, .34);
+  --zombie-line-strong: rgba(157, 214, 180, .62);
+  --zombie-accent: #8fceb0;
+  --zombie-cyan: #a6d8c2;
+  --zombie-glow: rgba(115, 179, 145, .16);
+
+  background: radial-gradient(circle at 50% 35%, #0a2118 0%, #020a07 72%);
+  color: var(--zombie-ink);
+  font-family: var(--mono);
+}
+
+body[data-book-theme="zombie-blood"] .screen {
+  background: var(--zombie-bg);
+  box-shadow:
+    0 0 0 3px #314b3f,
+    inset 0 0 80px rgba(0, 0, 0, .95),
+    inset 0 0 22px rgba(115, 179, 145, .12);
+}
+
+body[data-book-theme="zombie-blood"] .screen-content {
+  color: var(--zombie-ink);
+  font-family: var(--mono);
+  text-shadow: none;
+}
+
+body[data-book-theme="zombie-blood"] .core-lamp-screen {
+  color: var(--zombie-ink);
+  background: var(--zombie-bg);
+  font-family: var(--mono);
+}
+
+body[data-book-theme="zombie-blood"] .core-lamp-screen .core-lamp-title,
+body[data-book-theme="zombie-blood"] .core-lamp-screen .title-line {
+  border-color: var(--zombie-line);
+  color: var(--zombie-ink);
+}
+
+body[data-book-theme="zombie-blood"] .core-lamp-title .title-text {
+  color: var(--zombie-ink);
+  font-family: var(--mono);
+  letter-spacing: 1.5px;
+  text-shadow: none;
+}
+
+body[data-book-theme="zombie-blood"] .core-lamp-title .core-lamp-hud,
+body[data-book-theme="zombie-blood"] .core-lamp-title .core-lamp-hud small {
+  color: var(--zombie-muted);
+  text-shadow: none;
+}
+
+body[data-book-theme="zombie-blood"] .core-lamp-title .rules-btn,
+body[data-book-theme="zombie-blood"] .core-lamp-title .inventory-toggle,
+body[data-book-theme="zombie-blood"] .core-lamp-title .map-toggle {
+  color: var(--zombie-ink);
+  border-color: var(--zombie-line);
+  background: rgba(8, 29, 21, .48);
+  text-shadow: none;
+}
+
+body[data-book-theme="zombie-blood"] .core-lamp-title .rules-btn:hover,
+body[data-book-theme="zombie-blood"] .core-lamp-title .inventory-toggle:hover,
+body[data-book-theme="zombie-blood"] .core-lamp-title .map-toggle:hover {
+  color: #e1f2e7;
+  border-color: var(--zombie-line-strong);
+  background: rgba(18, 47, 35, .7);
+}
+
+body[data-book-theme="zombie-blood"] .screen-content .choices {
+  border-top-color: var(--zombie-line);
+}
+
+body[data-book-theme="zombie-blood"] .screen-content .choice,
+body[data-book-theme="zombie-blood"] .screen-content .list-item {
+  color: var(--zombie-ink);
+  font-family: var(--mono);
+  text-shadow: none;
+}
+
+body[data-book-theme="zombie-blood"] .screen-content .choice:hover,
+body[data-book-theme="zombie-blood"] .screen-content .choice:focus-visible,
+body[data-book-theme="zombie-blood"] .screen-content .choice.selected {
+  color: #e1f2e7;
+  text-shadow: 0 0 8px var(--zombie-glow);
+}
+
+body[data-book-theme="zombie-blood"] .screen-content .choice.pressed {
+  background: rgba(111, 178, 143, .18);
+  box-shadow: inset 0 0 0 1px rgba(143, 206, 176, .62), 0 0 14px rgba(111, 178, 143, .22);
+}
+
+body[data-book-theme="zombie-blood"] .scene-text,
+body[data-book-theme="zombie-blood"] .scene-raw,
+body[data-book-theme="zombie-blood"] .core-lamp-scroll,
+body[data-book-theme="zombie-blood"] .core-lamp-log {
+  color: var(--zombie-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="zombie-blood"] .core-lamp-speaker {
+  color: #d7eddf;
+  text-shadow: none;
+}
+
+body[data-book-theme="zombie-blood"] .core-lamp-log {
+  border-top-color: var(--zombie-line);
+  color: var(--zombie-muted);
+}
+
+body[data-book-theme="zombie-blood"] .core-lamp-note {
+  color: var(--zombie-ink);
+  border-color: var(--zombie-line);
+  background: rgba(8, 29, 21, .38);
+}
+
+body[data-book-theme="zombie-blood"] .core-view {
+  border-color: var(--zombie-line);
+  background: rgba(8, 34, 24, .36);
+}
+
+body[data-book-theme="zombie-blood"] .core-view h3,
+body[data-book-theme="zombie-blood"] .core-view-button {
+  color: var(--zombie-accent);
+  border-color: var(--zombie-line-strong);
+}
+
+body[data-book-theme="zombie-blood"] .core-view-text,
+body[data-book-theme="zombie-blood"] .core-view-meter {
+  color: var(--zombie-ink);
+}
+
+body[data-book-theme="zombie-blood"] .core-view-text.success,
+body[data-book-theme="zombie-blood"] .resolution-wheel.is-done .resolution-wheel-result {
+  color: var(--zombie-accent);
+}
+
+body[data-book-theme="zombie-blood"] .core-view-button {
+  background: rgba(63, 120, 89, .14);
+}
+
+body[data-book-theme="zombie-blood"] .resolution-log,
+body[data-book-theme="zombie-blood"] .resolution-bar,
+body[data-book-theme="zombie-blood"] .resolution-wheel,
+body[data-book-theme="zombie-blood"] .resolution-sprite {
+  border-color: var(--zombie-line);
+  background: rgba(4, 18, 13, .72);
+  color: var(--zombie-ink);
+}
+
+body[data-book-theme="zombie-blood"] .screen-content .confirm-box,
+body[data-book-theme="zombie-blood"] .screen-content .confirm-box .list-item {
+  background-color: rgba(4, 18, 13, .96);
+  border-color: var(--zombie-line-strong);
+  color: var(--zombie-ink);
+  font-family: var(--mono);
+}
+
+body[data-book-theme="zombie-blood"] .screen-content button,
+body[data-book-theme="zombie-blood"] .screen-content input,
+body[data-book-theme="zombie-blood"] .screen-content textarea,
+body[data-book-theme="zombie-blood"] .screen-content select {
+  font-family: var(--mono);
+}
+
+body[data-book-theme="zombie-blood"] .settings-note,
+body[data-book-theme="zombie-blood"] .core-lamp-hud small,
+body[data-book-theme="zombie-blood"] .resolution-wheel-odds,
+body[data-book-theme="zombie-blood"] .resolution-summary,
+body[data-book-theme="zombie-blood"] .resolution-bar-odds {
+  color: var(--zombie-muted);
+}
+
+/* Основной экран «Кровь зомби» использует переменные темы, но часть
+   стандартных элементов задаёт янтарные цвета напрямую. */
+body[data-book-theme="zombie-blood"] .screen-content .settings-panel,
+body[data-book-theme="zombie-blood"] .screen-content .settings-block {
+  color: var(--zombie-ink);
+}
+
+body[data-book-theme="zombie-blood"] .screen-content .settings-note {
+  color: var(--zombie-muted);
+}
+
+body[data-book-theme="zombie-blood"] .screen-content .volume.menu-focused {
+  outline-color: rgba(143, 206, 176, .8);
+  box-shadow: 0 0 12px rgba(111, 178, 143, .3);
+}
+
+/* Стартовый бросок выносливости в стандартном экране. */
+body[data-book-theme="zombie-blood"] .stamina-roll {
+  color: var(--zombie-ink);
+  font-family: var(--mono);
+}
+
+body[data-book-theme="zombie-blood"] .stamina-roll-kicker {
+  color: var(--zombie-muted);
+}
+
+body[data-book-theme="zombie-blood"] .stamina-roll-title {
+  color: var(--zombie-accent);
+}
+
+body[data-book-theme="zombie-blood"] .stamina-roll-text {
+  color: var(--zombie-ink);
+}
+
+body[data-book-theme="zombie-blood"] .stamina-roll-note,
+body[data-book-theme="zombie-blood"] .stamina-roll-result {
+  color: var(--zombie-ink);
+}
+
+body[data-book-theme="zombie-blood"] .stamina-roll-result strong {
+  color: var(--zombie-accent);
+}
+
+body[data-book-theme="zombie-blood"] .stamina-roll-empty {
+  color: var(--zombie-muted);
+}
+
+body[data-book-theme="zombie-blood"] .screen-content .choice.selected,
+body[data-book-theme="zombie-blood"] .screen-content .menu-focused {
+  background: rgba(111, 178, 143, .14);
+  box-shadow: inset 0 0 0 1px rgba(143, 206, 176, .55), 0 0 12px rgba(111, 178, 143, .18);
+}
+
+body[data-book-theme="zombie-blood"] .screen-content .choice.selected.pressed {
+  background: rgba(111, 178, 143, .24);
+  box-shadow: inset 0 0 0 1px rgba(143, 206, 176, .75), 0 0 16px rgba(111, 178, 143, .26);
+}
+
+body[data-book-theme="zombie-blood"] .screen-content .lib-row.menu-focused-row {
+  background: rgba(111, 178, 143, .1);
+  box-shadow: inset 2px 0 0 var(--zombie-accent);
+}
+
+/* Диалоговый экран: убираем янтарную подложку и подгоняем текст под тему. */
+body[data-book-theme="zombie-blood"] .core-dialogue-stage {
+  border-color: var(--zombie-line);
+  background: var(--zombie-bg-deep);
+  color: var(--zombie-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="zombie-blood"] .core-dialogue-stage::after {
+  background:
+    linear-gradient(180deg, rgba(2, 10, 7, .04) 0%, rgba(2, 10, 7, .18) 46%, rgba(2, 10, 7, .78) 100%),
+    radial-gradient(ellipse at 72% 35%, rgba(115, 179, 145, .1), transparent 55%);
+}
+
+body[data-book-theme="zombie-blood"] .core-dialogue-name {
+  color: var(--zombie-ink);
+  background: rgba(4, 18, 13, .72);
+  text-shadow: none;
+}
+
+body[data-book-theme="zombie-blood"] .core-dialogue-silhouette {
+  color: var(--zombie-muted);
+  border-color: var(--zombie-line);
+}
+
+body[data-book-theme="zombie-blood"] .core-dialogue-window {
+  color: var(--zombie-ink);
+  background: rgba(4, 18, 13, .88);
+  border-top-color: var(--zombie-line-strong);
+  text-shadow: none;
+}
+
+body[data-book-theme="zombie-blood"] .core-dialogue-head,
+body[data-book-theme="zombie-blood"] .core-dialogue-actions,
+body[data-book-theme="zombie-blood"] .core-dialogue-choices,
+body[data-book-theme="zombie-blood"] .core-dialogue-shop .shop-choices,
+body[data-book-theme="zombie-blood"] .core-dialogue-items .scene-item-changes {
+  color: var(--zombie-ink);
+  border-color: var(--zombie-line);
+}
+
+body[data-book-theme="zombie-blood"] .core-dialogue-progress,
+body[data-book-theme="zombie-blood"] .core-dialogue-finished {
+  color: var(--zombie-muted);
+}
+
+body[data-book-theme="zombie-blood"] .core-dialogue-entry-name,
+body[data-book-theme="zombie-blood"] .core-dialogue-shop .shop-title {
+  color: var(--zombie-muted);
+}
+
+body[data-book-theme="zombie-blood"] .core-dialogue-entry p,
+body[data-book-theme="zombie-blood"] .core-dialogue-entry.is-current p {
+  color: var(--zombie-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="zombie-blood"] .core-dialogue-caret {
+  background: var(--zombie-accent);
+}
+
+body[data-book-theme="zombie-blood"] .core-dialogue-continue {
+  color: var(--zombie-ink);
+  border-color: var(--zombie-line-strong);
+  background: rgba(8, 29, 21, .4);
+  text-shadow: none;
+}
+
+body[data-book-theme="zombie-blood"] .core-dialogue-log,
+body[data-book-theme="zombie-blood"] .core-dialogue-body {
+  scrollbar-color: rgba(143, 206, 176, .35) transparent;
+}
+
+body[data-book-theme="zombie-blood"] .core-dialogue-log::-webkit-scrollbar-thumb,
+body[data-book-theme="zombie-blood"] .core-dialogue-body::-webkit-scrollbar-thumb,
+body[data-book-theme="zombie-blood"] .core-dialogue-actions::-webkit-scrollbar-thumb {
+  background: rgba(143, 206, 176, .3);
+}
+
+body[data-book-theme="zombie-blood"] .core-dialogue-choices-slot .choice:focus {
+  background: rgba(111, 178, 143, .12);
+  outline-color: var(--zombie-line-strong);
+}
+
+/* Кастомные меню «Крови зомби». */
+body[data-book-theme="zombie-blood"] .duel-screen {
+  color: var(--zombie-ink);
+  font-family: var(--mono);
+}
+body[data-book-theme="zombie-blood"] .duel-header {
+  border-bottom-color: var(--zombie-line);
+}
+body[data-book-theme="zombie-blood"] .duel-header h1,
+body[data-book-theme="zombie-blood"] .duel-menu-item span,
+body[data-book-theme="zombie-blood"] .duel-button.is-green,
+body[data-book-theme="zombie-blood"] .duel-server-code,
+body[data-book-theme="zombie-blood"] .duel-waiting {
+  color: var(--zombie-accent);
+}
+body[data-book-theme="zombie-blood"] .duel-kicker,
+body[data-book-theme="zombie-blood"] .duel-hint {
+  color: var(--zombie-muted);
+}
+body[data-book-theme="zombie-blood"] .duel-button {
+  border-color: var(--zombie-line-strong);
+  background: rgba(8, 29, 21, .82);
+  color: var(--zombie-ink);
+}
+body[data-book-theme="zombie-blood"] .duel-button:hover {
+  background: rgba(22, 55, 41, .92);
+  color: #e1f2e7;
+}
+body[data-book-theme="zombie-blood"] .duel-button.is-green {
+  border-color: var(--zombie-accent);
+  background: rgba(63, 120, 89, .2);
+}
+body[data-book-theme="zombie-blood"] .duel-button.is-ghost {
+  border-color: var(--zombie-line);
+  color: var(--zombie-muted);
+}
+body[data-book-theme="zombie-blood"] .duel-button.is-red,
+body[data-book-theme="zombie-blood"] .duel-error {
+  border-color: #a85b5b;
+  color: #e0aaaa;
+  background: rgba(55, 16, 16, .34);
+}
+body[data-book-theme="zombie-blood"] .duel-menu-item {
+  color: var(--zombie-ink);
+  text-shadow: none;
+}
+body[data-book-theme="zombie-blood"] .duel-menu-item.is-selected,
+body[data-book-theme="zombie-blood"] .duel-menu-item:hover {
+  color: #e1f2e7;
+  background: rgba(63, 120, 89, .28);
+  text-shadow: none;
+}
+body[data-book-theme="zombie-blood"] .duel-menu-item.is-selected span {
+  color: var(--zombie-accent);
+}
+body[data-book-theme="zombie-blood"] .duel-input {
+  border-color: var(--zombie-line-strong);
+  background: var(--zombie-bg-deep);
+  color: var(--zombie-ink);
+}
+body[data-book-theme="zombie-blood"] .duel-input:focus {
+  border-color: var(--zombie-accent);
+  box-shadow: 0 0 12px rgba(111, 178, 143, .22);
+}
+body[data-book-theme="zombie-blood"] .duel-server-code {
+  border-color: var(--zombie-line-strong);
+  text-shadow: none;
+}
+
+/* Аркада «Выживание волнами». */
+body[data-book-theme="zombie-blood"] .zombie-arcade {
+  color: var(--zombie-ink);
+  font-family: var(--mono);
+}
+body[data-book-theme="zombie-blood"] .zombie-arcade-intro,
+body[data-book-theme="zombie-blood"] .zombie-arcade-end,
+body[data-book-theme="zombie-blood"] .zombie-arcade-shop {
+  border-color: var(--zombie-line);
+  background: rgba(4, 18, 13, .78);
+  color: var(--zombie-ink);
+}
+body[data-book-theme="zombie-blood"] .zombie-arcade-intro h2,
+body[data-book-theme="zombie-blood"] .zombie-arcade-end h2,
+body[data-book-theme="zombie-blood"] .zombie-arcade-shop h2,
+body[data-book-theme="zombie-blood"] .battle-title,
+body[data-book-theme="zombie-blood"] .battle-room-head {
+  color: var(--zombie-accent);
+  text-shadow: none;
+}
+body[data-book-theme="zombie-blood"] .zombie-arcade-phone,
+body[data-book-theme="zombie-blood"] .zombie-arcade-stats,
+body[data-book-theme="zombie-blood"] .zombie-arcade-log,
+body[data-book-theme="zombie-blood"] .zombie-arcade-offer small {
+  color: var(--zombie-muted);
+}
+body[data-book-theme="zombie-blood"] .zombie-arcade-offer {
+  border-color: var(--zombie-line);
+  background: rgba(4, 18, 13, .56);
+  color: var(--zombie-ink);
+}
+body[data-book-theme="zombie-blood"] .zombie-arcade-offer:hover:not(:disabled) {
+  border-color: var(--zombie-accent);
+  background: rgba(22, 55, 41, .72);
+}
+body[data-book-theme="zombie-blood"] .zombie-arcade-offer.is-owned {
+  border-color: var(--zombie-accent);
+}
+body[data-book-theme="zombie-blood"] .zombie-arcade-offer b {
+  color: #d7eddf;
+}
+body[data-book-theme="zombie-blood"] .zombie-arcade-offer em {
+  color: var(--zombie-accent);
+}
+body[data-book-theme="zombie-blood"] .battle-screen,
+body[data-book-theme="zombie-blood"] .battle-topbar,
+body[data-book-theme="zombie-blood"] .battle-kicker,
+body[data-book-theme="zombie-blood"] .battle-progress,
+body[data-book-theme="zombie-blood"] .battle-room-count {
+  color: var(--zombie-muted);
+}
+body[data-book-theme="zombie-blood"] .battle-topbar {
+  border-bottom-color: var(--zombie-line);
+}
+body[data-book-theme="zombie-blood"] .battle-room-text,
+body[data-book-theme="zombie-blood"] .battle-victory,
+body[data-book-theme="zombie-blood"] .battle-victory p {
+  color: var(--zombie-ink);
+}
+body[data-book-theme="zombie-blood"] .battle-victory h1 {
+  color: var(--zombie-accent);
+  text-shadow: none;
+}
+body[data-book-theme="zombie-blood"] .battle-error {
+  color: #e0aaaa;
+}
+
+/* Бои и боевые панели. */
+body[data-book-theme="zombie-blood"] .combat-panel {
+  color: var(--zombie-ink);
+}
+body[data-book-theme="zombie-blood"] .combat-status-line,
+body[data-book-theme="zombie-blood"] .combat-note,
+body[data-book-theme="zombie-blood"] .combat-visual-label,
+body[data-book-theme="zombie-blood"] .weapon-damage,
+body[data-book-theme="zombie-blood"] .combat-restriction-note {
+  color: var(--zombie-muted);
+}
+body[data-book-theme="zombie-blood"] .combat-log {
+  color: var(--zombie-ink);
+}
+body[data-book-theme="zombie-blood"] .combat-log-last {
+  color: #d7eddf;
+}
+body[data-book-theme="zombie-blood"] .combat-choices .choice.dim,
+body[data-book-theme="zombie-blood"] .combat-choices .choice:disabled {
+  color: var(--zombie-muted);
+}
+body[data-book-theme="zombie-blood"] .combat-choices .choice.combat-selected,
+body[data-book-theme="zombie-blood"] .combat-choices .choice.combat-grenade {
+  color: var(--zombie-accent);
+}
+body[data-book-theme="zombie-blood"] .combat-vs,
+body[data-book-theme="zombie-blood"] .weapon-icon,
+body[data-book-theme="zombie-blood"] .loadout-weapon-icon,
+body[data-book-theme="zombie-blood"] .choice-weapon-icon,
+body[data-book-theme="zombie-blood"] .combat-ally,
+body[data-book-theme="zombie-blood"] .combat-ally-name,
+body[data-book-theme="zombie-blood"] .combat-ally-damage {
+  color: var(--zombie-accent);
+}
+body[data-book-theme="zombie-blood"] .weapon-name,
+body[data-book-theme="zombie-blood"] .combat-roll-card,
+body[data-book-theme="zombie-blood"] .combat-roll-card.actor-player {
+  color: var(--zombie-ink);
+  --roll-color: var(--zombie-accent);
+}
+body[data-book-theme="zombie-blood"] .combat-roll-card.actor-ally {
+  --roll-color: var(--zombie-cyan);
+}
+body[data-book-theme="zombie-blood"] .combat-roll-card.actor-enemy {
+  --roll-color: #d18a8a;
+}
+body[data-book-theme="zombie-blood"] .zombie-count {
+  border-color: var(--zombie-line-strong);
+  background: rgba(4, 18, 13, .92);
+  color: var(--zombie-ink);
+  text-shadow: none;
+}
+body[data-book-theme="zombie-blood"] .zombie-figure img {
+  filter: drop-shadow(0 0 10px rgba(119, 185, 150, .18));
+}
+body[data-book-theme="zombie-blood"] .zombie-figure.enemy img {
+  filter: drop-shadow(0 0 14px rgba(180, 95, 85, .4));
+}
+body[data-book-theme="zombie-blood"] .zombie-health {
+  border-color: #9a5a5a;
+  background: rgba(32, 14, 14, .92);
+  color: #e2b3b3;
+  text-shadow: none;
+}
+
+/* Инвентарь, правила и карта. */
+body[data-book-theme="zombie-blood"] .inventory-panel {
+  border-color: var(--zombie-line-strong);
+  background: rgba(6, 28, 20, .55);
+  color: var(--zombie-ink);
+}
+body[data-book-theme="zombie-blood"] .inventory-row .count {
+  color: var(--zombie-accent);
+}
+body[data-book-theme="zombie-blood"] .inventory-empty {
+  color: var(--zombie-muted);
+}
+body[data-book-theme="zombie-blood"] .rules-btn,
+body[data-book-theme="zombie-blood"] .map-toggle,
+body[data-book-theme="zombie-blood"] .inventory-toggle,
+body[data-book-theme="zombie-blood"] .stats-toggle {
+  border-color: var(--zombie-line);
+  background: rgba(8, 29, 21, .45);
+  color: var(--zombie-ink);
+}
+body[data-book-theme="zombie-blood"] .rules-btn:hover,
+body[data-book-theme="zombie-blood"] .rules-btn:focus-visible,
+body[data-book-theme="zombie-blood"] .map-toggle:hover,
+body[data-book-theme="zombie-blood"] .inventory-toggle:hover {
+  color: #e1f2e7;
+  border-color: var(--zombie-line-strong);
+}
+body[data-book-theme="zombie-blood"] .rules-btn.on,
+body[data-book-theme="zombie-blood"] .map-toggle.is-open,
+body[data-book-theme="zombie-blood"] .inventory-toggle.is-open {
+  background: var(--zombie-accent);
+  color: var(--zombie-bg-deep);
+}
+body[data-book-theme="zombie-blood"] .rules-modal,
+body[data-book-theme="zombie-blood"] .map-modal {
+  background: rgba(1, 6, 4, .86);
+}
+body[data-book-theme="zombie-blood"] .rules-dialog,
+body[data-book-theme="zombie-blood"] .map-dialog {
+  border-color: var(--zombie-line-strong);
+  background: var(--zombie-bg-deep);
+  color: var(--zombie-ink);
+  box-shadow: 0 0 30px rgba(0, 0, 0, .72), inset 0 0 30px rgba(71, 130, 100, .08);
+}
+body[data-book-theme="zombie-blood"] .rules-head {
+  border-bottom-color: var(--zombie-line);
+  color: var(--zombie-accent);
+}
+body[data-book-theme="zombie-blood"] .rules-close {
+  border-color: var(--zombie-line-strong);
+  background: rgba(8, 29, 21, .4);
+  color: var(--zombie-ink);
+}
+body[data-book-theme="zombie-blood"] .rules-close:hover {
+  background: var(--zombie-accent);
+  color: var(--zombie-bg-deep);
+}
+body[data-book-theme="zombie-blood"] .rules-body {
+  color: var(--zombie-ink);
+}
+body[data-book-theme="zombie-blood"] .core-map-canvas {
+  border-color: var(--zombie-line);
+  background-color: rgba(4, 18, 13, .6);
+}
+body[data-book-theme="zombie-blood"] .core-map-grid {
+  background-image:
+    linear-gradient(rgba(143, 206, 176, .1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(143, 206, 176, .1) 1px, transparent 1px);
+}
+body[data-book-theme="zombie-blood"] .core-map-edges line {
+  stroke: rgba(143, 206, 176, .45);
+}
+body[data-book-theme="zombie-blood"] .core-map-node {
+  border-color: var(--zombie-line);
+  background: rgba(4, 18, 13, .92);
+  color: var(--zombie-ink);
+}
+body[data-book-theme="zombie-blood"] .core-map-node small {
+  color: var(--zombie-muted);
+}
+body[data-book-theme="zombie-blood"] .core-map-node.is-current {
+  background: var(--zombie-accent);
+  border-color: var(--zombie-accent);
+  color: var(--zombie-bg-deep);
+  box-shadow: 0 0 12px rgba(111, 178, 143, .45);
+}
+body[data-book-theme="zombie-blood"] .core-map-title {
+  color: var(--zombie-accent);
+}
+body[data-book-theme="zombie-blood"] .core-map-empty {
+  color: var(--zombie-muted);
+}
+body[data-book-theme="zombie-blood"] .stamina-roll {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Подписи бойцов и фокус в аркаде. */
+body[data-book-theme="zombie-blood"] .combat-fighter-label,
+body[data-book-theme="zombie-blood"] .combat-enemy-block .combat-fighter-label {
+  color: var(--zombie-muted);
+}
+body[data-book-theme="zombie-blood"] .zombie-armor {
+  border-color: var(--zombie-line-strong);
+  background: rgba(4, 18, 13, .92);
+  color: var(--zombie-cyan);
+  text-shadow: none;
+}
+body[data-book-theme="zombie-blood"] .zombie-arcade button:focus-visible,
+body[data-book-theme="zombie-blood"] .zombie-arcade button:focus {
+  outline-color: var(--zombie-accent);
+  box-shadow: 0 0 12px rgba(111, 178, 143, .3);
+}
+
+/* Нижняя панель корпуса: кнопки разделов и POWER. */
+body[data-book-theme="zombie-blood"] .device {
+  background: radial-gradient(ellipse at 50% 45%, #0b2118 0%, #04100b 62%, #010604 100%);
+}
+body[data-book-theme="zombie-blood"] .control-panel {
+  background: linear-gradient(180deg, rgba(4, 18, 13, .12), rgba(4, 18, 13, .52));
+}
+body[data-book-theme="zombie-blood"] .control-brand,
+body[data-book-theme="zombie-blood"] .control-power .power-label {
+  color: var(--zombie-muted);
+}
+body[data-book-theme="zombie-blood"] .control-led {
+  background: var(--zombie-accent);
+  box-shadow: 0 0 8px rgba(143, 206, 176, .55);
+}
+body[data-book-theme="zombie-blood"] .control-panel .panel-btn {
+  border-color: var(--zombie-line);
+  background: linear-gradient(180deg, #0b241a, #06150f);
+  color: var(--zombie-ink);
+  box-shadow: 0 2px 0 #0a1b13, inset 0 1px 0 rgba(196, 223, 207, .08);
+}
+body[data-book-theme="zombie-blood"] .control-panel .panel-btn:hover:not(:disabled),
+body[data-book-theme="zombie-blood"] .control-panel .panel-btn:focus-visible:not(:disabled) {
+  color: #e1f2e7;
+  border-color: var(--zombie-accent);
+}
+body[data-book-theme="zombie-blood"] .control-panel .panel-btn:not(:disabled):active,
+body[data-book-theme="zombie-blood"] .control-panel .panel-btn.latched {
+  color: var(--zombie-accent);
+  border-color: rgba(143, 206, 176, .55);
+  background: rgba(63, 120, 89, .28);
+}
+body[data-book-theme="zombie-blood"] .control-panel .panel-btn .btn-led {
+  background: var(--zombie-muted);
+}
+body[data-book-theme="zombie-blood"] .control-panel .panel-btn.latched .btn-led {
+  background: var(--zombie-accent);
+  box-shadow: 0 0 7px var(--zombie-accent);
+}
+body[data-book-theme="zombie-blood"] .control-power .power-btn {
+  border-color: var(--zombie-line);
+  background: radial-gradient(circle at 35% 30%, #103025, #06160f 65%, #020b07);
+  color: var(--zombie-ink);
+  box-shadow: 0 2px 0 #071810, inset 0 1px 1px rgba(196, 223, 207, .12);
+}
+body[data-book-theme="zombie-blood"] .control-power .power-btn:hover:not(:disabled) {
+  color: #e1f2e7;
+  border-color: var(--zombie-accent);
+}
+body[data-book-theme="zombie-blood"] .control-power .power-btn:disabled {
+  color: #4c6658;
+  border-color: #1b3529;
+  background: radial-gradient(circle at 35% 30%, #0b1c15, #04100b 65%, #010604);
+  box-shadow: 0 1px 0 #06120c;
+}

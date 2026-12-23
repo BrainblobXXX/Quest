@@ -6,11 +6,17 @@ import { DiceView } from './DiceView';
 import { FishingChanceProvider, FishingRing, StopChanceBar } from './StopChanceBar';
 import { TaphophobiaBreathRing } from './TaphophobiaBreathRing';
 import { TaphophobiaPhone } from './TaphophobiaPhone';
+import { TaphophobiaNails } from './TaphophobiaNails';
+import { TaphophobiaRoulette } from './TaphophobiaRoulette';
+import { TaphophobiaWound } from './TaphophobiaWound';
 
 export function GenericActivityView({ node, onAction, assetBase, assetVersion }: { node: CoreActivityNode; onAction: (action: string) => void; assetBase: string; assetVersion?: string }) {
   const { layout } = node;
   const breathMode = node.presentation === 'taphophobia' && layout.stage?.kind === 'breath' && Boolean(layout.stopChance);
   const phoneMode = node.presentation === 'taphophobia' && layout.stage?.kind === 'phone' && Boolean(layout.phone);
+  const nailsMode = node.presentation === 'taphophobia' && layout.stage?.kind === 'nails' && Boolean(layout.nails);
+  const rouletteMode = node.presentation === 'taphophobia' && layout.stage?.kind === 'roulette' && Boolean(layout.roulette);
+  const woundMode = node.presentation === 'taphophobia' && layout.stage?.kind === 'wound' && Boolean(layout.wound);
   if (breathMode && layout.stopChance) {
     return (
       <TaphophobiaBreathRing
@@ -23,6 +29,42 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
         log={layout.log}
         assetBase={assetBase}
         assetVersion={assetVersion}
+        onAction={onAction}
+      />
+    );
+  }
+  if (woundMode && layout.wound) {
+    return (
+      <TaphophobiaWound
+        wound={layout.wound}
+        assetBase={assetBase}
+        assetVersion={assetVersion}
+        status={layout.status}
+        log={layout.log}
+        onAction={onAction}
+      />
+    );
+  }
+  if (rouletteMode && layout.roulette) {
+    return (
+      <TaphophobiaRoulette
+        roulette={layout.roulette}
+        assetBase={assetBase}
+        assetVersion={assetVersion}
+        status={layout.status}
+        log={layout.log}
+        onAction={onAction}
+      />
+    );
+  }
+  if (nailsMode && layout.nails) {
+    return (
+      <TaphophobiaNails
+        nails={layout.nails}
+        assetBase={assetBase}
+        assetVersion={assetVersion}
+        status={layout.status}
+        log={layout.log}
         onAction={onAction}
       />
     );

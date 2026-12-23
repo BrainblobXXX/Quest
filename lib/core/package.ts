@@ -1,7 +1,7 @@
 import { parse as parseYaml } from 'yaml';
 import { validateStory, CoreStoryError } from './story';
 import { validatePackageSchema } from './schema';
-import type { CoreEffect, CoreItemDef, CoreMap, CoreScene, CoreStory, CoreSoundtrack } from './types';
+import type { CoreEffect, CoreItemDef, CoreMap, CoreScene, CoreStory, CoreSoundtrack, CoreTransitionCost } from './types';
 
 export type CoreManifest = {
   format: 'game/1';
@@ -22,6 +22,8 @@ export type CoreManifest = {
 export type CoreStoryFile = {
   format?: 'story/1';
   hiddenCounters?: string[];
+  transitionCost?: CoreTransitionCost;
+  transitionCosts?: CoreTransitionCost[];
   assets?: Record<string, string>;
   encounters?: Record<string, import('./types').CoreEncounterDef>;
   stats?: Record<string, import('./types').CoreStatDef>;
@@ -93,6 +95,12 @@ function readStory(raw: unknown): CoreStoryFile {
     ...(Array.isArray(value.hiddenCounters)
       ? { hiddenCounters: value.hiddenCounters.filter((id): id is string => typeof id === 'string') }
       : {}),
+    ...(value.transitionCost && typeof value.transitionCost === 'object' && !Array.isArray(value.transitionCost)
+      ? { transitionCost: value.transitionCost as CoreTransitionCost }
+      : {}),
+    ...(Array.isArray(value.transitionCosts)
+      ? { transitionCosts: value.transitionCosts as CoreTransitionCost[] }
+      : {}),
     ...(value.encounters && typeof value.encounters === 'object' && !Array.isArray(value.encounters)
       ? { encounters: value.encounters as Record<string, import('./types').CoreEncounterDef> }
       : {}),
@@ -136,6 +144,8 @@ export function assemblePackage(rawManifest: unknown, rawStory: unknown): CorePa
       ...(manifest.soundtrack ? { soundtrack: manifest.soundtrack } : {}),
       ...(manifest.initial ? { initial: manifest.initial } : {}),
       ...(storyFile.hiddenCounters ? { hiddenCounters: storyFile.hiddenCounters } : {}),
+      ...(storyFile.transitionCost ? { transitionCost: storyFile.transitionCost } : {}),
+      ...(storyFile.transitionCosts ? { transitionCosts: storyFile.transitionCosts } : {}),
       ...(storyFile.assets ? { assets: storyFile.assets } : {}),
       ...(storyFile.encounters ? { encounters: storyFile.encounters } : {}),
       ...(storyFile.stats ? { stats: storyFile.stats } : {}),

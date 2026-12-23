@@ -10120,3 +10120,35 @@ body.library-preview-open .control-panel::after {
   backdrop-filter: blur(3px);
   pointer-events: all;
 }
+
+/* Редактор вариантов ответа игрока внутри реплик диалога. */
+.dev-line-choices {
+  margin-top: 10px;
+  padding: 8px;
+  border: 1px dashed rgba(125, 91, 46, .55);
+  background: rgba(0, 0, 0, .24);
+}
+.dev-subhead {
+  margin-bottom: 7px;
+  color: #c8a15a;
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+.dev-reply {
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid rgba(125, 91, 46, .45);
+  background: rgba(24, 16, 8, .55);
+}
+.dev-reply .dev-field {
+  display: block;
+  margin-top: 7px;
+}
+.dev-reply .dev-input,
+.dev-reply .dev-textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+.dev-reply-add {
+  margin-top: 7px;
+}

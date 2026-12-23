@@ -1,9 +1,11 @@
-import type { CoreChoice, CoreDialogueLine, CoreScene, CoreSceneProp, CoreStory } from '@/lib/core';
+import type { CoreChoice, CoreDialogueLine, CoreDialogueReply, CoreScene, CoreSceneProp, CoreStory } from '@/lib/core';
 
 export type DevLinePatch = {
   text?: string;
   actor?: string | null;
   emotion?: string | null;
+  /** Варианты ответа игрока внутри этой реплики. */
+  choices?: CoreDialogueReply[] | null;
 };
 
 export type DevScenePatch = {
@@ -39,7 +41,7 @@ function cloneScene(scene: CoreScene): CoreScene {
       ? {
           dialogue: {
             ...scene.dialogue,
-            ...(scene.dialogue.lines ? { lines: scene.dialogue.lines.map((line) => ({ ...line })) } : {}),
+            ...(scene.dialogue.lines ? { lines: scene.dialogue.lines.map((line) => ({ ...line, ...(line.choices ? { choices: line.choices.map((reply) => ({ ...reply })) } : {}) })) } : {}),
             ...(scene.dialogue.cast ? { cast: { ...scene.dialogue.cast } } : {}),
           },
         }
@@ -83,7 +85,7 @@ export function applyDevPatch(story: CoreStory, patch: DevStoryPatch | null | un
         else scene.dialogue.background = scenePatch.dialogue.background;
       }
       if (scenePatch.dialogue.linesFull !== undefined) {
-        scene.dialogue.lines = scenePatch.dialogue.linesFull.map((line) => ({ ...line }));
+        scene.dialogue.lines = scenePatch.dialogue.linesFull.map((line) => ({ ...line, ...(line.choices ? { choices: line.choices.map((reply) => ({ ...reply })) } : {}) }));
       }
       for (const [indexKey, linePatch] of Object.entries(scenePatch.dialogue.lines ?? {})) {
         const index = Number(indexKey);
@@ -105,6 +107,10 @@ export function applyDevPatch(story: CoreStory, patch: DevStoryPatch | null | un
         } else if (linePatch.emotion !== undefined) {
           if (linePatch.emotion === null) delete line.emotion;
           else line.emotion = linePatch.emotion;
+        }
+        if (linePatch.choices !== undefined) {
+          if (linePatch.choices === null) delete line.choices;
+          else line.choices = linePatch.choices.map((reply) => ({ ...reply }));
         }
       }
     }
@@ -180,7 +186,7 @@ export function setDialogueLines(
         ...scene,
         dialogue: {
           ...dialogue,
-          linesFull: lines.map((line) => ({ ...line })),
+          linesFull: lines.map((line) => ({ ...line, ...(line.choices ? { choices: line.choices.map((reply) => ({ ...reply })) } : {}) })),
           lines: {},
         },
       },

@@ -63,22 +63,23 @@ test('arcade mini battle: starts at intro and transitions to wave 1', () => {
   let session = createSession(story, 1, registry);
   session = dispatch(session, { type: 'activity.start' });
   assert.equal(stateOf(session).phase, 'intro');
+  assert.equal(stateOf(session).money, 15);
   session = dispatch(session, { type: 'activity.event', event: { type: 'start' } });
   const state = stateOf(session);
   assert.equal(state.phase, 'battle');
   assert.equal(state.waveNumber, 1);
   assert.ok(state.wave);
   assert.ok(state.battle);
-  assert.equal(state.stamina, 20);
+  assert.equal(state.stamina, 30);
 });
 
 test('arcade mini battle: difficulty changes the starting stamina', () => {
   const easy = arcadeMiniBattlePlugin.createState?.({ contest: 'zombie-blood', difficulty: 'easy' }, context());
   const normal = arcadeMiniBattlePlugin.createState?.({ contest: 'zombie-blood', difficulty: 'normal' }, context());
   const hard = arcadeMiniBattlePlugin.createState?.({ contest: 'zombie-blood', difficulty: 'hard' }, context());
-  assert.equal(easy?.stamina, 30);
-  assert.equal(normal?.stamina, 20);
-  assert.equal(hard?.stamina, 10);
+  assert.equal(easy?.stamina, 40);
+  assert.equal(normal?.stamina, 30);
+  assert.equal(hard?.stamina, 20);
   assert.equal(easy?.difficulty, 'easy');
   assert.equal(normal?.difficulty, 'normal');
   assert.equal(hard?.difficulty, 'hard');
@@ -211,7 +212,7 @@ test('arcade mini battle: restart returns to intro with fresh inventory', () => 
   const base = stateOf(session);
   const restarted = arcadeMiniBattlePlugin.reduce({ ...base, phase: 'defeat' as const, money: 99, weapons: ['fists', 'pistol'] }, { type: 'restart' }, context()).state;
   assert.equal(restarted.phase, 'intro');
-  assert.equal(restarted.money, 0);
+  assert.equal(restarted.money, 15);
   assert.deepEqual(restarted.weapons, ['fists']);
   assert.equal(restarted.waveNumber, 1);
 });
