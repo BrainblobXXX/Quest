@@ -24,10 +24,12 @@ import type { LoadedCoreGame } from '@/lib/games-core';
 import { clearCoreSession, loadCoreSession, saveCoreSession } from '@/lib/coreStorage';
 import { audio } from '@/lib/audio';
 import { SoundtrackMusic } from '@/components/platform/SoundtrackMusic';
+import { HeartbeatSound } from '@/components/platform/HeartbeatSound';
 import { CoreView } from '@/components/platform/CoreView';
 import { HeaderIcon } from '@/components/platform/HeaderIcon';
 import { instructionForCore } from '@/lib/coreInstructions';
 import { useTypewriter } from '@/lib/useTypewriter';
+import { useWakeLock } from '@/lib/useWakeLock';
 import { SceneProps } from '@/components/screens/SceneProp';
 import { CoreItemChanges, type CoreItemChange } from '@/components/platform/CoreItemChanges';
 import { VitalHud } from '@/components/platform/VitalHud';
@@ -430,9 +432,10 @@ export default function CoreGameScreen({
   const map = core.story.map;
   const mapActive = Boolean(map?.activeScenes?.includes(scene.id));
   const instruction = instructionForCore(core.story);
-  const statVisible = ([, stat]: [string, { hiddenUntilItem?: string; hiddenUntilVisited?: readonly string[] }]) => {
+  const statVisible = ([, stat]: [string, { hiddenUntilItem?: string; hiddenUntilVisited?: readonly string[]; hiddenAfterVisited?: readonly string[] }]) => {
     if (stat.hiddenUntilItem && (session.state.player.items[stat.hiddenUntilItem]?.count ?? 0) <= 0) return false;
     if (stat.hiddenUntilVisited?.length && !stat.hiddenUntilVisited.some((sceneId) => session.state.visited.includes(sceneId))) return false;
+    if (stat.hiddenAfterVisited?.length && stat.hiddenAfterVisited.some((sceneId) => session.state.visited.includes(sceneId))) return false;
     return true;
   };
   const vitalEntries = Object.entries(core.story.stats ?? {}).filter(([id, stat]) =>
@@ -452,6 +455,7 @@ export default function CoreGameScreen({
     resetKey: `${scene.id}:${sceneReplayKey}`,
   });
   const storyTyping = !scene.dialogue && !storyTypewriter.done;
+  useWakeLock(storyTyping);
   const storyTypingRef = useRef(storyTyping);
   const storySkipRef = useRef(storyTypewriter.skip);
   const tacticalActivityRef = useRef(false);
@@ -946,7 +950,7 @@ export default function CoreGameScreen({
       const root = document.querySelector('.core-lamp-screen');
       if (!root) return;
       const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>(
-        '.stop-chance button:not(:disabled), .choices button:not(:disabled), .combat-choices button:not(:disabled), .core-view-button:not(:disabled)',
+        '.stop-chance button:not(:disabled), .choices button:not(:disabled), .combat-choices button:not(:disabled), .breath-action-button:not(:disabled), .core-view-button:not(:disabled)',
       )).filter((button) => button.offsetParent !== null);
 
       const active = document.activeElement;
@@ -1272,6 +1276,11 @@ export default function CoreGameScreen({
         assetVersion={assetVersion}
         immediate={Boolean(core.story.soundtrack)}
       />
+      <HeartbeatSound
+        active={Boolean(scene.heartbeat)}
+        accelerate={Boolean(scene.heartbeatAccelerate)}
+        flatline={Boolean(scene.flatline)}
+      />
       <div className="title-line core-lamp-title">
         {authorsMode && (
           <button type="button" className="tapho-authors-back" onClick={returnFromAuthors}>
@@ -1519,7 +1528,7 @@ export default function CoreGameScreen({
             </button>
           </div>
         ) : activity && view ? (
-          <CoreView model={view as CoreViewModel} onAction={sendActivity} assetBase={core.assetBase} onExit={onExit} />
+          <CoreView model={view as CoreViewModel} onAction={sendActivity} assetBase={core.assetBase} assetVersion={assetVersion} onExit={onExit} />
         ) : activity ? (
           <div className="core-lamp-note">Активность {activity.pluginId}</div>
         ) : scene.activity ? (

@@ -5,10 +5,28 @@ import { SpriteView } from './SpriteView';
 import { DiceView } from './DiceView';
 import { FishingChanceProvider, FishingRing, StopChanceBar } from './StopChanceBar';
 import { TaphophobiaBreathRing } from './TaphophobiaBreathRing';
+import { TaphophobiaPhone } from './TaphophobiaPhone';
 
-export function GenericActivityView({ node, onAction, assetBase }: { node: CoreActivityNode; onAction: (action: string) => void; assetBase: string }) {
+export function GenericActivityView({ node, onAction, assetBase, assetVersion }: { node: CoreActivityNode; onAction: (action: string) => void; assetBase: string; assetVersion?: string }) {
   const { layout } = node;
   const breathMode = node.presentation === 'taphophobia' && layout.stage?.kind === 'breath' && Boolean(layout.stopChance);
+  const phoneMode = node.presentation === 'taphophobia' && layout.stage?.kind === 'phone' && Boolean(layout.phone);
+  if (breathMode && layout.stopChance) {
+    return (
+      <TaphophobiaBreathRing
+        chance={layout.stopChance.chance}
+        hint={layout.stopChance.hint}
+        title={layout.stage?.title ?? 'ДЫХАНИЕ'}
+        detail={layout.stage?.detail ?? 'Вдох — задержка — выдох'}
+        tutorial={Boolean(layout.stopChance.tutorial)}
+        status={layout.status}
+        log={layout.log}
+        assetBase={assetBase}
+        assetVersion={assetVersion}
+        onAction={onAction}
+      />
+    );
+  }
   const content = (
     <div className={`combat-panel combat-with-visual generic-activity-panel${layout.stopChance ? ' has-stop-chance' : ''}${breathMode ? ' is-breath' : ''}`} role="region" aria-label={layout.stage?.title ?? 'Activity'}>
       <div className="combat-layout combat-layout-with-visual">
@@ -45,6 +63,7 @@ export function GenericActivityView({ node, onAction, assetBase }: { node: CoreA
           {layout.stopChance && !breathMode && (
             <StopChanceBar ringMode={layout.stage?.kind === 'bite' || layout.stage?.kind === 'fight'} />
           )}
+          {!phoneMode && (
           <div className="choices combat-choices">
             {layout.actions.map((action) => (
               <button
@@ -59,14 +78,25 @@ export function GenericActivityView({ node, onAction, assetBase }: { node: CoreA
               </button>
             ))}
           </div>
+          )}
         </div>
         <aside className={`fishing-visual generic-activity-stage stage-${layout.stage?.kind ?? 'idle'}`}>
-          {breathMode && layout.stopChance ? (
+          {phoneMode && layout.phone ? (
+            <TaphophobiaPhone
+              phone={layout.phone}
+              actions={layout.actions}
+              assetBase={assetBase}
+              title={layout.stage?.title ?? 'ТЕЛЕФОН'}
+              detail={layout.stage?.detail}
+              onAction={onAction}
+            />
+          ) : breathMode && layout.stopChance ? (
             <TaphophobiaBreathRing
               chance={layout.stopChance.chance}
               hint={layout.stopChance.hint}
               title={layout.stage?.title ?? 'ДЫХАНИЕ'}
               detail={layout.stage?.detail ?? 'Вдох — задержка — выдох'}
+              tutorial={Boolean(layout.stopChance.tutorial)}
               assetBase={assetBase}
               onAction={onAction}
             />

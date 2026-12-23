@@ -191,6 +191,8 @@ export type CoreStatDef = {
   hiddenUntilItem?: string;
   /** Не показывать показатель, пока не посещена одна из этих сцен. */
   hiddenUntilVisited?: readonly string[];
+  /** Скрывать показатель после посещения одной из этих сцен. */
+  hiddenAfterVisited?: readonly string[];
   /** Иконка важного показателя в HUD. */
   icon?: 'heart' | 'money' | 'fatigue' | 'beer';
   /** Текстовый символ вместо стандартной иконки (для тем книг). */
@@ -305,6 +307,12 @@ export type CoreScene = {
   portrait?: string;
   expression?: string;
   background?: string;
+  /** Синтетический стук сердца в этой сцене. */
+  heartbeat?: boolean;
+  /** Ускорять сердцебиение до flatline. */
+  heartbeatAccelerate?: boolean;
+  /** Завершить ускоренное сердцебиение звуком flatline. */
+  flatline?: boolean;
   /** Полноценный диалоговый View: фон, портреты и лента реплик. */
   view?: 'classic' | 'dialogue';
   dialogue?: CoreDialogue;

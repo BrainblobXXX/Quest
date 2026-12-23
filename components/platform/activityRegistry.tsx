@@ -13,6 +13,7 @@ type RendererProps = {
   node: CoreViewNode;
   onAction: (action: string, payload?: unknown) => void;
   assetBase: string;
+  assetVersion?: string;
   onExit?: () => void;
 };
 
@@ -24,10 +25,10 @@ type RendererProps = {
 const renderers: Record<string, (props: RendererProps) => React.ReactNode> = {
   combat: ({ node, onAction, assetBase }) =>
     node.type === 'combat' ? <CombatView node={node} onAction={onAction} assetBase={assetBase} /> : null,
-  fishing: ({ node, onAction, assetBase }) =>
-    node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} /> : null,
-  taphophobia: ({ node, onAction, assetBase }) =>
-    node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} /> : null,
+  fishing: ({ node, onAction, assetBase, assetVersion }) =>
+    node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} assetVersion={assetVersion} /> : null,
+  taphophobia: ({ node, onAction, assetBase, assetVersion }) =>
+    node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} assetVersion={assetVersion} /> : null,
   'rybalka-competition': ({ node, onAction, assetBase, onExit }) =>
     node.type === 'activity' && node.state
       ? <RybalkaCompetitionView state={node.state as DuelCompetitionViewState} onAction={onAction} assetBase={assetBase} onExit={onExit} />
@@ -36,16 +37,16 @@ const renderers: Record<string, (props: RendererProps) => React.ReactNode> = {
     node.type === 'activity' && node.state
       ? <ArcadeMiniBattleView state={node.state as ArcadeMiniBattleViewState} onAction={onAction} assetBase={assetBase} onExit={onExit} />
       : null,
-  generic: ({ node, onAction, assetBase }) =>
-    node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} /> : null,
+  generic: ({ node, onAction, assetBase, assetVersion }) =>
+    node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} assetVersion={assetVersion} /> : null,
   tactical: ({ node, onAction, assetBase }) =>
     node.type === 'tactical' ? <TacticalView node={node} onAction={onAction} assetBase={assetBase} /> : null,
 };
 
 export const activityPresentationIds = Object.keys(renderers);
 
-export function ActivityPresentation({ node, onAction, assetBase, onExit }: RendererProps) {
+export function ActivityPresentation({ node, onAction, assetBase, assetVersion, onExit }: RendererProps) {
   const key = node.type === 'activity' ? node.presentation : node.type === 'combat' || node.type === 'tactical' ? node.type : undefined;
   const renderer = key ? renderers[key] : undefined;
-  return renderer ? <>{renderer({ node, onAction, assetBase, onExit })}</> : null;
+  return renderer ? <>{renderer({ node, onAction, assetBase, assetVersion, onExit })}</> : null;
 }

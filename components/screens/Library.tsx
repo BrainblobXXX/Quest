@@ -1,9 +1,8 @@
 'use client';
 
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { GameIndexEntry } from '@/lib/types';
 
-/** тип книги для колонки «Тип»; неизвестное значение показываем как есть */
 const TYPE_LABELS: Record<string, string> = {
   'story-book': 'стори-бук',
   storybook: 'стори-бук',
@@ -50,7 +49,6 @@ function statusLabel(status?: string): string {
   return status.toUpperCase();
 }
 
-/** «фантастика · книга-игра» → «фантастика»: тип теперь в отдельной колонке */
 function genreLabel(genre?: string): string {
   if (!genre) return '—';
   const clean = genre
@@ -78,6 +76,20 @@ function coverUrl(id: string, cover?: string): string | undefined {
   return `/api/games/${encodeURIComponent(id)}/${cover.replace(/^\//, '')}`;
 }
 
+/** Детерминированная «толщина» и высота корешка, чтобы полка не была линейкой. */
+function shelfMetrics(game: GameIndexEntry): { width: number; height: number } {
+  let hash = 0;
+  for (let index = 0; index < game.id.length; index += 1) {
+    hash = (hash * 31 + game.id.charCodeAt(index)) | 0;
+  }
+  const wave = Math.abs(hash) % 20;
+  const release = categoryOf(game.status) === 'release';
+  return {
+    width: 66 + (wave % 14),
+    height: (release ? 292 : 270) + wave,
+  };
+}
+
 export default function Library({
   games,
   saves,
@@ -97,7 +109,6 @@ export default function Library({
   const [focusKey, setFocusKey] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
 
-  // Релиз сверху, затем бета и альфа; внутри категории — по названию.
   const orderedGames = useMemo(
     () =>
       [...games].sort((a, b) => {
@@ -107,25 +118,49 @@ export default function Library({
     [games],
   );
 
-  // порядок пунктов меню: книги, затем перезагрузка, если список пуст
   const items = useMemo(
     () => [...orderedGames.map((g) => `game:${g.id}`), ...(orderedGames.length === 0 ? ['reload'] : [])],
     [orderedGames],
   );
 
-  const toggleOpen = (id: string) => {
-    setOpenId((prev) => (prev === id ? null : id));
+  const shelfRows = useMemo(() => {
+    const release = orderedGames.filter((g) => categoryOf(g.status) === 'release');
+    const dev = orderedGames.filter((g) => categoryOf(g.status) !== 'release');
+    return [
+      { key: 'release', label: 'РЕЛИЗ', games: release },
+      { key: 'dev', label: 'БЕТА + АЛЬФА', games: dev },
+    ].filter((row) => row.games.length > 0);
+  }, [orderedGames]);
+
+  const openGame = openId ? orderedGames.find((game) => game.id === openId) : undefined;
+  const openProgress = openGame ? saves[openGame.id] : undefined;
+  const openCover = openGame ? coverUrl(openGame.id, openGame.cover) : undefined;
+
+  const closeWindow = () => {
+    setOpenId(null);
     setConfirmReset(null);
   };
 
+  const openWindow = (id: string) => {
+    setOpenId(id);
+    setConfirmReset(null);
+    setFocusKey(`game:${id}`);
+  };
+
   useEffect(() => {
-    // список мог обновиться — снимаем фокус с исчезнувшего пункта
     if (focusKey && !items.includes(focusKey)) setFocusKey(null);
   }, [items, focusKey]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // цифра открывает книгу сразу, как и раньше
+      if (openId) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeWindow();
+        }
+        return;
+      }
+
       if (/^[1-9]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const entry = orderedGames[Number(e.key) - 1];
         if (entry) onStart(entry.id);
@@ -134,7 +169,6 @@ export default function Library({
 
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
-        // клавиатурный фокус важнее мышиного: иначе Enter нажмёт старую кнопку
         (document.activeElement as HTMLElement | null)?.blur();
         const step = e.key === 'ArrowDown' ? 1 : -1;
         setFocusKey((prev) => {
@@ -145,7 +179,6 @@ export default function Library({
         return;
       }
 
-      // на настоящей кнопке (Старт/Сброс/название) Enter и пробел обрабатывает она сама
       const active = document.activeElement;
       if (
         active instanceof HTMLElement &&
@@ -163,18 +196,13 @@ export default function Library({
 
       if ((e.key === ' ' || e.key === 'Spacebar') && focusKey) {
         e.preventDefault();
-        if (focusKey.startsWith('game:')) {
-          const id = focusKey.slice(5);
-          setOpenId((prev) => (prev === id ? null : id));
-          setConfirmReset(null);
-        }
+        if (focusKey.startsWith('game:')) openWindow(focusKey.slice(5));
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [orderedGames, items, focusKey, onStart, onReload]);
+  }, [orderedGames, items, focusKey, onStart, onReload, openId]);
 
-  // подсветка выбранного пункта должна попадать в видимую область
   useEffect(() => {
     if (!focusKey) return;
     document
@@ -182,12 +210,31 @@ export default function Library({
       ?.scrollIntoView({ block: 'nearest' });
   }, [focusKey, openId]);
 
+  useEffect(() => {
+    const body = document.body;
+    const controlPanel = document.querySelector<HTMLElement>('.control-panel');
+    if (openId) {
+      body.classList.add('library-preview-open');
+      if (controlPanel) controlPanel.inert = true;
+    } else {
+      body.classList.remove('library-preview-open');
+      if (controlPanel) controlPanel.inert = false;
+    }
+    return () => {
+      body.classList.remove('library-preview-open');
+      if (controlPanel) controlPanel.inert = false;
+    };
+  }, [openId]);
+
   return (
     <div className="library-screen library-shelf-screen">
       <div className="library-scroll">
-        <div className="library-shelf-case">
-          <div className="library-shelf-head">
-            <h1 className="screen-heading">=== БИБЛИОТЕКА ===</h1>
+        <div className="library-v2">
+          <div className="library-v2-head">
+            <div>
+              <div className="library-v2-kicker">QUEST-166 · БИБЛИОТЕКА</div>
+              <h1 className="screen-heading">КНИЖНАЯ ПОЛКА</h1>
+            </div>
             {sourceAt && new Date(sourceAt).getUTCFullYear() > 2000 && (
               <div className="screen-note">
                 ИСТОЧНИК: {new Date(sourceAt).toISOString().slice(0, 16).replace('T', ' ')} UTC
@@ -195,192 +242,139 @@ export default function Library({
             )}
           </div>
 
-          {games.length === 0 && (
-            <>
-              <div className="error">ИГРЫ НЕ НАЙДЕНЫ</div>
-              <button
-                className={`list-item${focusKey === 'reload' ? ' menu-focused' : ''}`}
-                data-menu-key="reload"
-                onClick={onReload}
-              >
-                ОБНОВИТЬ СПИСОК
-              </button>
-            </>
-          )}
-
-          {games.length > 0 && (
-            <div className="lib-table book-shelf" role="list" aria-label="Книжная полка">
-              {orderedGames.map((g, i) => {
-                const key = `game:${g.id}`;
-                const open = openId === g.id;
-                const focused = focusKey === key;
-                const progress = saves[g.id];
-                const progressText = progressLabel(progress);
-                const category = categoryOf(g.status);
-                const previousCategory = i > 0 ? categoryOf(orderedGames[i - 1].status) : null;
-                const showGroup = category !== previousCategory;
-                const groupCount = orderedGames.filter((item) => categoryOf(item.status) === category).length;
-                const cover = coverUrl(g.id, g.cover);
-
-                return (
-                  <Fragment key={g.id}>
-                    {showGroup && (
-                      <div className={`lib-group-row shelf-group shelf-group-${category}`}>
-                        <span>
-                          {CATEGORY_LABELS[category]}
-                          <span className="lib-group-count">{groupCount}</span>
-                        </span>
-                      </div>
-                    )}
-
-                    <div
-                      className={`lib-row book-row book-theme-${g.id}${focused ? ' menu-focused-row' : ''}${open ? ' lib-row-open' : ''}`}
-                      role="listitem"
-                      onClick={(e) => {
-                        const target = e.target as HTMLElement;
-                        if (target.closest('button, .lib-details')) return;
-                        toggleOpen(g.id);
-                      }}
-                    >
-                      <div className="lib-main book-main">
-                        <button
-                          type="button"
-                          className={`lib-title book-spine book-theme-${g.id}${focused ? ' menu-focused' : ''}`}
-                          data-menu-key={key}
-                          aria-expanded={open}
-                          aria-controls={`lib-details-${g.id}`}
-                          onClick={() => toggleOpen(g.id)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              onStart(g.id);
-                            } else if (e.key === ' ' || e.key === 'Spacebar') {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              toggleOpen(g.id);
-                            }
-                          }}
-                          title={open ? 'Свернуть карточку' : 'Автор и аннотация'}
-                        >
-                          <span className="book-spine-copy">
-                            <span className="book-spine-kicker">
-                              {typeLabel(g.type)} · {category === 'release' ? 'РЕЛИЗ' : category === 'beta' ? 'БЕТА' : 'АЛЬФА'}
-                            </span>
-                            <span className="lib-title-text book-spine-title">{g.title}</span>
-                            <span className="book-spine-author">{g.author || '—'}</span>
-                            <span className="book-spine-meta">
-                              <span className="lib-genre">{genreLabel(g.genre)}</span>
-                              <span className="book-spine-dot" aria-hidden="true">·</span>
-                              <span className="lib-type">{typeLabel(g.type)}</span>
-                            </span>
-                          </span>
-
-                          <span className="book-spine-side">
-                            <span className="book-spine-status">{statusLabel(g.status)}</span>
-                            {progress && <span className="book-spine-progress">{progressText}</span>}
-                          </span>
-
-                          <span className={`lib-chevron book-spine-chevron${open ? ' open' : ''}`} aria-hidden="true">▸</span>
-                        </button>
-                      </div>
-
-                      <div className="lib-actions book-actions">
-                        <button
-                          type="button"
-                          className="lib-start book-start"
-                          onClick={() => onStart(g.id)}
-                          title={`Начать: ${g.title}`}
-                        >
-                          Старт
-                        </button>
-                      </div>
-
-                      {open && (
-                        <div
-                          className="lib-details book-details"
-                          id={`lib-details-${g.id}`}
-                          role="region"
-                          aria-label={`Подробности: ${g.title}`}
-                        >
-                          <div className="lib-details-inner">
-                            <div className={`lib-details-cover book-theme-${g.id}`}>
-                              {cover ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img src={cover} alt={`Обложка: ${g.title}`} draggable={false} />
-                              ) : (
-                                <span className="lib-details-monogram" aria-hidden="true">{g.title.slice(0, 1)}</span>
-                              )}
-                            </div>
-
-                            <div className="lib-details-content">
-                              <div className="lib-details-meta">
-                                <div>
-                                  <span className="lib-k">Автор</span>
-                                  {g.author || '—'}
-                                </div>
-                                <div>
-                                  <span className="lib-k">Жанр</span>
-                                  {genreLabel(g.genre)}
-                                </div>
-                                <div>
-                                  <span className="lib-k">Тип</span>
-                                  {typeLabel(g.type)}
-                                </div>
-                                <div>
-                                  <span className="lib-k">Статус</span>
-                                  <span className={`lib-status lib-status-${(g.status ?? 'unknown').toLowerCase()}`}>
-                                    {statusLabel(g.status)}
-                                  </span>
-                                </div>
-                                <div>
-                                  <span className="lib-k">Прогресс</span>
-                                  {progress ? progressText : '—'}
-                                </div>
-                              </div>
-
-                              <div className="lib-annotation">
-                                <span className="lib-k">Аннотация</span>
-                                {g.annotation || '—'}
-                              </div>
-
-                              {progress &&
-                                (confirmReset === g.id ? (
-                                  <div className="reset-line">
-                                    <button
-                                      className="reset-btn"
-                                      onClick={() => {
-                                        onReset(g.id);
-                                        setConfirmReset(null);
-                                      }}
-                                    >
-                                      СБРОСИТЬ? ДА
-                                    </button>
-                                    <button className="reset-btn" onClick={() => setConfirmReset(null)}>
-                                      НЕТ
-                                    </button>
-                                  </div>
-                                ) : (
-                                  <button className="reset-btn" onClick={() => setConfirmReset(g.id)}>
-                                    СБРОСИТЬ ПРОГРЕСС
-                                  </button>
-                                ))}
-                            </div>
-                          </div>
-                        </div>
-                      )}
+          {games.length === 0 ? (
+            <div className="library-v2-empty error">
+              ИГРЫ НЕ НАЙДЕНЫ
+              <button className="choice" onClick={onReload}>ОБНОВИТЬ СПИСОК</button>
+            </div>
+          ) : (
+            <div className="library-shelf-stage" role="list" aria-label="Книжная полка">
+              <span className="library-shelf-lamp" aria-hidden="true" />
+              <div className="library-shelf-rows">
+                {shelfRows.map((row) => (
+                  <div className="library-shelf-row" key={row.key}>
+                    <div className="library-shelf-books">
+                      {row.games.map((g, index) => {
+                        const key = `game:${g.id}`;
+                        const focused = focusKey === key;
+                        const metrics = shelfMetrics(g);
+                        const style = {
+                          '--shelf-w': `${metrics.width}px`,
+                          '--shelf-h': `${metrics.height}px`,
+                          '--shelf-i': index,
+                        } as CSSProperties;
+                        return (
+                          <button
+                            key={g.id}
+                            type="button"
+                            className={`library-shelf-spine book-theme-${g.id}${focused ? ' is-focused' : ''}`}
+                            style={style}
+                            data-menu-key={key}
+                            role="listitem"
+                            aria-label={`${g.title} — ${g.author || 'автор не указан'}, ${statusLabel(g.status)}`}
+                            aria-haspopup="dialog"
+                            onClick={() => openWindow(g.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                onStart(g.id);
+                              } else if (e.key === ' ' || e.key === 'Spacebar') {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                openWindow(g.id);
+                              }
+                            }}
+                          >
+                            <span className="library-shelf-title">{g.title}</span>
+                            <span className="library-shelf-author">{g.author || '—'}</span>
+                          </button>
+                        );
+                      })}
+                      <span className="library-shelf-bookend" aria-hidden="true" />
                     </div>
-                  </Fragment>
-                );
-              })}
+                    <div className="library-shelf-plank">
+                      <span className="library-shelf-plate">{row.label} · {row.games.length}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
+
+          <div className="library-v2-hint">
+            ↑↓ — ВЫБОР · ENTER — СТАРТ · ПРОБЕЛ — ОКНО · ESC — ЗАКРЫТЬ
+          </div>
         </div>
       </div>
 
-      <div className="hint">
-        МЕНЮ — ↑↓ · ENTER — СТАРТ · ПРОБЕЛ — ДЕТАЛИ · ЦИФРА — СТАРТ · ESC — В БИБЛИОТЕКУ
-      </div>
+      {openGame && (
+        <div className="library-info-overlay" onClick={closeWindow}>
+          <div
+            className={`library-info-window book-theme-${openGame.id}`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Информация о книге: ${openGame.title}`}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="library-info-frame">
+              <div className="library-info-cover">
+                {openCover ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={openCover} alt={`Обложка: ${openGame.title}`} draggable={false} />
+                ) : (
+                  <span className="library-info-monogram" aria-hidden="true">{openGame.title.slice(0, 1)}</span>
+                )}
+              </div>
+
+              <div className="library-info-content">
+                <h2>{openGame.title}</h2>
+                <div className="library-info-author">{openGame.author || '—'}</div>
+                <div className="library-info-ornament" aria-hidden="true">❦</div>
+                <p className="library-info-annotation">{openGame.annotation || 'Аннотация пока не добавлена.'}</p>
+                <div className="library-info-chips">
+                  <span>{genreLabel(openGame.genre)}</span>
+                  <span>{typeLabel(openGame.type)}</span>
+                  <span>{statusLabel(openGame.status)}</span>
+                  {openProgress && <span>ПРОГРЕСС: {progressLabel(openProgress)}</span>}
+                </div>
+              </div>
+            </div>
+
+            <div className="library-info-actions">
+              <button
+                type="button"
+                className="library-info-play"
+                onClick={() => {
+                  closeWindow();
+                  onStart(openGame.id);
+                }}
+              >
+                {openProgress ? '► ПРОДОЛЖИТЬ' : '► ИГРАТЬ'}
+              </button>
+
+              {openProgress && (
+                confirmReset === openGame.id ? (
+                  <span className="library-info-reset-confirm">
+                    <button type="button" className="library-info-reset" onClick={() => { onReset(openGame.id); setConfirmReset(null); }}>
+                      СБРОСИТЬ? ДА
+                    </button>
+                    <button type="button" className="library-info-reset" onClick={() => setConfirmReset(null)}>
+                      НЕТ
+                    </button>
+                  </span>
+                ) : (
+                  <button type="button" className="library-info-reset" onClick={() => setConfirmReset(openGame.id)}>
+                    СБРОСИТЬ ПРОГРЕСС
+                  </button>
+                )
+              )}
+
+              <button type="button" className="library-info-close" onClick={closeWindow}>✕ ЗАКРЫТЬ</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

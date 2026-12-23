@@ -23,6 +23,8 @@ export type TaphophobiaContact = {
   label: string;
   reply?: string;
   target?: boolean;
+  /** Переход в конкретную сцену после выбора контакта. */
+  route?: string;
 };
 
 export type TaphophobiaQuestion = {
@@ -57,6 +59,11 @@ export type TaphophobiaConfig = {
   maxMisses?: number;
   /** Телефон: варианты звонков. */
   contacts?: TaphophobiaContact[];
+  /** Телефон: PIN-код и стартовый экран. */
+  pin?: string;
+  startScreen?: 'pin' | 'contacts';
+  /** Телефон: ассет корпуса/экрана. */
+  phoneAsset?: string;
   /** Локация/замок: код. */
   code?: string;
   /** Комбинирование: предметы и рецепт. */
@@ -97,6 +104,7 @@ export type TaphophobiaState = {
   chamber: number;
   pulls: number;
   message: string;
+  phoneScreen: 'pin' | 'contacts';
 };
 
 const TIMING_MODES: readonly TaphophobiaMode[] = ['breath', 'fire', 'cuffs', 'wound', 'pick'];
@@ -162,10 +170,10 @@ function finish(
   state: TaphophobiaState,
   outcome: 'success' | 'failure',
   ctx: PluginContext,
-  extra?: { reward?: string; rewardCount?: number },
+  extra?: { reward?: string; rewardCount?: number; target?: string },
 ): PluginResult<TaphophobiaState> {
   const config = state.config;
-  const target = outcome === 'success' ? config.success : (config.failure ?? config.success);
+  const target = extra?.target ?? (outcome === 'success' ? config.success : (config.failure ?? config.success));
   const effects: CoreEffect[] = [
     { type: 'set_counter', id: 'oxygen', value: clamp(Math.round(state.oxygen), 0, 100) },
     { type: 'set_counter', id: 'panic', value: clamp(Math.round(state.panic), 0, 100) },
@@ -191,7 +199,7 @@ function fail(state: TaphophobiaState, line: string, ctx: PluginContext): Plugin
   return finish(state, 'failure', ctx);
 }
 
-function succeed(state: TaphophobiaState, line: string, ctx: PluginContext, extra?: { reward?: string; rewardCount?: number }): PluginResult<TaphophobiaState> {
+function succeed(state: TaphophobiaState, line: string, ctx: PluginContext, extra?: { reward?: string; rewardCount?: number; target?: string }): PluginResult<TaphophobiaState> {
   addLog(state, line);
   return finish(state, 'success', ctx, extra);
 }
@@ -227,12 +235,24 @@ function contactsOf(config: TaphophobiaConfig): TaphophobiaContact[] {
 }
 
 function phoneActions(state: TaphophobiaState): CoreActivityAction[] {
+  if (state.phoneScreen === 'pin') {
+    const digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    return [
+      ...digits.map((digit) => ({
+        id: `phone:digit:${digit}`,
+        label: digit,
+        shortcut: digit,
+        tone: 'secondary' as const,
+      })),
+      { id: 'phone:clear', label: 'СТЕРЕТЬ', tone: 'danger' as const },
+    ];
+  }
   const contacts = contactsOf(state.config);
   return contacts.map((contact, index) => ({
     id: `call:${contact.id}`,
     label: contact.label.toUpperCase(),
     shortcut: String.fromCharCode(65 + index),
-    tone: contact.target ? 'primary' : 'secondary',
+    tone: contact.target || contact.route ? 'primary' : 'secondary',
     disabled: state.charge <= 0,
   }));
 }
@@ -280,15 +300,16 @@ function buildView(state: TaphophobiaState): CoreViewModel {
       label,
       hint: mode === 'breath'
         ? config.tutorial
-          ? 'Обучение: нажмите, когда кольцо в зелёной зоне. Это вдох.'
-          : 'Нажмите, когда кольцо совпадёт с зелёным. Дышите медленно.'
+          ? 'Обучение: дождитесь зелёной точки в области сердца и нажмите.'
+          : 'Слушайте сердце: зелёная точка — момент нажать.'
         : 'Нажмите, когда маркер в зелёной зоне.',
       speed: mode === 'breath' ? 95 : 135,
       fatigued: state.misses >= maxMisses - 1,
       fatigue: state.misses,
       maxFatigue: maxMisses,
+      tutorial: Boolean(config.tutorial),
     };
-    if (mode !== 'breath' || !config.tutorial) {
+    if (mode !== 'breath') {
       actions.push({ id: 'timing:cancel', label: 'ОТСТУПИТЬ', tone: 'danger', shortcut: 'B' });
     }
   } else if (mode === 'phone') {
@@ -343,6 +364,9 @@ function buildView(state: TaphophobiaState): CoreViewModel {
   if (mode === 'phone') {
     status.splice(2, 1, { label: 'СВЯЗЬ', value: Math.round(state.charge), max: 5, tone: state.charge <= 1 ? 'danger' : 'normal' });
   }
+  if (mode === 'coffin') {
+    status.push({ label: 'ГВОЗДИ', value: clamp(state.progress, 0, 3), max: 3 });
+  }
   if (mode === 'lock' || mode === 'pick') {
     status.push({ label: 'ПОПЫТКИ', value: state.attempts, max: 3 });
   }
@@ -359,13 +383,18 @@ function buildView(state: TaphophobiaState): CoreViewModel {
     status.push({ label: 'ВЫБРАНО', value: state.selected.length, max: 2 });
   }
 
+  const visibleStatus = config.tutorial
+    ? []
+    : mode === 'breath'
+      ? status.filter((item) => item.label === 'КИСЛОРОД' || item.label === 'ПАНИКА')
+      : status;
   const stageTitle = config.stageTitle ?? DEFAULT_TITLES[mode];
-  const detail = config.stageDetail ?? state.message;
+  const detail = mode === 'phone' ? state.message : (config.stageDetail ?? state.message);
   const node: CoreViewNode = {
     type: 'activity',
     presentation: 'taphophobia',
     layout: {
-      status,
+      status: visibleStatus,
       log: state.log,
       stage: {
         kind: mode,
@@ -373,6 +402,14 @@ function buildView(state: TaphophobiaState): CoreViewModel {
         detail,
         glyph: DEFAULT_GLYPHS[mode],
       },
+      ...(mode === 'phone' ? {
+        phone: {
+          asset: config.phoneAsset ?? 'assets/dialogue/phone/phone-placeholder.webp',
+          screen: state.phoneScreen,
+          entered: state.entered,
+          pinLength: (config.pin ?? '').length,
+        },
+      } : {}),
       ...(stopChance ? { stopChance } : {}),
       actions,
     },
@@ -410,6 +447,9 @@ function createState(config: TaphophobiaConfig, ctx: PluginContext): Taphophobia
     chamber: 0,
     pulls: 0,
     message: config.stageDetail ?? config.intro ?? '',
+    phoneScreen: config.mode === 'phone'
+      ? (config.startScreen ?? (config.pin ? 'pin' : 'contacts'))
+      : 'contacts',
   };
 }
 
@@ -419,6 +459,24 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
   const config = state.config;
 
   if (mode === 'breath') {
+    if (event.type === 'breath:penalty') {
+      if (!config.tutorial) {
+        state.oxygen = clamp(state.oxygen - 8, 0, 100);
+        state.panic = clamp(state.panic + 12, 0, 100);
+        addLog(state, 'Дыхание сбилось. Кислород уходит, паника растёт.');
+      } else {
+        const line = 'Ничего страшного. Попробуйте ещё раз.';
+        if (state.log[state.log.length - 1] !== line) addLog(state, line);
+      }
+      return {
+        state,
+        effects: [
+          { type: 'set_counter', id: 'oxygen', value: clamp(Math.round(state.oxygen), 0, 100) },
+          { type: 'set_counter', id: 'panic', value: clamp(Math.round(state.panic), 0, 100) },
+        ],
+        status: 'active',
+      };
+    }
     if (event.type === 'breath:success') return succeed(state, 'Дыхание выровнялось.', ctx);
     if (event.type === 'breath:failure') return fail(state, 'Вы не справились с дыханием.', ctx);
   }
@@ -431,37 +489,49 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
   }
 
   if (mode === 'coffin') {
+    // Каждое действие — это время и воздух. Кислород убывает от усилия,
+    // паника растёт от ударов; «перевести дух» помогает от паники, но ест воздух.
+    const spendAir = (cost: number) => {
+      state.oxygen = clamp(state.oxygen - cost, 0, 100);
+    };
+    const failFromResources = (): PluginResult<TaphophobiaState> | undefined => {
+      if (state.oxygen <= 0) return fail(state, 'Кислород кончился. Земля смыкается.', ctx);
+      if (state.panic >= 100) return fail(state, 'Паника захлёстывает — вы резко дёргаетесь, и земля обрушивается.', ctx);
+      return undefined;
+    };
+
     if (event.type === 'coffin:nails') {
       if (state.progress >= 3) return { state, effects: [], status: 'active' };
       state.progress += 1;
-      state.oxygen = clamp(state.oxygen - 6, 0, 100);
-      addLog(state, 'Вы выдираете гвоздь пряжкой ремня.');
+      spendAir(11);
+      state.panic = clamp(state.panic + 4, 0, 100);
+      addLog(state, 'Вы выдираете гвоздь пряжкой ремня. Воздух уходит.');
       state.message = state.progress >= 2 ? 'Доски шатаются. Осталось толкнуть.' : 'Крышка держится на гвоздях.';
-      if (state.oxygen <= 0) return fail(state, 'Кислород кончился.', ctx);
-      return { state, effects: [], status: 'active' };
+      return failFromResources() ?? { state, effects: [], status: 'active' };
     }
     if (event.type === 'coffin:kick') {
       if (state.progress >= 3) return { state, effects: [], status: 'active' };
       state.progress += 1;
-      state.oxygen = clamp(state.oxygen - 9, 0, 100);
-      state.panic = clamp(state.panic + 6, 0, 100);
-      addLog(state, 'Вы бьёте по крышке. Она трещит.');
+      spendAir(15);
+      state.panic = clamp(state.panic + 12, 0, 100);
+      addLog(state, 'Вы бьёте по крышке. Она трещит, а сердце колотится.');
       state.message = state.progress >= 2 ? 'Доски шатаются. Осталось толкнуть.' : 'Крышка держится на гвоздях.';
-      if (state.oxygen <= 0) return fail(state, 'Кислород кончился.', ctx);
-      return { state, effects: [], status: 'active' };
+      return failFromResources() ?? { state, effects: [], status: 'active' };
     }
     if (event.type === 'coffin:rest') {
-      state.oxygen = clamp(state.oxygen - 2, 0, 100);
-      state.panic = clamp(state.panic - 12, 0, 100);
+      spendAir(6);
+      state.panic = clamp(state.panic - 16, 0, 100);
       addLog(state, 'Вы считаете вдохи и пытаетесь не паниковать.');
-      state.message = 'Паника немного отступает.';
-      return { state, effects: [], status: 'active' };
+      state.message = 'Паника немного отступает, но воздух всё равно убывает.';
+      return failFromResources() ?? { state, effects: [], status: 'active' };
     }
     if (event.type === 'coffin:push') {
       if (state.progress < 2) {
-        addLog(state, 'Доски ещё крепки. Нужно ослабить гвозди.');
-        state.oxygen = clamp(state.oxygen - 4, 0, 100);
-        return { state, effects: [], status: 'active' };
+        spendAir(9);
+        state.panic = clamp(state.panic + 8, 0, 100);
+        addLog(state, 'Доски ещё крепки. Вы тратите силы и воздух, но они не поддаются.');
+        state.message = 'Рано толкать: нужно ослабить ещё гвозди.';
+        return failFromResources() ?? { state, effects: [], status: 'active' };
       }
       return succeed(state, 'Вы раздвигаете доски и выбираетесь из гроба.', ctx);
     }
@@ -469,12 +539,45 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
   }
 
   if (mode === 'phone') {
+    if (state.phoneScreen === 'pin') {
+      if (event.type === 'phone:clear') {
+        state.entered = '';
+        state.message = 'Ввод PIN очищен.';
+        return { state, effects: [], status: 'active' };
+      }
+      if (!event.type.startsWith('phone:digit:')) return { state, effects: [], status: 'active' };
+      const digit = event.type.slice('phone:digit:'.length);
+      if (!/^\d$/.test(digit)) return { state, effects: [], status: 'active' };
+      const pin = String(config.pin ?? '');
+      state.entered = `${state.entered}${digit}`;
+      if (state.entered.length < pin.length) {
+        state.message = `Введено: ${state.entered.length} из ${pin.length}`;
+        return { state, effects: [], status: 'active' };
+      }
+      if (state.entered === pin) {
+        state.phoneScreen = 'contacts';
+        state.entered = '';
+        state.message = 'Выберите контакт.';
+        addLog(state, 'Экран разблокирован.');
+        return { state, effects: [], status: 'active' };
+      }
+      state.entered = '';
+      state.attempts += 1;
+      addLog(state, 'Неверный PIN.');
+      if (state.attempts >= 3) return fail(state, 'Телефон заблокирован.', ctx);
+      state.message = 'Неверный PIN. Попробуйте ещё раз.';
+      return { state, effects: [], status: 'active' };
+    }
+
     if (!event.type.startsWith('call:')) return { state, effects: [], status: 'active' };
     const id = event.type.slice('call:'.length);
     const contact = contactsOf(config).find((item) => item.id === id);
     if (!contact || state.charge <= 0) return { state, effects: [], status: 'active' };
     state.charge = clamp(state.charge - 1, 0, 5);
     addLog(state, contact.reply ?? `Вы набираете: ${contact.label}.`);
+    if (contact.route) {
+      return succeed(state, 'Соединение установлено.', ctx, { target: contact.route });
+    }
     if (contact.target) {
       return succeed(state, 'Соединение установлено.', ctx);
     }
@@ -615,7 +718,7 @@ export const taphophobiaPlugin: MechanicPlugin<TaphophobiaState, TaphophobiaConf
     if (!config || typeof config !== 'object') return ['config must be an object'];
     if (!config.mode) errors.push('mode is required');
     if (!config.success) errors.push('success is required');
-    if (config.mode === 'phone' && !config.contacts?.some((contact) => contact.target)) errors.push('phone mode needs a target contact');
+    if (config.mode === 'phone' && !config.contacts?.some((contact) => contact.target || contact.route)) errors.push('phone mode needs a target contact');
     if (config.mode === 'lock' && !/^\d{1,8}$/.test(String(config.code ?? ''))) errors.push('lock code must be digits');
     if (config.mode === 'combine' && !(config.recipe?.length === 2 || config.recipes?.some((recipe) => recipe.length === 2))) errors.push('combine mode needs a recipe');
     if ((config.mode === 'radio' || config.mode === 'therapy') && !config.questions?.length) errors.push('quiz mode needs questions');

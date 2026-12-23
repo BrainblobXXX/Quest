@@ -61,6 +61,13 @@ export type CoreActivityLayout = {
     result?: 'success' | 'failure';
     showOdds?: boolean;
   };
+  /** Телефон: экран и контакты для отрисовки поверх ассета. */
+  phone?: {
+    asset: string;
+    screen: 'pin' | 'contacts';
+    entered: string;
+    pinLength: number;
+  };
   /** Интерактивная шкала: игрок останавливает маркер в зелёной зоне. */
   stopChance?: {
     action: string;
@@ -74,6 +81,7 @@ export type CoreActivityLayout = {
     maxIntoxication?: number;
     fatigue?: number;
     maxFatigue?: number;
+    tutorial?: boolean;
   };
 };
 

@@ -46,6 +46,9 @@ export function outgoingEdges(scene: CoreScene): StoryEdge[] {
   for (const effect of scene.onEnter ?? []) {
     if (effect.type === 'goto') add(effect.scene, 'goto', 'onEnter');
   }
+  const activityConfig = scene.activity?.config as { success?: string; failure?: string } | undefined;
+  if (activityConfig?.success) add(activityConfig.success, 'goto', 'мини-игра: успех');
+  if (activityConfig?.failure) add(activityConfig.failure, 'goto', 'мини-игра: провал');
   return edges;
 }
 

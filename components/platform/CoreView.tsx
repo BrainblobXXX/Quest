@@ -15,11 +15,13 @@ export function CoreView({
   model,
   onAction,
   assetBase = '',
+  assetVersion,
   onExit,
 }: {
   model: CoreViewModel;
   onAction: (action: string, payload?: unknown) => void;
   assetBase?: string;
+  assetVersion?: string;
   onExit?: () => void;
 }) {
   const combat = model.body.some((node) => node.type === 'activity' || node.type === 'combat' || node.type === 'tactical' || node.type === 'duel-arena' || node.type === 'duel-team');
@@ -46,7 +48,7 @@ export function CoreView({
                   onDone={() => setResolvedId(node.id)}
                 />;
           }
-          return <CoreNode node={node} key={`${node.type}-${'id' in node && node.id ? node.id : index}`} onAction={onAction} assetBase={assetBase} onExit={onExit} />;
+          return <CoreNode node={node} key={`${node.type}-${'id' in node && node.id ? node.id : index}`} onAction={onAction} assetBase={assetBase} assetVersion={assetVersion} onExit={onExit} />;
         })}
       </div>
     </section>
@@ -66,11 +68,13 @@ function CoreNode({
   node,
   onAction,
   assetBase = '',
+  assetVersion,
   onExit,
 }: {
   node: CoreViewNode;
   onAction: (action: string, payload?: unknown) => void;
   assetBase?: string;
+  assetVersion?: string;
   onExit?: () => void;
 }) {
   switch (node.type) {
@@ -109,7 +113,7 @@ function CoreNode({
     case 'activity':
     case 'combat':
     case 'tactical':
-      return <ActivityPresentation node={node} onAction={onAction} assetBase={assetBase} onExit={onExit} />;
+      return <ActivityPresentation node={node} onAction={onAction} assetBase={assetBase} assetVersion={assetVersion} onExit={onExit} />;
     case 'sound':
       return <SoundEffect src={/^(https?:|data:|\/)/.test(node.src) ? node.src : `${assetBase}${node.src.replace(/^\//, '')}`} volume={node.volume} delayMs={node.delayMs} />;
     case 'dice':

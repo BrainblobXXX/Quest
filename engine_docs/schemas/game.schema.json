@@ -162,6 +162,9 @@
     },
     "cover": {
       "type": "string"
+    },
+    "annotation": {
+      "type": "string"
     }
   },
   "additionalProperties": false

@@ -6,24 +6,40 @@ stats:
     max: 100
     hud: true
     glyph: О₂
+    hiddenUntilVisited:
+    - p101
+    hiddenAfterVisited:
+    - p78
   panic:
     title: ПАНИКА
     initial: 15
     max: 100
     hud: true
     glyph: ▲
+    hiddenUntilVisited:
+    - p101
+    hiddenAfterVisited:
+    - p78
   charge:
     title: ЗАРЯД
     initial: 5
     max: 5
     hud: true
     glyph: ▮
+    hiddenUntilVisited:
+    - p250
+    hiddenAfterVisited:
+    - p78
   blood:
     title: КРОВЬ
     initial: 100
     max: 100
     hud: true
     glyph: ✚
+    hiddenUntilVisited:
+    - p200
+    hiddenAfterVisited:
+    - p78
 items:
   phone:
     title: Телефон
@@ -191,6 +207,13 @@ scenes:
     - id: c2
       label: Заорать изо всей силы.
       to: p211
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/darkness.webp
+      lines:
+      - speaker: РАССКАЗ
+        text: Вы приходите в себя. Да, все реально. Вы в гробу. Теперь нужно немедленно успокоиться и взять себя
+          в руки.
   p18:
     id: p18
     title: ГЛАВА 4
@@ -208,7 +231,7 @@ scenes:
     choices:
     - id: c1
       label: Попробовать набрать еще один случайный номер.
-      to: p302
+      to: p304
     - id: c2
       label: Вернуться к списку номеров.
       to: p304
@@ -563,6 +586,9 @@ scenes:
             aggressive: assets/dialogue/biker/aggressive.webp
             menacing: assets/dialogue/biker/menacing.webp
             snarling: assets/dialogue/biker/snarling.webp
+            grin: assets/dialogue/biker/grin.webp
+            despair: assets/dialogue/biker/despair.webp
+            exhausted: assets/dialogue/biker/exhausted.webp
   p37:
     id: p37
     title: ГЛАВА 23
@@ -737,18 +763,66 @@ scenes:
       to: p27
     view: dialogue
     dialogue:
-      cast: &id003
-        friend:
-          name: ДРУГ
+      cast: &id005
+        friend1:
+          name: ДРУГ 1
+          portraits: &id002
+            shocked: assets/dialogue/friend1/shocked.webp
+            suspicious: assets/dialogue/friend1/suspicious.webp
+            worried: assets/dialogue/friend1/worried.webp
+            disgust: assets/dialogue/friend1/disgust.webp
+            neutral: assets/dialogue/friend1/neutral.webp
+            laugh: assets/dialogue/friend1/laugh.webp
+            smirk: assets/dialogue/friend1/smirk.webp
+            smug: assets/dialogue/friend1/smug.webp
+            grin: assets/dialogue/friend1/grin.webp
+            laughing: assets/dialogue/friend1/laughing.webp
+            annoyed: assets/dialogue/friend1/annoyed.webp
+            despair: assets/dialogue/friend1/despair.webp
+            tired: assets/dialogue/friend1/tired.webp
+            exhausted: assets/dialogue/friend1/exhausted.webp
+            sad: assets/dialogue/friend1/sad.webp
+            angry: assets/dialogue/friend1/angry.webp
+            menacing: assets/dialogue/friend1/menacing.webp
+            furious: assets/dialogue/friend1/furious.webp
+            snarling: assets/dialogue/friend1/snarling.webp
+            aggressive: assets/dialogue/friend1/aggressive.webp
+            rage: assets/dialogue/friend1/rage.webp
+        friend2:
+          name: ДРУГ 2
+          portraits: &id003
+            shocked: assets/dialogue/friend2/shocked.webp
+            suspicious: assets/dialogue/friend2/suspicious.webp
+            worried: assets/dialogue/friend2/worried.webp
+            disgust: assets/dialogue/friend2/disgust.webp
+            neutral: assets/dialogue/friend2/neutral.webp
+            laugh: assets/dialogue/friend2/laugh.webp
+            smirk: assets/dialogue/friend2/smirk.webp
+            smug: assets/dialogue/friend2/smug.webp
+            grin: assets/dialogue/friend2/grin.webp
+            laughing: assets/dialogue/friend2/laughing.webp
+            annoyed: assets/dialogue/friend2/annoyed.webp
+            despair: assets/dialogue/friend2/despair.webp
+            tired: assets/dialogue/friend2/tired.webp
+            exhausted: assets/dialogue/friend2/exhausted.webp
+            sad: assets/dialogue/friend2/sad.webp
+            angry: assets/dialogue/friend2/angry.webp
+            menacing: assets/dialogue/friend2/menacing.webp
+            furious: assets/dialogue/friend2/furious.webp
+            snarling: assets/dialogue/friend2/snarling.webp
+            aggressive: assets/dialogue/friend2/aggressive.webp
+            rage: assets/dialogue/friend2/rage.webp
       lines:
-      - actor: friend
+      - actor: friend1
         text: — Дорогой друг, собственно мы собрались тут, по случаю твоего прошедшего дня рождения. Ты, пожалуйста,
           держись, выкарабкивайся из под завала своих проблем, а мы тебе обязательно поможем. Ведь дружба познается
           в беде, верно?
+        emotion: smirk
       - speaker: ВЫ
         text: — Спасибо, друзья.
-      - actor: friend
+      - actor: friend1
         text: — И мы тут приготовили для тебя два небольших подарка. Вот тут первый упакован. Угадаешь что там?
+        emotion: smirk
       background: assets/dialogue/backgrounds/bar-ank.webp
   p46:
     id: p46
@@ -762,6 +836,13 @@ scenes:
     - id: c2
       label: Не принимать таблетки.
       to: p211
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/darkness.webp
+      lines:
+      - speaker: РАССКАЗ
+        text: Вы спешно роетесь по карманам и быстро находите блистер с какими- то таблетками. Беда в том, что из-за
+          ретроградной амнезии вы совершенно не помните что это за таблетки, а в темноте не видно надписей.
   p47:
     id: p47
     title: ГЛАВА 33
@@ -786,9 +867,29 @@ scenes:
       to: p42
     view: dialogue
     dialogue:
-      cast: &id002
+      cast: &id004
         therapist:
           name: ПСИХОТЕРАПЕВТ
+          portraits: &id007
+            neutral: assets/dialogue/psych/neutral.webp
+            suspicious: assets/dialogue/psych/suspicious.webp
+            worried: assets/dialogue/psych/worried.webp
+            shocked: assets/dialogue/psych/shocked.webp
+            disgust: assets/dialogue/psych/disgust.webp
+            smirk: assets/dialogue/psych/smirk.webp
+            smug: assets/dialogue/psych/smug.webp
+            grin: assets/dialogue/psych/grin.webp
+            laugh: assets/dialogue/psych/laugh.webp
+            laughing: assets/dialogue/psych/laughing.webp
+            thinking: assets/dialogue/psych/thinking.webp
+            despair: assets/dialogue/psych/despair.webp
+            sad: assets/dialogue/psych/sad.webp
+            tired: assets/dialogue/psych/tired.webp
+            exhausted: assets/dialogue/psych/exhausted.webp
+            angry: assets/dialogue/psych/angry.webp
+            annoyed: assets/dialogue/psych/annoyed.webp
+            furious: assets/dialogue/psych/furious.webp
+            aggressive: assets/dialogue/psych/aggressive.webp
       lines:
       - speaker: ВЫ
         text: — Мне было страшно. Я чуть не умер там, в этой вашей игрушке. И я не чувствую, что мне стало лучше.
@@ -864,11 +965,11 @@ scenes:
         mode: breath
         title: ДЫХАНИЕ
         stageTitle: ОБУЧЕНИЕ
-        stageDetail: 'Туториал: нажмите на вдохе, затем на выдохе.'
+        stageDetail: 'Туториал: дождитесь зелёной точки и нажмите.'
         intro: Психотерапевт показывает технику дыхания.
         tutorial: true
         success: breath_hub_mg
-        failure: p52
+        failure: breath_tutorial_retry
         chance: 0.9
         steps: 1
         maxMisses: 3
@@ -1040,7 +1141,7 @@ scenes:
       to: p18
     - id: c2
       label: Попробовать набрать еще один случайный номер.
-      to: p302
+      to: p304
     - id: c3
       label: Вернуться к списку номеров.
       to: p304
@@ -1575,29 +1676,37 @@ scenes:
     view: dialogue
     dialogue:
       cast:
-        friend:
-          name: ДРУГ
+        friend1:
+          name: ДРУГ 1
+          portraits: *id002
+        friend2:
+          name: ДРУГ 2
+          portraits: *id003
       lines:
       - speaker: РАССКАЗ
         text: Это старый, атмосферный бар. Играет какая-то приятная bossa nova, вроде «Garota de Ipanema», пахнет
           пивом и чесночными гренками. Ваши друзья увидели вас и подняли руки, привлекая внимание.
-      - actor: friend
+      - actor: friend1
         text: — Привет, дружище, присаживайся, давно не виделись. Как сам?
+        emotion: smirk
       - speaker: ВЫ
         text: — Да, так себе.
-      - actor: friend
+      - actor: friend1
         text: — Оно и видно. Слушай, а почему здесь?
+        emotion: smirk
       - speaker: ВЫ
         text: — Название понравилось.
-      - actor: friend
+      - actor: friend1
         text: — Серьезно?
+        emotion: smirk
       - speaker: ВЫ
         text: — Да, Анх — символ вечной жизни и возрождения, чего мне сейчас так не хватает. [При этих словах друзья
           переглядываются.] Шучу, конечно. В городе всё забито в это время, Хеллоуин, мать его. Вот выбрал первый
           попавшийся бар за городом, по алфавиту, в справочнике. Что, не нравится?
-      - actor: friend
+      - actor: friend1
         text: — Да нет, всё неплохо. Сейчас и пиво с закусками принесут, а ты пока давай, рассказывай. Ты как, держишься
           вообще?
+        emotion: smirk
       background: assets/dialogue/backgrounds/bar-ank.webp
   p92:
     id: p92
@@ -1760,6 +1869,22 @@ scenes:
     - id: c1
       label: Попробовать потянуться.
       to: p233
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/darkness.webp
+      lines:
+      - speaker: РАССКАЗ
+        text: 'Тьма. Кругом одна сплошная, первородная тьма. Альфа и омега бытия. Начало и конец всего сущего.  «Да
+          будет свет!» — Первое, что сказал творец, создавая свой мир, подразумевая, что в темноте трудно жить и
+          творить. А наши первобытные предки, всматриваясь в ночную тьму, видели в ее абстрактной неизвестности
+          очертания своих, вполне конкретных, страхов.
+
+
+          Вы открываете глаза, но ничего не видите. Более того, вы ничего не слышите. НИЧЕГО. Все что вы чувствуете,
+          это то, что вы лежите на чем-то умерено твердом. А еще, вам немного холодно. И вокруг вас не так уж много
+          пространства. Может быть вы в пещере? Или умерли?! Но вы мыслите и немного чувствуете, например, то, что
+          ваши руки сложены вместе. Вы щипаете себя за руку, но ничего не происходит. Ваша голова немного болит,
+          а конечности затекли.'
   p102:
     id: p102
     title: ГЛАВА 88
@@ -2060,6 +2185,13 @@ scenes:
     - id: c3
       label: Поискать по карманам что-нибудь.
       to: p164
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/coffin.webp
+      lines:
+      - speaker: РАССКАЗ
+        text: Вы пытаетесь разорвать стяжки, разгрызть их зубами, но все безуспешно, они слишком прочны.  Вы только
+          поцарапали десны.
   p119:
     id: p119
     title: ГЛАВА 95
@@ -2107,6 +2239,13 @@ scenes:
     - id: c2
       label: Заорать изо всей силы.
       to: p211
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/darkness.webp
+      lines:
+      - speaker: РАССКАЗ
+        text: Вы приходите в себя. Да, все реально. Вы в гробу. Теперь нужно немедленно успокоиться и взять себя
+          в руки.
   p122:
     id: p122
     title: ГЛАВА 98
@@ -2124,44 +2263,25 @@ scenes:
   p124:
     id: p124
     title: ГЛАВА 100
-    text: 'Оператор бросает трубку. Набрать номер:'
-    choices:
-    - id: c1
-      label: 342-15-2011-00
-      to: p89
-    - id: c2
-      label: 142-18-2011-00
-      to: p89
-    - id: c3
-      label: 642-15-2011-00
-      to: p89
-    - id: c4
-      label: 442-14-2011-00
-      to: p89
-    - id: c5
-      label: 742-15-2011-000
-      to: p89
-    - id: c6
-      label: 342-18-2011-000
-      to: p89
-    - id: c7
-      label: 442-15-2011-000
-      to: p232
-    - id: c8
-      label: 442-11-2011-000
-      to: p89
-    - id: c9
-      label: 942-15-2011-0000
-      to: p89
-    - id: c10
-      label: 42-19-2011-0000
-      to: p89
-    - id: c11
-      label: 742-15-2011-0000
-      to: p89
-    - id: c12
-      label: 842-19-2011-0000
-      to: p89
+    text: Оператор бросил трубку. Набрать номер центра.
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: phone
+        title: ТЕЛЕФОН
+        stageTitle: ТЕЛЕФОН
+        stageDetail: Наберите номер центра.
+        intro: Экран телефона светится в темноте.
+        startScreen: contacts
+        contacts:
+        - id: center
+          label: Центр противодействия терроризму
+          reply: Гудки... Капитан на связи.
+          route: p232
+        success: p232
+        failure: p124
+        phoneAsset: assets/dialogue/phone/phone.webp
   p125:
     id: p125
     title: ГЛАВА 101
@@ -2274,6 +2394,18 @@ scenes:
     - id: c3
       label: Попробовать разорвать стяжки силой или перегрызть их.
       to: p118
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/coffin.webp
+      lines:
+      - speaker: РАССКАЗ
+        text: 'Понемногу вы успокаиваетесь. Вы верите в то, что у вас появился шанс на спасение. Нужно действовать.
+          Время истекает со скоростью переработки кислорода в углекислый газ в ваших легких.
+
+
+          Вдруг вы замечаете, что ваши запястья связаны, хоть и довольно свободно чем-то вроде пластиковых стяжек.
+          Удивительно, как раньше вы не почувствовали этого. Может быть это из-за стресса или от скованности и потери
+          чувствительности закоченелых рук.'
   p131:
     id: p131
     title: ГЛАВА 107
@@ -2383,6 +2515,14 @@ scenes:
     - id: c2
       label: 'Тихо сказать: Помогите!'
       to: p199
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/darkness.webp
+      lines:
+      - speaker: РАССКАЗ
+        text: Вы прислушиваетесь. Тишина звенит в пространстве как колокол. Или вам действительно кажется, что звонит
+          церковный колокол? По ком же он звонит? Впрочем, в данных обстоятельствах, это преглупейший вопрос.
+    heartbeat: true
   p137:
     id: p137
     title: ГЛАВА 113
@@ -2895,6 +3035,15 @@ scenes:
     - id: c2
       label: Полежать в темноте и все тщательно обдумать.
       to: p250
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/coffin.webp
+      lines:
+      - speaker: РАССКАЗ
+        text: Немного поискав по карманам вы находите коробок спичек. Машинально зажигаете одну, которая тут же
+          гаснет, успев осветить сам коробок, на котором вы замечаете логотип бара «Анх». Вероятно, вы машинально
+          прихватили со спички со столика, когда пошли в туалет. Судя по всему спичек осталось не так уж много,
+          нужно поберечь их.
   p165:
     id: p165
     title: ГЛАВА 141
@@ -3113,7 +3262,7 @@ scenes:
       to: p121
     view: dialogue
     dialogue:
-      cast: *id002
+      cast: *id004
       lines:
       - actor: therapist
         text: — Хорошо. Вот вам рецепт на транквилизаторы средней силы в виде таблеток. Не принимайте слишком часто
@@ -3262,7 +3411,7 @@ scenes:
     choices:
     - id: c1
       label: Перезвонить еще раз.
-      to: phone_ex
+      to: p304
     - id: c2
       label: Вернуться к списку номеров.
       to: p304
@@ -3471,6 +3620,14 @@ scenes:
     - id: c1
       label: Дальше.
       to: p291
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/darkness.webp
+      lines:
+      - speaker: РАССКАЗ
+        text: 'Вы негромко произносите: «помогите!». Осознание своего положения приходит к вам в этот момент. Вы
+          чувствуете, как теряете сознание от волнения и нестерпимой головной боли.'
+    heartbeat: true
   p200:
     id: p200
     title: ГЛАВА 176
@@ -3656,6 +3813,9 @@ scenes:
 
       Игра окончена.'
     ending: lost
+    heartbeat: true
+    heartbeatAccelerate: true
+    flatline: true
   p212:
     id: p212
     title: ГЛАВА 188
@@ -3791,16 +3951,19 @@ scenes:
       - speaker: РАССКАЗ
         text: Вас вытаскивают вас на небольшой кладбищенский дворик, по краю которого стоит еще десяток человек,
           и ставят на колени.
-      - speaker: ДРУГ
-        text: — Мы приговариваем тебя, к смерти!
+      - text: — Мы приговариваем тебя, к смерти!
+        actor: friend1
+        emotion: menacing
       - speaker: РАССКАЗ
         text: Говорит человек в капюшоне, с книгой в руках.
-      - speaker: ВТОРОЙ ДРУГ
-        text: — Потому, что такой жизнью, как ты живешь жить нельзя!
+      - text: — Потому, что такой жизнью, как ты живешь жить нельзя!
+        actor: friend2
+        emotion: angry
       - speaker: РАССКАЗ
         text: Добавляет второй.
-      - speaker: ДРУГ
-        text: — Шутим, конечно.
+      - text: — Шутим, конечно.
+        actor: friend1
+        emotion: smirk
       - speaker: РАССКАЗ
         text: Он снимает свой капюшон и вы видите там своего друга. Вторая фигура тоже сбрасывает накидку и вы видите
           там своего второго друга, который с трудом сдерживает смех. Вас поднимают и усаживают на складное кресло.
@@ -3814,11 +3977,19 @@ scenes:
         text: — За ужасную жизнь, красивую смерть и чудесное перерождение!
       - speaker: РАССКАЗ
         text: Ваша бывшая девушка и подает вам бокал с игристым вином.
-      - speaker: ДРУГ
-        text: — Ну как дружище? Понравился тебе наш подарок?
+      - text: — Ну как дружище? Понравился тебе наш подарок?
+        actor: friend1
+        emotion: smirk
       - speaker: РАССКАЗ
         text: У вас нет слов. Вы не знаете что и думать, кажется, словно вы заново родились. Молодая луна всходит
           над кладбищем и освещает финал этой истории.
+      cast:
+        friend1:
+          name: ДРУГ 1
+          portraits: *id002
+        friend2:
+          name: ДРУГ 2
+          portraits: *id003
   p219:
     id: p219
     title: ГЛАВА 195
@@ -3863,21 +4034,24 @@ scenes:
       to: p27
     view: dialogue
     dialogue:
-      cast: *id003
+      cast: *id005
       lines:
-      - actor: friend
+      - actor: friend1
         text: — Ну что за предположения такие? Нет, чувак, это подарок со смыслом, затягивай потуже, но помни, однажды
           придут времена и ты сможешь ослабить и расслабиться. Не позволяй жизни деформировать тебя, только ты сам
           должен решать кем тебе быть в этом мире.
-      - speaker: ВТОРОЙ ДРУГ
-        text: — Подарок с двойным смыслом, кстати, в магазине где мы его купили, нам сказали, что именно такой,
+        emotion: smug
+      - text: — Подарок с двойным смыслом, кстати, в магазине где мы его купили, нам сказали, что именно такой,
           этой марки, носит он самый. Мы сразу решили — нужно брать)
+        actor: friend2
+        emotion: smirk
       - speaker: ВЫ
         text: — Ребят, спасибо, классный подарок. Но вы уже достали подкалывать меня этим. Не могу я быть таким
           же умным, успешным и богатым лишь из-за того, что родился в один день с Гейтсом. — Вы  вынимаете свой
           старенький истрепанный ремень и вдеваете в брюки новый.
-      - actor: friend
+      - actor: friend1
         text: — Можешь, мы это точно знаем и поэтому приготовили для тебя второй подарок, который...
+        emotion: smug
       background: assets/dialogue/backgrounds/bar-ank.webp
   p221:
     id: p221
@@ -4104,6 +4278,18 @@ scenes:
     - id: c3
       label: Прислушаться.
       to: p136
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/darkness.webp
+      lines:
+      - speaker: РАССКАЗ
+        text: 'Вы пытаетесь потянуться, но  ваши руки упираются во что-то твердое, обитое тканью. С боков, сверху
+          и за вашей головой. Вы ощупываете пространство вокруг и понимаете, что находитесь в каком-то очень замкнутом
+          пространстве вроде ящика или... гроба!
+
+
+          Ваш пульс ускоряется и вас прошибает ледяной пот.'
+    heartbeat: true
   p234:
     id: p234
     title: ГЛАВА 210
@@ -4357,6 +4543,16 @@ scenes:
     - id: c1
       label: Найти и достать телефон!
       to: p265
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/coffin.webp
+      lines:
+      - speaker: РАССКАЗ
+        text: 'Вы расслабляетесь настолько, насколько это возможно и погружаетесь в мысли о том, как вам выбраться
+          из этого положения, перебираете разные варианты и решения.
+
+
+          Вдруг в гробовой тишине раздается звонок телефона и вы чувствуете вибрацию в заднем кармане брюк.'
   p251:
     id: p251
     title: ГЛАВА 227
@@ -4653,32 +4849,63 @@ scenes:
           догола на сеансе терапии для пациента-мужчины, который панически боялся женщин и отношений. И про то,
           как она расстреляла из пистолета обойму  холостых патронов над головой ветерана недавно окончившейся войны
           , чтобы избавить его от посттравматического стресса, из-за чего у нее чуть не аннулировали лицензию.
-      - speaker: ДРУГ
-        text: — Ахаха, ну и маньячка! — рассмеялся один из ваших друзей.
-      - speaker: ВТОРОЙ ДРУГ
-        text: — Кидай ссылку на BDSM-видео с твоим участием, как пролечишься — хлопнул вас по плечу второй друг.
+      - text: — Ахаха, ну и маньячка! — рассмеялся один из ваших друзей.
+        actor: friend1
+        emotion: laugh
+      - text: — Кидай ссылку на BDSM-видео с твоим участием, как пролечишься — хлопнул вас по плечу второй друг.
+        actor: friend2
+        emotion: smirk
       background: assets/dialogue/backgrounds/bar-ank.webp
+      cast:
+        friend1:
+          name: ДРУГ 1
+          portraits: *id002
+        friend2:
+          name: ДРУГ 2
+          portraits: *id003
   p265:
     id: p265
     title: ГЛАВА 240
-    text: Вы достаете телефон из кармана — похоже сработал будильник. Часы показывают 22:30. Экран гаснет. Вы включаете
-      телефон на экране появляется поле ввода PIN-кода.
-    choices:
-    - id: c1
-      label: Ввести первую цифру кода.
-      to: p269
-    - id: c2
-      label: Использовать режим
-      to: p240
-    - id: c3
-      label: SOS ( экстренный вызов
-      to: p240
-    - id: c4
-      label: ).
-      to: p240
-    - id: c5
-      label: Я не знаю кода и не буду пытаться его вводить.
-      to: p48
+    text: Экран телефона запрашивает PIN-код.
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: phone
+        title: ТЕЛЕФОН
+        stageTitle: ТЕЛЕФОН
+        stageDetail: Введите PIN-код.
+        intro: Экран телефона светится в темноте.
+        startScreen: pin
+        contacts: &id006
+        - id: police
+          label: Служба спасения
+          reply: Гудки... На том конце отвечают.
+          route: p188
+        - id: ex
+          label: Бывшая девушка
+          reply: Автоответчик.
+          route: p186
+        - id: funeral
+          label: Похоронный дом «В тиши дубравы»
+          reply: В трубке — ледяной женский голос.
+          route: p63
+        - id: friends
+          label: Друзья
+          reply: Оба недоступны.
+          route: p99
+        - id: random
+          label: Случайный номер
+          reply: Длинные гудки...
+          route: p63
+        - id: radio
+          label: Радио «Cool FM»
+          reply: Автоответчик радиостанции.
+          route: radio_mg
+        success: p188
+        failure: p265
+        phoneAsset: assets/dialogue/phone/phone.webp
+        pin: '2810'
   p266:
     id: p266
     title: ГЛАВА 241
@@ -5108,7 +5335,7 @@ scenes:
       to: p42
     view: dialogue
     dialogue:
-      cast: *id002
+      cast: *id004
       lines:
       - speaker: ВЫ
         text: — Мне было страшно, но я справился и принял свои страхи и они, кажется, тоже отпустили меня. Теперь
@@ -5198,7 +5425,7 @@ scenes:
       to: therapy_mg
     view: dialogue
     dialogue:
-      cast: *id002
+      cast: *id004
       lines:
       - speaker: РАССКАЗ
         text: Вы на одном из первых приемов у своего психотерапевта. Кажется, это было пару недель назад.
@@ -5391,23 +5618,21 @@ scenes:
   p304:
     id: p304
     title: ГЛАВА 276
-    text: 'Вы открываете записную книжку и сенсорную клавиатуру телефона.
-
-
-      Вы набираете:'
-    choices:
-    - id: c1
-      label: Номер бывшей подруги.
-      to: p186
-    - id: c2
-      label: Номера друзей.
-      to: p99
-    - id: c3
-      label: Номер службы спасения.
-      to: p60
-    - id: c4
-      label: Случайный номер.
-      to: p179
+    text: Вы открываете список контактов.
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: phone
+        title: ТЕЛЕФОН
+        stageTitle: ТЕЛЕФОН
+        stageDetail: Выберите, кому позвонить.
+        intro: Экран телефона светится в темноте.
+        startScreen: contacts
+        contacts: *id006
+        success: p188
+        failure: p304
+        phoneAsset: assets/dialogue/phone/phone.webp
   p305:
     id: p305
     title: ГЛАВА 277
@@ -5696,7 +5921,7 @@ scenes:
       to: p47
     view: dialogue
     dialogue:
-      cast: *id002
+      cast: *id004
       lines:
       - actor: therapist
         text: — Уже очнулись? Отлично. Как себя чувствуете?
@@ -7540,6 +7765,7 @@ scenes:
       cast:
         therapist:
           name: ПСИХОТЕРАПЕВТ
+          portraits: *id007
       lines:
       - speaker: РАССКАЗ
         text: 'Вы вспоминаете кабинет психотерапевта: мягкие кресла, фотографии кладбищ на столе, запах кофе. Она
@@ -7551,7 +7777,7 @@ scenes:
           label: А. Страх и отвращение
           text: — Страх и отвращение.
           response: — Ответ услышан.
-          effects: &id004
+          effects: &id008
           - type: add_counter
             id: therapy_correct
             delta: 1
@@ -7570,7 +7796,7 @@ scenes:
           label: А. Считать вдохи и выдохи
           text: — Считать вдохи и выдохи.
           response: — Ответ услышан.
-          effects: *id004
+          effects: *id008
         - id: q2-b
           label: Б. Кричать
           text: — Кричать.
@@ -7586,7 +7812,7 @@ scenes:
           label: А. Да, я хочу понять
           text: — Да, я хочу понять.
           response: — Ответ услышан.
-          effects: *id004
+          effects: *id008
         - id: q3-b
           label: Б. Нет, отпустите меня
           text: — Нет, отпустите меня.
@@ -7911,5 +8137,23 @@ scenes:
     - id: back
       label: Назад к содержанию
       to: authors
+  breath_tutorial_retry:
+    id: breath_tutorial_retry
+    title: ГЛАВА 38
+    text: Психотерапевт предлагает попробовать дыхательное упражнение ещё раз.
+    view: dialogue
+    dialogue:
+      background: assets/dialogue/backgrounds/therapist-office.webp
+      cast:
+        therapist:
+          name: ПСИХОТЕРАПЕВТ
+          portraits: *id007
+      lines:
+      - actor: therapist
+        text: — Ничего страшного. С дыханием не всегда получается с первого раза. Давайте попробуем ещё раз.
+    choices:
+    - id: retry
+      label: Попробовать ещё раз
+      to: p52
 hiddenCounters:
 - therapy_correct

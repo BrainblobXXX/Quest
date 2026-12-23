@@ -21,6 +21,7 @@ const Y_GAP = 46;
 export default function StoryGraphModal({ story, currentScene, onJump, onClose }: Props) {
   const graph = useMemo(() => buildStoryGraph(story), [story]);
   const [pending, setPending] = useState<string | null>(null);
+  const [showUnreachable, setShowUnreachable] = useState(false);
 
   const layout = useMemo(() => {
     const outgoing = graph.outgoing;
@@ -47,8 +48,9 @@ export default function StoryGraphModal({ story, currentScene, onJump, onClose }
       if (!levels.has(id)) levels.set(id, fallbackLevel);
     }
 
+    const nodeIds = graph.nodes.filter((id) => showUnreachable || reachable.has(id) || id === currentScene);
     const byLevel = new Map<number, string[]>();
-    for (const id of graph.nodes) {
+    for (const id of nodeIds) {
       const level = levels.get(id) ?? fallbackLevel;
       const list = byLevel.get(level) ?? [];
       list.push(id);
@@ -62,6 +64,22 @@ export default function StoryGraphModal({ story, currentScene, onJump, onClose }
         if (b === currentScene) return 1;
         return a.localeCompare(b, undefined, { numeric: true });
       });
+      if (level === fallbackLevel) {
+        // Недостижимые сцены — в отдельную сетку, а не бесконечную колонку.
+        ids.forEach((id, index) => {
+          const col = Math.floor(index / 16);
+          const row = index % 16;
+          nodes.push({
+            id,
+            title: story.scenes[id]?.title || id,
+            x: 40 + (level + col) * X_GAP,
+            y: 40 + row * Y_GAP,
+            level,
+            unreachable: !reachable.has(id),
+          });
+        });
+        continue;
+      }
       ids.forEach((id, index) => {
         nodes.push({
           id,
@@ -69,7 +87,7 @@ export default function StoryGraphModal({ story, currentScene, onJump, onClose }
           x: 40 + level * X_GAP,
           y: 40 + index * Y_GAP,
           level,
-          unreachable: level === fallbackLevel && !reachable.has(id),
+          unreachable: false,
         });
       });
     }
@@ -77,8 +95,16 @@ export default function StoryGraphModal({ story, currentScene, onJump, onClose }
     const positions = new Map(nodes.map((node) => [node.id, node]));
     const maxX = Math.max(1200, ...nodes.map((node) => node.x + NODE_W + 80));
     const maxY = Math.max(640, ...nodes.map((node) => node.y + NODE_H + 80));
-    return { nodes, positions, width: maxX, height: maxY, fallbackLevel };
-  }, [graph, story, currentScene]);
+    return {
+      nodes,
+      positions,
+      width: maxX,
+      height: maxY,
+      fallbackLevel,
+      unreachableCount: graph.nodes.length - reachable.size,
+      hiddenCount: graph.nodes.length - nodes.length,
+    };
+  }, [graph, story, currentScene, showUnreachable]);
 
   const visibleEdges = useMemo(
     () => graph.edges.filter((edge) => layout.positions.has(edge.from) && layout.positions.has(edge.to)),
@@ -104,7 +130,10 @@ export default function StoryGraphModal({ story, currentScene, onJump, onClose }
         <header className="dev-header">
           <div>
             <div className="dev-kicker">КАРТА СЮЖЕТА</div>
-            <h2>{graph.nodes.length} сцен · {visibleEdges.length} связей</h2>
+            <h2>
+              {layout.nodes.length} сцен · {visibleEdges.length} связей
+              {!showUnreachable && layout.hiddenCount > 0 ? ` · скрыто ${layout.hiddenCount}` : ''}
+            </h2>
           </div>
           <button type="button" className="dev-small" onClick={onClose}>ЗАКРЫТЬ</button>
         </header>
@@ -113,6 +142,9 @@ export default function StoryGraphModal({ story, currentScene, onJump, onClose }
           <span><i className="dot current" /> текущая</span>
           <span><i className="dot unreachable" /> вне основного графа</span>
           <span>Клик по сцене → подтверждение перехода</span>
+          <button type="button" className="dev-small dev-graph-toggle" onClick={() => setShowUnreachable((value) => !value)}>
+            {showUnreachable ? 'СКРЫТЬ ВНЕ ГРАФА' : `ПОКАЗАТЬ ВНЕ ГРАФА (${layout.unreachableCount})`}
+          </button>
         </div>
 
         <div className="dev-graph-scroll">

@@ -2,183 +2,338 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { audio } from '@/lib/audio';
-import { fishingChanceHit } from '@/lib/core/fishingChance';
 
-type BreathPhase = 'inhale' | 'hold' | 'exhale' | 'rest';
-type BreathResult = 'success' | 'failure';
+type BreathStage = 'inhale-wait' | 'inhale-anim' | 'exhale-wait' | 'exhale-anim' | 'done';
+type HeartHighlight = 'red' | 'green';
+type ExhaleOutcome = 'success' | 'failure';
 
 const INHALE_MS = 4200;
 const HOLD_MS = 1200;
 const EXHALE_MS = 4200;
-const REST_MS = 500;
-const CYCLE_MS = INHALE_MS + HOLD_MS + EXHALE_MS + REST_MS;
+const SUCCESS_PAUSE_MS = 1000;
+const BEAT_MS = 700;
+const RED_BEATS = 3;
+const GREEN_WINDOW_MS = 1000;
+const BREATH_FRAMES = [
+  'assets/breath/breath-1.webp',
+  'assets/breath/breath-2.webp',
+  'assets/breath/breath-3.webp',
+  'assets/breath/breath-4.webp',
+  'assets/breath/breath-5.webp',
+];
 
 /**
- * Карточка дыхания: на вдохе кольцо расходится от центра к краю,
- * замирает и на выдохе сжимается обратно. Нужно попасть в зелёную
- * зону на вдохе и ещё раз — на выдохе.
+ * Дыхательная мини-игра:
+ *  - сердце в области груди бьётся три раза красным, затем загорается зелёная точка;
+ *  - в зелёное окно (1 секунда) игрок нажимает «Вдох»;
+ *  - после этого проигрывается анимация вдоха и звук вдоха;
+ *  - затем даётся один сердечный цикл на выдох; при промахе — авто-выдох и рестарт;
+ *  - успешный выдох доигрывает анимацию и через секунду завершает мини-игру.
+ * Кадры лёгких до выбора игрока стоят на первом кадре.
  */
 export function TaphophobiaBreathRing({
-  chance,
   hint,
   title,
   detail,
+  tutorial = false,
+  status = [],
+  log = [],
   assetBase,
+  assetVersion,
   onAction,
 }: {
-  chance: number;
+  chance?: number;
   hint?: string;
   title: string;
   detail: string;
+  tutorial?: boolean;
+  status?: readonly { label: string; value: number; max?: number; tone?: string }[];
+  log?: readonly string[];
   assetBase?: string;
+  assetVersion?: string;
   onAction: (action: string) => void;
 }) {
-  const safeChance = Math.max(0, Math.min(1, chance));
-  const [position, setPosition] = useState(0);
-  const [phase, setPhase] = useState<BreathPhase>('inhale');
-  const [inhaleDone, setInhaleDone] = useState(false);
-  const [exhaleDone, setExhaleDone] = useState(false);
-  const [result, setResult] = useState<BreathResult | null>(null);
+  const [stage, setStage] = useState<BreathStage>('inhale-wait');
+  const [frameIndex, setFrameIndex] = useState(0);
+  const [highlight, setHighlight] = useState<HeartHighlight>('red');
+  const [heartbeatPulse, setHeartbeatPulse] = useState(0);
+  const [heartLoopKey, setHeartLoopKey] = useState(0);
+  const [penaltyNotice, setPenaltyNotice] = useState(false);
 
-  const positionRef = useRef(0);
-  const phaseRef = useRef<BreathPhase>('inhale');
-  const inhaleDoneRef = useRef(false);
-  const exhaleDoneRef = useRef(false);
-  const finishedRef = useRef(false);
+  const stageRef = useRef<BreathStage>('inhale-wait');
+  const highlightRef = useRef<HeartHighlight>('red');
+  const exhaleOutcomeRef = useRef<ExhaleOutcome>('success');
   const onActionRef = useRef(onAction);
   onActionRef.current = onAction;
+  stageRef.current = stage;
 
-  useEffect(() => {
-    let frame = 0;
-    const started = performance.now();
-    const finish = (outcome: BreathResult) => {
-      if (finishedRef.current) return;
-      finishedRef.current = true;
-      setResult(outcome);
-      onActionRef.current(`breath:${outcome}`);
-    };
-    const tick = (now: number) => {
-      if (finishedRef.current) return;
-      const elapsed = (now - started) % CYCLE_MS;
-      let nextPosition = 0;
-      let nextPhase: BreathPhase = 'inhale';
-      if (elapsed < INHALE_MS) {
-        nextPosition = 100 * (elapsed / INHALE_MS);
-        nextPhase = 'inhale';
-      } else if (elapsed < INHALE_MS + HOLD_MS) {
-        nextPosition = 100;
-        nextPhase = 'hold';
-      } else if (elapsed < INHALE_MS + HOLD_MS + EXHALE_MS) {
-        nextPosition = 100 * (1 - (elapsed - INHALE_MS - HOLD_MS) / EXHALE_MS);
-        nextPhase = 'exhale';
-      } else {
-        nextPosition = 0;
-        nextPhase = 'rest';
-      }
-
-      if (nextPhase !== phaseRef.current) {
-        if (phaseRef.current === 'inhale' && !inhaleDoneRef.current) {
-          phaseRef.current = nextPhase;
-          setPhase(nextPhase);
-          finish('failure');
-          return;
-        }
-        if (phaseRef.current === 'exhale' && inhaleDoneRef.current && !exhaleDoneRef.current) {
-          phaseRef.current = nextPhase;
-          setPhase(nextPhase);
-          finish('failure');
-          return;
-        }
-        phaseRef.current = nextPhase;
-        setPhase(nextPhase);
-      }
-
-      positionRef.current = nextPosition;
-      setPosition(nextPosition);
-      frame = window.requestAnimationFrame(tick);
-    };
-    frame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
-
-  const press = () => {
-    if (finishedRef.current) return;
-    const inZone = fishingChanceHit(safeChance, positionRef.current);
-    const currentPhase = phaseRef.current;
-    if (assetBase) {
-      const sound = currentPhase === 'inhale' && !inhaleDoneRef.current
-        ? 'assets/sounds/effects/inhale.mp3'
-        : currentPhase === 'exhale' && inhaleDoneRef.current && !exhaleDoneRef.current
-          ? 'assets/sounds/effects/exhale.mp3'
-          : undefined;
-      if (sound) audio.sfx(`${assetBase}${sound}`, 0.8);
-    }
-    if (currentPhase === 'inhale' && !inhaleDoneRef.current && inZone) {
-      inhaleDoneRef.current = true;
-      setInhaleDone(true);
-      return;
-    }
-    if (currentPhase === 'exhale' && inhaleDoneRef.current && !exhaleDoneRef.current && inZone) {
-      exhaleDoneRef.current = true;
-      setExhaleDone(true);
-      finishedRef.current = true;
-      setResult('success');
-      onActionRef.current('breath:success');
-      return;
-    }
-    finishedRef.current = true;
-    setResult('failure');
-    onActionRef.current('breath:failure');
+  const setHighlightValue = (value: HeartHighlight) => {
+    highlightRef.current = value;
+    setHighlight(value);
   };
 
-  const displayPosition = Math.max(0, Math.min(100, position));
-  const inZone = result ? result === 'success' : fishingChanceHit(safeChance, displayPosition);
-  const scale = 0.18 + (displayPosition / 100) * 0.82;
-  const phaseLabel = result === 'success'
+  const applyPenalty = () => {
+    setPenaltyNotice(true);
+    onActionRef.current('breath:penalty');
+  };
+
+  // Сердечный цикл: 3 красных удара → зелёная точка → 1 секунда на нажатие.
+  // Во время анимации вдоха сердечный цикл и его звук ставятся на паузу.
+  useEffect(() => {
+    if (stage === 'done' || stage === 'inhale-anim') return;
+    let cancelled = false;
+    const timers: number[] = [];
+    const schedule = (delay: number, callback: () => void) => {
+      const id = window.setTimeout(() => {
+        if (!cancelled) callback();
+      }, delay);
+      timers.push(id);
+    };
+
+    const beat = (color: HeartHighlight) => {
+      if (cancelled) return;
+      setHighlightValue(color);
+      setHeartbeatPulse((value) => value + 1);
+      audio.heartbeat();
+    };
+
+    const runLoop = () => {
+      for (let index = 0; index < RED_BEATS; index += 1) {
+        schedule(index * BEAT_MS, () => beat('red'));
+      }
+      schedule(RED_BEATS * BEAT_MS, () => {
+        beat('green');
+        schedule(GREEN_WINDOW_MS, () => {
+          if (cancelled) return;
+          if (stageRef.current === 'inhale-wait') {
+            // Пропуск зелёного окна сам по себе не считается провалом:
+            // просто запускаем новый цикл. Штраф — только за нажатие не вовремя.
+            setHeartLoopKey((value) => value + 1);
+            return;
+          }
+          if (stageRef.current === 'exhale-wait') {
+            exhaleOutcomeRef.current = 'failure';
+            applyPenalty();
+            stageRef.current = 'exhale-anim';
+            setStage('exhale-anim');
+            return;
+          }
+          // Во время анимации сердце продолжает биться без наказаний.
+          runLoop();
+        });
+      });
+    };
+
+    runLoop();
+    return () => {
+      cancelled = true;
+      for (const id of timers) window.clearTimeout(id);
+    };
+  }, [stage, heartLoopKey]);
+
+  // Анимация вдоха/выдоха и таймеры переходов между этапами.
+  useEffect(() => {
+    if (stage === 'inhale-wait') {
+      setFrameIndex(0);
+      return;
+    }
+    if (stage === 'exhale-wait') {
+      setFrameIndex(BREATH_FRAMES.length - 1);
+      return;
+    }
+    if (stage === 'done') return;
+    let cancelled = false;
+    let raf = 0;
+    let holdTimer = 0;
+    let finishTimer = 0;
+
+    if (stage === 'inhale-anim') {
+      setFrameIndex(0);
+      if (assetBase) audio.sfx(`${assetBase}assets/sounds/effects/inhale.mp3`, 0.8);
+      const started = performance.now();
+      const tick = (now: number) => {
+        if (cancelled) return;
+        const progress = Math.min(1, (now - started) / INHALE_MS);
+        const next = Math.floor(progress * (BREATH_FRAMES.length - 1));
+        setFrameIndex(next);
+        if (progress < 1) {
+          raf = window.requestAnimationFrame(tick);
+          return;
+        }
+        setFrameIndex(BREATH_FRAMES.length - 1);
+        holdTimer = window.setTimeout(() => {
+          if (!cancelled) {
+            setFrameIndex(BREATH_FRAMES.length - 1);
+            setStage('exhale-wait');
+          }
+        }, HOLD_MS);
+      };
+      raf = window.requestAnimationFrame(tick);
+      return () => {
+        cancelled = true;
+        window.cancelAnimationFrame(raf);
+        window.clearTimeout(holdTimer);
+      };
+    }
+
+    // exhale-anim
+    setFrameIndex(BREATH_FRAMES.length - 1);
+    if (assetBase) audio.sfx(`${assetBase}assets/sounds/effects/exhale.mp3`, 0.8);
+    const started = performance.now();
+    const tick = (now: number) => {
+      if (cancelled) return;
+      const progress = Math.min(1, (now - started) / EXHALE_MS);
+      const next = (BREATH_FRAMES.length - 1) - Math.floor(progress * (BREATH_FRAMES.length - 1));
+      setFrameIndex(next);
+      if (progress < 1) {
+        raf = window.requestAnimationFrame(tick);
+        return;
+      }
+      setFrameIndex(0);
+      if (exhaleOutcomeRef.current === 'success') {
+        finishTimer = window.setTimeout(() => {
+          if (!cancelled) {
+            stageRef.current = 'done';
+            setStage('done');
+            onActionRef.current('breath:success');
+          }
+        }, SUCCESS_PAUSE_MS);
+      } else {
+        stageRef.current = 'inhale-wait';
+        setStage('inhale-wait');
+        setHeartLoopKey((value) => value + 1);
+      }
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(finishTimer);
+    };
+  }, [stage, assetBase]);
+
+  const press = () => {
+    if (stage !== 'inhale-wait' && stage !== 'exhale-wait') return;
+    if (penaltyNotice) setPenaltyNotice(false);
+    if (highlightRef.current === 'green') {
+      if (stage === 'inhale-wait') {
+        stageRef.current = 'inhale-anim';
+        setStage('inhale-anim');
+      } else {
+        exhaleOutcomeRef.current = 'success';
+        stageRef.current = 'exhale-anim';
+        setStage('exhale-anim');
+      }
+      return;
+    }
+    // Нажатие в красную фазу — сбитая попытка.
+    applyPenalty();
+    if (stage === 'inhale-wait') {
+      setHeartLoopKey((value) => value + 1);
+    } else {
+      exhaleOutcomeRef.current = 'failure';
+      stageRef.current = 'exhale-anim';
+      setStage('exhale-anim');
+    }
+  };
+
+  const phaseLabel = stage === 'done'
     ? 'УСПЕХ'
-    : result === 'failure'
-      ? 'ПРОВАЛ'
-      : phase === 'inhale'
-        ? 'ВДОХ'
-        : phase === 'hold'
-          ? 'ЗАДЕРЖКА'
-          : phase === 'exhale'
-            ? 'ВЫДОХ'
-            : 'ПАУЗА';
-  const currentHint = result ? undefined : inhaleDone
-    ? 'Теперь нажмите на выдохе в зелёной зоне.'
-    : (hint ?? 'Нажмите на вдохе в зелёной зоне.');
-  const actionLabel = result
-    ? (result === 'success' ? 'УСПЕХ' : 'ПРОВАЛ')
-    : phase === 'inhale'
-      ? (inhaleDone ? 'ЗАДЕРЖКА' : 'ВДОХ')
-      : phase === 'hold'
-        ? 'ЗАДЕРЖКА'
-        : phase === 'exhale'
-          ? (exhaleDone ? 'ПАУЗА' : 'ВЫДОХ')
-          : 'ПАУЗА';
+    : stage === 'inhale-anim'
+      ? 'ВДОХ'
+      : stage === 'exhale-wait'
+        ? 'ВЫДОХ'
+        : stage === 'exhale-anim'
+          ? 'ВЫДОХ'
+          : 'ВДОХ';
+  const actionLabel = stage === 'done'
+    ? 'УСПЕХ'
+    : stage === 'exhale-wait' || stage === 'exhale-anim'
+      ? 'ВЫДОХ'
+      : 'ВДОХ';
+  const currentHint = stage === 'done'
+    ? undefined
+    : penaltyNotice && (stage === 'inhale-wait' || stage === 'exhale-wait')
+      ? (tutorial ? 'Ничего страшного. Попробуйте ещё раз.' : 'Дыхание сбилось. Попробуйте ещё раз.')
+      : stage === 'inhale-anim'
+        ? 'Вдох. Сердце замерло.'
+        : stage === 'exhale-wait'
+          ? (tutorial ? 'Теперь выдох: дождитесь зелёной точки и нажмите «Выдох».' : 'Зелёная точка — нажмите «Выдох».')
+          : stage === 'exhale-anim'
+            ? 'Выдох...'
+            : highlight === 'green'
+              ? (tutorial ? 'Зелёная точка! Нажмите «Вдох» — у вас 1 секунда.' : 'Зелёная точка! Нажмите сейчас.')
+              : (tutorial ? 'Ждите: три красных удара сердца, затем зелёная точка.' : (hint ?? 'Слушайте сердце: три красных удара, затем зелёная точка.'));
+  const tutorialStep = stage === 'exhale-wait' || stage === 'exhale-anim'
+    ? 'ШАГ 2 ИЗ 2 · ВЫДОХ'
+    : 'ШАГ 1 ИЗ 2 · ВДОХ';
 
   return (
-    <button
-      type="button"
-      className={`breath-ring breath-ring-card${inZone ? ' is-success' : ' is-failure'}${result ? ' is-stopped' : ''}`}
-      aria-label={`Дыхание: ${actionLabel.toLowerCase()}`}
-      onClick={press}
-      disabled={Boolean(result)}
+    <div
+      className={`combat-panel combat-with-visual generic-activity-panel is-breath breath-game-panel${penaltyNotice ? ' is-penalty' : ''}${tutorial ? ' is-tutorial' : ''}`}
+      role="region"
+      aria-label={title}
     >
-      <span className="breath-ring-stage">
-        <span className="breath-ring-outer" aria-hidden="true" />
-        <span className="breath-ring-moving" style={{ transform: `scale(${scale})` }} aria-hidden="true" />
-        <span className="breath-ring-caption">{phaseLabel}</span>
-      </span>
-      <span className="breath-ring-title">{title}</span>
-      <span className="breath-ring-detail">{detail}</span>
-      <span className="breath-ring-progress" aria-hidden="true">
-        <span className={inhaleDone ? 'is-done' : ''}>ВДОХ</span>
-        <span className={exhaleDone ? 'is-done' : ''}>ВЫДОХ</span>
-      </span>
-      {currentHint && <span className="breath-ring-hint">{currentHint}</span>}
-      <span className="breath-ring-action">{actionLabel}</span>
-    </button>
+      <div className="combat-layout combat-layout-with-visual">
+        <div className="combat-main breath-game-main">
+          <div className="combat-status-line">
+            {status.map((item) => (
+              <span key={item.label} className={item.tone === 'danger' ? 'low' : undefined}>
+                {item.label}: {item.value}{item.max !== undefined ? ` / ${item.max}` : ''}
+              </span>
+            ))}
+          </div>
+          <div className="combat-log" aria-live="polite">
+            {log.slice(-12).map((line, index, lines) => (
+              <div key={`${line}-${index}`} className={index === lines.length - 1 ? 'combat-log-last' : ''}>
+                &gt; {line}
+              </div>
+            ))}
+          </div>
+          <div className="breath-control-panel">
+            {tutorial && <span className="breath-ring-step">{tutorialStep}</span>}
+            {currentHint && <div className="breath-ring-hint">{currentHint}</div>}
+            {tutorial && (
+              <div className="breath-tutorial-legend" aria-hidden="true">
+                <span><i className="is-red" />красная — ждите</span>
+                <span><i className="is-green" />зелёная — нажмите</span>
+              </div>
+            )}
+            <div className="breath-ring-progress" aria-hidden="true">
+              <span className={stage !== 'inhale-wait' ? 'is-done' : ''}>ВДОХ</span>
+              <span className={stage === 'exhale-anim' || stage === 'done' ? 'is-done' : ''}>ВЫДОХ</span>
+            </div>
+            <button
+              type="button"
+              className="choice breath-action-button"
+              onClick={press}
+              disabled={stage === 'inhale-anim' || stage === 'exhale-anim' || stage === 'done'}
+            >
+              {actionLabel}
+            </button>
+          </div>
+        </div>
+        <aside className="fishing-visual generic-activity-stage stage-breath breath-visual-panel">
+          <div className="breath-ring-stage">
+            <img
+              className="breath-ring-frame"
+              src={`${assetBase ?? ''}${BREATH_FRAMES[frameIndex] ?? BREATH_FRAMES[0]}${assetVersion ? `?v=${encodeURIComponent(assetVersion)}` : ''}`}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+            />
+            <span
+              key={heartbeatPulse}
+              className={`breath-heart-dot is-${highlight}`}
+              data-stage={stage}
+              aria-hidden="true"
+            />
+            <span className="breath-ring-caption">{phaseLabel}</span>
+          </div>
+          <div className="breath-ring-title">{title}</div>
+          <div className="breath-ring-detail">{detail}</div>
+        </aside>
+      </div>
+    </div>
   );
 }

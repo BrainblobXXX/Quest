@@ -4,6 +4,7 @@ import { focusAndReveal } from '@/lib/focusAndReveal';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { evaluateCondition, type CoreDialogue, type CoreDialogueLine, type CoreState } from '@/lib/core';
 import { useTypewriter } from '@/lib/useTypewriter';
+import { useWakeLock } from '@/lib/useWakeLock';
 import { configurePreloadCache, preloadImage, preloadImages } from '@/lib/preload';
 
 function resolveAsset(path: string | undefined, assetBase: string, assetVersion?: string): string | undefined {
@@ -127,6 +128,7 @@ export function DialogueSceneView({
   const hasReplies = availableReplies.length > 0;
   const lineTyping = !lineTypewriter.done;
   const typing = lineTyping || Boolean(replyReveal);
+  useWakeLock(typing);
   const lastLine = lineIndex >= lines.length - 1;
   typingRef.current = typing;
   finishedRef.current = finished;

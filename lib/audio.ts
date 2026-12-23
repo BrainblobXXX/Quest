@@ -394,6 +394,46 @@ class AudioEngine {
     osc.stop(ctx.currentTime + 0.13);
   }
 
+  /** Синтетический удар сердца: два низких «тука» без файла-ассета. */
+  heartbeat(): void {
+    if (!this.ctx || !this.enabled) return;
+    const ctx = this.ctx;
+    const thump = (at: number, from: number, to: number, volume: number, duration: number) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(from, at);
+      osc.frequency.exponentialRampToValueAtTime(to, at + duration);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, volume * this.soundVolume), at + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(at);
+      osc.stop(at + duration + 0.02);
+    };
+    const now = ctx.currentTime;
+    thump(now, 72, 42, 0.18, 0.18);
+    thump(now + 0.2, 58, 34, 0.13, 0.22);
+  }
+
+  /** Синтетический flatline: ровный высокий тон, затем тишина. */
+  flatline(duration = 1.8): void {
+    if (!this.ctx || !this.enabled) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.035 * this.soundVolume), now + 0.03);
+    gain.gain.setValueAtTime(Math.max(0.0001, 0.035 * this.soundVolume), now + Math.max(0.05, duration - 0.18));
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
   private sfxPreloads = new Map<string, Promise<void>>();
   private readonly maxSfxPreloads = 24;
   private musicStartedAt = 0;

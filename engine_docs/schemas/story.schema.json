@@ -115,6 +115,12 @@
             "items": {
               "type": "string"
             }
+          },
+          "hiddenAfterVisited": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -250,6 +256,15 @@
         },
         "background": {
           "type": "string"
+        },
+        "heartbeat": {
+          "type": "boolean"
+        },
+        "heartbeatAccelerate": {
+          "type": "boolean"
+        },
+        "flatline": {
+          "type": "boolean"
         },
         "next": {
           "type": "string"

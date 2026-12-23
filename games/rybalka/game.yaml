@@ -6,7 +6,7 @@ genre: симулятор
 type: мини-игра
 entry: intro
 presentation: classic
-revision: "2"
+revision: '2'
 status: release
 initial:
   playerName: Рыбак
@@ -22,3 +22,5 @@ initial:
     moth: 2
   flags:
     start: true
+annotation: Раннее утро, туман над рекой и старая удочка. Загляни в лавку за наживкой, следи за усталостью и настроением,
+  тяни карася, карпа или щуку — и не забудь вернуться с уловом.

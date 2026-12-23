@@ -328,8 +328,17 @@ body[data-book-theme="taphophobia"] .core-lamp-screen .list-item {
   padding: 3px 0;
 }
 
+/* В диалогах выборы тоже должны быть книжными: без янтарных фокусов. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-choices,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-replies,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-regular {
+  border-top: 1px solid var(--tapho-line);
+}
+
 body[data-book-theme="taphophobia"] .core-lamp-screen .choice:hover,
+body[data-book-theme="taphophobia"] .core-lamp-screen .choice:focus,
 body[data-book-theme="taphophobia"] .core-lamp-screen .choice:focus-visible,
+body[data-book-theme="taphophobia"] .core-lamp-screen .choice:active,
 body[data-book-theme="taphophobia"] .core-lamp-screen .choice.selected,
 body[data-book-theme="taphophobia"] .core-lamp-screen .list-item:hover,
 body[data-book-theme="taphophobia"] .core-lamp-screen .list-item:focus-visible {
@@ -482,6 +491,129 @@ body[data-book-theme="taphophobia"] .core-lamp-screen .fishing-stage {
   box-shadow: none;
 }
 
+/* Крышка гроба — базовый задник для будущих анимаций гвоздей. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .stage-coffin .fishing-stage {
+  background-color: #050505;
+  background-image:
+    linear-gradient(180deg, rgba(5, 5, 5, 0.28), rgba(5, 5, 5, 0.72)),
+    url("assets/dialogue/backgrounds/coffin.webp");
+  background-position: center, center;
+  background-repeat: no-repeat;
+  background-size: cover, cover;
+}
+
+/* Телефон: экран поверх временного ассета-заглушки. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone {
+  width: min(100%, 300px);
+  margin: 0 auto;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 971 / 1953;
+  border: 1px solid var(--tapho-line);
+  background-color: #050505;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-screen {
+  position: absolute;
+  inset: 14.8% 11.8% 24.4% 11.4%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  overflow-y: auto;
+  border: 1px solid #333;
+  background: rgba(4, 4, 4, 0.88);
+  color: var(--tapho-ink);
+  text-align: center;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-screen-head {
+  font-family: var(--tapho-hand);
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--tapho-ink);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-prompt {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--tapho-muted);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-pin {
+  font-family: var(--tapho-hand);
+  font-size: 22px;
+  letter-spacing: 3px;
+  color: var(--tapho-ink);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-detail {
+  max-width: 90%;
+  color: var(--tapho-muted);
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-actions {
+  display: grid;
+  width: 100%;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-actions.is-keypad {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-actions.is-contacts {
+  grid-template-columns: 1fr;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-button {
+  appearance: none;
+  min-width: 0;
+  padding: 5px 4px;
+  border: 1px solid #555;
+  border-radius: 0;
+  background: #080808;
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: 10px;
+  line-height: 1.1;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-button.is-primary {
+  border-color: var(--tapho-ink);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-button.is-danger {
+  color: var(--tapho-blood);
+  border-color: var(--tapho-blood);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-button:hover:not(:disabled),
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-button:focus-visible {
+  background: var(--tapho-ink);
+  color: var(--tapho-bg);
+  outline: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 body[data-book-theme="taphophobia"] .core-lamp-screen .fishing-glyph,
 body[data-book-theme="taphophobia"] .core-lamp-screen .fishing-title {
   color: var(--tapho-ink);
@@ -603,13 +735,182 @@ body[data-book-theme="taphophobia"] .core-lamp-screen .breath-ring:disabled {
 
 body[data-book-theme="taphophobia"] .core-lamp-screen .breath-ring-stage {
   position: relative;
-  width: min(150px, 42vw);
-  aspect-ratio: 1;
+  width: min(180px, 46vw);
+  aspect-ratio: 3 / 4;
   margin: 0 auto 4px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-ring-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: grayscale(1) contrast(1.05);
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-game-panel .combat-main {
+  min-width: 0;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-control-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--tapho-line);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-control-panel .breath-ring-progress {
+  justify-content: flex-start;
+  margin: 0;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-control-panel .breath-ring-hint {
+  max-width: 520px;
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: 16px;
+  line-height: 1.45;
+  letter-spacing: 0.2px;
+  text-align: left;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-control-panel .breath-tutorial-legend {
+  justify-content: flex-start;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-action-button {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-action-button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-visual-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: transparent;
+  border: 0;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-visual-panel .breath-ring-stage {
+  margin-bottom: 0;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-game-panel.is-tutorial .breath-control-panel .breath-ring-hint {
+  color: var(--tapho-ink);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-heart-dot {
+  position: absolute;
+  left: 48%;
+  top: 53%;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--tapho-blood);
+  box-shadow: 0 0 10px rgba(214, 39, 58, 0.9), 0 0 24px rgba(214, 39, 58, 0.45);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: tapho-heart-beat 700ms ease-out both;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-heart-dot.is-green {
+  background: var(--tapho-grass);
+  box-shadow: 0 0 12px rgba(143, 206, 118, 0.95), 0 0 28px rgba(143, 206, 118, 0.5);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-heart-dot.is-paused {
+  animation: none;
+  transform: translate(-50%, -50%) scale(0.9);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-heart-card.is-penalty .breath-ring-action {
+  border-color: var(--tapho-blood);
+  color: var(--tapho-blood);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-ring.is-tutorial .breath-ring-hint {
+  max-width: 260px;
+  color: var(--tapho-ink);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-ring.is-tutorial .breath-ring-detail {
+  max-width: 250px;
+  color: var(--tapho-muted);
+  font-size: 10px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-ring.is-tutorial .breath-ring-action {
+  min-width: 108px;
+  padding: 6px 16px;
+  font-size: 12px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-ring-step {
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-tutorial-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  color: var(--tapho-muted);
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-tutorial-legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-radius: 50%;
+  vertical-align: 0;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-tutorial-legend i.is-red {
+  background: var(--tapho-blood);
+  box-shadow: 0 0 5px rgba(214, 39, 58, 0.8);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-tutorial-legend i.is-green {
+  background: var(--tapho-grass);
+  box-shadow: 0 0 5px rgba(143, 206, 118, 0.8);
+}
+
+@media (min-width: 761px) {
+  body[data-book-theme="taphophobia"] .core-lamp-screen .breath-heart-dot {
+    left: 51%;
+    top: 57%;
+  }
+}
+
+@keyframes tapho-heart-beat {
+  0% { transform: translate(-50%, -50%) scale(0.7); }
+  35% { transform: translate(-50%, -50%) scale(1.15); }
+  100% { transform: translate(-50%, -50%) scale(0.9); }
 }
 
 body[data-book-theme="taphophobia"] .core-lamp-screen .breath-ring-outer {
@@ -870,6 +1171,25 @@ body[data-book-theme="taphophobia"] .tapho-screen {
     width: 48px;
     height: 15px;
     margin-right: 10px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone {
+    width: min(100%, 230px);
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-screen {
+    gap: 5px;
+    padding: 6px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-pin {
+    font-size: 16px;
+    letter-spacing: 2px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-button {
+    padding: 4px 2px;
+    font-size: 8px;
   }
 
   body[data-book-theme="taphophobia"] .core-lamp-scroll {
@@ -1184,4 +1504,20 @@ body[data-book-theme="taphophobia"] .core-dialogue-finished {
     font-size: 16px;
   }
 
+}
+
+/* Фокус внутри диалоговых выборов: та же книжная инверсия, без янтарной обводки. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-choices-slot .choice:focus,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-choices-slot .choice:focus-visible,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-choices .choice:focus,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-choices .choice:focus-visible,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-replies .choice:focus,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-replies .choice:focus-visible,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-regular .choice:focus,
+body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-regular .choice:focus-visible {
+  background: var(--tapho-ink);
+  color: var(--tapho-bg);
+  outline: none;
+  box-shadow: none;
+  text-decoration: none;
 }

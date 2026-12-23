@@ -68,6 +68,16 @@ test('dev patch can make a dialogue line narrator again', () => {
   assert.equal(merged.scenes.a.dialogue?.lines[0].emotion, undefined);
 });
 
+test('story graph includes mini-game success and failure outcomes', () => {
+  const source = story();
+  source.scenes.a = scene('a', {
+    activity: { type: 'taphophobia', config: { success: 'b', failure: 'c' } },
+  });
+  const outgoing = outgoingEdges(source.scenes.a);
+  assert.ok(outgoing.some((edge) => edge.to === 'b' && edge.label === 'мини-игра: успех'));
+  assert.ok(outgoing.some((edge) => edge.to === 'c' && edge.label === 'мини-игра: провал'));
+});
+
 test('story graph includes next, choices and incoming edges', () => {
   const source = story();
   const outgoing = outgoingEdges(source.scenes.a);

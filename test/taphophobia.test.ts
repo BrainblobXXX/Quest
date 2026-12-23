@@ -44,7 +44,7 @@ test('taphophobia: package has the full book graph and source opening chain', ()
   const story = parsed.package.story;
   assert.equal(story.id, 'taphophobia');
   assert.equal(story.theme, 'taphophobia');
-  assert.equal(Object.keys(story.scenes).length, 391);
+  assert.equal(Object.keys(story.scenes).length, 392);
   for (const id of ['p36', 'p56', 'p73', 'p138', 'p213']) {
     const cast = story.scenes[id].dialogue?.cast?.biker;
     assert.ok(cast, `${id} biker cast`);
@@ -68,7 +68,20 @@ test('taphophobia: package has the full book graph and source opening chain', ()
   assert.equal(story.scenes.p291.dialogue?.background, 'assets/dialogue/backgrounds/therapist-office.webp');
   assert.equal(story.scenes.p18.dialogue?.background, 'assets/dialogue/backgrounds/coffin.webp');
   assert.equal(story.scenes.p128.dialogue?.background, 'assets/dialogue/backgrounds/boiler-room.webp');
-  assert.equal(Object.values(story.scenes).filter((scene) => scene.dialogue?.background).length, 36);
+  for (const id of ['p101', 'p233', 'p136', 'p199', 'p17', 'p121', 'p46']) {
+    assert.equal(story.scenes[id].view, 'dialogue', `${id} wake scene should be dialogue`);
+    assert.equal(story.scenes[id].dialogue?.background, 'assets/dialogue/backgrounds/darkness.webp', `${id} darkness backdrop`);
+  }
+  for (const id of ['p130', 'p164', 'p118', 'p250']) {
+    assert.equal(story.scenes[id].view, 'dialogue', `${id} hub scene should be dialogue`);
+    assert.equal(story.scenes[id].dialogue?.background, 'assets/dialogue/backgrounds/coffin.webp', `${id} coffin backdrop`);
+  }
+  assert.equal(Object.values(story.scenes).filter((scene) => scene.dialogue?.background).length, 48);
+  for (const id of ['p291', 'p177', 'p318', 'p287', 'p47', 'therapy_mg', 'breath_tutorial_retry']) {
+    const cast = story.scenes[id].dialogue?.cast?.therapist;
+    assert.ok(cast?.portraits?.neutral, `${id} therapist neutral portrait`);
+    assert.ok(existsSync(`games/taphophobia/${cast.portraits.neutral}`), `${id} therapist asset`);
+  }
   for (const id of ['p291', 'p177', 'p318', 'p287', 'p47']) {
     assert.equal(story.scenes[id].view, 'dialogue', `${id} should be therapist dialogue`);
     assert.ok(story.scenes[id].dialogue?.lines.length, `${id} therapist dialogue lines`);
@@ -91,7 +104,7 @@ test('taphophobia: package has the full book graph and source opening chain', ()
     assert.equal(story.scenes[id].ending, 'won', id);
   }
   const dialogueScenes = Object.values(story.scenes).filter((scene) => scene.view === 'dialogue');
-  assert.equal(dialogueScenes.length, 54);
+  assert.equal(dialogueScenes.length, 66);
   assert.ok(dialogueScenes.every((scene) => Boolean(scene.dialogue?.lines.length)));
   assert.ok(builtinPlugins.some((plugin) => plugin.manifest.id === 'taphophobia'));
 });
@@ -133,14 +146,30 @@ test('taphophobia: mini-games are embedded into source pages and configs are val
     const view = taphophobiaPlugin.view!(state);
     assert.equal(view.presentation, 'taphophobia', scene.id);
   }
-  assert.equal(activityCount, 15);
+  assert.equal(activityCount, 18);
   for (const mode of ['coffin', 'breath', 'phone', 'fire', 'cuffs', 'wound', 'lock', 'pick', 'combine', 'radio', 'inspect', 'roulette']) {
     assert.ok(modes.has(mode), `missing mode ${mode}`);
+  }
+  for (const id of ['p45', 'p91', 'p218', 'p220', 'p264']) {
+    const cast = story.scenes[id].dialogue?.cast;
+    assert.ok(cast?.friend1 && cast?.friend2, `${id} should have both friends`);
+    for (const actor of ['friend1', 'friend2']) {
+      const portraits = cast?.[actor]?.portraits;
+      assert.ok(portraits?.neutral, `${id} ${actor} neutral portrait`);
+      assert.ok(existsSync(`games/taphophobia/${portraits.neutral}`), `${id} ${actor} asset`);
+    }
+    assert.ok(story.scenes[id].dialogue?.lines.some((line) => line.actor === 'friend1' || line.actor === 'friend2'));
   }
   assert.equal(story.scenes.p17.choices?.[0]?.to, 'breath_mg');
   assert.equal(story.scenes.p198.choices?.[0]?.to, 'coffin_mg');
   assert.equal(story.scenes.p60.choices?.[0]?.to, 'phone_police');
-  assert.equal(story.scenes.p186.choices?.[0]?.to, 'phone_ex');
+  assert.equal(story.scenes.p186.choices?.[0]?.to, 'p304');
+  for (const id of ['p265', 'p304', 'p124']) {
+    assert.equal(story.scenes[id].activity?.config?.mode, 'phone', `${id} is phone minigame`);
+    assert.equal(story.scenes[id].activity?.autoStart, true, `${id} auto-start`);
+  }
+  assert.equal((story.scenes.p265.activity?.config as { pin?: string } | undefined)?.pin, '2810');
+  assert.equal((story.scenes.p304.activity?.config as { startScreen?: string } | undefined)?.startScreen, 'contacts');
   assert.equal(story.scenes.p44.choices?.[2]?.to, 'radio_mg');
   assert.equal(story.scenes.p291.choices?.[2]?.to, 'therapy_mg');
   assert.equal(story.scenes.therapy_mg.activity, undefined, 'therapy is a dialogue quiz, not an activity');
@@ -152,7 +181,10 @@ test('taphophobia: mini-games are embedded into source pages and configs are val
   assert.equal(story.scenes.p52.activity?.config?.mode, 'breath');
   assert.equal(story.scenes.p52.activity?.config?.tutorial, true);
   assert.equal(story.scenes.p52.activity?.config?.success, 'breath_hub_mg');
-  assert.equal(story.scenes.p52.activity?.config?.failure, 'p52');
+  assert.equal(story.scenes.p52.activity?.config?.failure, 'breath_tutorial_retry');
+  assert.equal(story.scenes.breath_tutorial_retry.view, 'dialogue');
+  assert.equal(story.scenes.breath_tutorial_retry.choices?.[0]?.to, 'p52');
+  assert.equal(story.scenes.breath_tutorial_retry.ending, undefined);
   assert.ok(story.hiddenCounters?.includes('therapy_correct'));
   assert.equal(story.scenes.p282.choices?.[0]?.to, 'bar_inspect');
   assert.equal(story.scenes.p310.choices?.[0]?.to, 'fire_mg');
@@ -233,6 +265,20 @@ test('taphophobia: breathing timing success and failure consume the stage', () =
   assert.equal(outcome(lost).result, 'failure');
 });
 
+test('taphophobia: breathing penalties restart without ending the activity', () => {
+  const config: TaphophobiaConfig = { mode: 'breath', success: 'hub', failure: 'dead', steps: 1, chance: 0.5, maxMisses: 2 };
+  const tutorial = create({ ...config, tutorial: true }, { oxygen: 100, panic: 15 });
+  const tutorialResult = taphophobiaPlugin.reduce(tutorial, { type: 'breath:penalty' }, context());
+  assert.equal(tutorialResult.status, 'active');
+  assert.equal(tutorialResult.effects.filter((effect) => effect.type === 'set_counter' && effect.id === 'oxygen').length, 1);
+  assert.equal(tutorialResult.state.oxygen, 100);
+  const game = create(config, { oxygen: 100, panic: 15 });
+  const gameResult = taphophobiaPlugin.reduce(game, { type: 'breath:penalty' }, context());
+  assert.equal(gameResult.status, 'active');
+  assert.equal(gameResult.state.oxygen, 92);
+  assert.equal(gameResult.state.panic, 27);
+});
+
 test('taphophobia: phone calls use battery and target contact succeeds', () => {
   const config: TaphophobiaConfig = {
     mode: 'phone', success: 'police_call', failure: 'phone_fail',
@@ -250,6 +296,32 @@ test('taphophobia: phone calls use battery and target contact succeeds', () => {
   assert.equal(result.status, 'completed');
   assert.equal(outcome(result).result, 'success');
   assert.ok(result.effects.some((effect) => effect.type === 'goto' && effect.scene === 'police_call'));
+});
+
+test('taphophobia: phone pin unlock and routed contact work', () => {
+  const config: TaphophobiaConfig = {
+    mode: 'phone', success: 'fallback', failure: 'blocked', pin: '2810', startScreen: 'pin',
+    contacts: [
+      { id: 'police', label: 'Служба спасения', reply: 'Гудки.', route: 'operator_dialogue' },
+    ],
+  };
+  let state = create(config, { charge: 5 });
+  for (const digit of ['2', '8', '1', '0']) {
+    const result = taphophobiaPlugin.reduce(state, { type: `phone:digit:${digit}` }, context());
+    state = result.state;
+  }
+  assert.equal(state.phoneScreen, 'contacts');
+  assert.equal(state.entered, '');
+  const call = taphophobiaPlugin.reduce(state, { type: 'call:police' }, context());
+  assert.equal(call.status, 'completed');
+  assert.equal(outcome(call).result, 'success');
+  assert.ok(call.effects.some((effect) => effect.type === 'goto' && effect.scene === 'operator_dialogue'));
+  const locked = create({ ...config, startScreen: 'pin' }, { charge: 5 });
+  const wrong = taphophobiaPlugin.reduce(locked, { type: 'phone:digit:1' }, context());
+  assert.equal(wrong.status, 'active');
+  assert.equal(wrong.state.entered, '1');
+  const cleared = taphophobiaPlugin.reduce(wrong.state, { type: 'phone:clear' }, context());
+  assert.equal(cleared.state.entered, '');
 });
 
 test('taphophobia: code, combine, quiz, inspect and roulette modes finish', () => {
@@ -310,6 +382,16 @@ test('taphophobia: coffin sequence and wound timing can complete', () => {
     }
   }
   assert.fail('coffin sequence did not complete');
+
+  const suffocating = create({ mode: 'coffin', success: 'hub', failure: 'dead' }, { oxygen: 8 });
+  const suffocated = taphophobiaPlugin.reduce(suffocating, { type: 'coffin:nails' }, context());
+  assert.equal(suffocated.status, 'completed');
+  assert.equal(outcome(suffocated).result, 'failure');
+
+  const panicking = create({ mode: 'coffin', success: 'hub', failure: 'dead' }, { panic: 92 });
+  const panicked = taphophobiaPlugin.reduce(panicking, { type: 'coffin:kick' }, context());
+  assert.equal(panicked.status, 'completed');
+  assert.equal(outcome(panicked).result, 'failure');
 
   const wound = create({ mode: 'wound', success: 'hub', failure: 'dead', steps: 1, chance: 0.5, maxMisses: 2 });
   const healed = taphophobiaPlugin.reduce(wound, { type: 'stop-chance:50' }, context());

@@ -9,6 +9,8 @@ export type CoreManifest = {
   title: string;
   entry: string;
   author?: string;
+  /** Краткая аннотация для библиотеки. */
+  annotation?: string;
   presentation?: string;
   theme?: string;
   revision?: string;
