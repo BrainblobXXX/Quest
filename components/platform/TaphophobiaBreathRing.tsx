@@ -7,9 +7,9 @@ type BreathStage = 'inhale-wait' | 'inhale-anim' | 'exhale-wait' | 'exhale-anim'
 type HeartHighlight = 'red' | 'green';
 type ExhaleOutcome = 'success' | 'failure';
 
-const INHALE_MS = 4200;
+const INHALE_MS = 2100;
 const HOLD_MS = 1200;
-const EXHALE_MS = 4200;
+const EXHALE_MS = 2100;
 const SUCCESS_PAUSE_MS = 1000;
 const BEAT_MS = 700;
 const RED_BEATS = 3;
@@ -98,10 +98,17 @@ export function TaphophobiaBreathRing({
     };
 
     const runLoop = () => {
+      // Планируем удары от одной точки, чтобы таймеры не «уползали»
+      // относительно звука и пульсации сердца.
+      const startedAt = performance.now();
+      const at = (index: number, callback: () => void) => {
+        const target = startedAt + index * BEAT_MS;
+        schedule(Math.max(0, target - performance.now()), callback);
+      };
       for (let index = 0; index < RED_BEATS; index += 1) {
-        schedule(index * BEAT_MS, () => beat('red'));
+        at(index, () => beat('red'));
       }
-      schedule(RED_BEATS * BEAT_MS, () => {
+      at(RED_BEATS, () => {
         beat('green');
         schedule(GREEN_WINDOW_MS, () => {
           if (cancelled) return;
@@ -315,16 +322,20 @@ export function TaphophobiaBreathRing({
         </div>
         <aside className="fishing-visual generic-activity-stage stage-breath breath-visual-panel">
           <div className="breath-ring-stage">
-            <img
-              className="breath-ring-frame"
-              src={`${assetBase ?? ''}${BREATH_FRAMES[frameIndex] ?? BREATH_FRAMES[0]}${assetVersion ? `?v=${encodeURIComponent(assetVersion)}` : ''}`}
-              alt=""
-              aria-hidden="true"
-              draggable={false}
-            />
+            {BREATH_FRAMES.map((frame, index) => (
+              <img
+                key={frame}
+                className={`breath-ring-frame${index === frameIndex ? ' is-active' : ''}`}
+                src={`${assetBase ?? ''}${frame}${assetVersion ? `?v=${encodeURIComponent(assetVersion)}` : ''}`}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+              />
+            ))}
             <span
               key={heartbeatPulse}
               className={`breath-heart-dot is-${highlight}`}
+              style={{ animationDuration: `${BEAT_MS}ms` }}
               data-stage={stage}
               aria-hidden="true"
             />

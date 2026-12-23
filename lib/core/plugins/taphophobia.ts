@@ -21,6 +21,8 @@ export type TaphophobiaMode =
 export type TaphophobiaContact = {
   id: string;
   label: string;
+  /** Номер/подпись контакта в списке. */
+  number?: string;
   reply?: string;
   target?: boolean;
   /** Переход в конкретную сцену после выбора контакта. */
@@ -61,6 +63,10 @@ export type TaphophobiaConfig = {
   contacts?: TaphophobiaContact[];
   /** Телефон: PIN-код и стартовый экран. */
   pin?: string;
+  /** Телефон: сколько неверных попыток PIN допускается до блокировки. */
+  pinAttempts?: number;
+  /** Телефон: подсказки-воспоминания; первая видна до первой попытки. */
+  pinHints?: string[];
   startScreen?: 'pin' | 'contacts';
   /** Телефон: ассет корпуса/экрана. */
   phoneAsset?: string;
@@ -250,7 +256,8 @@ function phoneActions(state: TaphophobiaState): CoreActivityAction[] {
   const contacts = contactsOf(state.config);
   return contacts.map((contact, index) => ({
     id: `call:${contact.id}`,
-    label: contact.label.toUpperCase(),
+    label: contact.label,
+    detail: contact.number,
     shortcut: String.fromCharCode(65 + index),
     tone: contact.target || contact.route ? 'primary' : 'secondary',
     disabled: state.charge <= 0,
@@ -402,14 +409,21 @@ function buildView(state: TaphophobiaState): CoreViewModel {
         detail,
         glyph: DEFAULT_GLYPHS[mode],
       },
-      ...(mode === 'phone' ? {
-        phone: {
-          asset: config.phoneAsset ?? 'assets/dialogue/phone/phone-placeholder.webp',
-          screen: state.phoneScreen,
-          entered: state.entered,
-          pinLength: (config.pin ?? '').length,
-        },
-      } : {}),
+      ...(mode === 'phone' ? (() => {
+        const allHints = Array.isArray(config.pinHints)
+          ? config.pinHints.filter((hint): hint is string => typeof hint === 'string' && hint.trim().length > 0)
+          : [];
+        return {
+          phone: {
+            asset: config.phoneAsset ?? 'assets/dialogue/phone/phone.svg',
+            screen: state.phoneScreen,
+            entered: state.entered,
+            pinLength: (config.pin ?? '').length,
+            hints: state.phoneScreen === 'pin' ? allHints.slice(0, Math.min(allHints.length, state.attempts + 1)) : [],
+            hintTotal: allHints.length,
+          },
+        };
+      })() : {}),
       ...(stopChance ? { stopChance } : {}),
       actions,
     },
@@ -564,7 +578,9 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
       state.entered = '';
       state.attempts += 1;
       addLog(state, 'Неверный PIN.');
-      if (state.attempts >= 3) return fail(state, 'Телефон заблокирован.', ctx);
+      if (state.attempts >= Math.max(1, asNumber(config.pinAttempts, 3))) {
+        return fail(state, 'Телефон заблокирован.', ctx);
+      }
       state.message = 'Неверный PIN. Попробуйте ещё раз.';
       return { state, effects: [], status: 'active' };
     }

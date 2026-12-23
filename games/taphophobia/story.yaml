@@ -2187,7 +2187,7 @@ scenes:
       to: p164
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/coffin.webp
+      background: assets/dialogue/backgrounds/darkness.webp
       lines:
       - speaker: РАССКАЗ
         text: Вы пытаетесь разорвать стяжки, разгрызть их зубами, но все безуспешно, они слишком прочны.  Вы только
@@ -2277,11 +2277,12 @@ scenes:
         contacts:
         - id: center
           label: Центр противодействия терроризму
+          number: '112'
           reply: Гудки... Капитан на связи.
           route: p232
         success: p232
         failure: p124
-        phoneAsset: assets/dialogue/phone/phone.webp
+        phoneAsset: assets/dialogue/phone/phone.svg
   p125:
     id: p125
     title: ГЛАВА 101
@@ -2396,7 +2397,7 @@ scenes:
       to: p118
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/coffin.webp
+      background: assets/dialogue/backgrounds/darkness.webp
       lines:
       - speaker: РАССКАЗ
         text: 'Понемногу вы успокаиваетесь. Вы верите в то, что у вас появился шанс на спасение. Нужно действовать.
@@ -3037,7 +3038,7 @@ scenes:
       to: p250
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/coffin.webp
+      background: assets/dialogue/backgrounds/darkness.webp
       lines:
       - speaker: РАССКАЗ
         text: Немного поискав по карманам вы находите коробок спичек. Машинально зажигаете одну, которая тут же
@@ -4545,7 +4546,7 @@ scenes:
       to: p265
     view: dialogue
     dialogue:
-      background: assets/dialogue/backgrounds/coffin.webp
+      background: assets/dialogue/backgrounds/darkness.webp
       lines:
       - speaker: РАССКАЗ
         text: 'Вы расслабляетесь настолько, насколько это возможно и погружаетесь в мысли о том, как вам выбраться
@@ -4880,32 +4881,41 @@ scenes:
         contacts: &id006
         - id: police
           label: Служба спасения
+          number: '112'
           reply: Гудки... На том конце отвечают.
           route: p188
         - id: ex
           label: Бывшая девушка
+          number: '+7 900 123-45-67'
           reply: Автоответчик.
           route: p186
         - id: funeral
           label: Похоронный дом «В тиши дубравы»
+          number: '+7 495 000-28-10'
           reply: В трубке — ледяной женский голос.
           route: p63
         - id: friends
           label: Друзья
+          number: '2 номера'
           reply: Оба недоступны.
           route: p99
         - id: random
           label: Случайный номер
+          number: 'наугад'
           reply: Длинные гудки...
           route: p63
         - id: radio
           label: Радио «Cool FM»
+          number: '104.7 FM'
           reply: Автоответчик радиостанции.
           route: radio_mg
         success: p188
         failure: p265
-        phoneAsset: assets/dialogue/phone/phone.webp
-        pin: '2810'
+        phoneAsset: assets/dialogue/phone/phone.svg
+        pin: '2012'
+        pinAttempts: 4
+        pinHints:
+        - 'Конец света по календарю майя.'
   p266:
     id: p266
     title: ГЛАВА 241
@@ -5632,7 +5642,7 @@ scenes:
         contacts: *id006
         success: p188
         failure: p304
-        phoneAsset: assets/dialogue/phone/phone.webp
+        phoneAsset: assets/dialogue/phone/phone.svg
   p305:
     id: p305
     title: ГЛАВА 277

@@ -167,10 +167,10 @@ export default function Library({
         return;
       }
 
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
         (document.activeElement as HTMLElement | null)?.blur();
-        const step = e.key === 'ArrowDown' ? 1 : -1;
+        const step = e.key === 'ArrowRight' ? 1 : -1;
         setFocusKey((prev) => {
           const current = prev ? items.indexOf(prev) : -1;
           if (current < 0) return items[step === 1 ? 0 : items.length - 1] ?? null;
@@ -303,7 +303,7 @@ export default function Library({
           )}
 
           <div className="library-v2-hint">
-            ↑↓ — ВЫБОР · ENTER — СТАРТ · ПРОБЕЛ — ОКНО · ESC — ЗАКРЫТЬ
+            ←→ — ВЫБОР · ENTER — СТАРТ · ПРОБЕЛ — ОКНО · ESC — ЗАКРЫТЬ
           </div>
         </div>
       </div>

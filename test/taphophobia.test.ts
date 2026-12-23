@@ -74,7 +74,7 @@ test('taphophobia: package has the full book graph and source opening chain', ()
   }
   for (const id of ['p130', 'p164', 'p118', 'p250']) {
     assert.equal(story.scenes[id].view, 'dialogue', `${id} hub scene should be dialogue`);
-    assert.equal(story.scenes[id].dialogue?.background, 'assets/dialogue/backgrounds/coffin.webp', `${id} coffin backdrop`);
+    assert.equal(story.scenes[id].dialogue?.background, 'assets/dialogue/backgrounds/darkness.webp', `${id} pre-phone darkness backdrop`);
   }
   assert.equal(Object.values(story.scenes).filter((scene) => scene.dialogue?.background).length, 48);
   for (const id of ['p291', 'p177', 'p318', 'p287', 'p47', 'therapy_mg', 'breath_tutorial_retry']) {
@@ -168,7 +168,7 @@ test('taphophobia: mini-games are embedded into source pages and configs are val
     assert.equal(story.scenes[id].activity?.config?.mode, 'phone', `${id} is phone minigame`);
     assert.equal(story.scenes[id].activity?.autoStart, true, `${id} auto-start`);
   }
-  assert.equal((story.scenes.p265.activity?.config as { pin?: string } | undefined)?.pin, '2810');
+  assert.equal((story.scenes.p265.activity?.config as { pin?: string } | undefined)?.pin, '2012');
   assert.equal((story.scenes.p304.activity?.config as { startScreen?: string } | undefined)?.startScreen, 'contacts');
   assert.equal(story.scenes.p44.choices?.[2]?.to, 'radio_mg');
   assert.equal(story.scenes.p291.choices?.[2]?.to, 'therapy_mg');
@@ -322,6 +322,42 @@ test('taphophobia: phone pin unlock and routed contact work', () => {
   assert.equal(wrong.state.entered, '1');
   const cleared = taphophobiaPlugin.reduce(wrong.state, { type: 'phone:clear' }, context());
   assert.equal(cleared.state.entered, '');
+});
+
+test('taphophobia: phone PIN quiz reveals a memory before the first try and one more after each miss', () => {
+  const hints = [
+    'Нас было двое.',
+    'В квартире остался только ноль.',
+    'Один звонок.',
+    'И снова двое.',
+  ];
+  const config: TaphophobiaConfig = {
+    mode: 'phone', success: 'fallback', failure: 'blocked', pin: '2012', pinAttempts: 4, pinHints: hints, startScreen: 'pin',
+    contacts: [{ id: 'police', label: 'Служба спасения', route: 'operator_dialogue' }],
+  };
+  const phone = (state: TaphophobiaState) => {
+    const view = taphophobiaPlugin.view!(state);
+    return (view.body[0] as unknown as { layout: { phone?: { hints?: string[]; hintTotal?: number } } }).layout.phone;
+  };
+  const enter = (state: TaphophobiaState, digits: string): TaphophobiaState => {
+    let current = state;
+    for (const digit of digits) {
+      current = taphophobiaPlugin.reduce(current, { type: `phone:digit:${digit}` }, context()).state;
+    }
+    return current;
+  };
+  let state = create(config, { charge: 5 });
+  assert.deepEqual(phone(state)?.hints, [hints[0]], 'one hint before the first attempt');
+  assert.equal(phone(state)?.hintTotal, hints.length);
+  state = enter(state, '0000');
+  assert.deepEqual(phone(state)?.hints, hints.slice(0, 2), 'second hint after one miss');
+  state = enter(state, '0000');
+  assert.deepEqual(phone(state)?.hints, hints.slice(0, 3), 'third hint after two misses');
+  state = enter(state, '0000');
+  assert.deepEqual(phone(state)?.hints, hints, 'fourth hint after three misses');
+  state = enter(state, '2012');
+  assert.equal(state.phoneScreen, 'contacts');
+  assert.deepEqual(phone(state)?.hints, []);
 });
 
 test('taphophobia: code, combine, quiz, inspect and roulette modes finish', () => {

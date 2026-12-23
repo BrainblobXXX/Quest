@@ -512,8 +512,8 @@ body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-frame {
   position: relative;
   width: 100%;
   aspect-ratio: 971 / 1953;
-  border: 1px solid var(--tapho-line);
-  background-color: #050505;
+  border: 0;
+  background-color: transparent;
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -521,7 +521,7 @@ body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-frame {
 
 body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-screen {
   position: absolute;
-  inset: 14.8% 11.8% 24.4% 11.4%;
+  inset: 11.78% 7.52% 19.61% 7.52%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -529,8 +529,14 @@ body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-screen {
   gap: 8px;
   padding: 10px;
   overflow-y: auto;
-  border: 1px solid #333;
-  background: rgba(4, 4, 4, 0.88);
+  border: 1px solid rgba(244, 241, 232, 0.38);
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(224, 224, 214, 0.13), transparent 68%),
+    rgba(4, 4, 4, 0.88);
+  box-shadow:
+    0 0 24px rgba(220, 220, 210, 0.2),
+    0 0 58px rgba(220, 220, 210, 0.09),
+    inset 0 0 18px rgba(220, 220, 210, 0.08);
   color: var(--tapho-ink);
   text-align: center;
 }
@@ -751,8 +757,13 @@ body[data-book-theme="taphophobia"] .core-lamp-screen .breath-ring-frame {
   height: 100%;
   object-fit: contain;
   filter: grayscale(1) contrast(1.05);
-  opacity: 0.92;
+  opacity: 0;
+  transition: opacity 180ms ease-in-out;
   pointer-events: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .breath-ring-frame.is-active {
+  opacity: 0.92;
 }
 
 body[data-book-theme="taphophobia"] .core-lamp-screen .breath-game-panel .combat-main {
@@ -776,6 +787,9 @@ body[data-book-theme="taphophobia"] .core-lamp-screen .breath-control-panel .bre
 
 body[data-book-theme="taphophobia"] .core-lamp-screen .breath-control-panel .breath-ring-hint {
   max-width: 520px;
+  /* Две строки подсказки зарезервированы заранее: смена текста
+     не должна сдвигать кнопку и поле с анимацией. */
+  min-height: 2.9em;
   color: var(--tapho-ink);
   font-family: var(--tapho-hand);
   font-size: 16px;
@@ -819,7 +833,7 @@ body[data-book-theme="taphophobia"] .core-lamp-screen .breath-game-panel.is-tuto
 body[data-book-theme="taphophobia"] .core-lamp-screen .breath-heart-dot {
   position: absolute;
   left: 48%;
-  top: 53%;
+  top: 58%;
   width: 15px;
   height: 15px;
   border-radius: 50%;
@@ -1520,4 +1534,367 @@ body[data-book-theme="taphophobia"] .core-lamp-screen .core-dialogue-regular .ch
   outline: none;
   box-shadow: none;
   text-decoration: none;
+}
+
+/* Телефон-PIN как квиз: воспоминания открываются через пункт «Забыли пароль?». */
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-screen.has-forgot {
+  padding-bottom: 28px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-forgot {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  z-index: 2;
+  transform: translateX(-50%);
+  padding: 2px 5px;
+  border: 0;
+  background: transparent;
+  color: var(--tapho-muted);
+  font-family: var(--tapho-hand);
+  font-size: 9px;
+  line-height: 1.2;
+  letter-spacing: 1px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-forgot:hover,
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-forgot:focus-visible {
+  color: var(--tapho-ink);
+  outline: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-hints-view {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  text-align: left;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-hints-head {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--tapho-line);
+  color: var(--tapho-muted);
+  font-family: var(--tapho-hand);
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-hints-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 3px 0 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: #555 #111;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-hints-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  animation: taphophone-hint-in 0.35s ease-out both;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-hint-index {
+  flex: 0 0 auto;
+  color: var(--tapho-muted);
+  font-family: var(--tapho-hand);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-hints-list p {
+  margin: 0;
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-back {
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 4px 9px;
+  border: 1px solid var(--tapho-line);
+  background: transparent;
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: 9px;
+  line-height: 1.2;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-back:hover,
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-back:focus-visible {
+  background: var(--tapho-ink);
+  color: var(--tapho-bg);
+  outline: none;
+}
+
+@keyframes taphophone-hint-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 700px) {
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-forgot {
+    bottom: 5px;
+    font-size: 8px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-screen.has-forgot {
+    padding-bottom: 24px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-hints-list {
+    gap: 5px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-hints-list p {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-hints-head {
+    font-size: 8px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-back {
+    padding: 4px 7px;
+    font-size: 8px;
+  }
+}
+
+/* Список контактов как в телефонной книжке: аватары, имена и номера. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-view {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  text-align: left;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-top {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0 3px 7px;
+  border-bottom: 1px solid var(--tapho-line);
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: 10px;
+  letter-spacing: 1.2px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-title {
+  flex: 1 1 auto;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-count {
+  color: var(--tapho-muted);
+  font-size: 9px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-detail {
+  flex: 0 0 auto;
+  margin: 5px 3px 4px;
+  color: var(--tapho-muted);
+  font-family: var(--tapho-hand);
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #555 #111;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 3px;
+  border: 0;
+  border-bottom: 1px solid rgba(244, 241, 232, 0.09);
+  background: transparent;
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  text-align: left;
+  cursor: pointer;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact:last-child {
+  border-bottom: 0;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact:hover,
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact:focus-visible {
+  background: rgba(244, 241, 232, 0.07);
+  outline: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border: 1px solid rgba(244, 241, 232, 0.18);
+  border-radius: 50%;
+  background: #2b2b2b;
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: 13px;
+  line-height: 1;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-avatar.is-tone-1 {
+  background: #373028;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-avatar.is-tone-2 {
+  background: #2d3530;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-avatar.is-tone-3 {
+  background: #332c2c;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-name {
+  overflow: hidden;
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: 11px;
+  line-height: 1.25;
+  letter-spacing: 0.1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-number {
+  overflow: hidden;
+  color: var(--tapho-muted);
+  font-family: var(--tapho-hand);
+  font-size: 8.5px;
+  line-height: 1.25;
+  letter-spacing: 0.3px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-key {
+  flex: 0 0 auto;
+  color: var(--tapho-muted);
+  font-family: var(--tapho-hand);
+  font-size: 8px;
+  opacity: 0.55;
+}
+
+@media (max-width: 700px) {
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact {
+    min-height: 40px;
+    gap: 7px;
+    padding: 4px 2px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-avatar {
+    width: 27px;
+    height: 27px;
+    font-size: 11px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-name {
+    font-size: 10px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-number {
+    font-size: 8px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-top {
+    padding-bottom: 5px;
+    font-size: 9px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-detail {
+    margin: 4px 2px 3px;
+    font-size: 8px;
+  }
+}
+
+/* Контактная книга использует системный шрифт — как настоящий список контактов. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-view,
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-top,
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contacts-detail,
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact,
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-name,
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-number,
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-key {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-name {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-number {
+  font-size: 9px;
+  letter-spacing: 0;
+}
+
+@media (max-width: 700px) {
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-name {
+    font-size: 11px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .taphophone-contact-number {
+    font-size: 8.5px;
+  }
 }

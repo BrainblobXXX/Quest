@@ -40,6 +40,8 @@ export type CoreActivityAction = {
   shortcut?: string;
   tone?: 'primary' | 'secondary' | 'danger';
   icon?: string;
+  /** Дополнительная строка под подписью (например, номер контакта). */
+  detail?: string;
   disabled?: boolean;
 };
 
@@ -67,6 +69,9 @@ export type CoreActivityLayout = {
     screen: 'pin' | 'contacts';
     entered: string;
     pinLength: number;
+    /** Видимые подсказки-воспоминания на экране PIN. */
+    hints?: string[];
+    hintTotal?: number;
   };
   /** Интерактивная шкала: игрок останавливает маркер в зелёной зоне. */
   stopChance?: {
