@@ -711,3 +711,18 @@ body[data-book-theme="zombie-blood"] .control-power .power-btn:disabled {
   background: radial-gradient(circle at 35% 30%, #0b1c15, #04100b 65%, #010604);
   box-shadow: 0 1px 0 #06120c;
 }
+
+/* Мобильная шапка аркады: элементы не должны вылезать за экран. */
+@media (max-width: 760px) {
+  body[data-book-theme="zombie-blood"] .zombie-arcade .battle-topbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  body[data-book-theme="zombie-blood"] .zombie-arcade .battle-top-right {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px 8px;
+  }
+}

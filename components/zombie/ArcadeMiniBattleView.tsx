@@ -286,7 +286,6 @@ export function ArcadeMiniBattleView({
             <VitalHud title="Выносливость" value={state.stamina} max={ZOMBIE_ARCADE_MAX_STAMINA} />
           </span>
           <span className="battle-progress">ДЕНЬГИ ${state.money}</span>
-          {state.phase !== 'intro' && <button type="button" className="duel-button is-ghost" onClick={onExit}>В МЕНЮ</button>}
         </div>
       </div>
       {content}

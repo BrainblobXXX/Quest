@@ -172,6 +172,7 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
       return;
     }
     if (index === 1) {
+      clearCoreSession(ARCADE_STORY_ID);
       setScreen('arcade');
       return;
     }
@@ -298,7 +299,7 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
   }
 
   if (screen === 'arcade') {
-    return <CoreGameScreen key="zombie-arcade" core={arcadeCore} onExit={() => setScreen('single')} />;
+    return <CoreGameScreen key="zombie-arcade" core={arcadeCore} saveProgress={false} onExit={() => setScreen('single')} />;
   }
 
   const items = screen === 'network' ? NETWORK_ITEMS : screen === 'network-host' || screen === 'network-join' ? [] : screen === 'menu' ? MAIN_ITEMS : screen === 'single' ? SINGLE_ITEMS : screen === 'options' ? optionsItems : STORY_SAVE_ITEMS;
