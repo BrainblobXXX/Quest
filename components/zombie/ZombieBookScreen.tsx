@@ -20,6 +20,12 @@ import {
   saveZombieStoryConsumeAmmo,
   withZombieStoryAmmoOption,
 } from '@/lib/zombieStoryAmmo';
+import {
+  ZOMBIE_STORY_AUTO_MEDKIT_CHANGE_EVENT,
+  loadZombieStoryAutoMedkit,
+  saveZombieStoryAutoMedkit,
+  withZombieStoryAutoMedkitOption,
+} from '@/lib/zombieStoryAutoMedkit';
 
 type BookScreen = 'menu' | 'single' | 'story-save' | 'network' | 'network-host' | 'network-join' | 'arcade' | 'options' | 'game';
 
@@ -48,6 +54,7 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
   const [optionsIndex, setOptionsIndex] = useState(0);
   const [difficulty, setDifficulty] = useState(() => loadZombieDifficulty());
   const [consumeAmmo, setConsumeAmmo] = useState(() => loadZombieStoryConsumeAmmo());
+  const [autoMedkit, setAutoMedkit] = useState(() => loadZombieStoryAutoMedkit());
   const [start, setStart] = useState<{ key: number; resume: boolean } | null>(null);
   const [networkCode, setNetworkCode] = useState('');
   const [joinCode, setJoinCode] = useState('');
@@ -83,7 +90,7 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
   }), [core, difficulty]);
 
   const storyCore = useMemo<LoadedCoreGame>(() => {
-    const story = withZombieStoryAmmoOption(core.story, consumeAmmo);
+    const story = withZombieStoryAutoMedkitOption(withZombieStoryAmmoOption(core.story, consumeAmmo), autoMedkit);
     const stamina = story.stats?.stamina;
     if (!stamina) return { ...core, story };
     return {
@@ -96,7 +103,7 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
         },
       },
     };
-  }, [core, difficulty, consumeAmmo]);
+  }, [core, difficulty, consumeAmmo, autoMedkit]);
 
   // Меню «Крови зомби» тоже использует тему книги, а не только CoreGameScreen.
   useEffect(() => {
@@ -120,15 +127,20 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
   useEffect(() => {
     const onDifficultyChange = () => setDifficulty(loadZombieDifficulty());
     const onAmmoChange = () => setConsumeAmmo(loadZombieStoryConsumeAmmo());
+    const onAutoMedkitChange = () => setAutoMedkit(loadZombieStoryAutoMedkit());
     window.addEventListener(ZOMBIE_DIFFICULTY_CHANGE_EVENT, onDifficultyChange);
     window.addEventListener(ZOMBIE_STORY_AMMO_CHANGE_EVENT, onAmmoChange);
+    window.addEventListener(ZOMBIE_STORY_AUTO_MEDKIT_CHANGE_EVENT, onAutoMedkitChange);
     window.addEventListener('storage', onDifficultyChange);
     window.addEventListener('storage', onAmmoChange);
+    window.addEventListener('storage', onAutoMedkitChange);
     return () => {
       window.removeEventListener(ZOMBIE_DIFFICULTY_CHANGE_EVENT, onDifficultyChange);
       window.removeEventListener(ZOMBIE_STORY_AMMO_CHANGE_EVENT, onAmmoChange);
+      window.removeEventListener(ZOMBIE_STORY_AUTO_MEDKIT_CHANGE_EVENT, onAutoMedkitChange);
       window.removeEventListener('storage', onDifficultyChange);
       window.removeEventListener('storage', onAmmoChange);
+      window.removeEventListener('storage', onAutoMedkitChange);
     };
   }, []);
 
@@ -137,6 +149,7 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
   const optionsItems = [
     ...difficultyChoices,
     `РАСХОД ПАТРОНОВ В ИСТОРИИ — ${consumeAmmo ? 'ВКЛЮЧЕН' : 'ВЫКЛЮЧЕН'}`,
+    `АВТОЛЕЧЕНИЕ ПРИ 0 ЗДОРОВЬЯ — ${autoMedkit ? 'ВКЛЮЧЕНО' : 'ВЫКЛЮЧЕНО'}`,
     'НАЗАД',
   ];
 
@@ -202,6 +215,13 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
       setOptionsIndex(index);
       setConsumeAmmo(nextAmmo);
       saveZombieStoryConsumeAmmo(nextAmmo);
+      return;
+    }
+    if (index === ZOMBIE_DIFFICULTY_ITEMS.length + 1) {
+      const nextAutoMedkit = !autoMedkit;
+      setOptionsIndex(index);
+      setAutoMedkit(nextAutoMedkit);
+      saveZombieStoryAutoMedkit(nextAutoMedkit);
       return;
     }
     setScreen('single');
@@ -270,7 +290,7 @@ export function ZombieBookScreen({ core, onExit }: { core: LoadedCoreGame; onExi
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, mainIndex, singleIndex, storySaveIndex, networkIndex, optionsIndex, difficulty, consumeAmmo, optionsItems, onExit]);
+  }, [screen, mainIndex, singleIndex, storySaveIndex, networkIndex, optionsIndex, difficulty, consumeAmmo, autoMedkit, optionsItems, onExit]);
 
   useEffect(() => {
     if (screen !== 'network-host' && screen !== 'network-join') return;

@@ -76,6 +76,7 @@ test('taphophobia: package has the full book graph and source opening chain', ()
     ['p218', 'ex', 'ex'],
     ['p131', 'emergency', 'emergency_call'],
     ['p19', 'terror', 'terror_call'],
+    ['p72', 'terror', 'terror_call'],
     ['p226', 'terror', 'terror_call'],
   ] as const) {
     const cast = story.scenes[id].dialogue?.cast?.[actor];
@@ -169,8 +170,8 @@ test('taphophobia: mini-games are embedded into source pages and configs are val
     const view = taphophobiaPlugin.view!(state);
     assert.equal(view.presentation, 'taphophobia', scene.id);
   }
-  assert.equal(activityCount, 18);
-  for (const mode of ['breath', 'nails', 'phone', 'roulette', 'wound']) {
+  assert.equal(activityCount, 19);
+  for (const mode of ['breath', 'nails', 'phone', 'roulette', 'wound', 'pick']) {
     assert.ok(modes.has(mode), `missing mode ${mode}`);
   }
   for (const id of ['p45', 'p91', 'p218', 'p220', 'p264']) {
@@ -196,6 +197,12 @@ test('taphophobia: mini-games are embedded into source pages and configs are val
   assert.equal(story.scenes.coffin_mg.activity?.config?.success, 'p51');
   assert.equal((story.scenes.coffin_mg.activity?.config as { nails?: unknown[] } | undefined)?.nails?.length, 4);
   assert.equal((story.scenes.coffin_mg.activity?.config as { nails?: { initialState?: number }[] } | undefined)?.nails?.[0]?.initialState, 2);
+  assert.equal((story.scenes.coffin_mg.activity?.config as { nails?: { speed?: number }[] } | undefined)?.nails?.[0]?.speed, 150);
+  assert.equal(story.scenes.p96.activity?.config?.mode, 'pick');
+  assert.equal(story.scenes.p96.activity?.config?.success, 'p282');
+  assert.equal(story.scenes.p96.activity?.config?.failure, 'p30');
+  assert.equal(story.scenes.p96.activity?.config?.steps, 4);
+  assert.equal(story.scenes.p96.choices, undefined);
   assert.equal(story.scenes.p305.choices?.[0]?.to, 'p207');
   assert.equal(story.scenes.p305.choices?.[1]?.to, 'p219');
   assert.equal(story.scenes.p219.choices?.[0]?.to, 'warn_p219');
@@ -649,6 +656,43 @@ test('taphophobia: phone PIN quiz reveals a memory before the first try and one 
   assert.ok(routedResult.effects.some((effect) => effect.type === 'goto' && effect.scene === 'p35'));
 });
 
+test('taphophobia: old nail saves get randomized zones on first action', () => {
+  const config: TaphophobiaConfig = {
+    mode: 'nails', success: 'out', failure: 'dead', nails: [
+      { greenDegrees: 80 }, { greenDegrees: 64 }, { greenDegrees: 48 }, { greenDegrees: 36 },
+    ],
+  };
+  const state = create(config);
+  delete (state as { nailGreenCenters?: number[] }).nailGreenCenters;
+  const values = [0.1, 0.2, 0.3, 0.4];
+  let index = 0;
+  const ctx = { ...context(), rng: () => values[index++] ?? 0 };
+  const next = taphophobiaPlugin.reduce(state, { type: 'nail:select:0' }, ctx).state;
+  assert.deepEqual(next.nailGreenCenters, [36, 72, 108, 144]);
+});
+
+test('taphophobia: nails randomize the luck zone at minigame start', () => {
+  const config: TaphophobiaConfig = {
+    mode: 'nails', success: 'out', failure: 'dead', nails: [
+      { greenDegrees: 80 }, { greenDegrees: 64 }, { greenDegrees: 48 }, { greenDegrees: 36 },
+    ],
+  };
+  const values = [0.1, 0.2, 0.3, 0.4];
+  let index = 0;
+  const state = taphophobiaPlugin.createState!(config, {
+    ...context(),
+    rng: () => values[index++] ?? 0,
+  });
+  assert.deepEqual(state.nailGreenCenters, [36, 72, 108, 144]);
+  const layout = (taphophobiaPlugin.view!(state).body[0] as unknown as {
+    layout: { nails?: { items: { greenCenter: number }[] } };
+  }).layout.nails;
+  assert.equal(layout?.items[0]?.greenCenter, 36);
+  let next = taphophobiaPlugin.reduce(state, { type: 'nail:select:0' }, context()).state;
+  next = taphophobiaPlugin.reduce(next, { type: 'nail:press:0:36' }, context()).state;
+  assert.equal(next.nailProgress[0], 1);
+});
+
 test('taphophobia: nails mode needs two hits per nail and makes the second pull easier', () => {
   const config: TaphophobiaConfig = {
     mode: 'nails', success: 'out', failure: 'dead', nails: [
@@ -663,9 +707,10 @@ test('taphophobia: nails mode needs two hits per nail and makes the second pull 
   state = taphophobiaPlugin.reduce(miss.state, { type: 'nail:press:0:0' }, context()).state;
   assert.equal(state.nailProgress[0], 1);
   const viewAfterFirst = (taphophobiaPlugin.view!(state).body[0] as unknown as {
-    layout: { nails?: { items: { greenDegrees: number }[] } };
+    layout: { nails?: { items: { greenDegrees: number; speed: number }[] } };
   }).layout.nails;
   assert.equal(viewAfterFirst?.items[0]?.greenDegrees, 160);
+  assert.equal(viewAfterFirst?.items[0]?.speed, 75);
   state = taphophobiaPlugin.reduce(state, { type: 'nail:press:0:70' }, context()).state;
   assert.equal(state.nailProgress[0], 2);
   assert.equal(state.nailSelected, null);

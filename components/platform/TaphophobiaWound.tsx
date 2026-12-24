@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { audio } from '@/lib/audio';
 
 const BANDAGE_FRAME_MS = 320;
 const BANDAGE_PAUSE_MS = 500;
@@ -51,6 +52,7 @@ export function TaphophobiaWound({
   const startHold = () => {
     if (holdingRef.current || completingRef.current) return;
     holdingRef.current = true;
+    audio.sfx(assetSrc(assetBase, 'assets/sounds/effects/bandage-pulling.mp3', assetVersion), 0.7);
     startedAtRef.current = performance.now();
     const tick = (now: number) => {
       if (!holdingRef.current) return;
@@ -76,6 +78,7 @@ export function TaphophobiaWound({
       setAnimationFrame(0);
       return;
     }
+    audio.sfx(assetSrc(assetBase, 'assets/sounds/effects/bandage-ripped.mp3', assetVersion), 0.75);
     onActionRef.current(`wound:release:${value}`);
   };
 

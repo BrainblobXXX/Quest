@@ -9670,13 +9670,14 @@ button:not(.choice-ref):not(.lib-title):not(.duel-team-unit):not(.duel-card):not
   max-height: 100%;
   overflow: hidden;
   color: inherit;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: .8px;
+  line-height: 1.1;
+  letter-spacing: .4px;
   text-overflow: clip;
   white-space: normal;
   overflow-wrap: anywhere;
+  word-break: break-word;
   writing-mode: vertical-rl;
   text-orientation: mixed;
 }
@@ -10020,9 +10021,9 @@ button:not(.choice-ref):not(.lib-title):not(.duel-team-unit):not(.duel-card):not
     max-height: none;
     overflow: visible;
     writing-mode: horizontal-tb;
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.2;
-    letter-spacing: .3px;
+    letter-spacing: .2px;
     text-align: left;
     white-space: normal;
     overflow-wrap: anywhere;

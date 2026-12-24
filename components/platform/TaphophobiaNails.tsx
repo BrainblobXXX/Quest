@@ -1,12 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { audio } from '@/lib/audio';
 
 type NailItem = {
   asset: string;
   state: number;
   selected: boolean;
   greenDegrees: number;
+  greenCenter: number;
   speed: number;
 };
 
@@ -56,6 +58,17 @@ export function TaphophobiaNails({
     frame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frame);
   }, [selectedIndex, selectedState, selected?.speed, selected?.state]);
+
+  const previousNailStates = useRef(nails.items.map((nail) => nail.state));
+  useEffect(() => {
+    const previous = previousNailStates.current;
+    nails.items.forEach((nail, index) => {
+      if (nail.state > (previous[index] ?? 0)) {
+        audio.sfx(assetSrc(assetBase, 'assets/sounds/effects/nail-pulled.mp3', assetVersion), 0.75);
+      }
+    });
+    previousNailStates.current = nails.items.map((nail) => nail.state);
+  }, [nails.items, assetBase, assetVersion]);
 
   const nailsRef = useRef(nails);
   nailsRef.current = nails;
@@ -108,7 +121,10 @@ export function TaphophobiaNails({
   }, []);
 
   const angleInGreen = selected
-    ? Math.min(angle, 360 - angle) <= selected.greenDegrees / 2
+    ? Math.min(
+        (((angle - selected.greenCenter) % 360) + 360) % 360,
+        (((selected.greenCenter - angle) % 360) + 360) % 360,
+      ) <= selected.greenDegrees / 2
     : false;
   const removed = nails.items.filter((nail) => nail.state >= 2);
   const actionLabel = selected
@@ -198,19 +214,16 @@ export function TaphophobiaNails({
 
                   {isSelected && !removedNail && (
                     <svg className="nails-target" viewBox="0 0 100 100" aria-hidden="true">
-                      <circle className="nails-target-rest" cx="50" cy="50" r="40" />
-                      <circle
-                        className="nails-target-zone"
-                        cx="50"
-                        cy="50"
-                        r="40"
-                        pathLength="100"
-                        strokeDasharray={`${nail.greenDegrees / 3.6} 100`}
-                        transform={`rotate(${-90 - nail.greenDegrees / 2} 50 50)`}
-                      />
                       <g transform={`rotate(${angle} 50 50)`}>
-                        <line x1="50" y1="50" x2="50" y2="14" className={angleInGreen ? 'is-green' : 'is-red'} />
-                        <circle cx="50" cy="8" r="5" className={angleInGreen ? 'is-green' : 'is-red'} />
+                        <image
+                          className={`nails-target-image ${angleInGreen ? 'is-green' : 'is-red'}`}
+                          href={assetSrc(assetBase, 'assets/coffin/buckle.webp', assetVersion)}
+                          x="33.5"
+                          y="-8.5"
+                          width="33"
+                          height="33"
+                          preserveAspectRatio="xMidYMid meet"
+                        />
                       </g>
                     </svg>
                   )}

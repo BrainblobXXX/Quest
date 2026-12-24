@@ -2849,3 +2849,32 @@ body[data-book-theme="taphophobia"] .core-dialogue-portraits img.is-remote.is-le
 body[data-book-theme="taphophobia"] .core-dialogue-portraits img.is-remote.is-entering {
   animation-name: tapho-phone-in;
 }
+
+/* Гвозди: вместо кольца и линии — только пряжка-метка. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target {
+  pointer-events: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target-image {
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(226, 74, 88, .65));
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target-image.is-green {
+  filter: drop-shadow(0 0 4px rgba(167, 229, 142, .95));
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target-image.is-red {
+  filter: drop-shadow(0 0 2px rgba(226, 74, 88, .65));
+}
+
+/* Метка-пряжка: зелёная вспышка в удачной зоне, красная вне неё. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target-image {
+  transition: filter 120ms linear;
+}
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target-image.is-green {
+  filter: drop-shadow(0 0 3px rgba(167, 229, 142, .42)) sepia(.45) hue-rotate(65deg) saturate(1.45) brightness(1.02);
+}
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target-image.is-red {
+  filter: drop-shadow(0 0 2px rgba(226, 74, 88, .65)) saturate(.75) brightness(.85);
+}

@@ -99,6 +99,7 @@ export type CoreActivityLayout = {
       state: number;
       selected: boolean;
       greenDegrees: number;
+      greenCenter: number;
       speed: number;
     }[];
     selected: number | null;

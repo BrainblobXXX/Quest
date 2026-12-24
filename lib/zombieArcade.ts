@@ -10,6 +10,7 @@ export type ZombieArcadeEnemy = {
   armor?: number;
   boss?: boolean;
   enemyAttackRoll?: string;
+  attackMultiplier?: number;
   asset: string;
 };
 
@@ -27,8 +28,8 @@ export const ZOMBIE_ARCADE_ENEMIES: Record<ZombieArcadeEnemyKind, ZombieArcadeEn
   dogs: { kind: 'dogs', name: 'Собаки', attack: 1, health: 1, asset: 'assets/dogs/dogs.json' },
   zombies: { kind: 'zombies', name: 'Зомби без оружия', attack: 1, health: 1, asset: 'assets/zombies/zombies.json' },
   armed: { kind: 'armed', name: 'Зомби с оружием', attack: 2, health: 1, asset: 'assets/zombie-axe/zombie-axe.json' },
-  kong: { kind: 'kong', name: 'Зомби-Конг', attack: 6, health: 15, armor: 10, boss: true, asset: 'assets/zombie-kong/zombie-kong.json' },
-  yurr: { kind: 'yurr', name: 'Юрр', attack: 1, health: 30, boss: true, enemyAttackRoll: '1d6', asset: 'assets/yurr/yurr.json' },
+  kong: { kind: 'kong', name: 'Зомби-Конг', attack: 20, health: 15, armor: 10, boss: true, asset: 'assets/zombie-kong/zombie-kong.json' },
+  yurr: { kind: 'yurr', name: 'Юрр', attack: 1, health: 30, boss: true, enemyAttackRoll: '1d6', attackMultiplier: 2, asset: 'assets/yurr/yurr.json' },
 };
 
 const BASIC_KINDS: ZombieArcadeEnemyKind[] = ['dogs', 'zombies', 'armed'];

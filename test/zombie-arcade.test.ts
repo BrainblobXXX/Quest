@@ -39,11 +39,13 @@ test('zombie arcade waves 9 and 10 are Kong and Yurr bosses with new stats', () 
   assert.equal(kong.enemy.name, ZOMBIE_ARCADE_ENEMIES.kong.name);
   assert.equal(kong.enemy.health, 15);
   assert.equal(kong.enemy.armor, 10);
+  assert.equal(kong.enemy.attack, 20);
   const yurr = generateZombieArcadeWave(10, () => 0);
   assert.equal(yurr.enemy.kind, 'yurr');
   assert.equal(yurr.count, 1);
   assert.equal(yurr.enemy.health, 30);
   assert.equal(yurr.enemy.enemyAttackRoll, '1d6');
+  assert.equal(yurr.enemy.attackMultiplier, 2);
 });
 
 test('zombie arcade early waves use rats/dogs, later waves use dogs/zombies/armed', () => {

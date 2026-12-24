@@ -36,6 +36,8 @@ export type ZombieCombatConfig = {
   enemyCountCounter?: string;
   allies?: { id?: string; name: string; damage: string; weapon?: string; weaponTitle?: string; weaponIcon?: string }[];
   enemyAttackRoll?: string;
+  /** Множитель ответного урона после броска (например, 1d6×2). */
+  enemyAttackMultiplier?: number;
   initialStamina?: number;
   /** Предбой как режим того же плагина. */
   prebattleOnly?: boolean;
@@ -48,6 +50,10 @@ export type ZombieCombatConfig = {
   grenadeDamage?: string;
   /** Расход одной коробки патронов при старте боя с оружием. */
   consumeAmmo?: boolean;
+  /** Граната — дополнительное действие: не тратит ход и не вызывает ответ врага. */
+  grenadeFreeAction?: boolean;
+  /** Автоматически использовать аптечку при достижении 0 Выносливости. */
+  autoMedkit?: boolean;
 };
 
 export type ZombiePrebattleConfig = {
@@ -410,7 +416,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
     const restoreStamina = ctx.initialCounters[config.staminaCounter ?? 'stamina'] ?? rawStamina;
     const medkits = ctx.items.medkit?.count ?? 0;
     const hasMedkit = medkits > 0;
-    const autoMedkit = baseStamina <= 0 && hasMedkit;
+    const autoMedkit = config.autoMedkit !== false && baseStamina <= 0 && hasMedkit;
     const stamina = autoMedkit ? Math.max(1, restoreStamina) : baseStamina;
     const encounterEnemies = config.encounterId ? ctx.encounters[config.encounterId]?.count : undefined;
     const counterEnemies = config.enemyCountCounter ? ctx.counters[config.enemyCountCounter] : undefined;
@@ -439,7 +445,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       done: false,
       restoreStamina,
       animationState: 'passive',
-      phase: prebattle ? 'prebattle' : baseStamina <= 0 && !hasMedkit ? 'defeat' : 'loadout',
+      phase: prebattle ? 'prebattle' : baseStamina <= 0 && (config.autoMedkit === false || !hasMedkit) ? 'defeat' : 'loadout',
       ...(prebattle ? { prebattle } : {}),
       autoMedkit,
       hasMedkit,
@@ -695,6 +701,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       if (state.damageModifier !== 0 && state.config.damageModifierFlag) {
         effects.push({ type: 'set_flag', id: state.config.damageModifierFlag, value: false });
       }
+      const freeGrenade = state.lastAttackKind === 'grenade' && state.config.grenadeFreeAction === true;
       if (!pending.shouldCounter) {
         return {
           state: {
@@ -702,7 +709,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
             enemyCount: 0,
             ...(state.enemyHealth !== undefined ? { enemyHealth: 0 } : {}),
             phase: 'dying',
-            round: state.round + 1,
+            round: freeGrenade ? state.round : state.round + 1,
             log,
             pending: undefined,
             damageModifier: 0,
@@ -711,6 +718,25 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
           effects,
           status: 'active',
           outcome: { result: 'victory' },
+        };
+      }
+      if (freeGrenade) {
+        return {
+          state: {
+            ...state,
+            enemyCount: pending.enemyCountAfter,
+            ...(pending.enemyHealthAfter !== undefined ? { enemyHealth: pending.enemyHealthAfter } : {}),
+            phase: 'fight',
+            log,
+            pending: undefined,
+            damageModifier: 0,
+            lastEnemyRoll: undefined,
+            lastEnemySound: undefined,
+            lastEnemyAttack: false,
+            lastAttackKind: undefined,
+          },
+          effects,
+          status: 'active',
         };
       }
       return {
@@ -737,7 +763,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       if (!pending) return { state, effects: [], status: 'active' };
       const rawStamina = Math.max(0, pending.counterStamina ?? state.stamina);
       const medkits = medkitCount(state);
-      const autoMedkit = rawStamina <= 0 && medkits > 0;
+      const autoMedkit = state.config.autoMedkit !== false && rawStamina <= 0 && medkits > 0;
       const stamina = autoMedkit ? Math.min(state.maxStamina, state.restoreStamina) : rawStamina;
       const healedLog = autoMedkit ? 'АПТЕЧКА: Выносливость восстановлена автоматически.' : '';
       const log = [
@@ -850,11 +876,13 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
     let lastEnemySound: { id: string; src: string } | undefined;
     if (shouldCounter) {
       const counterFactor = state.config.threshold !== undefined ? 1 : Math.max(1, enemyCountAfter);
+      const attackMultiplier = Math.max(0, state.config.enemyAttackMultiplier ?? 1);
       const enemyRoll = state.config.enemyAttackRoll ? rollFormula(state.config.enemyAttackRoll, ctx.rng) : null;
       if (enemyRoll) lastEnemyRoll = { faces: enemyRoll.rolls, total: enemyRoll.total, label: 'ПРОТИВНИК', formula: state.config.enemyAttackRoll };
-      const damageToPlayer = (enemyRoll ? enemyRoll.total : state.config.enemy.attack) * counterFactor;
+      const damageToPlayer = (enemyRoll ? enemyRoll.total : state.config.enemy.attack) * attackMultiplier * counterFactor;
       counterStamina = Math.max(0, state.stamina - damageToPlayer);
-      enemyLog = `ОТВЕТ: ${enemyRoll ? `${enemyRoll.text} × ${counterFactor} = ` : ''}−${damageToPlayer} ВЫНОСЛИВОСТИ.`;
+      const multiplierLog = attackMultiplier !== 1 ? ` × ${attackMultiplier}` : '';
+      enemyLog = `ОТВЕТ: ${enemyRoll ? `${enemyRoll.text}${multiplierLog} × ${counterFactor} = ` : ''}−${damageToPlayer} ВЫНОСЛИВОСТИ.`;
       if (enemySoundFile(state.config.enemy.name)) {
         lastEnemySound = { id: `enemy-${state.round}-${state.config.enemy.name}`, src: enemySoundFile(state.config.enemy.name)! };
       }

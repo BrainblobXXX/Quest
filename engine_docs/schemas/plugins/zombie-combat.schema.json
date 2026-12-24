@@ -201,6 +201,15 @@
     },
     "consumeAmmo": {
       "type": "boolean"
+    },
+    "grenadeFreeAction": {
+      "type": "boolean"
+    },
+    "autoMedkit": {
+      "type": "boolean"
+    },
+    "enemyAttackMultiplier": {
+      "type": "number"
     }
   },
   "additionalProperties": false

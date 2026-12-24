@@ -14,6 +14,7 @@ import {
 import { parsePackageYaml } from '../lib/core/package';
 import { instructionForCore } from '../lib/coreInstructions';
 import { withZombieStoryAmmoOption } from '../lib/zombieStoryAmmo';
+import { withZombieStoryAutoMedkitOption } from '../lib/zombieStoryAutoMedkit';
 
 const root = resolve(process.cwd(), 'games/zombie-blood');
 const parsed = parsePackageYaml(
@@ -78,6 +79,71 @@ test('zombie combat activity starts with existing enemy sprite and weapons', () 
   session = dispatch(session, { type: 'activity.event', event: { type: 'start' } });
   session = dispatch(session, { type: 'activity.event', event: { type: 'attack' } });
   assert.ok(session.state.log.some((line) => line.includes('ИГРОК:')));
+});
+
+test('arcade grenade is a free action without an enemy counter', () => {
+  const config = {
+    enemy: { name: 'Зомби', count: 4, attack: 3, health: 1 },
+    win: 'win', lose: 'lose',
+    weapons: [{ id: 'fists', title: 'Кулаки', damage: '1d6' }],
+    grenadeItem: 'grenade',
+    grenadeDamage: '2d6+1',
+    grenadeFreeAction: true,
+  };
+  const ctx = {
+    rng: () => 0,
+    now: () => 0,
+    counters: { stamina: 20, grenade: 1 },
+    initialCounters: { stamina: 20 },
+    items: { grenade: { count: 1 } },
+    flags: {},
+    encounters: {},
+    getAssetUrl: (path: string) => path,
+  };
+  let state = zombieCombatPlugin.createState!(config, ctx);
+  state = zombieCombatPlugin.reduce(state, { type: 'start' }, ctx).state;
+  state = zombieCombatPlugin.reduce(state, { type: 'use:grenade' }, ctx).state;
+  state = zombieCombatPlugin.reduce(state, { type: 'attack:resolve' }, ctx).state;
+  assert.equal(state.phase, 'fight');
+  assert.equal(state.round, 1);
+  assert.equal(state.stamina, 20);
+  assert.ok(state.enemyCount < 4);
+  assert.ok(!state.log.some((line) => line.startsWith('ОТВЕТ')));
+});
+
+test('zombie story auto-medkit option can disable healing at zero stamina', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const disabled = withZombieStoryAutoMedkitOption(parsed.package.story, false);
+  assert.equal((disabled.scenes['8'].activity?.config as { autoMedkit?: boolean } | undefined)?.autoMedkit, false);
+  assert.equal((parsed.package.story.scenes['8'].activity?.config as { autoMedkit?: boolean } | undefined)?.autoMedkit, undefined);
+
+  const createState = (autoMedkit?: boolean) => zombieCombatPlugin.createState!(
+    {
+      enemy: { name: 'Зомби', count: 4, attack: 3, health: 1 },
+      win: 'win', lose: 'lose',
+      weapons: [{ id: 'fists', title: 'Кулаки', damage: '2d6+1' }],
+      ...(autoMedkit === undefined ? {} : { autoMedkit }),
+    },
+    {
+      rng: () => 0,
+      now: () => 0,
+      counters: { stamina: 0 },
+      initialCounters: { stamina: 20 },
+      items: { medkit: { count: 1 } },
+      flags: {},
+      encounters: {},
+      getAssetUrl: (path: string) => path,
+    },
+  );
+  const withHeal = createState();
+  assert.equal(withHeal.phase, 'loadout');
+  assert.equal(withHeal.autoMedkit, true);
+  assert.equal(withHeal.stamina, 20);
+  const noHeal = createState(false);
+  assert.equal(noHeal.phase, 'defeat');
+  assert.equal(noHeal.autoMedkit, false);
+  assert.equal(noHeal.stamina, 0);
 });
 
 test('zombie story ammo option can be enabled without changing the default story', () => {

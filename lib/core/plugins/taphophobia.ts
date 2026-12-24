@@ -148,6 +148,7 @@ export type TaphophobiaState = {
   message: string;
   phoneScreen: 'pin' | 'contacts';
   nailProgress: number[];
+  nailGreenCenters: number[];
   nailSelected: number | null;
 };
 
@@ -548,7 +549,9 @@ function buildView(state: TaphophobiaState): CoreViewModel {
                 state: progress,
                 selected: state.nailSelected === index,
                 greenDegrees: Math.min(180, progress === 1 ? baseDegrees * 2 : baseDegrees),
-                speed: Math.max(30, asNumber(nail.speed, 150)),
+                greenCenter: state.nailGreenCenters?.[index] ?? 0,
+                // Метка движется на 50% медленнее базовой скорости из конфига.
+                speed: Math.max(15, asNumber(nail.speed, 150) * 0.5),
               };
             }),
             selected: state.nailSelected,
@@ -624,6 +627,7 @@ function createState(config: TaphophobiaConfig, ctx: PluginContext): Taphophobia
       ? (config.startScreen ?? (config.pin ? 'pin' : 'contacts'))
       : 'contacts',
     nailProgress: nailsOf(config).map((nail) => clamp(asNumber(nail.initialState, 0), 0, 2)),
+    nailGreenCenters: nailsOf(config).map(() => (ctx.rng() * 360) % 360),
     nailSelected: null,
   };
 }
@@ -760,6 +764,11 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
 
   if (mode === 'nails') {
     const nails = nailsOf(config);
+    // Старые сохранения могли быть созданы до появления случайных зон:
+    // при первом же действии назначаем им случайные центры.
+    if (!Array.isArray(state.nailGreenCenters) || state.nailGreenCenters.length !== nails.length) {
+      state.nailGreenCenters = nails.map(() => (ctx.rng() * 360) % 360);
+    }
     if (event.type.startsWith('nail:select:')) {
       const index = Number(event.type.slice('nail:select:'.length));
       if (!Number.isInteger(index) || index < 0 || index >= nails.length) return { state, effects: [], status: 'active' };
@@ -780,7 +789,8 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
     const baseDegrees = Math.max(4, Math.min(180, asNumber(nails[index].greenDegrees, 60)));
     const greenDegrees = Math.min(180, progress === 1 ? baseDegrees * 2 : baseDegrees);
     const angle = ((rawAngle % 360) + 360) % 360;
-    const distance = Math.min(angle, 360 - angle);
+    const center = state.nailGreenCenters?.[index] ?? 0;
+    const distance = Math.min((angle - center + 360) % 360, (center - angle + 360) % 360);
     if (distance <= greenDegrees / 2) {
       state.nailProgress = [...state.nailProgress];
       state.nailProgress[index] = progress + 1;

@@ -1495,10 +1495,37 @@ scenes:
         to: p195
     view: dialogue
     dialogue:
+      cast:
+        terror:
+          name: ОПЕРАТОР АНТИ-ТЕРРОР
+          remote: true
+          portraits:
+            neutral: assets/dialogue/terror_call/sprite_6.webp
+            suspicious: assets/dialogue/terror_call/sprite_1.webp
+            worried: assets/dialogue/terror_call/sprite_2.webp
+            sad: assets/dialogue/terror_call/sprite_3.webp
+            tired: assets/dialogue/terror_call/sprite_4.webp
+            shocked: assets/dialogue/terror_call/sprite_13.webp
+            menacing: assets/dialogue/terror_call/sprite_17.webp
+            smirk: assets/dialogue/terror_call/sprite_7.webp
+            smug: assets/dialogue/terror_call/sprite_9.webp
+            laugh: assets/dialogue/terror_call/sprite_8.webp
+            laughing: assets/dialogue/terror_call/sprite_10.webp
+            angry: assets/dialogue/terror_call/sprite_16.webp
+            furious: assets/dialogue/terror_call/sprite_18.webp
+            aggressive: assets/dialogue/terror_call/sprite_19.webp
+            snarling: assets/dialogue/terror_call/sprite_20.webp
+            annoyed: assets/dialogue/terror_call/sprite_5.webp
+            disgust: assets/dialogue/terror_call/sprite_17.webp
+            exhausted: assets/dialogue/terror_call/sprite_4.webp
+            despair: assets/dialogue/terror_call/sprite_3.webp
+            grin: assets/dialogue/terror_call/sprite_8.webp
       lines:
         - speaker: РАССКАЗ
           text: Вы принимаете вызов.
-        - speaker: ГОЛОС В ТЕЛЕФОНЕ
+        - actor: terror
+          emotion: worried
+          speaker: ГОЛОС В ТЕЛЕФОНЕ
           text: — Наконец-то я дозвонился до вас. Не тратьте время на объяснения причин того, что вы были вне сети. Сейчас вы должны внимательно осмотреть все, что вокруг вас и найти или вспомнить что- нибудь, что поможет нам точнее определить ваше местонахождение. Потому, что в районе, в котором мы запеленговали сигнал от вашего телефона, нет кладбищ.
         - speaker: ВЫ
           text: — Хорошо, я посмотрю!
@@ -1911,19 +1938,20 @@ scenes:
     id: p96
     title: ГЛАВА 82
     text: Разломив скрепку на две части, вы вводите одну из них, согнутую волнистой линией отмычку, в замочную скважину и, нащупав первый блокирующий штифт барабана,
-    choices:
-      - id: c1
-        label: приподнимаете его , до упора.
-        to: p30
-      - id: c2
-        label: приподнимаете его вверх.
-        to: p30
-      - id: c3
-        label: приподнимаете его немного вверх.
-        to: p268
-      - id: c4
-        label: оставляете его в исходном положении.
-        to: p30
+    activity:
+      type: taphophobia
+      autoStart: true
+      config:
+        mode: pick
+        title: ОТМЫЧКА
+        stageTitle: ЗАМОК
+        stageDetail: Поднимите все четыре штифта и поверните отмычку.
+        intro: Скрепка гнётся в пальцах.
+        success: p282
+        failure: p30
+        steps: 4
+        chance: 0.5
+        maxMisses: 3
   p97:
     id: p97
     title: ГЛАВА 83
