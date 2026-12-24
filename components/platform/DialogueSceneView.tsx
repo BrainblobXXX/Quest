@@ -421,7 +421,7 @@ export function DialogueSceneView({
   }, [lineTypewriter.done, typing, finished, hasReplies, nextHasReplies, nextLine, lineIndex, portraitLayers.transitioning]);
 
   const speaker = line ? lineSpeaker(line, dialogue.cast) : 'РАССКАЗ';
-  const isRemotePortrait = (actor?: string) => Boolean(dialogue.remote && actor === 'jim');
+  const isRemotePortrait = (actor?: string) => Boolean((dialogue.remote && actor === 'jim') || (actor && dialogue.cast?.[actor]?.remote));
   const stageBackground = useMemo(() => {
     for (let index = lineIndex; index >= 0; index -= 1) {
       const background = lines[index]?.background;

@@ -845,7 +845,7 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
     const id = event.type.slice('call:'.length);
     const contact = contactsOf(config).find((item) => item.id === id);
     if (!contact || state.charge <= 0) return { state, effects: [], status: 'active' };
-    state.charge = clamp(state.charge - 1, 0, 5);
+    // Заряд в оригинале задаётся текстом сцены, а не каждым звонком.
     addLog(state, contact.reply ?? `Вы набираете: ${contact.label}.`);
     if (contact.route) {
       return succeed(state, 'Соединение установлено.', ctx, { target: contact.route });
@@ -853,8 +853,6 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
     if (contact.target) {
       return succeed(state, 'Соединение установлено.', ctx);
     }
-    state.message = `Заряд: ${state.charge}/5.`;
-    if (state.charge <= 0) return fail(state, 'Телефон разрядился.', ctx);
     return { state, effects: [], status: 'active' };
   }
 

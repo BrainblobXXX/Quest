@@ -324,6 +324,10 @@ scenes:
       background: assets/dialogue/backgrounds/coffin.webp
   p19:
     id: p19
+    onEnter:
+    - type: set_counter
+      id: charge
+      value: 1
     title: ГЛАВА 5
     text: 'Вы смотрите на индикатор заряда телефона. Он показывает 1/5.
 
@@ -347,16 +351,45 @@ scenes:
         to: p152
     view: dialogue
     dialogue:
+      cast:
+        terror:
+          name: ОПЕРАТОР АНТИ-ТЕРРОР
+          remote: true
+          portraits:
+            neutral: assets/dialogue/terror_call/sprite_6.webp
+            suspicious: assets/dialogue/terror_call/sprite_1.webp
+            worried: assets/dialogue/terror_call/sprite_2.webp
+            sad: assets/dialogue/terror_call/sprite_3.webp
+            tired: assets/dialogue/terror_call/sprite_4.webp
+            shocked: assets/dialogue/terror_call/sprite_13.webp
+            menacing: assets/dialogue/terror_call/sprite_17.webp
+            smirk: assets/dialogue/terror_call/sprite_7.webp
+            smug: assets/dialogue/terror_call/sprite_9.webp
+            laugh: assets/dialogue/terror_call/sprite_8.webp
+            laughing: assets/dialogue/terror_call/sprite_10.webp
+            angry: assets/dialogue/terror_call/sprite_16.webp
+            furious: assets/dialogue/terror_call/sprite_18.webp
+            aggressive: assets/dialogue/terror_call/sprite_19.webp
+            snarling: assets/dialogue/terror_call/sprite_20.webp
+            annoyed: assets/dialogue/terror_call/sprite_5.webp
+            disgust: assets/dialogue/terror_call/sprite_17.webp
+            exhausted: assets/dialogue/terror_call/sprite_4.webp
+            despair: assets/dialogue/terror_call/sprite_3.webp
+            grin: assets/dialogue/terror_call/sprite_8.webp
       lines:
         - speaker: РАССКАЗ
           text: Вы смотрите на индикатор заряда телефона. Он показывает 1/5.
         - speaker: ВЫ
           text: — Показывает одну  единицу заряда из пяти.
-        - speaker: ОПЕРАТОР
+        - actor: terror
+          emotion: neutral
+          speaker: ОПЕРАТОР
           text: — Это плохо.  С этого момента я попрошу вас беречь заряд телефона, не включать экран лишний раз. Наши эксперты уже начали триангуляцию сотового сигнала вашего телефона. Мы уже знаем примерный район вашего местонахождения. Очень важно теперь, чтобы вы не отключались. Продолжайте говорить со мной.
         - speaker: ВЫ
           text: — Я хочу, чтобы вы поскорее вытащили меня отсюда!
-        - speaker: ОПЕРАТОР
+        - actor: terror
+          emotion: neutral
+          speaker: ОПЕРАТОР
           text: — Я понимаю. Мы уже рядом.
       background: assets/dialogue/backgrounds/coffin.webp
   p20:
@@ -2469,8 +2502,35 @@ scenes:
     ending: lost
     view: dialogue
     dialogue:
+      cast:
+        emergency:
+          name: ОПЕРАТОР СЛУЖБЫ СПАСЕНИЯ
+          remote: true
+          portraits:
+            neutral: assets/dialogue/emergency_call/sprite_6.webp
+            worried: assets/dialogue/emergency_call/sprite_3.webp
+            suspicious: assets/dialogue/emergency_call/sprite_2.webp
+            shocked: assets/dialogue/emergency_call/sprite_12.webp
+            sad: assets/dialogue/emergency_call/sprite_5.webp
+            despair: assets/dialogue/emergency_call/sprite_4.webp
+            tired: assets/dialogue/emergency_call/sprite_14.webp
+            annoyed: assets/dialogue/emergency_call/sprite_16.webp
+            angry: assets/dialogue/emergency_call/sprite_17.webp
+            furious: assets/dialogue/emergency_call/sprite_18.webp
+            aggressive: assets/dialogue/emergency_call/sprite_20.webp
+            smirk: assets/dialogue/emergency_call/sprite_7.webp
+            grin: assets/dialogue/emergency_call/sprite_8.webp
+            smug: assets/dialogue/emergency_call/sprite_9.webp
+            laughing: assets/dialogue/emergency_call/sprite_10.webp
+            laugh: assets/dialogue/emergency_call/sprite_9.webp
+            menacing: assets/dialogue/emergency_call/sprite_17.webp
+            disgust: assets/dialogue/emergency_call/sprite_1.webp
+            exhausted: assets/dialogue/emergency_call/sprite_14.webp
+            snarling: assets/dialogue/emergency_call/sprite_20.webp
       lines:
-        - speaker: ОПЕРАТОР
+        - actor: emergency
+          emotion: suspicious
+          speaker: ОПЕРАТОР
           text: — [Молчание]. Я поняла. Это шутка на Хэллоуин. Я внесу ваш номер в черный список и вы не сможете дозвониться нам в ближайший месяц, а мы найдем вас по этому номеру и выпишем штраф. Всего доброго.
         - speaker: ВЫ
           text: — НЕТ! СТОЙТЕ!!
@@ -2534,12 +2594,41 @@ scenes:
         to: p124
     view: dialogue
     dialogue:
+      cast:
+        emergency:
+          name: ОПЕРАТОР СЛУЖБЫ СПАСЕНИЯ
+          remote: true
+          portraits:
+            neutral: assets/dialogue/emergency_call/sprite_6.webp
+            worried: assets/dialogue/emergency_call/sprite_3.webp
+            suspicious: assets/dialogue/emergency_call/sprite_2.webp
+            shocked: assets/dialogue/emergency_call/sprite_12.webp
+            sad: assets/dialogue/emergency_call/sprite_5.webp
+            despair: assets/dialogue/emergency_call/sprite_4.webp
+            tired: assets/dialogue/emergency_call/sprite_14.webp
+            annoyed: assets/dialogue/emergency_call/sprite_16.webp
+            angry: assets/dialogue/emergency_call/sprite_17.webp
+            furious: assets/dialogue/emergency_call/sprite_18.webp
+            aggressive: assets/dialogue/emergency_call/sprite_20.webp
+            smirk: assets/dialogue/emergency_call/sprite_7.webp
+            grin: assets/dialogue/emergency_call/sprite_8.webp
+            smug: assets/dialogue/emergency_call/sprite_9.webp
+            laughing: assets/dialogue/emergency_call/sprite_10.webp
+            laugh: assets/dialogue/emergency_call/sprite_9.webp
+            menacing: assets/dialogue/emergency_call/sprite_17.webp
+            disgust: assets/dialogue/emergency_call/sprite_1.webp
+            exhausted: assets/dialogue/emergency_call/sprite_14.webp
+            snarling: assets/dialogue/emergency_call/sprite_20.webp
       lines:
-        - speaker: ОПЕРАТОР
+        - actor: emergency
+          emotion: worried
+          speaker: ОПЕРАТОР
           text: — [Чувствуется, что вы озадачили оператора]. В подобных случаях инструкция предписывает обращаться в Центр противодействия терроризму и захвату заложников. Они уполномочены решать такие проблемы. Вы подтверждаете, факт того, что вас взяли в заложники?
         - speaker: ВЫ
           text: — [Вам хочется проорать много разного оператору, но, подумав, вы сдерживаетесь]. Подтверждаю!
-        - speaker: ОПЕРАТОР
+        - actor: emergency
+          emotion: worried
+          speaker: ОПЕРАТОР
           text: '— Тогда запишите номер центра: [шшш]ста сорок два, [помехи]тнадцать, две тысячи одиннадцать, [шшшш] нуля.'
       background: assets/dialogue/backgrounds/coffin.webp
   p136:
@@ -2810,8 +2899,35 @@ scenes:
         to: p193
     view: dialogue
     dialogue:
+      cast:
+        terror:
+          name: ОПЕРАТОР АНТИ-ТЕРРОР
+          remote: true
+          portraits:
+            neutral: assets/dialogue/terror_call/sprite_6.webp
+            suspicious: assets/dialogue/terror_call/sprite_1.webp
+            worried: assets/dialogue/terror_call/sprite_2.webp
+            sad: assets/dialogue/terror_call/sprite_3.webp
+            tired: assets/dialogue/terror_call/sprite_4.webp
+            shocked: assets/dialogue/terror_call/sprite_13.webp
+            menacing: assets/dialogue/terror_call/sprite_17.webp
+            smirk: assets/dialogue/terror_call/sprite_7.webp
+            smug: assets/dialogue/terror_call/sprite_9.webp
+            laugh: assets/dialogue/terror_call/sprite_8.webp
+            laughing: assets/dialogue/terror_call/sprite_10.webp
+            angry: assets/dialogue/terror_call/sprite_16.webp
+            furious: assets/dialogue/terror_call/sprite_18.webp
+            aggressive: assets/dialogue/terror_call/sprite_19.webp
+            snarling: assets/dialogue/terror_call/sprite_20.webp
+            annoyed: assets/dialogue/terror_call/sprite_5.webp
+            disgust: assets/dialogue/terror_call/sprite_17.webp
+            exhausted: assets/dialogue/terror_call/sprite_4.webp
+            despair: assets/dialogue/terror_call/sprite_3.webp
+            grin: assets/dialogue/terror_call/sprite_8.webp
       lines:
-        - speaker: ОПЕРАТОР
+        - actor: terror
+          emotion: worried
+          speaker: ОПЕРАТОР
           text: — У вас на ноге ра[шшшш]...
         - speaker: РАДИОСВЯЗЬ
           text: — К сожалению радиосвязь была прервана. Надеемся на ваше понимание.
@@ -3085,12 +3201,41 @@ scenes:
         to: p135
     view: dialogue
     dialogue:
+      cast:
+        emergency:
+          name: ОПЕРАТОР СЛУЖБЫ СПАСЕНИЯ
+          remote: true
+          portraits:
+            neutral: assets/dialogue/emergency_call/sprite_6.webp
+            worried: assets/dialogue/emergency_call/sprite_3.webp
+            suspicious: assets/dialogue/emergency_call/sprite_2.webp
+            shocked: assets/dialogue/emergency_call/sprite_12.webp
+            sad: assets/dialogue/emergency_call/sprite_5.webp
+            despair: assets/dialogue/emergency_call/sprite_4.webp
+            tired: assets/dialogue/emergency_call/sprite_14.webp
+            annoyed: assets/dialogue/emergency_call/sprite_16.webp
+            angry: assets/dialogue/emergency_call/sprite_17.webp
+            furious: assets/dialogue/emergency_call/sprite_18.webp
+            aggressive: assets/dialogue/emergency_call/sprite_20.webp
+            smirk: assets/dialogue/emergency_call/sprite_7.webp
+            grin: assets/dialogue/emergency_call/sprite_8.webp
+            smug: assets/dialogue/emergency_call/sprite_9.webp
+            laughing: assets/dialogue/emergency_call/sprite_10.webp
+            laugh: assets/dialogue/emergency_call/sprite_9.webp
+            menacing: assets/dialogue/emergency_call/sprite_17.webp
+            disgust: assets/dialogue/emergency_call/sprite_1.webp
+            exhausted: assets/dialogue/emergency_call/sprite_14.webp
+            snarling: assets/dialogue/emergency_call/sprite_20.webp
       lines:
-        - speaker: ОПЕРАТОР
+        - actor: emergency
+          emotion: suspicious
+          speaker: ОПЕРАТОР
           text: — И вы не представляете где находитесь?
         - speaker: ВЫ
           text: — Нет, я думал, что вы отследите где я нахожусь, как в кино, и спасете меня.
-        - speaker: ОПЕРАТОР
+        - actor: emergency
+          emotion: suspicious
+          speaker: ОПЕРАТОР
           text: — Вы знаете, что за подобные шутки предусмотрена серьезная ответственность?
       background: assets/dialogue/backgrounds/coffin.webp
   p174:
@@ -3308,10 +3453,37 @@ scenes:
         to: p326
     view: dialogue
     dialogue:
+      cast:
+        emergency:
+          name: ОПЕРАТОР СЛУЖБЫ СПАСЕНИЯ
+          remote: true
+          portraits:
+            neutral: assets/dialogue/emergency_call/sprite_6.webp
+            worried: assets/dialogue/emergency_call/sprite_3.webp
+            suspicious: assets/dialogue/emergency_call/sprite_2.webp
+            shocked: assets/dialogue/emergency_call/sprite_12.webp
+            sad: assets/dialogue/emergency_call/sprite_5.webp
+            despair: assets/dialogue/emergency_call/sprite_4.webp
+            tired: assets/dialogue/emergency_call/sprite_14.webp
+            annoyed: assets/dialogue/emergency_call/sprite_16.webp
+            angry: assets/dialogue/emergency_call/sprite_17.webp
+            furious: assets/dialogue/emergency_call/sprite_18.webp
+            aggressive: assets/dialogue/emergency_call/sprite_20.webp
+            smirk: assets/dialogue/emergency_call/sprite_7.webp
+            grin: assets/dialogue/emergency_call/sprite_8.webp
+            smug: assets/dialogue/emergency_call/sprite_9.webp
+            laughing: assets/dialogue/emergency_call/sprite_10.webp
+            laugh: assets/dialogue/emergency_call/sprite_9.webp
+            menacing: assets/dialogue/emergency_call/sprite_17.webp
+            disgust: assets/dialogue/emergency_call/sprite_1.webp
+            exhausted: assets/dialogue/emergency_call/sprite_14.webp
+            snarling: assets/dialogue/emergency_call/sprite_20.webp
       lines:
         - speaker: РАССКАЗ
           text: Вы слушаете «Танец маленьких лебедей», ожидая ответа оператора службы спасения. Вдруг, музыка прекращается.
-        - speaker: ОПЕРАТОР
+        - actor: emergency
+          emotion: neutral
+          speaker: ОПЕРАТОР
           text: — Служба спасения. Говорите.
       background: assets/dialogue/backgrounds/coffin.webp
   p189:
@@ -3802,7 +3974,9 @@ scenes:
           text: — Теперь я могу снять с его спины датчик?
         - speaker: РАССКАЗ
           text: Спрашивает он и получив кивок в ответ, задрав футболку, снимает с вашей спины прилепленный туда плоский датчик и одевает вас в теплую куртку.
-        - speaker: БЫВШАЯ ДЕВУШКА
+        - actor: ex
+          emotion: smirk
+          speaker: БЫВШАЯ ДЕВУШКА
           text: — За ужасную жизнь, красивую смерть и чудесное перерождение!
         - speaker: РАССКАЗ
           text: Ваша бывшая девушка и подает вам бокал с игристым вином.
@@ -3818,6 +3992,30 @@ scenes:
         friend2:
           name: ДРУГ 2
           portraits: *id003
+        ex:
+          name: БЫВШАЯ ДЕВУШКА
+          portraits:
+            neutral: assets/dialogue/ex/sprite_9.webp
+            smirk: assets/dialogue/ex/sprite_6.webp
+            smug: assets/dialogue/ex/sprite_7.webp
+            laugh: assets/dialogue/ex/sprite_8.webp
+            laughing: assets/dialogue/ex/sprite_10.webp
+            worried: assets/dialogue/ex/sprite_3.webp
+            shocked: assets/dialogue/ex/sprite_1.webp
+            suspicious: assets/dialogue/ex/sprite_2.webp
+            annoyed: assets/dialogue/ex/sprite_5.webp
+            sad: assets/dialogue/ex/sprite_11.webp
+            despair: assets/dialogue/ex/sprite_12.webp
+            tired: assets/dialogue/ex/sprite_13.webp
+            exhausted: assets/dialogue/ex/sprite_14.webp
+            furious: assets/dialogue/ex/sprite_16.webp
+            menacing: assets/dialogue/ex/sprite_17.webp
+            angry: assets/dialogue/ex/sprite_18.webp
+            snarling: assets/dialogue/ex/sprite_19.webp
+            aggressive: assets/dialogue/ex/sprite_20.webp
+            disgust: assets/dialogue/ex/sprite_4.webp
+            grin: assets/dialogue/ex/sprite_7.webp
+
   p219:
     id: p219
     title: ГЛАВА 195
@@ -4041,20 +4239,53 @@ scenes:
         to: p19
     view: dialogue
     dialogue:
+      cast:
+        terror:
+          name: ОПЕРАТОР АНТИ-ТЕРРОР
+          remote: true
+          portraits:
+            neutral: assets/dialogue/terror_call/sprite_6.webp
+            suspicious: assets/dialogue/terror_call/sprite_1.webp
+            worried: assets/dialogue/terror_call/sprite_2.webp
+            sad: assets/dialogue/terror_call/sprite_3.webp
+            tired: assets/dialogue/terror_call/sprite_4.webp
+            shocked: assets/dialogue/terror_call/sprite_13.webp
+            menacing: assets/dialogue/terror_call/sprite_17.webp
+            smirk: assets/dialogue/terror_call/sprite_7.webp
+            smug: assets/dialogue/terror_call/sprite_9.webp
+            laugh: assets/dialogue/terror_call/sprite_8.webp
+            laughing: assets/dialogue/terror_call/sprite_10.webp
+            angry: assets/dialogue/terror_call/sprite_16.webp
+            furious: assets/dialogue/terror_call/sprite_18.webp
+            aggressive: assets/dialogue/terror_call/sprite_19.webp
+            snarling: assets/dialogue/terror_call/sprite_20.webp
+            annoyed: assets/dialogue/terror_call/sprite_5.webp
+            disgust: assets/dialogue/terror_call/sprite_17.webp
+            exhausted: assets/dialogue/terror_call/sprite_4.webp
+            despair: assets/dialogue/terror_call/sprite_3.webp
+            grin: assets/dialogue/terror_call/sprite_8.webp
       lines:
-        - speaker: КАПИТАН
+        - actor: terror
+          emotion: neutral
+          speaker: КАПИТАН
           text: — Мы в курсе вашей ситуации, мне уже передали информацию. Уточните пожалуйста, какие есть указания на криминальный характер происшествия?
         - speaker: ВЫ
           text: — Вы это серьезно? Я в наручниках был!
-        - speaker: КАПИТАН
+        - actor: terror
+          emotion: neutral
+          speaker: КАПИТАН
           text: — Вы и сейчас в наручниках?
         - speaker: ВЫ
           text: — Нет, мне удалось их снять.
-        - speaker: КАПИТАН
+        - actor: terror
+          emotion: neutral
+          speaker: КАПИТАН
           text: — Это очень хорошо.
         - speaker: РАССКАЗ
           text: Капитан начинает говорить очень уверенным, твердым голосом.
-        - speaker: КАПИТАН
+        - actor: terror
+          emotion: neutral
+          speaker: КАПИТАН
           text: — Теперь нам с вами нужно действовать как можно быстрей. Для начала, проверьте заряд на вашем телефоне.
         - speaker: ВЫ
           text: — Хорошо. Секунду!
@@ -4122,8 +4353,35 @@ scenes:
         to: p226
     view: dialogue
     dialogue:
+      cast:
+        terror:
+          name: ОПЕРАТОР АНТИ-ТЕРРОР
+          remote: true
+          portraits:
+            neutral: assets/dialogue/terror_call/sprite_6.webp
+            suspicious: assets/dialogue/terror_call/sprite_1.webp
+            worried: assets/dialogue/terror_call/sprite_2.webp
+            sad: assets/dialogue/terror_call/sprite_3.webp
+            tired: assets/dialogue/terror_call/sprite_4.webp
+            shocked: assets/dialogue/terror_call/sprite_13.webp
+            menacing: assets/dialogue/terror_call/sprite_17.webp
+            smirk: assets/dialogue/terror_call/sprite_7.webp
+            smug: assets/dialogue/terror_call/sprite_9.webp
+            laugh: assets/dialogue/terror_call/sprite_8.webp
+            laughing: assets/dialogue/terror_call/sprite_10.webp
+            angry: assets/dialogue/terror_call/sprite_16.webp
+            furious: assets/dialogue/terror_call/sprite_18.webp
+            aggressive: assets/dialogue/terror_call/sprite_19.webp
+            snarling: assets/dialogue/terror_call/sprite_20.webp
+            annoyed: assets/dialogue/terror_call/sprite_5.webp
+            disgust: assets/dialogue/terror_call/sprite_17.webp
+            exhausted: assets/dialogue/terror_call/sprite_4.webp
+            despair: assets/dialogue/terror_call/sprite_3.webp
+            grin: assets/dialogue/terror_call/sprite_8.webp
       lines:
-        - speaker: КАПИТАН
+        - actor: terror
+          emotion: neutral
+          speaker: КАПИТАН
           text: — Центр противодействия терроризму и захвату заложников.  Капитан [помехи]...аю вас, говорите.
       background: assets/dialogue/backgrounds/coffin.webp
   p233:
@@ -4533,6 +4791,10 @@ scenes:
         to: p241
   p255:
     id: p255
+    onEnter:
+    - type: set_counter
+      id: charge
+      value: 2
     title: ГЛАВА 231
     text: 'Вы нажимаете 2. После нескольких гудков, отвечают:
 
@@ -4661,10 +4923,37 @@ scenes:
         to: p326
     view: dialogue
     dialogue:
+      cast:
+        emergency:
+          name: ОПЕРАТОР СЛУЖБЫ СПАСЕНИЯ
+          remote: true
+          portraits:
+            neutral: assets/dialogue/emergency_call/sprite_6.webp
+            worried: assets/dialogue/emergency_call/sprite_3.webp
+            suspicious: assets/dialogue/emergency_call/sprite_2.webp
+            shocked: assets/dialogue/emergency_call/sprite_12.webp
+            sad: assets/dialogue/emergency_call/sprite_5.webp
+            despair: assets/dialogue/emergency_call/sprite_4.webp
+            tired: assets/dialogue/emergency_call/sprite_14.webp
+            annoyed: assets/dialogue/emergency_call/sprite_16.webp
+            angry: assets/dialogue/emergency_call/sprite_17.webp
+            furious: assets/dialogue/emergency_call/sprite_18.webp
+            aggressive: assets/dialogue/emergency_call/sprite_20.webp
+            smirk: assets/dialogue/emergency_call/sprite_7.webp
+            grin: assets/dialogue/emergency_call/sprite_8.webp
+            smug: assets/dialogue/emergency_call/sprite_9.webp
+            laughing: assets/dialogue/emergency_call/sprite_10.webp
+            laugh: assets/dialogue/emergency_call/sprite_9.webp
+            menacing: assets/dialogue/emergency_call/sprite_17.webp
+            disgust: assets/dialogue/emergency_call/sprite_1.webp
+            exhausted: assets/dialogue/emergency_call/sprite_14.webp
+            snarling: assets/dialogue/emergency_call/sprite_20.webp
       lines:
         - speaker: ВЫ
           text: — ААА! МЕНЯ ЗАКОПАЛИ ЖИВЬЕМ В ГРОБУ!! СПАСИТЕ- ПОМОГИТЕ!!!
-        - speaker: ОПЕРАТОР
+        - actor: emergency
+          emotion: worried
+          speaker: ОПЕРАТОР
           text: — Простите, я не очень расслышала, что вы кричите, скажите пожалуйста внятней.
       background: assets/dialogue/backgrounds/coffin.webp
   p261:
@@ -4960,6 +5249,10 @@ scenes:
         to: p247
   p279:
     id: p279
+    onEnter:
+    - type: set_counter
+      id: charge
+      value: 0
     title: ГЛАВА 251
     text: 'Вы пробуете позвонить еще раз, но вдруг обнаруживаете, что ваш телефон полностью сел. Через несколько минут батарейка «умирает», а следом за ней, через час, умираете и вы.
 
@@ -5016,6 +5309,10 @@ scenes:
         to: p65
   p283:
     id: p283
+    onEnter:
+    - type: set_counter
+      id: charge
+      value: 0
     title: ГЛАВА 255
     text: 'Телефон издает какой-то звук. Индикатор заряда на нуле — телефон вот-вот сядет!
 
@@ -5057,12 +5354,39 @@ scenes:
         to: p122
     view: dialogue
     dialogue:
+      cast:
+        terror:
+          name: ОПЕРАТОР АНТИ-ТЕРРОР
+          remote: true
+          portraits:
+            neutral: assets/dialogue/terror_call/sprite_6.webp
+            suspicious: assets/dialogue/terror_call/sprite_1.webp
+            worried: assets/dialogue/terror_call/sprite_2.webp
+            sad: assets/dialogue/terror_call/sprite_3.webp
+            tired: assets/dialogue/terror_call/sprite_4.webp
+            shocked: assets/dialogue/terror_call/sprite_13.webp
+            menacing: assets/dialogue/terror_call/sprite_17.webp
+            smirk: assets/dialogue/terror_call/sprite_7.webp
+            smug: assets/dialogue/terror_call/sprite_9.webp
+            laugh: assets/dialogue/terror_call/sprite_8.webp
+            laughing: assets/dialogue/terror_call/sprite_10.webp
+            angry: assets/dialogue/terror_call/sprite_16.webp
+            furious: assets/dialogue/terror_call/sprite_18.webp
+            aggressive: assets/dialogue/terror_call/sprite_19.webp
+            snarling: assets/dialogue/terror_call/sprite_20.webp
+            annoyed: assets/dialogue/terror_call/sprite_5.webp
+            disgust: assets/dialogue/terror_call/sprite_17.webp
+            exhausted: assets/dialogue/terror_call/sprite_4.webp
+            despair: assets/dialogue/terror_call/sprite_3.webp
+            grin: assets/dialogue/terror_call/sprite_8.webp
       lines:
         - speaker: РАССКАЗ
           text: Телефон издает какой-то звук. Индикатор заряда на нуле — телефон вот-вот сядет!
         - speaker: ВЫ
           text: — Мой телефон сейчас сядет!
-        - speaker: ОПЕРАТОР
+        - actor: terror
+          emotion: worried
+          speaker: ОПЕРАТОР
           text: '— Это уже не существенно. Ответьте на последний вопрос: вы слышали какие- нибудь внешние звуки за все это время? Отвечайте скорее!'
       background: assets/dialogue/backgrounds/coffin.webp
   p284:
@@ -5802,34 +6126,73 @@ scenes:
         to: p131
     view: dialogue
     dialogue:
+      cast:
+        emergency:
+          name: ОПЕРАТОР СЛУЖБЫ СПАСЕНИЯ
+          remote: true
+          portraits:
+            neutral: assets/dialogue/emergency_call/sprite_6.webp
+            worried: assets/dialogue/emergency_call/sprite_3.webp
+            suspicious: assets/dialogue/emergency_call/sprite_2.webp
+            shocked: assets/dialogue/emergency_call/sprite_12.webp
+            sad: assets/dialogue/emergency_call/sprite_5.webp
+            despair: assets/dialogue/emergency_call/sprite_4.webp
+            tired: assets/dialogue/emergency_call/sprite_14.webp
+            annoyed: assets/dialogue/emergency_call/sprite_16.webp
+            angry: assets/dialogue/emergency_call/sprite_17.webp
+            furious: assets/dialogue/emergency_call/sprite_18.webp
+            aggressive: assets/dialogue/emergency_call/sprite_20.webp
+            smirk: assets/dialogue/emergency_call/sprite_7.webp
+            grin: assets/dialogue/emergency_call/sprite_8.webp
+            smug: assets/dialogue/emergency_call/sprite_9.webp
+            laughing: assets/dialogue/emergency_call/sprite_10.webp
+            laugh: assets/dialogue/emergency_call/sprite_9.webp
+            menacing: assets/dialogue/emergency_call/sprite_17.webp
+            disgust: assets/dialogue/emergency_call/sprite_1.webp
+            exhausted: assets/dialogue/emergency_call/sprite_14.webp
+            snarling: assets/dialogue/emergency_call/sprite_20.webp
       lines:
         - speaker: ВЫ
           text: — Меня похоронили заживо. Пожалуйста, помогите!
-        - speaker: ОПЕРАТОР
+        - actor: emergency
+          emotion: worried
+          speaker: ОПЕРАТОР
           text: — [Задумчивое молчание]. Я правильно поняла, что вас похоронили заживо?
         - speaker: ВЫ
           text: — ДА!
-        - speaker: ОПЕРАТОР
+        - actor: emergency
+          emotion: worried
+          speaker: ОПЕРАТОР
           text: — [Молчание]. Вы сейчас лежите в гробу?
         - speaker: ВЫ
           text: — ДА!
-        - speaker: ОПЕРАТОР
+        - actor: emergency
+          emotion: worried
+          speaker: ОПЕРАТОР
           text: — С телефоном?
         - speaker: ВЫ
           text: — Да!
-        - speaker: ОПЕРАТОР
+        - actor: emergency
+          emotion: worried
+          speaker: ОПЕРАТОР
           text: — Откуда вы его взяли?
         - speaker: ВЫ
           text: — Он просто был тут!
-        - speaker: ОПЕРАТОР
+        - actor: emergency
+          emotion: worried
+          speaker: ОПЕРАТОР
           text: — Вас похоронили по ошибке?
         - speaker: ВЫ
           text: — Нет, меня похитили.
-        - speaker: ОПЕРАТОР
+        - actor: emergency
+          emotion: worried
+          speaker: ОПЕРАТОР
           text: — Почему вы так решили?
         - speaker: ВЫ
           text: — Мои руки были связаны.
-        - speaker: ОПЕРАТОР
+        - actor: emergency
+          emotion: worried
+          speaker: ОПЕРАТОР
           text: — Кто сделал с вами такое?
       background: assets/dialogue/backgrounds/coffin.webp
   p327:
@@ -5874,6 +6237,10 @@ scenes:
       background: assets/dialogue/backgrounds/bar-ank.webp
   p330:
     id: p330
+    onEnter:
+    - type: set_counter
+      id: charge
+      value: 3
     title: ГЛАВА 301
     text: Вы достаете брючный ремень и туго перетягиваете ногу выше своей раны. Нога начинает неметь. Времени не так много. О том, чтобы выбраться самостоятельно не может быть и речи. Вся ваша надежда в телефоне, индикатор заряда которого показывает 3/5.
     choices:
@@ -7354,6 +7721,10 @@ scenes:
         tensionSpeed: 42
   p330_cloth:
     id: p330_cloth
+    onEnter:
+    - type: set_counter
+      id: charge
+      value: 3
     title: ГЛАВА 301
     text: Вы туго затягиваете жгут из сорванной обивки. Кровь останавливается, но повязка держится ненадёжно. Времени мало. О том, чтобы выбраться самостоятельно, не может быть и речи. Вся ваша надежда в телефоне.
     choices:

@@ -2825,3 +2825,27 @@ body[data-book-theme="taphophobia"] .core-lamp-screen .wound-bandage-tint {
     padding: 0;
   }
 }
+
+/* Телефонные портреты: собеседник не рядом, поэтому портрет полупрозрачный. */
+body[data-book-theme="taphophobia"] .core-dialogue-portraits img.is-remote {
+  opacity: 0.52;
+  filter: grayscale(1) contrast(1.06) drop-shadow(0 0 22px rgba(0, 0, 0, .8));
+}
+
+@keyframes tapho-phone-out {
+  from { opacity: .52; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-7px) scale(1.012); }
+}
+
+@keyframes tapho-phone-in {
+  from { opacity: 0; transform: translateY(7px) scale(.99); }
+  to { opacity: .52; transform: translateY(0) scale(1); }
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-portraits img.is-remote.is-leaving {
+  animation-name: tapho-phone-out;
+}
+
+body[data-book-theme="taphophobia"] .core-dialogue-portraits img.is-remote.is-entering {
+  animation-name: tapho-phone-in;
+}

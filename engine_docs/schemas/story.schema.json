@@ -856,6 +856,9 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "remote": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false

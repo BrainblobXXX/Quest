@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CoreStory } from '@/lib/core';
 import { buildStoryGraph, type StoryEdge } from '@/lib/dev/storyGraph';
 
@@ -22,6 +22,23 @@ export default function StoryGraphModal({ story, currentScene, onJump, onClose }
   const graph = useMemo(() => buildStoryGraph(story), [story]);
   const [pending, setPending] = useState<string | null>(null);
   const [showUnreachable, setShowUnreachable] = useState(false);
+  const [query, setQuery] = useState('');
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const compact = (value: string) => value.toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/\s+/g, '').trim();
+  const queryCompact = compact(query);
+  const matches = useMemo(() => {
+    if (!queryCompact) return [];
+    const numeric = /^\d+$/.test(queryCompact);
+    const numberPattern = numeric ? new RegExp(`(^|\\D)${queryCompact}($|\\D)`) : null;
+    return graph.nodes.filter((id) => {
+      const title = compact(story.scenes[id]?.title ?? '');
+      if (numberPattern) return numberPattern.test(title);
+      return title.includes(queryCompact) || compact(id).includes(queryCompact);
+    });
+  }, [graph.nodes, queryCompact, story.scenes]);
+  const matchSet = useMemo(() => new Set(matches), [matches]);
 
   const layout = useMemo(() => {
     const outgoing = graph.outgoing;
@@ -48,7 +65,7 @@ export default function StoryGraphModal({ story, currentScene, onJump, onClose }
       if (!levels.has(id)) levels.set(id, fallbackLevel);
     }
 
-    const nodeIds = graph.nodes.filter((id) => showUnreachable || reachable.has(id) || id === currentScene);
+    const nodeIds = graph.nodes.filter((id) => showUnreachable || reachable.has(id) || id === currentScene || matchSet.has(id));
     const byLevel = new Map<number, string[]>();
     for (const id of nodeIds) {
       const level = levels.get(id) ?? fallbackLevel;
@@ -104,12 +121,30 @@ export default function StoryGraphModal({ story, currentScene, onJump, onClose }
       unreachableCount: graph.nodes.length - reachable.size,
       hiddenCount: graph.nodes.length - nodes.length,
     };
-  }, [graph, story, currentScene, showUnreachable]);
+  }, [graph, story, currentScene, showUnreachable, matchSet]);
 
   const visibleEdges = useMemo(
     () => graph.edges.filter((edge) => layout.positions.has(edge.from) && layout.positions.has(edge.to)),
     [graph.edges, layout.positions],
   );
+
+  useEffect(() => {
+    if (!focusId) return;
+    const target = layout.positions.get(focusId);
+    if (!target) {
+      if (!showUnreachable) setShowUnreachable(true);
+      return;
+    }
+    const container = scrollRef.current;
+    if (container) {
+      container.scrollTo({
+        left: Math.max(0, target.x + NODE_W / 2 - container.clientWidth / 2),
+        top: Math.max(0, target.y + NODE_H / 2 - container.clientHeight / 2),
+        behavior: 'smooth',
+      });
+    }
+    setFocusId(null);
+  }, [focusId, layout.positions, showUnreachable]);
 
   const nodeById = (id: string) => layout.positions.get(id);
   const edgePath = (edge: StoryEdge) => {
@@ -138,6 +173,47 @@ export default function StoryGraphModal({ story, currentScene, onJump, onClose }
           <button type="button" className="dev-small" onClick={onClose}>ЗАКРЫТЬ</button>
         </header>
 
+        <div className="dev-graph-search">
+          <input
+            className="dev-input dev-graph-search-input"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter') return;
+              event.preventDefault();
+              const first = matches[0];
+              if (first) {
+                setFocusId(first);
+                setPending(first);
+              }
+            }}
+            placeholder="Поиск главы по номеру или id сцены…"
+            aria-label="Поиск главы по номеру"
+          />
+          {query.trim() && (
+            <span className="dev-graph-search-count">
+              {matches.length > 0 ? `Найдено: ${matches.length}` : 'Ничего не найдено'}
+            </span>
+          )}
+          {matches.length > 0 && (
+            <div className="dev-graph-search-results">
+              {matches.slice(0, 10).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="dev-small dev-graph-result"
+                  onClick={() => {
+                    setFocusId(id);
+                    setPending(id);
+                  }}
+                >
+                  {story.scenes[id]?.title || id} · {id}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
         <div className="dev-graph-legend">
           <span><i className="dot current" /> текущая</span>
           <span><i className="dot unreachable" /> вне основного графа</span>
@@ -147,7 +223,7 @@ export default function StoryGraphModal({ story, currentScene, onJump, onClose }
           </button>
         </div>
 
-        <div className="dev-graph-scroll">
+        <div className="dev-graph-scroll" ref={scrollRef}>
           <svg className="dev-graph" width={layout.width} height={layout.height} viewBox={`0 0 ${layout.width} ${layout.height}`}>
             <defs>
               <marker id="dev-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
@@ -165,7 +241,7 @@ export default function StoryGraphModal({ story, currentScene, onJump, onClose }
             {layout.nodes.map((node) => (
               <g
                 key={node.id}
-                className={`dev-node${node.id === currentScene ? ' is-current' : ''}${node.unreachable ? ' is-unreachable' : ''}`}
+                className={`dev-node${node.id === currentScene ? ' is-current' : ''}${node.unreachable ? ' is-unreachable' : ''}${matchSet.has(node.id) ? ' is-match' : ''}`}
                 transform={`translate(${node.x} ${node.y})`}
                 onClick={() => setPending(node.id)}
               >

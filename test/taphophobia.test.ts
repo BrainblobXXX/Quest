@@ -44,6 +44,12 @@ test('taphophobia: package has the full book graph and source opening chain', ()
   const story = parsed.package.story;
   assert.equal(story.id, 'taphophobia');
   assert.deepEqual(story.stats?.blood?.hiddenUntilVisited, ['p101']);
+  for (const [id, value] of [['p19', 1], ['p255', 2], ['p279', 0], ['p283', 0], ['p330', 3], ['p330_cloth', 3]] as const) {
+    assert.ok(
+      story.scenes[id].onEnter?.some((effect) => effect.type === 'set_counter' && effect.id === 'charge' && effect.value === value),
+      `${id} charge ${value}`,
+    );
+  }
   assert.equal(story.theme, 'taphophobia');
   assert.equal(Object.keys(story.scenes).length, 378);
   for (const id of ['p36', 'p56', 'p73', 'p138', 'p213']) {
@@ -66,6 +72,22 @@ test('taphophobia: package has the full book graph and source opening chain', ()
   assert.equal(story.scenes.p91.dialogue?.background, 'assets/dialogue/backgrounds/bar-ank.webp');
   assert.equal(story.scenes.p138.dialogue?.background, 'assets/dialogue/backgrounds/parking-lot.webp');
   assert.equal(story.scenes.p213.dialogue?.background, 'assets/dialogue/backgrounds/back-bar.webp');
+  for (const [id, actor, prefix] of [
+    ['p218', 'ex', 'ex'],
+    ['p131', 'emergency', 'emergency_call'],
+    ['p19', 'terror', 'terror_call'],
+    ['p226', 'terror', 'terror_call'],
+  ] as const) {
+    const cast = story.scenes[id].dialogue?.cast?.[actor];
+    assert.ok(cast?.portraits?.neutral, `${id} ${actor} neutral portrait`);
+    for (const [emotion, path] of Object.entries(cast.portraits ?? {})) {
+      assert.ok(existsSync(`games/taphophobia/${path}`), `${id} ${actor} ${emotion} asset`);
+      assert.ok(path.startsWith(`assets/dialogue/${prefix}/`), `${id} ${actor} ${emotion} folder`);
+    }
+    assert.ok(story.scenes[id].dialogue?.lines.some((line) => line.actor === actor), `${id} ${actor} line`);
+    if (actor === 'ex') assert.notEqual(cast.remote, true);
+    else assert.equal(cast.remote, true, `${id} ${actor} phone portrait`);
+  }
   assert.equal(story.scenes.p291.dialogue?.background, 'assets/dialogue/backgrounds/therapist-office.webp');
   assert.equal(story.scenes.p18.dialogue?.background, 'assets/dialogue/backgrounds/coffin.webp');
   assert.equal(story.scenes.p128.dialogue?.background, 'assets/dialogue/backgrounds/boiler-room.webp');
@@ -541,7 +563,7 @@ test('taphophobia: breath failure uses the same oxygen/panic warning rule', () =
   assert.equal(debuffed.state.oxygen, 92);
 });
 
-test('taphophobia: phone calls use battery and target contact succeeds', () => {
+test('taphophobia: phone calls do not spend charge outside story directions', () => {
   const config: TaphophobiaConfig = {
     mode: 'phone', success: 'police_call', failure: 'phone_fail',
     contacts: [
@@ -552,7 +574,7 @@ test('taphophobia: phone calls use battery and target contact succeeds', () => {
   let state = create(config, { charge: 2 });
   let result = taphophobiaPlugin.reduce(state, { type: 'call:wrong' }, context());
   state = result.state;
-  assert.equal(state.charge, 1);
+  assert.equal(state.charge, 2);
   assert.equal(result.status, 'active');
   result = taphophobiaPlugin.reduce(state, { type: 'call:police' }, context());
   assert.equal(result.status, 'completed');

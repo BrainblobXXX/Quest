@@ -253,6 +253,8 @@ export type CoreDialogueLine = {
 
 export type CoreDialogueCastMember = {
   name: string;
+  /** Портрет показывается как дальний/телефонный: полупрозрачный. */
+  remote?: boolean;
   portraits?: Readonly<Record<string, string>>;
 };
 

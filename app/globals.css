@@ -10152,3 +10152,11 @@ body.library-preview-open .control-panel::after {
 .dev-reply-add {
   margin-top: 7px;
 }
+
+/* Поиск главы на карте сюжета в dev-режиме. */
+.dev-graph-search { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 16px; border-bottom: 1px solid rgba(125, 91, 46, .4); }
+.dev-graph-search-input { width: min(360px, 100%); max-width: 100%; margin: 0; }
+.dev-graph-search-count { font-size: 10px; color: #a98a56; }
+.dev-graph-search-results { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.dev-graph-result { text-align: left; white-space: normal; }
+.dev-node.is-match rect { stroke: #f1c35a; stroke-width: 2; filter: drop-shadow(0 0 5px rgba(217, 178, 76, .5)); }
