@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
 import {
@@ -30,6 +30,9 @@ test('rybalka package is valid', () => {
   if (!parsed.ok) return;
   assert.equal(parsed.package.story.id, 'rybalka');
   assert.equal(parsed.package.story.scenes.river.activity?.type, 'rybalka-fishing');
+  assert.equal(parsed.package.story.theme, 'rybalka');
+  assert.equal(existsSync(resolve(root, 'theme.css')), true);
+  assert.match(readFileSync(resolve(root, 'theme.css'), 'utf8'), /assets\/game\/rybalka-menu-bg\.webp/);
 });
 
 test('rybalka fishing activity progresses bait → cast → chance → fight → catch', () => {

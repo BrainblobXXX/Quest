@@ -24,6 +24,17 @@ function startFight(scene: string) {
   return current;
 }
 
+test('duel-fight package has its own theme', () => {
+  const parsed = parsePackageYaml(
+    fs.readFileSync('games/duel-fight/game.yaml', 'utf8'),
+    fs.readFileSync('games/duel-fight/story.yaml', 'utf8'),
+  );
+  assert.equal(parsed.ok, true, parsed.errors.join('; '));
+  assert.equal(parsed.package.story.theme, 'duel-fight');
+  assert.equal(fs.existsSync('games/duel-fight/theme.css'), true);
+  assert.match(fs.readFileSync('games/duel-fight/theme.css', 'utf8'), /data-book-theme="duel-fight"/);
+});
+
 test('duel-team: бомж имеет одну жизнь в 1v1-сцене', () => {
   const session = startFight('chapter_2_fight');
   const activity = session.state.activity;

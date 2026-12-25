@@ -104,6 +104,20 @@ export type CoreActivityLayout = {
     }[];
     selected: number | null;
   };
+  /** Отмычка: положение отмычки и штифты замка. */
+  pick?: {
+    position: number;
+    progress: number;
+    total: number;
+    target: number;
+    tolerance: number;
+    pins: readonly {
+      position: number;
+      state: 'locked' | 'active' | 'idle';
+    }[];
+    lockAsset: string;
+    pickAsset: string;
+  };
   /** Интерактивная шкала: игрок останавливает маркер в зелёной зоне. */
   stopChance?: {
     action: string;

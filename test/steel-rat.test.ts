@@ -15,6 +15,9 @@ test('steel-rat is a playable beta package', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   assert.equal(parsed.package.manifest.id, 'steel-rat');
+  assert.equal(parsed.package.story.theme, 'steel-rat');
+  assert.equal(fs.existsSync(path.join(root, 'theme.css')), true);
+  assert.match(fs.readFileSync(path.join(root, 'theme.css'), 'utf8'), /data-book-theme="steel-rat"/);
   assert.match(gameText, /^status: beta$/m);
   assert.ok(parsed.package.story.scenes[parsed.package.manifest.entry]);
   assert.equal(Object.keys(parsed.package.story.scenes).length, 353);

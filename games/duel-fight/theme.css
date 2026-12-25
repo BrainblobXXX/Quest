@@ -1,0 +1,897 @@
+/*
+ * Тема книги «Файтинг на районе»: ночной асфальт, закатный неон
+ * и трафаретные заголовки. Тема подключается через theme: duel-fight.
+ */
+
+body[data-book-theme="duel-fight"] {
+  --screen-bg: #101115;
+  --amber: #f4e9d2;
+  --green: #b8ff3d;
+  --cyan: #5ddde6;
+  --magenta: #ff5b7f;
+  --outside: #08090b;
+  --mono: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+  --fight-display: "Arial Black", Impact, "Trebuchet MS", sans-serif;
+  --fight-bg: #101115;
+  --fight-bg-deep: #08090b;
+  --fight-panel: #17191f;
+  --fight-ink: #f5eddc;
+  --fight-muted: #aaa398;
+  --fight-line: rgba(255, 176, 71, .26);
+  --fight-line-strong: rgba(255, 176, 71, .58);
+  --fight-amber: #ffb347;
+  --fight-lime: #b8ff3d;
+  --fight-cyan: #5ddde6;
+  --fight-pink: #ff5b7f;
+  --fight-red: #ff6254;
+  --fight-glow: rgba(255, 179, 71, .18);
+
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 116, 54, .24), transparent 48%),
+    radial-gradient(circle at 50% 38%, #191a20 0%, #0b0c0f 62%, #050607 100%);
+  color: var(--fight-ink);
+  font-family: var(--mono);
+}
+
+body[data-book-theme="duel-fight"] .device {
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(255, 122, 56, .15), transparent 56%),
+    radial-gradient(ellipse at 50% 45%, #1d1e23 0%, #0c0d10 64%, #050607 100%);
+  filter: drop-shadow(0 24px 36px rgba(0, 0, 0, .58));
+}
+
+body[data-book-theme="duel-fight"] .monitor-bezel {
+  background: linear-gradient(180deg, #2a2b31 0%, #1b1c21 46%, #111216 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .12),
+    inset 0 -6px 12px rgba(0, 0, 0, .4),
+    0 4px 0 #08090b,
+    0 14px 20px rgba(0, 0, 0, .5);
+}
+
+body[data-book-theme="duel-fight"] .screen {
+  background: var(--fight-bg);
+  box-shadow:
+    0 0 0 3px #34363d,
+    inset 0 0 70px rgba(0, 0, 0, .95),
+    inset 0 0 20px rgba(255, 150, 72, .12);
+}
+
+body[data-book-theme="duel-fight"] .screen::before {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, .18) 0px,
+    rgba(0, 0, 0, .18) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+body[data-book-theme="duel-fight"] .screen::after {
+  background: radial-gradient(ellipse at center, transparent 64%, rgba(0, 0, 0, .46) 100%);
+}
+
+body[data-book-theme="duel-fight"] .screen-content {
+  color: var(--fight-ink);
+  font-family: var(--mono);
+  text-shadow: none;
+}
+
+body[data-book-theme="duel-fight"] .core-lamp-screen {
+  color: var(--fight-ink);
+  background:
+    radial-gradient(ellipse at 78% 0%, rgba(255, 135, 54, .14), transparent 44%),
+    linear-gradient(180deg, #18191e 0%, #101115 55%, #0a0b0e 100%);
+  font-family: var(--mono);
+}
+
+/* Верхняя панель: трафаретный заголовок и неоновый HUD. */
+body[data-book-theme="duel-fight"] .core-lamp-screen .core-lamp-title,
+body[data-book-theme="duel-fight"] .core-lamp-screen .title-line {
+  border-color: var(--fight-line);
+  color: var(--fight-ink);
+  background: linear-gradient(180deg, rgba(255, 137, 58, .13), rgba(15, 16, 20, 0));
+}
+
+body[data-book-theme="duel-fight"] .core-lamp-title .title-text {
+  color: var(--fight-ink);
+  font-family: var(--fight-display);
+  font-size: 17px;
+  letter-spacing: .6px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .65);
+}
+
+body[data-book-theme="duel-fight"] .core-lamp-title .core-lamp-hud,
+body[data-book-theme="duel-fight"] .core-lamp-title .core-lamp-hud small {
+  color: var(--fight-muted);
+  text-shadow: none;
+}
+
+body[data-book-theme="duel-fight"] .core-lamp-title .rules-btn,
+body[data-book-theme="duel-fight"] .core-lamp-title .inventory-toggle,
+body[data-book-theme="duel-fight"] .core-lamp-title .map-toggle,
+body[data-book-theme="duel-fight"] .core-lamp-title .stats-toggle,
+body[data-book-theme="duel-fight"] .core-lamp-title .dev-toggle {
+  color: var(--fight-ink);
+  border-color: var(--fight-line-strong);
+  background: rgba(16, 17, 22, .8);
+  text-shadow: none;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .45);
+}
+
+body[data-book-theme="duel-fight"] .core-lamp-title .rules-btn:hover,
+body[data-book-theme="duel-fight"] .core-lamp-title .inventory-toggle:hover,
+body[data-book-theme="duel-fight"] .core-lamp-title .map-toggle:hover,
+body[data-book-theme="duel-fight"] .core-lamp-title .stats-toggle:hover,
+body[data-book-theme="duel-fight"] .core-lamp-title .dev-toggle:hover {
+  color: var(--fight-lime);
+  border-color: var(--fight-lime);
+  background: rgba(28, 32, 28, .9);
+}
+
+body[data-book-theme="duel-fight"] .core-lamp-title .dev-toggle.is-active {
+  background: var(--fight-amber);
+  border-color: var(--fight-amber);
+  color: #16120c;
+}
+
+/* Текст и выборы: тёмная бумага, закатные акценты. */
+body[data-book-theme="duel-fight"] .scene-text,
+body[data-book-theme="duel-fight"] .scene-raw,
+body[data-book-theme="duel-fight"] .core-lamp-scroll,
+body[data-book-theme="duel-fight"] .core-lamp-log {
+  color: var(--fight-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="duel-fight"] .core-lamp-speaker {
+  color: var(--fight-amber);
+  text-shadow: none;
+}
+
+body[data-book-theme="duel-fight"] .core-lamp-log {
+  border-top-color: var(--fight-line);
+  color: var(--fight-muted);
+}
+
+body[data-book-theme="duel-fight"] .core-lamp-note,
+body[data-book-theme="duel-fight"] .core-lamp-clock {
+  color: var(--fight-ink);
+  border-color: var(--fight-line);
+  background: rgba(20, 21, 27, .6);
+}
+
+body[data-book-theme="duel-fight"] .core-lamp-clock b {
+  color: var(--fight-amber);
+}
+
+body[data-book-theme="duel-fight"] .screen-content .choices {
+  border-top-color: var(--fight-line);
+}
+
+body[data-book-theme="duel-fight"] .screen-content .choice,
+body[data-book-theme="duel-fight"] .screen-content .list-item {
+  color: var(--fight-ink);
+  font-family: var(--mono);
+  text-shadow: none;
+}
+
+body[data-book-theme="duel-fight"] .screen-content .choice {
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-left: 3px solid rgba(255, 179, 71, .6);
+  border-radius: 5px;
+  background: rgba(23, 25, 31, .8);
+  transition: background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+body[data-book-theme="duel-fight"] .screen-content .choice:hover,
+body[data-book-theme="duel-fight"] .screen-content .choice:focus-visible,
+body[data-book-theme="duel-fight"] .screen-content .choice.selected {
+  color: var(--fight-lime);
+  border-color: rgba(184, 255, 61, .55);
+  border-left-color: var(--fight-lime);
+  background: rgba(33, 39, 29, .92);
+  box-shadow: 0 0 14px rgba(184, 255, 61, .1);
+}
+
+body[data-book-theme="duel-fight"] .screen-content .choice.selected,
+body[data-book-theme="duel-fight"] .screen-content .menu-focused {
+  background: rgba(33, 39, 29, .92);
+  box-shadow: inset 0 0 0 1px rgba(184, 255, 61, .45), 0 0 14px rgba(184, 255, 61, .1);
+}
+
+body[data-book-theme="duel-fight"] .screen-content .choice.pressed,
+body[data-book-theme="duel-fight"] .screen-content .choice.selected.pressed {
+  background: rgba(61, 76, 38, .95);
+  box-shadow: inset 0 0 0 1px rgba(184, 255, 61, .7), 0 0 17px rgba(184, 255, 61, .18);
+}
+
+body[data-book-theme="duel-fight"] .screen-content .lib-row.menu-focused-row {
+  background: rgba(184, 255, 61, .08);
+  box-shadow: inset 2px 0 0 var(--fight-lime);
+}
+
+body[data-book-theme="duel-fight"] .core-lamp-screen .choice:focus-visible,
+body[data-book-theme="duel-fight"] .core-lamp-screen .core-view-button:focus-visible {
+  outline: 2px solid rgba(184, 255, 61, .6);
+  outline-offset: 2px;
+}
+
+body[data-book-theme="duel-fight"] .core-view {
+  border-color: var(--fight-line);
+  background: rgba(18, 20, 25, .62);
+}
+
+body[data-book-theme="duel-fight"] .core-view h3,
+body[data-book-theme="duel-fight"] .core-view-button {
+  color: var(--fight-amber);
+  border-color: var(--fight-line-strong);
+}
+
+body[data-book-theme="duel-fight"] .core-view-button {
+  background: rgba(255, 179, 71, .1);
+}
+
+body[data-book-theme="duel-fight"] .core-view-text,
+body[data-book-theme="duel-fight"] .core-view-meter {
+  color: var(--fight-ink);
+}
+
+body[data-book-theme="duel-fight"] .core-view-text.success,
+body[data-book-theme="duel-fight"] .resolution-wheel.is-done .resolution-wheel-result {
+  color: var(--fight-lime);
+}
+
+body[data-book-theme="duel-fight"] .resolution-log,
+body[data-book-theme="duel-fight"] .resolution-bar,
+body[data-book-theme="duel-fight"] .resolution-wheel,
+body[data-book-theme="duel-fight"] .resolution-sprite {
+  border-color: var(--fight-line);
+  background: rgba(17, 19, 24, .75);
+  color: var(--fight-ink);
+}
+
+body[data-book-theme="duel-fight"] .settings-note,
+body[data-book-theme="duel-fight"] .core-lamp-hud small,
+body[data-book-theme="duel-fight"] .resolution-wheel-odds,
+body[data-book-theme="duel-fight"] .resolution-summary,
+body[data-book-theme="duel-fight"] .resolution-bar-odds {
+  color: var(--fight-muted);
+}
+
+body[data-book-theme="duel-fight"] .screen-content .confirm-box,
+body[data-book-theme="duel-fight"] .screen-content .confirm-box .list-item {
+  background-color: rgba(13, 15, 19, .97);
+  border-color: var(--fight-line-strong);
+  color: var(--fight-ink);
+  font-family: var(--mono);
+}
+
+body[data-book-theme="duel-fight"] .screen-content button,
+body[data-book-theme="duel-fight"] .screen-content input,
+body[data-book-theme="duel-fight"] .screen-content textarea,
+body[data-book-theme="duel-fight"] .screen-content select {
+  font-family: var(--mono);
+}
+
+body[data-book-theme="duel-fight"] .screen-content .settings-panel,
+body[data-book-theme="duel-fight"] .screen-content .settings-block {
+  color: var(--fight-ink);
+}
+
+body[data-book-theme="duel-fight"] .screen-content .settings-note {
+  color: var(--fight-muted);
+}
+
+/* HUD: деньги, усталость и напитки читаются на тёмном фоне. */
+body[data-book-theme="duel-fight"] .core-lamp-vital {
+  color: var(--fight-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="duel-fight"] .core-lamp-vital b {
+  color: var(--fight-lime);
+  text-shadow: 0 0 8px rgba(184, 255, 61, .28);
+}
+
+body[data-book-theme="duel-fight"] .core-lamp-vital small {
+  color: var(--fight-muted);
+}
+
+body[data-book-theme="duel-fight"] .core-lamp-vital .vital-icon {
+  fill: var(--fight-amber);
+  filter: drop-shadow(0 0 4px rgba(255, 179, 71, .45));
+}
+
+body[data-book-theme="duel-fight"] .core-lamp-vital.is-money .vital-icon { fill: #ffd15c; }
+body[data-book-theme="duel-fight"] .core-lamp-vital.is-fatigue .vital-icon { fill: #ff9d5a; }
+body[data-book-theme="duel-fight"] .core-lamp-vital.is-beer .vital-icon { fill: #ffcf68; }
+
+/* Диалоги и лавка. */
+body[data-book-theme="duel-fight"] .core-dialogue-stage {
+  border-color: var(--fight-line);
+  background: var(--fight-bg-deep);
+  color: var(--fight-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="duel-fight"] .core-dialogue-stage::after {
+  background:
+    linear-gradient(180deg, rgba(7, 8, 10, .06) 0%, rgba(7, 8, 10, .28) 46%, rgba(7, 8, 10, .82) 100%),
+    radial-gradient(ellipse at 72% 35%, rgba(255, 127, 55, .12), transparent 55%);
+}
+
+body[data-book-theme="duel-fight"] .core-dialogue-name {
+  color: var(--fight-ink);
+  background: rgba(16, 17, 22, .84);
+  text-shadow: none;
+}
+
+body[data-book-theme="duel-fight"] .core-dialogue-silhouette {
+  color: var(--fight-muted);
+  border-color: var(--fight-line);
+}
+
+body[data-book-theme="duel-fight"] .core-dialogue-window {
+  color: var(--fight-ink);
+  background: rgba(14, 16, 20, .92);
+  border-top-color: var(--fight-line-strong);
+  text-shadow: none;
+}
+
+body[data-book-theme="duel-fight"] .core-dialogue-head,
+body[data-book-theme="duel-fight"] .core-dialogue-actions,
+body[data-book-theme="duel-fight"] .core-dialogue-choices,
+body[data-book-theme="duel-fight"] .core-dialogue-shop .shop-choices,
+body[data-book-theme="duel-fight"] .core-dialogue-items .scene-item-changes {
+  color: var(--fight-ink);
+  border-color: var(--fight-line);
+}
+
+body[data-book-theme="duel-fight"] .core-dialogue-progress,
+body[data-book-theme="duel-fight"] .core-dialogue-finished,
+body[data-book-theme="duel-fight"] .core-dialogue-entry-name,
+body[data-book-theme="duel-fight"] .core-dialogue-shop .shop-title {
+  color: var(--fight-muted);
+}
+
+body[data-book-theme="duel-fight"] .core-dialogue-entry p,
+body[data-book-theme="duel-fight"] .core-dialogue-entry.is-current p {
+  color: var(--fight-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="duel-fight"] .core-dialogue-caret {
+  background: var(--fight-lime);
+}
+
+body[data-book-theme="duel-fight"] .core-dialogue-continue {
+  color: var(--fight-ink);
+  border-color: var(--fight-line-strong);
+  background: rgba(23, 25, 31, .82);
+  text-shadow: none;
+}
+
+body[data-book-theme="duel-fight"] .core-dialogue-log,
+body[data-book-theme="duel-fight"] .core-dialogue-body {
+  scrollbar-color: rgba(255, 179, 71, .35) transparent;
+}
+
+body[data-book-theme="duel-fight"] .core-dialogue-log::-webkit-scrollbar-thumb,
+body[data-book-theme="duel-fight"] .core-dialogue-body::-webkit-scrollbar-thumb,
+body[data-book-theme="duel-fight"] .core-dialogue-actions::-webkit-scrollbar-thumb {
+  background: rgba(255, 179, 71, .3);
+}
+
+body[data-book-theme="duel-fight"] .shop-panel {
+  border-color: var(--fight-line-strong);
+  background: rgba(18, 20, 25, .88);
+  color: var(--fight-ink);
+}
+
+body[data-book-theme="duel-fight"] .shop-title {
+  color: var(--fight-amber);
+  border-color: var(--fight-line);
+}
+
+body[data-book-theme="duel-fight"] .shop-offer-icon,
+body[data-book-theme="duel-fight"] .shop-offer-placeholder {
+  background: rgba(255, 179, 71, .08);
+  border-color: var(--fight-line);
+}
+
+body[data-book-theme="duel-fight"] .shop-trade.shop-buy-choice { color: var(--fight-lime); }
+body[data-book-theme="duel-fight"] .shop-trade.shop-sell-choice { color: var(--fight-cyan); }
+body[data-book-theme="duel-fight"] .shop-trade.shop-travel-choice { color: var(--fight-amber); }
+
+/* Меню и выбор бойца/героини. */
+body[data-book-theme="duel-fight"] .duel-screen {
+  color: var(--fight-ink);
+  font-family: var(--mono);
+  background-color: var(--fight-bg-deep);
+}
+
+body[data-book-theme="duel-fight"] .duel-header {
+  border-bottom-color: var(--fight-line-strong);
+}
+
+body[data-book-theme="duel-fight"] .duel-header h1 {
+  color: var(--fight-ink);
+  font-family: var(--fight-display);
+  font-weight: 900;
+  letter-spacing: .4px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .6);
+}
+
+body[data-book-theme="duel-fight"] .duel-kicker {
+  color: var(--fight-amber);
+  letter-spacing: .2em;
+}
+
+body[data-book-theme="duel-fight"] .duel-menu-body {
+  background-color: rgba(8, 9, 12, .1);
+}
+
+body[data-book-theme="duel-fight"] .duel-menu-options {
+  padding: 8px;
+  border: 1px solid rgba(255, 179, 71, .24);
+  border-radius: 4px;
+  background: rgba(10, 11, 15, .66);
+  backdrop-filter: blur(3px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .35);
+}
+
+body[data-book-theme="duel-fight"] .duel-menu-item {
+  width: 100%;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: rgba(20, 22, 28, .56);
+  color: var(--fight-ink);
+  font-family: var(--mono);
+  text-shadow: none;
+}
+
+body[data-book-theme="duel-fight"] .duel-menu-item span {
+  color: var(--fight-amber);
+}
+
+body[data-book-theme="duel-fight"] .duel-menu-item.is-selected,
+body[data-book-theme="duel-fight"] .duel-menu-item:hover {
+  color: #10120e;
+  border-color: var(--fight-lime);
+  background: var(--fight-lime);
+  box-shadow: 0 0 18px rgba(184, 255, 61, .25);
+  text-shadow: none;
+}
+
+body[data-book-theme="duel-fight"] .duel-menu-item.is-selected span,
+body[data-book-theme="duel-fight"] .duel-menu-item:hover span {
+  color: #10120e;
+}
+
+body[data-book-theme="duel-fight"] .duel-hint {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 11, 15, .68);
+  color: var(--fight-muted);
+}
+
+body[data-book-theme="duel-fight"] .duel-button {
+  border-color: var(--fight-line-strong);
+  border-radius: 3px;
+  background: rgba(20, 22, 28, .92);
+  color: var(--fight-ink);
+  font-family: var(--mono);
+  text-shadow: none;
+}
+
+body[data-book-theme="duel-fight"] .duel-button:hover {
+  border-color: var(--fight-lime);
+  background: rgba(34, 41, 29, .95);
+  color: var(--fight-lime);
+}
+
+body[data-book-theme="duel-fight"] .duel-button.is-green {
+  border-color: var(--fight-lime);
+  background: rgba(184, 255, 61, .16);
+  color: var(--fight-lime);
+}
+
+body[data-book-theme="duel-fight"] .duel-button.is-ghost {
+  border-color: var(--fight-line);
+  color: var(--fight-muted);
+  background: rgba(15, 17, 21, .65);
+}
+
+body[data-book-theme="duel-fight"] .duel-button.is-red,
+body[data-book-theme="duel-fight"] .duel-error {
+  border-color: rgba(255, 98, 84, .55);
+  color: #ff9a8a;
+  background: rgba(68, 20, 20, .35);
+}
+
+body[data-book-theme="duel-fight"] .duel-input {
+  border-color: var(--fight-line-strong);
+  border-radius: 3px;
+  background: #0b0c10;
+  color: var(--fight-ink);
+}
+
+body[data-book-theme="duel-fight"] .duel-input:focus {
+  border-color: var(--fight-lime);
+  box-shadow: 0 0 0 3px rgba(184, 255, 61, .14);
+}
+
+body[data-book-theme="duel-fight"] .duel-server-code {
+  border-color: var(--fight-amber);
+  background: rgba(10, 11, 15, .78);
+  color: var(--fight-lime);
+  text-shadow: 0 0 12px rgba(184, 255, 61, .25);
+}
+
+body[data-book-theme="duel-fight"] .duel-waiting {
+  color: var(--fight-amber);
+  text-shadow: none;
+}
+
+body[data-book-theme="duel-fight"] .duel-logo {
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, .55)) drop-shadow(0 0 18px rgba(255, 98, 44, .22));
+}
+
+body[data-book-theme="duel-fight"] .duel-card {
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: rgba(12, 13, 17, .5);
+  color: var(--fight-ink);
+}
+
+body[data-book-theme="duel-fight"] .duel-card.is-selected {
+  border-color: var(--fight-lime);
+  background: rgba(184, 255, 61, .1);
+  box-shadow: 0 0 18px rgba(184, 255, 61, .16);
+}
+
+body[data-book-theme="duel-fight"] .duel-card.is-selected span {
+  color: var(--fight-lime);
+}
+
+/* Бой: тёмная арена, светлый текст, кислотный HP. */
+body[data-book-theme="duel-fight"] .duel-team-view {
+  color: var(--fight-ink);
+  font-family: var(--mono);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-head {
+  border-bottom-color: var(--fight-line-strong);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-head h2 {
+  color: var(--fight-ink);
+  font-family: var(--fight-display);
+  letter-spacing: .3px;
+}
+
+body[data-book-theme="duel-fight"] .duel-team-phase,
+body[data-book-theme="duel-fight"] .duel-team-turn {
+  color: var(--fight-muted);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-turn strong {
+  color: var(--fight-amber);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-arena {
+  border-color: var(--fight-line-strong);
+  background-color: #0b0c10;
+}
+
+body[data-book-theme="duel-fight"] .duel-team-arena::before {
+  background:
+    linear-gradient(to bottom, rgba(7, 8, 10, .16), rgba(7, 8, 10, .02) 45%, rgba(7, 8, 10, .58)),
+    radial-gradient(ellipse at 50% 100%, rgba(255, 107, 45, .1), transparent 58%);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-unit {
+  color: var(--fight-ink);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-unit strong,
+body[data-book-theme="duel-fight"] .duel-team-name {
+  color: var(--fight-amber);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-unit.is-enemy strong,
+body[data-book-theme="duel-fight"] .duel-team-unit.is-enemy .duel-team-name {
+  color: var(--fight-pink);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-unit.is-active-turn strong,
+body[data-book-theme="duel-fight"] .duel-team-unit.is-active-turn .duel-team-name {
+  color: var(--fight-lime);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-hp i {
+  background: #2b2c31;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-hp i.is-on {
+  background: var(--fight-lime);
+  box-shadow: 0 0 7px rgba(184, 255, 61, .45);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-unit.is-enemy .duel-team-hp i.is-on {
+  background: var(--fight-pink);
+  box-shadow: 0 0 7px rgba(255, 91, 127, .45);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-panel {
+  border-color: var(--fight-line-strong);
+  background:
+    linear-gradient(180deg, rgba(255, 179, 71, .08), transparent 18%),
+    rgba(12, 14, 18, .94);
+  color: var(--fight-ink);
+  box-shadow: 0 0 24px rgba(0, 0, 0, .28);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-row strong {
+  color: var(--fight-amber);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-targets,
+body[data-book-theme="duel-fight"] .duel-team-zones {
+  color: var(--fight-muted);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-targets .duel-button.is-selected,
+body[data-book-theme="duel-fight"] .duel-team-zones .duel-button.is-selected {
+  border-color: var(--fight-lime);
+  background: rgba(184, 255, 61, .16);
+  color: var(--fight-lime);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-panel .duel-button:focus {
+  outline-color: var(--fight-lime);
+  box-shadow: 0 0 0 3px rgba(184, 255, 61, .16);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-log {
+  color: var(--fight-ink);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-coin {
+  border-color: var(--fight-line-strong);
+  background: rgba(12, 14, 18, .95);
+  color: var(--fight-amber);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-coin-disc {
+  border-color: var(--fight-amber);
+  background: #2a2112;
+  color: #ffe2a0;
+}
+
+body[data-book-theme="duel-fight"] .duel-team-clash-fighter strong {
+  color: var(--fight-lime);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-result h2,
+body[data-book-theme="duel-fight"] .duel-team-result-copy h2 {
+  color: var(--fight-lime);
+  font-family: var(--fight-display);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .65);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-result-copy p {
+  color: var(--fight-ink);
+}
+
+body[data-book-theme="duel-fight"] .duel-team-result-overlay {
+  background: rgba(5, 6, 8, .82);
+}
+
+/* Инвентарь, правила и карта. */
+body[data-book-theme="duel-fight"] .inventory-panel {
+  border-color: var(--fight-line-strong);
+  background: rgba(15, 17, 22, .92);
+  color: var(--fight-ink);
+}
+
+body[data-book-theme="duel-fight"] .inventory-row .count {
+  color: var(--fight-lime);
+}
+
+body[data-book-theme="duel-fight"] .inventory-empty {
+  color: var(--fight-muted);
+}
+
+body[data-book-theme="duel-fight"] .rules-btn,
+body[data-book-theme="duel-fight"] .map-toggle,
+body[data-book-theme="duel-fight"] .inventory-toggle,
+body[data-book-theme="duel-fight"] .stats-toggle {
+  border-color: var(--fight-line);
+  background: rgba(20, 22, 28, .75);
+  color: var(--fight-ink);
+}
+
+body[data-book-theme="duel-fight"] .rules-btn:hover,
+body[data-book-theme="duel-fight"] .rules-btn:focus-visible,
+body[data-book-theme="duel-fight"] .map-toggle:hover,
+body[data-book-theme="duel-fight"] .inventory-toggle:hover {
+  color: var(--fight-lime);
+  border-color: var(--fight-line-strong);
+}
+
+body[data-book-theme="duel-fight"] .rules-btn.on,
+body[data-book-theme="duel-fight"] .map-toggle.is-open,
+body[data-book-theme="duel-fight"] .inventory-toggle.is-open {
+  background: var(--fight-lime);
+  color: #10120e;
+}
+
+body[data-book-theme="duel-fight"] .rules-modal,
+body[data-book-theme="duel-fight"] .map-modal {
+  background: rgba(5, 6, 8, .84);
+}
+
+body[data-book-theme="duel-fight"] .rules-dialog,
+body[data-book-theme="duel-fight"] .map-dialog {
+  border-color: var(--fight-line-strong);
+  background: #101115;
+  color: var(--fight-ink);
+  box-shadow: 0 0 30px rgba(0, 0, 0, .7), inset 0 0 30px rgba(255, 146, 64, .06);
+}
+
+body[data-book-theme="duel-fight"] .rules-head {
+  border-bottom-color: var(--fight-line);
+  color: var(--fight-amber);
+}
+
+body[data-book-theme="duel-fight"] .rules-close {
+  border-color: var(--fight-line-strong);
+  background: rgba(20, 22, 28, .8);
+  color: var(--fight-ink);
+}
+
+body[data-book-theme="duel-fight"] .rules-close:hover {
+  background: var(--fight-lime);
+  color: #10120e;
+}
+
+body[data-book-theme="duel-fight"] .rules-body {
+  color: var(--fight-ink);
+}
+
+body[data-book-theme="duel-fight"] .core-map-canvas {
+  border-color: var(--fight-line);
+  background-color: rgba(12, 14, 18, .75);
+}
+
+body[data-book-theme="duel-fight"] .core-map-grid {
+  background-image:
+    linear-gradient(rgba(255, 179, 71, .1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 179, 71, .1) 1px, transparent 1px);
+}
+
+body[data-book-theme="duel-fight"] .core-map-edges line {
+  stroke: rgba(255, 179, 71, .4);
+}
+
+body[data-book-theme="duel-fight"] .core-map-node {
+  border-color: var(--fight-line);
+  background: rgba(14, 16, 20, .95);
+  color: var(--fight-ink);
+}
+
+body[data-book-theme="duel-fight"] .core-map-node small {
+  color: var(--fight-muted);
+}
+
+body[data-book-theme="duel-fight"] .core-map-node.is-current {
+  background: var(--fight-lime);
+  border-color: var(--fight-lime);
+  color: #10120e;
+  box-shadow: 0 0 14px rgba(184, 255, 61, .32);
+}
+
+body[data-book-theme="duel-fight"] .core-map-title {
+  color: var(--fight-amber);
+}
+
+body[data-book-theme="duel-fight"] .core-map-empty {
+  color: var(--fight-muted);
+}
+
+/* Нижняя панель: металл и аварийные акценты. */
+body[data-book-theme="duel-fight"] .control-panel {
+  background: linear-gradient(180deg, rgba(255, 137, 58, .08), rgba(8, 9, 12, .72));
+}
+
+body[data-book-theme="duel-fight"] .control-brand,
+body[data-book-theme="duel-fight"] .control-power .power-label {
+  color: var(--fight-muted);
+}
+
+body[data-book-theme="duel-fight"] .control-led {
+  background: var(--fight-lime);
+  box-shadow: 0 0 8px rgba(184, 255, 61, .55);
+}
+
+body[data-book-theme="duel-fight"] .control-panel .panel-btn {
+  border-color: rgba(255, 179, 71, .36);
+  background: linear-gradient(180deg, #25262c, #14151a);
+  color: var(--fight-ink);
+  box-shadow: 0 2px 0 #08090b, inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+body[data-book-theme="duel-fight"] .control-panel .panel-btn:hover:not(:disabled),
+body[data-book-theme="duel-fight"] .control-panel .panel-btn:focus-visible:not(:disabled) {
+  color: var(--fight-lime);
+  border-color: var(--fight-lime);
+}
+
+body[data-book-theme="duel-fight"] .control-panel .panel-btn:not(:disabled):active,
+body[data-book-theme="duel-fight"] .control-panel .panel-btn.latched {
+  color: var(--fight-lime);
+  border-color: rgba(184, 255, 61, .6);
+  background: rgba(48, 61, 30, .6);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .35);
+}
+
+body[data-book-theme="duel-fight"] .control-panel .panel-btn.latched .btn-led {
+  background: var(--fight-lime);
+  box-shadow: 0 0 7px rgba(184, 255, 61, .55);
+}
+
+body[data-book-theme="duel-fight"] .control-power .power-btn {
+  border-color: rgba(255, 179, 71, .38);
+  background: radial-gradient(circle at 35% 30%, #292a31, #15161b 65%, #0a0b0e);
+  color: var(--fight-ink);
+  box-shadow: 0 2px 0 #08090b, inset 0 1px 1px rgba(255, 255, 255, .1);
+}
+
+body[data-book-theme="duel-fight"] .control-power .power-btn:hover:not(:disabled) {
+  color: var(--fight-lime);
+  border-color: var(--fight-lime);
+}
+
+body[data-book-theme="duel-fight"] .control-power .power-btn:disabled {
+  color: #57504a;
+  border-color: #25262c;
+  background: radial-gradient(circle at 35% 30%, #17181d, #0b0c0f 65%, #050607);
+  box-shadow: 0 1px 0 #08090b;
+}
+
+@media (max-width: 760px) {
+  body[data-book-theme="duel-fight"] .screen-content .choice {
+    padding: 5px 8px;
+  }
+
+  body[data-book-theme="duel-fight"] .duel-menu-options {
+    padding: 5px;
+  }
+
+  body[data-book-theme="duel-fight"] .core-lamp-title .title-text {
+    font-size: 14px;
+  }
+}
+
+/* Главная кнопка действия — сплошной кислотный акцент для контраста. */
+body[data-book-theme="duel-fight"] .duel-button.is-green {
+  border-color: var(--fight-lime);
+  background: var(--fight-lime);
+  color: #10120e;
+  box-shadow: 0 0 18px rgba(184, 255, 61, .18);
+}
+
+body[data-book-theme="duel-fight"] .duel-button.is-green:hover {
+  border-color: #d0ff78;
+  background: #d0ff78;
+  color: #10120e;
+}
+
+body[data-book-theme="duel-fight"] .duel-button.is-green:disabled {
+  opacity: .4;
+}

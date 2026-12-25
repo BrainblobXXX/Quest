@@ -1,0 +1,897 @@
+/*
+ * Тема книги «Рыбалка»: светлое утро над рекой.
+ * Тёплая бумага, приглушённая бирюза, мягкие тени и читаемый контраст.
+ * Тема подключается через theme: rybalka.
+ */
+
+body[data-book-theme="rybalka"] {
+  --screen-bg: #f7f3e7;
+  --amber: #284b4d;
+  --green: #2f7d6e;
+  --cyan: #3f7f8f;
+  --magenta: #a96045;
+  --outside: #d7e3dc;
+  --mono: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+  --ryb-serif: Georgia, "Times New Roman", serif;
+  --ryb-bg: #f7f3e7;
+  --ryb-bg-deep: #e7eee8;
+  --ryb-panel: #fbf8ee;
+  --ryb-ink: #213f43;
+  --ryb-muted: #587271;
+  --ryb-line: rgba(48, 91, 91, .22);
+  --ryb-line-strong: rgba(47, 94, 94, .52);
+  --ryb-accent: #2f7d6e;
+  --ryb-accent-deep: #1f5f58;
+  --ryb-sun: #c38a42;
+  --ryb-water: #bfe0dd;
+  --ryb-sky: #8fc7cf;
+  --ryb-danger: #a64c4c;
+  --ryb-glow: rgba(62, 132, 120, .16);
+
+  background: radial-gradient(circle at 50% 20%, #f6faf7 0%, #d9e9e3 55%, #bcd8d2 100%);
+  color: var(--ryb-ink);
+  font-family: var(--mono);
+}
+
+body[data-book-theme="rybalka"] .device {
+  background: radial-gradient(ellipse at 50% 40%, #f2f0e4 0%, #d9e3da 58%, #bfd2ca 100%);
+  filter: drop-shadow(0 20px 32px rgba(42, 74, 69, .18));
+}
+
+body[data-book-theme="rybalka"] .monitor-bezel {
+  background: linear-gradient(180deg, #f3f8f4 0%, #dbe8e1 44%, #c6d9d1 100%);
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    inset 0 -6px 12px rgba(48, 82, 76, .1),
+    0 4px 0 #9eb9af,
+    0 12px 18px rgba(48, 82, 76, .18);
+}
+
+body[data-book-theme="rybalka"] .screen {
+  background: var(--ryb-bg);
+  box-shadow:
+    0 0 0 3px #a9c2b8,
+    inset 0 0 60px rgba(48, 83, 76, .16),
+    inset 0 0 18px rgba(137, 190, 181, .14);
+}
+
+body[data-book-theme="rybalka"] .screen::before {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(35, 66, 65, .035) 0px,
+    rgba(35, 66, 65, .035) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+body[data-book-theme="rybalka"] .screen::after {
+  background: radial-gradient(ellipse at center, transparent 68%, rgba(35, 74, 67, .11) 100%);
+}
+
+body[data-book-theme="rybalka"] .screen-content {
+  color: var(--ryb-ink);
+  font-family: var(--mono);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-screen {
+  color: var(--ryb-ink);
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(255, 232, 183, .34), transparent 43%),
+    linear-gradient(180deg, #f8f4e9 0%, #eef5ef 55%, #e1efeb 100%);
+  font-family: var(--mono);
+}
+
+/* Верхняя панель: лёгкая утренняя дымка и бирюзовые акценты. */
+body[data-book-theme="rybalka"] .core-lamp-screen .core-lamp-title,
+body[data-book-theme="rybalka"] .core-lamp-screen .title-line {
+  border-color: var(--ryb-line);
+  color: var(--ryb-ink);
+  background: linear-gradient(180deg, rgba(199, 226, 223, .46), rgba(255, 255, 255, .12));
+}
+
+body[data-book-theme="rybalka"] .core-lamp-title .title-text {
+  color: var(--ryb-ink);
+  font-family: var(--ryb-serif);
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-title .core-lamp-hud,
+body[data-book-theme="rybalka"] .core-lamp-title .core-lamp-hud small {
+  color: var(--ryb-muted);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-title .rules-btn,
+body[data-book-theme="rybalka"] .core-lamp-title .inventory-toggle,
+body[data-book-theme="rybalka"] .core-lamp-title .map-toggle,
+body[data-book-theme="rybalka"] .core-lamp-title .stats-toggle {
+  color: var(--ryb-ink);
+  border-color: var(--ryb-line);
+  background: rgba(255, 255, 255, .52);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-title .rules-btn:hover,
+body[data-book-theme="rybalka"] .core-lamp-title .inventory-toggle:hover,
+body[data-book-theme="rybalka"] .core-lamp-title .map-toggle:hover,
+body[data-book-theme="rybalka"] .core-lamp-title .stats-toggle:hover {
+  color: var(--ryb-accent-deep);
+  border-color: var(--ryb-line-strong);
+  background: rgba(212, 235, 229, .82);
+}
+
+/* Текст истории и выборы. */
+body[data-book-theme="rybalka"] .scene-text,
+body[data-book-theme="rybalka"] .scene-raw,
+body[data-book-theme="rybalka"] .core-lamp-scroll,
+body[data-book-theme="rybalka"] .core-lamp-log {
+  color: var(--ryb-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .scene-text,
+body[data-book-theme="rybalka"] .scene-raw {
+  font-family: var(--ryb-serif);
+  line-height: 1.65;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-speaker {
+  color: var(--ryb-accent-deep);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-log {
+  border-top-color: var(--ryb-line);
+  color: var(--ryb-muted);
+  font-family: var(--mono);
+}
+
+body[data-book-theme="rybalka"] .core-lamp-note,
+body[data-book-theme="rybalka"] .core-lamp-clock {
+  color: var(--ryb-ink);
+  border-color: var(--ryb-line);
+  background: rgba(255, 250, 235, .6);
+}
+
+body[data-book-theme="rybalka"] .core-lamp-clock b {
+  color: var(--ryb-accent-deep);
+}
+
+body[data-book-theme="rybalka"] .screen-content .choices {
+  border-top-color: var(--ryb-line);
+}
+
+body[data-book-theme="rybalka"] .screen-content .choice,
+body[data-book-theme="rybalka"] .screen-content .list-item {
+  color: var(--ryb-ink);
+  font-family: var(--mono);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .screen-content .choice {
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, .64);
+  border-left: 3px solid rgba(47, 125, 110, .5);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .48);
+  transition: background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+body[data-book-theme="rybalka"] .screen-content .choice:hover,
+body[data-book-theme="rybalka"] .screen-content .choice:focus-visible,
+body[data-book-theme="rybalka"] .screen-content .choice.selected {
+  color: var(--ryb-accent-deep);
+  border-color: rgba(47, 125, 110, .58);
+  border-left-color: var(--ryb-accent);
+  background: rgba(214, 235, 228, .86);
+  box-shadow: 0 3px 10px rgba(51, 95, 87, .12);
+}
+
+body[data-book-theme="rybalka"] .screen-content .choice.selected,
+body[data-book-theme="rybalka"] .screen-content .menu-focused {
+  background: rgba(214, 235, 228, .86);
+  box-shadow: inset 0 0 0 1px rgba(47, 125, 110, .46), 0 3px 10px rgba(51, 95, 87, .12);
+}
+
+body[data-book-theme="rybalka"] .screen-content .choice.pressed,
+body[data-book-theme="rybalka"] .screen-content .choice.selected.pressed {
+  background: rgba(194, 225, 217, .94);
+  box-shadow: inset 0 0 0 1px rgba(47, 125, 110, .66), 0 2px 8px rgba(51, 95, 87, .16);
+}
+
+body[data-book-theme="rybalka"] .screen-content .lib-row.menu-focused-row {
+  background: rgba(214, 235, 228, .65);
+  box-shadow: inset 2px 0 0 var(--ryb-accent);
+}
+
+body[data-book-theme="rybalka"] .core-lamp-screen .choice:focus-visible,
+body[data-book-theme="rybalka"] .core-lamp-screen .core-view-button:focus-visible {
+  outline: 2px solid rgba(47, 125, 110, .55);
+  outline-offset: 2px;
+}
+
+body[data-book-theme="rybalka"] .core-view {
+  border-color: var(--ryb-line);
+  background: rgba(255, 255, 255, .34);
+}
+
+body[data-book-theme="rybalka"] .core-view h3,
+body[data-book-theme="rybalka"] .core-view-button {
+  color: var(--ryb-accent-deep);
+  border-color: var(--ryb-line-strong);
+}
+
+body[data-book-theme="rybalka"] .core-view-button {
+  background: rgba(199, 228, 220, .35);
+}
+
+body[data-book-theme="rybalka"] .core-view-text,
+body[data-book-theme="rybalka"] .core-view-meter {
+  color: var(--ryb-ink);
+}
+
+body[data-book-theme="rybalka"] .core-view-text.success,
+body[data-book-theme="rybalka"] .resolution-wheel.is-done .resolution-wheel-result {
+  color: var(--ryb-accent);
+}
+
+body[data-book-theme="rybalka"] .resolution-log,
+body[data-book-theme="rybalka"] .resolution-bar,
+body[data-book-theme="rybalka"] .resolution-wheel,
+body[data-book-theme="rybalka"] .resolution-sprite {
+  border-color: var(--ryb-line);
+  background: rgba(255, 255, 255, .48);
+  color: var(--ryb-ink);
+}
+
+body[data-book-theme="rybalka"] .settings-note,
+body[data-book-theme="rybalka"] .core-lamp-hud small,
+body[data-book-theme="rybalka"] .resolution-wheel-odds,
+body[data-book-theme="rybalka"] .resolution-summary,
+body[data-book-theme="rybalka"] .resolution-bar-odds {
+  color: var(--ryb-muted);
+}
+
+/* Стандартные подтверждения, настройки и поля ввода. */
+body[data-book-theme="rybalka"] .screen-content .confirm-box,
+body[data-book-theme="rybalka"] .screen-content .confirm-box .list-item {
+  background-color: rgba(251, 248, 238, .97);
+  border-color: var(--ryb-line-strong);
+  color: var(--ryb-ink);
+  font-family: var(--mono);
+}
+
+body[data-book-theme="rybalka"] .screen-content button,
+body[data-book-theme="rybalka"] .screen-content input,
+body[data-book-theme="rybalka"] .screen-content textarea,
+body[data-book-theme="rybalka"] .screen-content select {
+  font-family: var(--mono);
+}
+
+body[data-book-theme="rybalka"] .screen-content .settings-panel,
+body[data-book-theme="rybalka"] .screen-content .settings-block {
+  color: var(--ryb-ink);
+}
+
+body[data-book-theme="rybalka"] .screen-content .settings-note {
+  color: var(--ryb-muted);
+}
+
+body[data-book-theme="rybalka"] .screen-content .volume.menu-focused {
+  outline-color: rgba(47, 125, 110, .7);
+  box-shadow: 0 0 12px rgba(70, 140, 128, .2);
+}
+
+/* Диалоговый экран. */
+body[data-book-theme="rybalka"] .core-dialogue-stage {
+  border-color: var(--ryb-line);
+  background: var(--ryb-bg-deep);
+  color: var(--ryb-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-dialogue-stage::after {
+  background:
+    linear-gradient(180deg, rgba(241, 245, 237, .08) 0%, rgba(241, 245, 237, .3) 46%, rgba(205, 224, 217, .78) 100%),
+    radial-gradient(ellipse at 72% 35%, rgba(255, 236, 195, .22), transparent 55%);
+}
+
+body[data-book-theme="rybalka"] .core-dialogue-name {
+  color: var(--ryb-ink);
+  background: rgba(251, 248, 238, .86);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-dialogue-silhouette {
+  color: var(--ryb-muted);
+  border-color: var(--ryb-line);
+}
+
+body[data-book-theme="rybalka"] .core-dialogue-window {
+  color: var(--ryb-ink);
+  background: rgba(251, 248, 238, .92);
+  border-top-color: var(--ryb-line-strong);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-dialogue-head,
+body[data-book-theme="rybalka"] .core-dialogue-actions,
+body[data-book-theme="rybalka"] .core-dialogue-choices,
+body[data-book-theme="rybalka"] .core-dialogue-shop .shop-choices,
+body[data-book-theme="rybalka"] .core-dialogue-items .scene-item-changes {
+  color: var(--ryb-ink);
+  border-color: var(--ryb-line);
+}
+
+body[data-book-theme="rybalka"] .core-dialogue-progress,
+body[data-book-theme="rybalka"] .core-dialogue-finished,
+body[data-book-theme="rybalka"] .core-dialogue-entry-name,
+body[data-book-theme="rybalka"] .core-dialogue-shop .shop-title {
+  color: var(--ryb-muted);
+}
+
+body[data-book-theme="rybalka"] .core-dialogue-entry p,
+body[data-book-theme="rybalka"] .core-dialogue-entry.is-current p {
+  color: var(--ryb-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-dialogue-caret {
+  background: var(--ryb-accent);
+}
+
+body[data-book-theme="rybalka"] .core-dialogue-continue {
+  color: var(--ryb-ink);
+  border-color: var(--ryb-line-strong);
+  background: rgba(255, 255, 255, .55);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-dialogue-log,
+body[data-book-theme="rybalka"] .core-dialogue-body {
+  scrollbar-color: rgba(47, 125, 110, .32) transparent;
+}
+
+body[data-book-theme="rybalka"] .core-dialogue-log::-webkit-scrollbar-thumb,
+body[data-book-theme="rybalka"] .core-dialogue-body::-webkit-scrollbar-thumb,
+body[data-book-theme="rybalka"] .core-dialogue-actions::-webkit-scrollbar-thumb {
+  background: rgba(47, 125, 110, .28);
+}
+
+body[data-book-theme="rybalka"] .core-dialogue-choices-slot .choice:focus {
+  background: rgba(214, 235, 228, .7);
+  outline-color: var(--ryb-line-strong);
+}
+
+/* Лавка и предметы. */
+body[data-book-theme="rybalka"] .shop-panel {
+  border-color: var(--ryb-line-strong);
+  background: rgba(251, 248, 238, .76);
+  color: var(--ryb-ink);
+}
+
+body[data-book-theme="rybalka"] .shop-title {
+  color: var(--ryb-accent-deep);
+  border-color: var(--ryb-line);
+}
+
+body[data-book-theme="rybalka"] .shop-offer-icon,
+body[data-book-theme="rybalka"] .shop-offer-placeholder {
+  background: rgba(207, 228, 220, .42);
+  border-color: var(--ryb-line);
+}
+
+body[data-book-theme="rybalka"] .shop-trade.shop-buy-choice { color: var(--ryb-accent-deep); }
+body[data-book-theme="rybalka"] .shop-trade.shop-sell-choice { color: #3f6f8a; }
+body[data-book-theme="rybalka"] .shop-trade.shop-travel-choice { color: var(--ryb-sun); }
+body[data-book-theme="rybalka"] .shop-trade-scroll {
+  scrollbar-color: rgba(47, 125, 110, .35) transparent;
+}
+body[data-book-theme="rybalka"] .shop-trade-scroll::-webkit-scrollbar-thumb { background: rgba(47, 125, 110, .3); }
+body[data-book-theme="rybalka"] .shop-trade-scroll::-webkit-scrollbar-track { background: rgba(47, 125, 110, .07); }
+
+/* Мини-игра «Рыбалка»: вода, поплавок и удочка. */
+body[data-book-theme="rybalka"] .combat-panel {
+  color: var(--ryb-ink);
+}
+
+body[data-book-theme="rybalka"] .combat-status-line,
+body[data-book-theme="rybalka"] .combat-note,
+body[data-book-theme="rybalka"] .combat-visual-label,
+body[data-book-theme="rybalka"] .combat-restriction-note {
+  color: var(--ryb-muted);
+}
+
+body[data-book-theme="rybalka"] .combat-log {
+  color: var(--ryb-ink);
+}
+
+body[data-book-theme="rybalka"] .combat-log-last {
+  color: var(--ryb-accent-deep);
+}
+
+body[data-book-theme="rybalka"] .fishing-visual {
+  border-color: var(--ryb-line);
+  background:
+    radial-gradient(ellipse at 50% 58%, rgba(132, 190, 193, .3), transparent 63%),
+    linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(209, 232, 225, .36));
+  border-radius: 14px;
+}
+
+body[data-book-theme="rybalka"] .fishing-title {
+  color: var(--ryb-accent-deep);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .fishing-detail {
+  color: var(--ryb-muted);
+}
+
+body[data-book-theme="rybalka"] .fishing-glyph {
+  color: var(--ryb-accent);
+}
+
+body[data-book-theme="rybalka"] .fishing-visual .core-sprite img {
+  filter: drop-shadow(0 8px 14px rgba(43, 78, 73, .18));
+}
+
+body[data-book-theme="rybalka"] .fishing-ring-target {
+  border-color: rgba(47, 125, 110, .5);
+}
+
+body[data-book-theme="rybalka"] .fishing-ring-moving {
+  border-color: var(--ryb-accent);
+  box-shadow: 0 0 12px rgba(70, 140, 128, .22);
+}
+
+body[data-book-theme="rybalka"] .fishing-ring.is-in-zone .fishing-ring-target {
+  border-color: var(--ryb-accent);
+}
+
+body[data-book-theme="rybalka"] .fishing-ring.is-stopped.is-success .fishing-ring-moving {
+  border-color: var(--ryb-accent);
+  box-shadow: 0 0 16px rgba(70, 140, 128, .4);
+}
+
+body[data-book-theme="rybalka"] .fishing-ring.is-stopped.is-failure .fishing-ring-moving {
+  border-color: var(--ryb-danger);
+  box-shadow: 0 0 14px rgba(166, 76, 76, .3);
+}
+
+body[data-book-theme="rybalka"] .fishing-ring-cue {
+  color: var(--ryb-accent-deep);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .fishing-ring.is-stopped.is-failure .fishing-ring-cue {
+  color: var(--ryb-danger);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .fishing-ring-ghost,
+body[data-book-theme="rybalka"] .fishing-ring-target-inner {
+  border-color: var(--ryb-line-strong);
+}
+
+body[data-book-theme="rybalka"] .generic-activity-chance {
+  color: var(--ryb-muted);
+}
+
+/* Меню «Рыбалки»: светлая панель поверх утреннего пейзажа. */
+body[data-book-theme="rybalka"] .duel-menu {
+  color: var(--ryb-ink);
+  font-family: var(--mono);
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-header {
+  border-bottom-color: var(--ryb-line);
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-header h1 {
+  color: var(--ryb-accent-deep);
+  font-family: var(--ryb-serif);
+  letter-spacing: .3px;
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-kicker {
+  color: var(--ryb-muted);
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-menu-body {
+  border: 1px solid rgba(255, 255, 255, .46);
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px rgba(43, 83, 78, .08), 0 12px 28px rgba(40, 74, 69, .16);
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-menu-options {
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, .55);
+  border-radius: 16px;
+  background: rgba(250, 247, 237, .58);
+  backdrop-filter: blur(3px);
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-menu-item {
+  width: 100%;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .54);
+  color: var(--ryb-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-menu-item span {
+  color: var(--ryb-accent);
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-menu-item.is-selected,
+body[data-book-theme="rybalka"] .duel-menu .duel-menu-item:hover {
+  color: var(--ryb-accent-deep);
+  border-color: rgba(47, 125, 110, .5);
+  background: rgba(214, 236, 228, .94);
+  box-shadow: 0 3px 10px rgba(51, 95, 87, .14);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-menu-item.is-selected span {
+  color: var(--ryb-accent-deep);
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-hint {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(250, 247, 237, .72);
+  color: var(--ryb-muted);
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-button {
+  border-color: var(--ryb-line-strong);
+  border-radius: 9px;
+  background: rgba(251, 248, 238, .86);
+  color: var(--ryb-ink);
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-button:hover {
+  border-color: var(--ryb-accent);
+  background: rgba(214, 236, 228, .96);
+  color: var(--ryb-accent-deep);
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-button.is-green {
+  border-color: var(--ryb-accent);
+  background: rgba(188, 223, 214, .48);
+  color: var(--ryb-accent-deep);
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-button.is-ghost {
+  border-color: var(--ryb-line);
+  color: var(--ryb-muted);
+  background: rgba(255, 255, 255, .42);
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-button.is-red,
+body[data-book-theme="rybalka"] .duel-menu .duel-error {
+  border-color: rgba(166, 76, 76, .5);
+  color: var(--ryb-danger);
+  background: rgba(255, 240, 235, .5);
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-input {
+  border-color: var(--ryb-line-strong);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .8);
+  color: var(--ryb-ink);
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-input:focus {
+  border-color: var(--ryb-accent);
+  box-shadow: 0 0 0 3px rgba(70, 140, 128, .16);
+}
+
+body[data-book-theme="rybalka"] .duel-menu .duel-server-code {
+  border-color: var(--ryb-line-strong);
+  border-radius: 12px;
+  background: rgba(251, 248, 238, .75);
+  color: var(--ryb-accent-deep);
+  text-shadow: none;
+}
+
+/* Соревнование: светлые панели при сохранении фонового пейзажа. */
+body[data-book-theme="rybalka"] .rybalka-duel .duel-controls,
+body[data-book-theme="rybalka"] .rybalka-duel .duel-log,
+body[data-book-theme="rybalka"] .rybalka-duel .duel-stage,
+body[data-book-theme="rybalka"] .rybalka-duel .duel-fight-panel,
+body[data-book-theme="rybalka"] .rybalka-duel .duel-target-panel {
+  border-color: var(--ryb-line-strong);
+  background: rgba(251, 248, 238, .84);
+  color: var(--ryb-ink);
+}
+
+body[data-book-theme="rybalka"] .rybalka-duel .duel-stats {
+  color: var(--ryb-muted);
+}
+
+/* Диалоговые имена и реплики в светлой теме. */
+body[data-book-theme="rybalka"] .core-dialogue-entry.is-current p,
+body[data-book-theme="rybalka"] .core-dialogue-entry p {
+  font-family: var(--ryb-serif);
+}
+
+/* Инвентарь, правила и карта. */
+body[data-book-theme="rybalka"] .inventory-panel {
+  border-color: var(--ryb-line-strong);
+  background: rgba(251, 248, 238, .78);
+  color: var(--ryb-ink);
+}
+
+body[data-book-theme="rybalka"] .inventory-row .count {
+  color: var(--ryb-accent-deep);
+}
+
+body[data-book-theme="rybalka"] .inventory-empty {
+  color: var(--ryb-muted);
+}
+
+body[data-book-theme="rybalka"] .rules-btn,
+body[data-book-theme="rybalka"] .map-toggle,
+body[data-book-theme="rybalka"] .inventory-toggle,
+body[data-book-theme="rybalka"] .stats-toggle {
+  border-color: var(--ryb-line);
+  background: rgba(255, 255, 255, .5);
+  color: var(--ryb-ink);
+}
+
+body[data-book-theme="rybalka"] .rules-btn:hover,
+body[data-book-theme="rybalka"] .rules-btn:focus-visible,
+body[data-book-theme="rybalka"] .map-toggle:hover,
+body[data-book-theme="rybalka"] .inventory-toggle:hover {
+  color: var(--ryb-accent-deep);
+  border-color: var(--ryb-line-strong);
+}
+
+body[data-book-theme="rybalka"] .rules-btn.on,
+body[data-book-theme="rybalka"] .map-toggle.is-open,
+body[data-book-theme="rybalka"] .inventory-toggle.is-open {
+  background: var(--ryb-accent);
+  color: #fdfaf1;
+}
+
+body[data-book-theme="rybalka"] .rules-modal,
+body[data-book-theme="rybalka"] .map-modal {
+  background: rgba(42, 74, 69, .48);
+}
+
+body[data-book-theme="rybalka"] .rules-dialog,
+body[data-book-theme="rybalka"] .map-dialog {
+  border-color: var(--ryb-line-strong);
+  background: var(--ryb-panel);
+  color: var(--ryb-ink);
+  box-shadow: 0 12px 34px rgba(35, 70, 65, .28), inset 0 0 30px rgba(110, 171, 161, .08);
+}
+
+body[data-book-theme="rybalka"] .rules-head {
+  border-bottom-color: var(--ryb-line);
+  color: var(--ryb-accent-deep);
+}
+
+body[data-book-theme="rybalka"] .rules-close {
+  border-color: var(--ryb-line-strong);
+  background: rgba(255, 255, 255, .56);
+  color: var(--ryb-ink);
+}
+
+body[data-book-theme="rybalka"] .rules-close:hover {
+  background: var(--ryb-accent);
+  color: #fdfaf1;
+}
+
+body[data-book-theme="rybalka"] .rules-body {
+  color: var(--ryb-ink);
+}
+
+body[data-book-theme="rybalka"] .core-map-canvas {
+  border-color: var(--ryb-line);
+  background-color: rgba(226, 239, 234, .62);
+}
+
+body[data-book-theme="rybalka"] .core-map-grid {
+  background-image:
+    linear-gradient(rgba(47, 125, 110, .1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47, 125, 110, .1) 1px, transparent 1px);
+}
+
+body[data-book-theme="rybalka"] .core-map-edges line {
+  stroke: rgba(47, 125, 110, .4);
+}
+
+body[data-book-theme="rybalka"] .core-map-node {
+  border-color: var(--ryb-line);
+  background: rgba(251, 248, 238, .95);
+  color: var(--ryb-ink);
+}
+
+body[data-book-theme="rybalka"] .core-map-node small {
+  color: var(--ryb-muted);
+}
+
+body[data-book-theme="rybalka"] .core-map-node.is-current {
+  background: var(--ryb-accent);
+  border-color: var(--ryb-accent);
+  color: #fdfaf1;
+  box-shadow: 0 4px 12px rgba(47, 125, 110, .28);
+}
+
+body[data-book-theme="rybalka"] .core-map-title {
+  color: var(--ryb-accent-deep);
+}
+
+body[data-book-theme="rybalka"] .core-map-empty {
+  color: var(--ryb-muted);
+}
+
+/* Нижняя панель: светлый корпус и спокойные кнопки. */
+body[data-book-theme="rybalka"] .control-panel {
+  background: linear-gradient(180deg, rgba(222, 234, 226, .35), rgba(200, 219, 211, .72));
+}
+
+body[data-book-theme="rybalka"] .control-brand,
+body[data-book-theme="rybalka"] .control-power .power-label {
+  color: var(--ryb-muted);
+}
+
+body[data-book-theme="rybalka"] .control-led {
+  background: var(--ryb-accent);
+  box-shadow: 0 0 8px rgba(47, 125, 110, .48);
+}
+
+body[data-book-theme="rybalka"] .control-panel .panel-btn {
+  border-color: rgba(47, 94, 94, .34);
+  background: linear-gradient(180deg, #fdfbf3, #e1ece6);
+  color: var(--ryb-ink);
+  box-shadow: 0 2px 0 #a9beb5, inset 0 1px 0 rgba(255, 255, 255, .86);
+}
+
+body[data-book-theme="rybalka"] .control-panel .panel-btn:hover:not(:disabled),
+body[data-book-theme="rybalka"] .control-panel .panel-btn:focus-visible:not(:disabled) {
+  color: var(--ryb-accent-deep);
+  border-color: var(--ryb-accent);
+}
+
+body[data-book-theme="rybalka"] .control-panel .panel-btn:not(:disabled):active,
+body[data-book-theme="rybalka"] .control-panel .panel-btn.latched {
+  color: var(--ryb-accent-deep);
+  border-color: rgba(47, 125, 110, .55);
+  background: rgba(184, 221, 212, .58);
+  box-shadow: inset 0 2px 5px rgba(47, 84, 78, .12);
+}
+
+body[data-book-theme="rybalka"] .control-panel .panel-btn.latched .btn-led {
+  background: var(--ryb-accent);
+  box-shadow: 0 0 7px rgba(47, 125, 110, .55);
+}
+
+body[data-book-theme="rybalka"] .control-power .power-btn {
+  border-color: rgba(47, 94, 94, .34);
+  background: radial-gradient(circle at 35% 30%, #fdfbf3, #e1ece6 65%, #c9ddd5);
+  color: var(--ryb-ink);
+  box-shadow: 0 2px 0 #a9beb5, inset 0 1px 1px rgba(255, 255, 255, .88);
+}
+
+body[data-book-theme="rybalka"] .control-power .power-btn:hover:not(:disabled) {
+  color: var(--ryb-accent-deep);
+  border-color: var(--ryb-accent);
+}
+
+body[data-book-theme="rybalka"] .control-power .power-btn:disabled {
+  color: #8ba19b;
+  border-color: #c5d4cc;
+  background: radial-gradient(circle at 35% 30%, #edf2ec, #d6e2db 65%, #c1d2ca);
+  box-shadow: 0 1px 0 #aebfb7;
+}
+
+/* Убираем тяжёлую CRT-подложку у окон и оставляем мягкие карточки. */
+body[data-book-theme="rybalka"] .core-dialogue-window,
+body[data-book-theme="rybalka"] .inventory-panel,
+body[data-book-theme="rybalka"] .rules-dialog,
+body[data-book-theme="rybalka"] .map-dialog {
+  border-radius: 12px;
+}
+
+@media (max-width: 760px) {
+  body[data-book-theme="rybalka"] .screen-content .choice {
+    padding: 5px 8px;
+  }
+
+  body[data-book-theme="rybalka"] .duel-menu .duel-menu-body {
+    border-radius: 12px;
+  }
+
+  body[data-book-theme="rybalka"] .control-panel .panel-btn {
+    background: linear-gradient(180deg, #fbf9f0, #dfeae4);
+  }
+}
+
+/* Читаемость HUD и лёгкая шапка без тёмной полосы. */
+body[data-book-theme="rybalka"] .duel-select,
+body[data-book-theme="rybalka"] .rybalka-menu {
+  background-color: transparent;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-title .dev-toggle {
+  border-color: var(--ryb-line);
+  background: rgba(255, 255, 255, .5);
+  color: var(--ryb-ink);
+  box-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-title .dev-toggle.is-active {
+  background: var(--ryb-accent);
+  color: #fdfaf1;
+  box-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-vital {
+  color: var(--ryb-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-vital b {
+  color: var(--ryb-accent-deep);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-vital small {
+  color: var(--ryb-muted);
+}
+
+body[data-book-theme="rybalka"] .core-lamp-vital .vital-icon {
+  fill: #a97836;
+  filter: none;
+  opacity: .95;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-vital.is-money .vital-icon {
+  fill: #a97836;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-vital.is-fatigue .vital-icon {
+  fill: #b16845;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-vital.is-beer .vital-icon {
+  fill: #b1873d;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-clock {
+  color: var(--ryb-accent-deep);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-clock b {
+  color: var(--ryb-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-clock .vital-icon {
+  filter: none;
+}
+
+body[data-book-theme="rybalka"] .core-lamp-vital .vital-glyph {
+  color: var(--ryb-accent-deep);
+}
+
+/* История-рыбалка: фон из соревнования, масштабированный под сцену с ассетами. */
+body[data-book-theme="rybalka"] .core-lamp-screen:not(.is-competition) .fishing-visual {
+  background-image:
+    linear-gradient(180deg, rgba(246, 243, 231, .16), rgba(226, 239, 232, .38)),
+    url("assets/game/rybalka-menu-bg.webp");
+  background-size: cover, cover;
+  background-position: center, center center;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), inset 0 0 42px rgba(42, 82, 75, .12);
+}

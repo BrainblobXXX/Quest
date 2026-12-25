@@ -6,6 +6,7 @@ genre: симулятор
 type: мини-игра
 entry: intro
 presentation: classic
+theme: rybalka
 revision: '2'
 status: release
 initial:

@@ -1,8 +1,26 @@
+import fs from 'node:fs';
+import { parsePackageYaml } from '../lib/core/package';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createBuiltinRegistry } from '../lib/core/plugins';
 import { tacticalPlugin } from '../lib/core/plugins/tactical';
 import { hexDistance, hexPath, reachableHexes } from '../lib/core/hex';
+
+test('magik-battle has its own mystical theme and tactical layout is present', () => {
+  const parsed = parsePackageYaml(
+    fs.readFileSync('games/magik-battle/game.yaml', 'utf8'),
+    fs.readFileSync('games/magik-battle/story.yaml', 'utf8'),
+  );
+  assert.equal(parsed.ok, true, parsed.errors.join('; '));
+  assert.equal(parsed.package.story.theme, 'magik-battle');
+  assert.equal(parsed.package.story.scenes.training.activity?.config?.width, 45);
+  assert.equal(parsed.package.story.scenes.training.activity?.config?.height, 8);
+  assert.equal(fs.existsSync('games/magik-battle/theme.css'), true);
+  const css = fs.readFileSync('games/magik-battle/theme.css', 'utf8');
+  assert.match(css, /data-book-theme="magik-battle"/);
+  assert.match(css, /tactical-panel \.combat-layout-with-visual/);
+  assert.match(css, /order: -1/);
+});
 
 test('hex distance and reachable area on a 10x10 board', () => {
   assert.equal(hexDistance({ q: 4, r: 4 }, { q: 7, r: 3 }), 3);

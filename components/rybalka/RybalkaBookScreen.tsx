@@ -79,6 +79,25 @@ export function RybalkaBookScreen({ core, onExit }: { core: LoadedCoreGame; onEx
     },
   }), [core]);
 
+  // Меню и сетевая часть «Рыбалки» тоже используют тему книги.
+  useEffect(() => {
+    const theme = core.theme ?? core.story.theme ?? core.id;
+    const previousTheme = document.body.dataset.bookTheme;
+    document.body.dataset.bookTheme = theme;
+    let style: HTMLStyleElement | undefined;
+    if (core.themeCssText) {
+      style = document.createElement('style');
+      style.dataset.bookTheme = theme;
+      style.textContent = core.themeCssText;
+      document.head.appendChild(style);
+    }
+    return () => {
+      style?.remove();
+      if (previousTheme) document.body.dataset.bookTheme = previousTheme;
+      else delete document.body.dataset.bookTheme;
+    };
+  }, [core.id, core.story.theme, core.theme, core.themeCssText]);
+
   useEffect(() => {
     if (screen === 'game' || screen === 'competition' || screen === 'network') return;
     audio.playMusic(`${contentBase}sounds/music/fishing1.mp3`, 0.8, true);

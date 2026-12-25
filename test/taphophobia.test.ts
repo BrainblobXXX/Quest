@@ -89,6 +89,22 @@ test('taphophobia: package has the full book graph and source opening chain', ()
     if (actor === 'ex') assert.notEqual(cast.remote, true);
     else assert.equal(cast.remote, true, `${id} ${actor} phone portrait`);
   }
+  for (const [actor, prefix, remote, ids] of [
+    ['radio', 'radio', true, ['p255', 'radio_mg']],
+    ['guard', 'guard', false, ['p337', 'p338', 'p346', 'p371']],
+    ['rasporad', 'rasporad', false, ['p332', 'p345', 'p350', 'p351', 'p362', 'p366', 'p372', 'p382', 'p383', 'p388', 'p392', 'p395']],
+  ] as const) {
+    for (const id of ids) {
+      const cast = story.scenes[id].dialogue?.cast?.[actor];
+      assert.ok(cast?.portraits?.neutral, `${id} ${actor} neutral portrait`);
+      assert.equal(Boolean(cast.remote), remote, `${id} ${actor} remote flag`);
+      for (const [emotion, path] of Object.entries(cast.portraits ?? {})) {
+        assert.ok(existsSync(`games/taphophobia/${path}`), `${id} ${actor} ${emotion} asset`);
+        assert.ok(path.startsWith(`assets/dialogue/${prefix}/`), `${id} ${actor} ${emotion} folder`);
+      }
+      assert.ok(story.scenes[id].dialogue?.lines.some((line) => line.actor === actor), `${id} ${actor} line`);
+    }
+  }
   assert.equal(story.scenes.p291.dialogue?.background, 'assets/dialogue/backgrounds/therapist-office.webp');
   assert.equal(story.scenes.p18.dialogue?.background, 'assets/dialogue/backgrounds/coffin.webp');
   assert.equal(story.scenes.p128.dialogue?.background, 'assets/dialogue/backgrounds/boiler-room.webp');
@@ -669,6 +685,34 @@ test('taphophobia: old nail saves get randomized zones on first action', () => {
   const ctx = { ...context(), rng: () => values[index++] ?? 0 };
   const next = taphophobiaPlugin.reduce(state, { type: 'nail:select:0' }, ctx).state;
   assert.deepEqual(next.nailGreenCenters, [36, 72, 108, 144]);
+});
+
+test('taphophobia: lockpick positions pins and fails on a mismatched fix', () => {
+  const config: TaphophobiaConfig = {
+    mode: 'pick', success: 'out', failure: 'retry', steps: 4, pickTolerance: 9,
+  };
+  let state = create(config);
+  assert.deepEqual(state.pickTargets, [20, 20, 20, 20]);
+  assert.equal(state.pickPosition, 50);
+  state = reduce(state, 'pick:move:20').state;
+  state = reduce(state, 'pick:fix').state;
+  assert.equal(state.progress, 1);
+  state = reduce(state, 'pick:move:20').state;
+  state = reduce(state, 'pick:fix').state;
+  assert.equal(state.progress, 2);
+  state = reduce(state, 'pick:move:20').state;
+  state = reduce(state, 'pick:fix').state;
+  assert.equal(state.progress, 3);
+  state = reduce(state, 'pick:move:20').state;
+  const finished = taphophobiaPlugin.reduce(state, { type: 'pick:fix' }, context());
+  assert.equal(finished.status, 'completed');
+  assert.equal(outcome(finished).result, 'success');
+
+  let failed = create(config);
+  failed = reduce(failed, 'pick:move:80').state;
+  const miss = taphophobiaPlugin.reduce(failed, { type: 'pick:fix' }, context());
+  assert.equal(miss.status, 'completed');
+  assert.equal(outcome(miss).result, 'failure');
 });
 
 test('taphophobia: nails randomize the luck zone at minigame start', () => {

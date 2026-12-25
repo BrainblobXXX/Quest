@@ -123,6 +123,12 @@ export type TaphophobiaConfig = {
   guardTarget?: string;
   /** Рулетка: двойной выстрел в себя. */
   doubleTarget?: string;
+  /** Отмычка: ассет корпуса замка. */
+  lockAsset?: string;
+  /** Отмычка: ассет самой отмычки. */
+  pickAsset?: string;
+  /** Отмычка: допуск попадания штифта в нужную зону (0..100). */
+  pickTolerance?: number;
 };
 
 export type TaphophobiaState = {
@@ -150,9 +156,11 @@ export type TaphophobiaState = {
   nailProgress: number[];
   nailGreenCenters: number[];
   nailSelected: number | null;
+  pickPosition: number;
+  pickTargets: number[];
 };
 
-const TIMING_MODES: readonly TaphophobiaMode[] = ['breath', 'fire', 'cuffs', 'wound', 'pick'];
+const TIMING_MODES: readonly TaphophobiaMode[] = ['breath', 'fire', 'cuffs', 'wound'];
 
 const DEFAULT_TITLES: Record<TaphophobiaMode, string> = {
   coffin: 'ГРОБ',
@@ -425,6 +433,11 @@ function buildView(state: TaphophobiaState): CoreViewModel {
     }
   } else if (mode === 'phone') {
     actions.push(...phoneActions(state));
+  } else if (mode === 'pick') {
+    actions.push(
+      { id: 'pick:fix', label: 'ЗАФИКСИРОВАТЬ', tone: 'primary', shortcut: 'A' },
+      { id: 'timing:cancel', label: 'ОТСТУПИТЬ', tone: 'danger', shortcut: 'B' },
+    );
   } else if (mode === 'lock') {
     const digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
     digits.forEach((digit, index) => {
@@ -485,8 +498,11 @@ function buildView(state: TaphophobiaState): CoreViewModel {
     const nails = nailsOf(config);
     status.push({ label: 'ГВОЗДИ', value: nails.filter((_, index) => (state.nailProgress[index] ?? 0) >= 2).length, max: nails.length });
   }
-  if (mode === 'lock' || mode === 'pick') {
+  if (mode === 'lock') {
     status.push({ label: 'ПОПЫТКИ', value: state.attempts, max: 3 });
+  }
+  if (mode === 'pick') {
+    status.push({ label: 'ШТИФТЫ', value: clamp(state.progress, 0, steps), max: steps });
   }
   if (mode === 'radio' || mode === 'therapy') {
     status.push({ label: 'ВОПРОС', value: Math.min(state.questionIndex + 1, config.questions?.length ?? 1), max: config.questions?.length ?? 1 });
@@ -586,6 +602,30 @@ function buildView(state: TaphophobiaState): CoreViewModel {
           },
         };
       })() : {}),
+      ...(mode === 'pick' ? (() => {
+        const total = Math.max(1, asNumber(config.steps, 4));
+        const progress = clamp(state.progress, 0, total);
+        const targets = Array.isArray(state.pickTargets) && state.pickTargets.length === total
+          ? state.pickTargets
+          : Array.from({ length: total }, () => 50);
+        const position = clamp(asNumber(state.pickPosition, 50), 0, 100);
+        const target = targets[Math.min(progress, total - 1)] ?? 50;
+        return {
+          pick: {
+            position,
+            progress,
+            total,
+            target,
+            tolerance: clamp(asNumber(config.pickTolerance, 9), 1, 40),
+            pins: Array.from({ length: total }, (_, index) => ({
+              position: index < progress ? (targets[index] ?? 50) : index === progress ? position : 0,
+              state: index < progress ? 'locked' : index === progress ? 'active' : 'idle',
+            })),
+            lockAsset: config.lockAsset ?? 'assets/lockpick/lock-template.webp',
+            pickAsset: config.pickAsset ?? 'assets/lockpick/pick.webp',
+          },
+        };
+      })() : {}),
       ...(stopChance ? { stopChance } : {}),
       actions,
     },
@@ -603,6 +643,7 @@ function createState(config: TaphophobiaConfig, ctx: PluginContext): Taphophobia
   const panic = clamp(counter(ctx, 'panic', 15), 0, 100);
   const charge = clamp(config.mode === 'phone' ? counter(ctx, 'charge', 5) : counter(ctx, 'charge', 5), 0, 5);
   const blood = clamp(counter(ctx, 'blood', 100), 0, 100);
+  const pickSteps = Math.max(1, asNumber(config.steps, 4));
   return {
     config,
     mode: config.mode,
@@ -629,6 +670,8 @@ function createState(config: TaphophobiaConfig, ctx: PluginContext): Taphophobia
     nailProgress: nailsOf(config).map((nail) => clamp(asNumber(nail.initialState, 0), 0, 2)),
     nailGreenCenters: nailsOf(config).map(() => (ctx.rng() * 360) % 360),
     nailSelected: null,
+    pickPosition: 50,
+    pickTargets: Array.from({ length: pickSteps }, () => Math.round(20 + ctx.rng() * 60)),
   };
 }
 
@@ -710,6 +753,36 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
 
   if (event.type === 'timing:cancel') {
     return fail(state, 'Вы отступаете.', ctx);
+  }
+
+  if (mode === 'pick') {
+    const total = Math.max(1, asNumber(config.steps, 4));
+    if (!Array.isArray(state.pickTargets) || state.pickTargets.length !== total) {
+      state.pickTargets = Array.from({ length: total }, () => Math.round(20 + ctx.rng() * 60));
+    }
+    const position = clamp(asNumber(state.pickPosition, 50), 0, 100);
+    if (event.type.startsWith('pick:move:')) {
+      const raw = Number(event.type.slice('pick:move:'.length));
+      if (!Number.isFinite(raw)) return { state, effects: [], status: 'active' };
+      state.pickPosition = clamp(Math.round(raw), 0, 100);
+      state.message = `Штифт ${Math.min(state.progress + 1, total)} из ${total}: выберите положение.`;
+      return { state, effects: [], status: 'active' };
+    }
+    if (event.type !== 'pick:fix') return { state, effects: [], status: 'active' };
+    if (state.progress >= total) return { state, effects: [], status: 'active' };
+    const target = state.pickTargets[state.progress] ?? 50;
+    const tolerance = clamp(asNumber(config.pickTolerance, 9), 1, 40);
+    if (Math.abs(position - target) <= tolerance) {
+      state.progress += 1;
+      addLog(state, `Штифт ${state.progress} зафиксирован.`);
+      if (state.progress >= total) {
+        return succeed(state, 'Замок щёлкает: все штифты зафиксированы.', ctx);
+      }
+      state.message = `Штифт ${state.progress} зафиксирован. Переходите к следующему.`;
+      return { state, effects: [], status: 'active' };
+    }
+    addLog(state, 'Отмычка соскочила со штифта.');
+    return fail(state, 'Отмычка соскочила со штифта.', ctx);
   }
 
   if (mode === 'coffin') {
@@ -866,7 +939,7 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
     return { state, effects: [], status: 'active' };
   }
 
-  if (mode === 'fire' || mode === 'cuffs' || mode === 'pick') {
+  if (mode === 'fire' || mode === 'cuffs') {
     // Для этих режимов основной ввод идёт через stop-chance; сюда попадают
     // только служебные события.
     return { state, effects: [], status: 'active' };

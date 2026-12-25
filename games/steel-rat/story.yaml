@@ -4575,7 +4575,6 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Ты так ничему и не научился!
         - actor: jim
-          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Впредь держись подальше от жителей этой Богом проклятой планеты.
         - actor: jim
@@ -4583,15 +4582,15 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Конечно же, стражники схватили тебя и, малость попинав ногами, швырнули в тюремную камеру.
         - actor: jim
-          emotion: grin
+          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Если срочно что-нибудь не предпринять, то останешься до конца своих дней рабом.
         - actor: jim
-          emotion: proud
+          emotion: neutral
           speaker: ДЖИМ ДИ ГРИЗ
           text: Верно, покопайся в карманах, там у тебя полная экипировка полевого агента.
         - actor: jim
-          emotion: angry
+          emotion: thoughtful
           speaker: ДЖИМ ДИ ГРИЗ
           text: Нет, для комиксов сейчас не самое подходящее время.
         - actor: jim
@@ -4599,7 +4598,6 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Слышишь шаги.
         - actor: jim
-          emotion: thoughtful
           speaker: ДЖИМ ДИ ГРИЗ
           text: К двери твоей камеры подошел стражник и уже вставляет в замочную скважину ключ.
         - actor: jim
@@ -4607,7 +4605,6 @@ scenes:
           speaker: ДЖИМ ДИ ГРИЗ
           text: Действуй быстрей!
         - actor: jim
-          emotion: proud
           speaker: ДЖИМ ДИ ГРИЗ
           text: Доставай гранату с сонным газом и отправляйся.
   '176':

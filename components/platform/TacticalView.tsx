@@ -21,6 +21,8 @@ const HEX_BOTTOM_PAD = GRID_GAP;
 const SCENE_STRIP_HEIGHT = WALL_HEIGHT;
 const CAST_FRAME_MS = 300;
 const SPELL_FLIGHT_MS = 1400;
+/** Вертикальное визуальное сжатие поля без изменения сетки. */
+const FIELD_VERTICAL_SCALE = 0.5;
 
 const PHASE_TEXT: Record<CoreTacticalNode['phase'], string> = {
   move: 'ВЫБЕРИТЕ ГЕКС ДЛЯ ПЕРЕМЕЩЕНИЯ',
@@ -275,7 +277,7 @@ export function TacticalView({
               </div>
             ))}
           </div>
-          <div className="choices combat-choices tactical-actions">
+          <div className={`choices combat-choices tactical-actions${node.phase === 'select-spell' ? ' is-spell-select' : ''}`}>
             {node.actions.map((action) => (
               <button
                 key={action.id}
@@ -297,7 +299,12 @@ export function TacticalView({
             ref={gridRef}
             tabIndex={0}
             onKeyDown={handleGridKey}
-            style={{ aspectRatio: `${metrics.width} / ${metrics.height}` }}
+            style={{
+              aspectRatio: `${metrics.width} / ${metrics.height}`,
+              transform: `scaleY(${FIELD_VERTICAL_SCALE})`,
+              transformOrigin: 'top center',
+              marginBottom: `-${(FIELD_VERTICAL_SCALE * 100) / (metrics.width / metrics.height)}%`,
+            }}
           >
             {node.floorArt === 'tomb-floor' && <TacticalFloor />}
             {node.headerArt === 'tomb-wall' && (

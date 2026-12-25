@@ -2852,7 +2852,18 @@ body[data-book-theme="taphophobia"] .core-dialogue-portraits img.is-remote.is-en
 
 /* Гвозди: вместо кольца и линии — только пряжка-метка. */
 body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target {
-  pointer-events: none;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target:active {
+  cursor: grabbing;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .nails-drag-area {
+  fill: transparent;
+  pointer-events: all;
 }
 
 body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target-image {
@@ -2877,4 +2888,191 @@ body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target-image.is-gre
 }
 body[data-book-theme="taphophobia"] .core-lamp-screen .nails-target-image.is-red {
   filter: drop-shadow(0 0 2px rgba(226, 74, 88, .65)) saturate(.75) brightness(.85);
+}
+
+/* Взлом замка отмычкой: шаблон замка, штифты и отмычка. */
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-layout {
+  align-items: start;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-main {
+  min-width: 0;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-control-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--tapho-line);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-hint {
+  max-width: 540px;
+  color: var(--tapho-ink);
+  font-family: var(--tapho-hand);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-keyboard-hint {
+  margin-top: 8px;
+  color: var(--tapho-muted);
+  font-size: 13px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 470px;
+  padding: 10px;
+  overflow: visible;
+  border: 1px solid var(--tapho-line);
+  background: radial-gradient(circle at 50% 48%, rgba(76, 78, 66, .22), transparent 62%), #080807;
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, .7);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-stage-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-lock {
+  position: relative;
+  width: min(100%, 350px);
+  aspect-ratio: 1429 / 1532;
+  flex: 0 0 auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-lock-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: .9;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, .8));
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-slot {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-slot-label {
+  position: absolute;
+  top: 8.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--tapho-muted);
+  font-family: var(--tapho-hand);
+  font-size: 12px;
+  line-height: 1;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-pin {
+  position: absolute;
+  z-index: 2;
+  left: 22%;
+  width: 56%;
+  height: 23%;
+  border: 2px solid rgba(244, 241, 232, .74);
+  border-radius: 7px 7px 4px 4px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .03) 40%, rgba(0, 0, 0, .28)),
+    rgba(22, 22, 20, .7);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, .6);
+  transition: top 90ms linear, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-pin.is-active {
+  border-color: #f4f1e8;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, .6), 0 0 10px rgba(244, 241, 232, .18);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-pin.is-locked {
+  border-color: rgba(167, 229, 142, .85);
+  background:
+    linear-gradient(180deg, rgba(167, 229, 142, .28), rgba(167, 229, 142, .08) 42%, rgba(0, 0, 0, .24)),
+    rgba(22, 22, 20, .7);
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-pin.is-idle {
+  opacity: .72;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-target-zone {
+  position: absolute;
+  z-index: 1;
+  left: 12%;
+  width: 76%;
+  border-top: 1px solid rgba(167, 229, 142, .62);
+  border-bottom: 1px solid rgba(167, 229, 142, .62);
+  border-radius: 999px;
+  background: rgba(167, 229, 142, .09);
+  box-shadow: 0 0 10px rgba(167, 229, 142, .12);
+  pointer-events: none;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-pick {
+  position: absolute;
+  z-index: 4;
+  left: -16%;
+  width: 132%;
+  height: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: .92;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .9));
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-pick.is-dragging {
+  cursor: grabbing;
+}
+
+body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-caption {
+  color: var(--tapho-muted);
+  font-family: var(--tapho-hand);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+@media (max-width: 700px) {
+  body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-stage {
+    min-height: 380px;
+    padding: 8px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-lock {
+    max-width: 290px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-hint {
+    font-size: 13px;
+  }
+
+  body[data-book-theme="taphophobia"] .core-lamp-screen .lockpick-control-panel {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
 }

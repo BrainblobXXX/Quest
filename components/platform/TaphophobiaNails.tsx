@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { audio } from '@/lib/audio';
 
 type NailItem = {
@@ -46,18 +46,57 @@ export function TaphophobiaNails({
   useEffect(() => {
     angleRef.current = 180;
     setAngle(180);
-    if (!selected || selected.state >= 2) return;
-    let frame = 0;
-    const started = performance.now();
-    const tick = (now: number) => {
-      const next = (180 + ((now - started) / 1000) * selected.speed) % 360;
-      angleRef.current = next;
-      setAngle(next);
-      frame = window.requestAnimationFrame(tick);
-    };
-    frame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame);
-  }, [selectedIndex, selectedState, selected?.speed, selected?.state]);
+  }, [selectedIndex, selectedState]);
+
+  const dragRef = useRef<number | null>(null);
+  const updateAngleFromPointer = (
+    clientX: number,
+    clientY: number,
+    element: SVGSVGElement,
+  ) => {
+    const rect = element.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const dx = clientX - centerX;
+    const dy = clientY - centerY;
+    if (Math.hypot(dx, dy) < Math.max(8, rect.width * 0.08)) return;
+    const next = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
+    angleRef.current = next;
+    setAngle(next);
+  };
+
+  const onTargetPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const index = selectedRef.current;
+    if (index === null || (nailsRef.current.items[index]?.state ?? 2) >= 2) return;
+    event.preventDefault();
+    event.stopPropagation();
+    dragRef.current = event.pointerId;
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // pointer capture может быть недоступен
+    }
+    updateAngleFromPointer(event.clientX, event.clientY, event.currentTarget);
+  };
+
+  const onTargetPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (dragRef.current !== event.pointerId) return;
+    event.preventDefault();
+    updateAngleFromPointer(event.clientX, event.clientY, event.currentTarget);
+  };
+
+  const onTargetPointerEnd = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (dragRef.current !== event.pointerId) return;
+    dragRef.current = null;
+    try {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // ignore
+    }
+  };
 
   const previousNailStates = useRef(nails.items.map((nail) => nail.state));
   useEffect(() => {
@@ -79,12 +118,12 @@ export function TaphophobiaNails({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat) return;
       const target = event.target;
       if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]')) return;
       const items = nailsRef.current.items;
       const key = event.key;
       if (/^[1-4]$/.test(key)) {
+        if (event.repeat) return;
         const index = Number(key) - 1;
         if (items[index] && items[index].state < 2) {
           event.preventDefault();
@@ -94,23 +133,18 @@ export function TaphophobiaNails({
         return;
       }
       if (key === 'ArrowLeft' || key === 'ArrowRight') {
-        const active = items
-          .map((nail, index) => ({ nail, index }))
-          .filter((item) => item.nail.state < 2);
-        if (active.length === 0) return;
+        const index = selectedRef.current;
+        if (index === null || (items[index]?.state ?? 2) >= 2) return;
         event.preventDefault();
         event.stopImmediatePropagation();
-        const current = selectedRef.current === null
-          ? -1
-          : active.findIndex((item) => item.index === selectedRef.current);
-        const next = key === 'ArrowRight'
-          ? (current + 1) % active.length
-          : (current - 1 + active.length) % active.length;
-        onActionRef.current(`nail:select:${active[next].index}`);
+        const delta = key === 'ArrowRight' ? 5 : -5;
+        const next = ((angleRef.current + delta) % 360 + 360) % 360;
+        angleRef.current = next;
+        setAngle(next);
         return;
       }
       if (key === ' ' || key === 'Enter') {
-        if (selectedRef.current === null) return;
+        if (event.repeat || selectedRef.current === null) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         onActionRef.current(`nail:press:${selectedRef.current}:${Math.round(angleRef.current)}`);
@@ -156,11 +190,11 @@ export function TaphophobiaNails({
             <div className="nails-hint">
               {selected
                 ? selected.state === 0
-                  ? 'Метка пошла вокруг шляпки. Нажмите «Поддеть», когда она станет зелёной.'
+                  ? 'Потяните пряжку по кругу или используйте ← →. Нажмите «Поддеть», когда пряжка станет зелёной.'
                   : 'Гвоздь наполовину вытянут. Вторая зелёная зона шире — нажмите «Вытащить».'
                 : 'Выберите один из четырёх гвоздей. Сложность вам неизвестна.'}
               <div className="nails-keyboard-hint">
-                Клавиши 1–4 или ← → — выбрать гвоздь. Пробел или Enter — нажать в зелёной зоне.
+                Клавиши 1–4 — выбрать гвоздь. ← → — вращать пряжку. Пробел или Enter — нажать.
               </div>
             </div>
             <button
@@ -189,7 +223,7 @@ export function TaphophobiaNails({
               } as CSSProperties;
               return (
                 <button
-                  key={nail.asset}
+                  key={`${nail.asset}-${index}`}
                   type="button"
                   className={`nails-nail${isSelected ? ' is-selected' : ''}${removedNail ? ' is-removed' : ''}`}
                   style={style}
@@ -213,7 +247,21 @@ export function TaphophobiaNails({
                   )}
 
                   {isSelected && !removedNail && (
-                    <svg className="nails-target" viewBox="0 0 100 100" aria-hidden="true">
+                    <svg
+                      className="nails-target"
+                      viewBox="0 0 100 100"
+                      aria-hidden="true"
+                      onPointerDown={onTargetPointerDown}
+                      onPointerMove={onTargetPointerMove}
+                      onPointerUp={onTargetPointerEnd}
+                      onPointerCancel={onTargetPointerEnd}
+                      onLostPointerCapture={onTargetPointerEnd}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                      }}
+                    >
+                      <circle className="nails-drag-area" cx="50" cy="50" r="49" />
                       <g transform={`rotate(${angle} 50 50)`}>
                         <image
                           className={`nails-target-image ${angleInGreen ? 'is-green' : 'is-red'}`}

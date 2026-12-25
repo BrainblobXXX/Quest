@@ -1950,8 +1950,9 @@ scenes:
         success: p282
         failure: p30
         steps: 4
-        chance: 0.5
-        maxMisses: 3
+        pickTolerance: 9
+        lockAsset: assets/lockpick/lock-template.webp
+        pickAsset: assets/lockpick/pick.webp
   p97:
     id: p97
     title: ГЛАВА 83
@@ -4867,24 +4868,57 @@ scenes:
         to: p331
     view: dialogue
     dialogue:
+      cast:
+        radio:
+          name: РАДИОВЕДУЩИЙ
+          remote: true
+          portraits:
+            neutral: assets/dialogue/radio/sprite_9.webp
+            suspicious: assets/dialogue/radio/sprite_12.webp
+            worried: assets/dialogue/radio/sprite_3.webp
+            sad: assets/dialogue/radio/sprite_2.webp
+            tired: assets/dialogue/radio/sprite_4.webp
+            shocked: assets/dialogue/radio/sprite_11.webp
+            menacing: assets/dialogue/radio/sprite_18.webp
+            smirk: assets/dialogue/radio/sprite_7.webp
+            smug: assets/dialogue/radio/sprite_10.webp
+            laugh: assets/dialogue/radio/sprite_6.webp
+            laughing: assets/dialogue/radio/sprite_8.webp
+            angry: assets/dialogue/radio/sprite_16.webp
+            furious: assets/dialogue/radio/sprite_17.webp
+            aggressive: assets/dialogue/radio/sprite_19.webp
+            snarling: assets/dialogue/radio/sprite_20.webp
+            annoyed: assets/dialogue/radio/sprite_5.webp
+            disgust: assets/dialogue/radio/sprite_15.webp
+            exhausted: assets/dialogue/radio/sprite_1.webp
+            despair: assets/dialogue/radio/sprite_1.webp
+            grin: assets/dialogue/radio/sprite_10.webp
       lines:
         - speaker: РАССКАЗ
           text: 'Вы нажимаете 2. После нескольких гудков, отвечают:'
-        - speaker: ВЕДУЩИЙ
+        - actor: radio
+          emotion: neutral
+          speaker: ВЕДУЩИЙ
           text: — Вы на вечернее шоу?
         - speaker: РАССКАЗ
           text: Собираясь ответить, вы издаете какой-то утробный звук, отдаленно напоминающий «угу».
-        - speaker: ВЕДУЩИЙ
+        - actor: radio
+          emotion: neutral
+          speaker: ВЕДУЩИЙ
           text: — Переключаю в эфир. Не кладите трубку, возможно придется  немного «повисеть» на линии.
         - speaker: РАССКАЗ
           text: 'Некоторое время стоит полная тишина, потом раздается жизнерадостный голос:'
-        - speaker: ВЕДУЩИЙ
+        - actor: radio
+          emotion: smirk
+          speaker: ВЕДУЩИЙ
           text: — У нас звонок. Вы в эфире! Как вас зовут?
         - speaker: ВЫ
           text: — Послушайте, я... меня закопали в гробу, и моя нога, она ранена, я истекаю кровью! ПОЗВОНИТЕ В ПОЛИЦИЮ, Я НЕ МОГУ ДОЗВОНИТЬСЯ ДО НИХ, ПУСТЬ ОНИ ОТСЛЕДЯТ ОТКУДА ЗВОНОК!
         - speaker: РАССКАЗ
           text: Через некоторое время раздается смех нескольких человек.
-        - speaker: ВЕДУЩИЙ
+        - actor: radio
+          emotion: laugh
+          speaker: ВЕДУЩИЙ
           text: — Черт побери, такого я еще не слышал! Это самый классный и реалистичный по исполнению розыгрыш в истории нашего шоу. Однозначно, вы победитель! А как думают наши гости?
         - speaker: ГОСТЬ
           text: — Тут и думать нечего, у меня кровь в жилах застыла, как убедительно прозвучало!
@@ -4892,7 +4926,9 @@ scenes:
           text: — А я, вообще, чуть не побежала звонить в полицию, ха-ха)
         - speaker: ВЫ
           text: — Послушайте, мне действительно нужна помощь!
-        - speaker: ВЕДУЩИЙ
+        - actor: radio
+          emotion: grin
+          speaker: ВЕДУЩИЙ
           text: — Браво! Вы побеждаете в нашем конкурсе на лучший розыгрыш в Ночь всех святых на радио «Cool FM». Вы можете забрать свой приз —  билеты на фильм, от нашего спонсора, обратившись к нам в офис. Спасибо за участие!
         - speaker: ВЫ
           text: — ЭЙ, ВЫ! Я ТУТ ДЕЙСТВИТЕЛЬНО УМИРАЮ!!!
@@ -6295,12 +6331,38 @@ scenes:
       – А работал он в дуэте со своей очаровательной женой. Красивая женщина была. Привязывал ее к деревянному кругу, круг раскручивали, и он с закрытыми глазами метал в него ножи. Можете себе представить?)'
     view: dialogue
     dialogue:
+      cast:
+        rasporad:
+          name: РАСПОРЯДИТЕЛЬ
+          portraits:
+            neutral: assets/dialogue/rasporad/sprite_2.webp
+            suspicious: assets/dialogue/rasporad/sprite_3.webp
+            worried: assets/dialogue/rasporad/sprite_4.webp
+            sad: assets/dialogue/rasporad/sprite_5.webp
+            tired: assets/dialogue/rasporad/sprite_6.webp
+            shocked: assets/dialogue/rasporad/sprite_8.webp
+            menacing: assets/dialogue/rasporad/sprite_9.webp
+            smirk: assets/dialogue/rasporad/sprite_10.webp
+            smug: assets/dialogue/rasporad/sprite_11.webp
+            laugh: assets/dialogue/rasporad/sprite_12.webp
+            laughing: assets/dialogue/rasporad/sprite_13.webp
+            angry: assets/dialogue/rasporad/sprite_14.webp
+            furious: assets/dialogue/rasporad/sprite_15.webp
+            aggressive: assets/dialogue/rasporad/sprite_16.webp
+            snarling: assets/dialogue/rasporad/sprite_17.webp
+            annoyed: assets/dialogue/rasporad/sprite_20.webp
+            disgust: assets/dialogue/rasporad/sprite_1.webp
+            exhausted: assets/dialogue/rasporad/sprite_5.webp
+            despair: assets/dialogue/rasporad/sprite_5.webp
+            grin: assets/dialogue/rasporad/sprite_10.webp
       lines:
         - speaker: РАССКАЗ
           text: В револьвере 3 патрона из 6. Ваш ход.
         - speaker: РАССКАЗ
           text: Смотритель жив. Пока вы собираетесь с волей, он вставляет в барабан третий патрон так, чтобы они были через один, продолжая при этом свой рассказ.
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: smirk
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — А работал он в дуэте со своей очаровательной женой. Красивая женщина была. Привязывал ее к деревянному кругу, круг раскручивали, и он с закрытыми глазами метал в него ножи. Можете себе представить?)
     activity:
       type: taphophobia
@@ -6400,14 +6462,42 @@ scenes:
         to: p363
     view: dialogue
     dialogue:
+      cast:
+        guard:
+          name: ОХРАННИК РАСПОРЯДИТЕЛЯ
+          portraits:
+            neutral: assets/dialogue/guard/sprite_1.webp
+            suspicious: assets/dialogue/guard/sprite_2.webp
+            worried: assets/dialogue/guard/sprite_3.webp
+            sad: assets/dialogue/guard/sprite_4.webp
+            tired: assets/dialogue/guard/sprite_5.webp
+            shocked: assets/dialogue/guard/sprite_8.webp
+            menacing: assets/dialogue/guard/sprite_17.webp
+            smirk: assets/dialogue/guard/sprite_6.webp
+            smug: assets/dialogue/guard/sprite_9.webp
+            laugh: assets/dialogue/guard/sprite_10.webp
+            laughing: assets/dialogue/guard/sprite_11.webp
+            angry: assets/dialogue/guard/sprite_12.webp
+            furious: assets/dialogue/guard/sprite_14.webp
+            aggressive: assets/dialogue/guard/sprite_15.webp
+            snarling: assets/dialogue/guard/sprite_18.webp
+            annoyed: assets/dialogue/guard/sprite_19.webp
+            disgust: assets/dialogue/guard/sprite_20.webp
+            exhausted: assets/dialogue/guard/sprite_5.webp
+            despair: assets/dialogue/guard/sprite_4.webp
+            grin: assets/dialogue/guard/sprite_6.webp
       lines:
         - speaker: РАССКАЗ
           text: 'Надев мешок на вашу голову, вас ведут по коридорам и выводят на улицу. Затем вас сажают в фургон и стягивают руки за спиной. Через полчаса езды машина останавливается, вас выводят из фургона, развязывают руки и снимают мешок. Вокруг вас одни поля с немногочисленными деревьями. Один из вооруженных людей показывает рукой в сторону восхода:'
-        - speaker: ОХРАННИК
+        - actor: guard
+          emotion: menacing
+          speaker: ОХРАННИК
           text: — Город там. Иди и не оборачивайся!
         - speaker: РАССКАЗ
           text: 'Пройдя метров сто, вы слышите за спиной окрик одного из охранников:'
-        - speaker: ОХРАННИК
+        - actor: guard
+          emotion: shocked
+          speaker: ОХРАННИК
           text: — Стой! Я забыл!
   p338:
     id: p338
@@ -6422,10 +6512,36 @@ scenes:
         to: p371
     view: dialogue
     dialogue:
+      cast:
+        guard:
+          name: ОХРАННИК РАСПОРЯДИТЕЛЯ
+          portraits:
+            neutral: assets/dialogue/guard/sprite_1.webp
+            suspicious: assets/dialogue/guard/sprite_2.webp
+            worried: assets/dialogue/guard/sprite_3.webp
+            sad: assets/dialogue/guard/sprite_4.webp
+            tired: assets/dialogue/guard/sprite_5.webp
+            shocked: assets/dialogue/guard/sprite_8.webp
+            menacing: assets/dialogue/guard/sprite_17.webp
+            smirk: assets/dialogue/guard/sprite_6.webp
+            smug: assets/dialogue/guard/sprite_9.webp
+            laugh: assets/dialogue/guard/sprite_10.webp
+            laughing: assets/dialogue/guard/sprite_11.webp
+            angry: assets/dialogue/guard/sprite_12.webp
+            furious: assets/dialogue/guard/sprite_14.webp
+            aggressive: assets/dialogue/guard/sprite_15.webp
+            snarling: assets/dialogue/guard/sprite_18.webp
+            annoyed: assets/dialogue/guard/sprite_19.webp
+            disgust: assets/dialogue/guard/sprite_20.webp
+            exhausted: assets/dialogue/guard/sprite_5.webp
+            despair: assets/dialogue/guard/sprite_4.webp
+            grin: assets/dialogue/guard/sprite_6.webp
       lines:
         - speaker: РАССКАЗ
           text: Мощный выстрел крупнокалиберного револьвера выносит содержимое черепной коробки вашего оппонента за ее пределы. Один из охранников берет из рук мертвого распорядителя револьвер, открывает его барабан, достает и показывает вам один из патронов. Он цел, но со смятым капсюлем.
-        - speaker: ОХРАННИК
+        - actor: guard
+          emotion: neutral
+          speaker: ОХРАННИК
           text: — Это твой прошлый выстрел. Патрон дал осечку, было слышно по звуку. Я в этом разбираюсь. Тебе очень повезло.
   p339:
     id: p339
@@ -6493,12 +6609,38 @@ scenes:
       – Патрон важно ставить в противоположную от уже вставленного камору. Тогда у барабана не будет перевеса. — Он протягивает вам оружие, взяв его за ствол.'
     view: dialogue
     dialogue:
+      cast:
+        rasporad:
+          name: РАСПОРЯДИТЕЛЬ
+          portraits:
+            neutral: assets/dialogue/rasporad/sprite_2.webp
+            suspicious: assets/dialogue/rasporad/sprite_3.webp
+            worried: assets/dialogue/rasporad/sprite_4.webp
+            sad: assets/dialogue/rasporad/sprite_5.webp
+            tired: assets/dialogue/rasporad/sprite_6.webp
+            shocked: assets/dialogue/rasporad/sprite_8.webp
+            menacing: assets/dialogue/rasporad/sprite_9.webp
+            smirk: assets/dialogue/rasporad/sprite_10.webp
+            smug: assets/dialogue/rasporad/sprite_11.webp
+            laugh: assets/dialogue/rasporad/sprite_12.webp
+            laughing: assets/dialogue/rasporad/sprite_13.webp
+            angry: assets/dialogue/rasporad/sprite_14.webp
+            furious: assets/dialogue/rasporad/sprite_15.webp
+            aggressive: assets/dialogue/rasporad/sprite_16.webp
+            snarling: assets/dialogue/rasporad/sprite_17.webp
+            annoyed: assets/dialogue/rasporad/sprite_20.webp
+            disgust: assets/dialogue/rasporad/sprite_1.webp
+            exhausted: assets/dialogue/rasporad/sprite_5.webp
+            despair: assets/dialogue/rasporad/sprite_5.webp
+            grin: assets/dialogue/rasporad/sprite_10.webp
       lines:
         - speaker: РАССКАЗ
           text: В револьвере 2 патрона из 6. Ваш ход.
         - speaker: РАССКАЗ
           text: Выстрела не происходит. Распорядитель улыбается и открывает барабан револьвера, добавляя в него еще один патрон.
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: neutral
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Патрон важно ставить в противоположную от уже вставленного камору. Тогда у барабана не будет перевеса.
         - speaker: РАССКАЗ
           text: Он протягивает вам оружие, взяв его за ствол.
@@ -6531,10 +6673,36 @@ scenes:
         to: p401
     view: dialogue
     dialogue:
+      cast:
+        guard:
+          name: ОХРАННИК РАСПОРЯДИТЕЛЯ
+          portraits:
+            neutral: assets/dialogue/guard/sprite_1.webp
+            suspicious: assets/dialogue/guard/sprite_2.webp
+            worried: assets/dialogue/guard/sprite_3.webp
+            sad: assets/dialogue/guard/sprite_4.webp
+            tired: assets/dialogue/guard/sprite_5.webp
+            shocked: assets/dialogue/guard/sprite_8.webp
+            menacing: assets/dialogue/guard/sprite_17.webp
+            smirk: assets/dialogue/guard/sprite_6.webp
+            smug: assets/dialogue/guard/sprite_9.webp
+            laugh: assets/dialogue/guard/sprite_10.webp
+            laughing: assets/dialogue/guard/sprite_11.webp
+            angry: assets/dialogue/guard/sprite_12.webp
+            furious: assets/dialogue/guard/sprite_14.webp
+            aggressive: assets/dialogue/guard/sprite_15.webp
+            snarling: assets/dialogue/guard/sprite_18.webp
+            annoyed: assets/dialogue/guard/sprite_19.webp
+            disgust: assets/dialogue/guard/sprite_20.webp
+            exhausted: assets/dialogue/guard/sprite_5.webp
+            despair: assets/dialogue/guard/sprite_4.webp
+            grin: assets/dialogue/guard/sprite_6.webp
       lines:
         - speaker: РАССКАЗ
           text: Вы возвращаетесь к охранникам.
-        - speaker: ОХРАННИК
+        - actor: guard
+          emotion: annoyed
+          speaker: ОХРАННИК
           text: — Вот. Ты забыл свой выигрыш. Хотел нам подарить? Теперь иди.
   p347:
     id: p347
@@ -6610,6 +6778,30 @@ scenes:
       – Привычка и навык побеждают случай. И такое бывает. Может потому я не боюсь играть с вами? :)'
     view: dialogue
     dialogue:
+      cast:
+        rasporad:
+          name: РАСПОРЯДИТЕЛЬ
+          portraits:
+            neutral: assets/dialogue/rasporad/sprite_2.webp
+            suspicious: assets/dialogue/rasporad/sprite_3.webp
+            worried: assets/dialogue/rasporad/sprite_4.webp
+            sad: assets/dialogue/rasporad/sprite_5.webp
+            tired: assets/dialogue/rasporad/sprite_6.webp
+            shocked: assets/dialogue/rasporad/sprite_8.webp
+            menacing: assets/dialogue/rasporad/sprite_9.webp
+            smirk: assets/dialogue/rasporad/sprite_10.webp
+            smug: assets/dialogue/rasporad/sprite_11.webp
+            laugh: assets/dialogue/rasporad/sprite_12.webp
+            laughing: assets/dialogue/rasporad/sprite_13.webp
+            angry: assets/dialogue/rasporad/sprite_14.webp
+            furious: assets/dialogue/rasporad/sprite_15.webp
+            aggressive: assets/dialogue/rasporad/sprite_16.webp
+            snarling: assets/dialogue/rasporad/sprite_17.webp
+            annoyed: assets/dialogue/rasporad/sprite_20.webp
+            disgust: assets/dialogue/rasporad/sprite_1.webp
+            exhausted: assets/dialogue/rasporad/sprite_5.webp
+            despair: assets/dialogue/rasporad/sprite_5.webp
+            grin: assets/dialogue/rasporad/sprite_10.webp
       lines:
         - speaker: РАССКАЗ
           text: В револьвере 5 патронов из 6. Ваш ход.
@@ -6619,7 +6811,9 @@ scenes:
           text: — А почему он не мог убить свою жену?
         - speaker: РАССКАЗ
           text: Распорядитель задумался над вашим вопросом на несколько секунд.
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: smirk
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Привычка и навык побеждают случай. И такое бывает. Может потому я не боюсь играть с вами? :)
     activity:
       type: taphophobia
@@ -6660,8 +6854,34 @@ scenes:
         to: p372
     view: dialogue
     dialogue:
+      cast:
+        rasporad:
+          name: РАСПОРЯДИТЕЛЬ
+          portraits:
+            neutral: assets/dialogue/rasporad/sprite_2.webp
+            suspicious: assets/dialogue/rasporad/sprite_3.webp
+            worried: assets/dialogue/rasporad/sprite_4.webp
+            sad: assets/dialogue/rasporad/sprite_5.webp
+            tired: assets/dialogue/rasporad/sprite_6.webp
+            shocked: assets/dialogue/rasporad/sprite_8.webp
+            menacing: assets/dialogue/rasporad/sprite_9.webp
+            smirk: assets/dialogue/rasporad/sprite_10.webp
+            smug: assets/dialogue/rasporad/sprite_11.webp
+            laugh: assets/dialogue/rasporad/sprite_12.webp
+            laughing: assets/dialogue/rasporad/sprite_13.webp
+            angry: assets/dialogue/rasporad/sprite_14.webp
+            furious: assets/dialogue/rasporad/sprite_15.webp
+            aggressive: assets/dialogue/rasporad/sprite_16.webp
+            snarling: assets/dialogue/rasporad/sprite_17.webp
+            annoyed: assets/dialogue/rasporad/sprite_20.webp
+            disgust: assets/dialogue/rasporad/sprite_1.webp
+            exhausted: assets/dialogue/rasporad/sprite_5.webp
+            despair: assets/dialogue/rasporad/sprite_5.webp
+            grin: assets/dialogue/rasporad/sprite_10.webp
       lines:
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: menacing
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Отказываетесь, значит?
         - speaker: РАССКАЗ
           text: Один из охранников с автоматом в руках подходит в вам, передергивает затвор оружия и приставляет дуло к вашему лицу. Вы чувствуете запах ружейного масла.
@@ -6798,10 +7018,36 @@ scenes:
     ending: lost
     view: dialogue
     dialogue:
+      cast:
+        rasporad:
+          name: РАСПОРЯДИТЕЛЬ
+          portraits:
+            neutral: assets/dialogue/rasporad/sprite_2.webp
+            suspicious: assets/dialogue/rasporad/sprite_3.webp
+            worried: assets/dialogue/rasporad/sprite_4.webp
+            sad: assets/dialogue/rasporad/sprite_5.webp
+            tired: assets/dialogue/rasporad/sprite_6.webp
+            shocked: assets/dialogue/rasporad/sprite_8.webp
+            menacing: assets/dialogue/rasporad/sprite_9.webp
+            smirk: assets/dialogue/rasporad/sprite_10.webp
+            smug: assets/dialogue/rasporad/sprite_11.webp
+            laugh: assets/dialogue/rasporad/sprite_12.webp
+            laughing: assets/dialogue/rasporad/sprite_13.webp
+            angry: assets/dialogue/rasporad/sprite_14.webp
+            furious: assets/dialogue/rasporad/sprite_15.webp
+            aggressive: assets/dialogue/rasporad/sprite_16.webp
+            snarling: assets/dialogue/rasporad/sprite_17.webp
+            annoyed: assets/dialogue/rasporad/sprite_20.webp
+            disgust: assets/dialogue/rasporad/sprite_1.webp
+            exhausted: assets/dialogue/rasporad/sprite_5.webp
+            despair: assets/dialogue/rasporad/sprite_5.webp
+            grin: assets/dialogue/rasporad/sprite_10.webp
       lines:
         - speaker: РАССКАЗ
           text: Вы резко переводите ствол револьвера на одного из охранников и спускаете курок, выстрела не происходит, а почти одновременно с щелчком курка в вашу голову ударяет приклад автомата.
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: sad
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Очень жаль, что вы не захотели играть по правилам. Очень жаль.
         - speaker: РАССКАЗ
           text: Автоматная очередь завершает вашу жизнь и эту историю.
@@ -6859,10 +7105,36 @@ scenes:
         to: p371
     view: dialogue
     dialogue:
+      cast:
+        rasporad:
+          name: РАСПОРЯДИТЕЛЬ
+          portraits:
+            neutral: assets/dialogue/rasporad/sprite_2.webp
+            suspicious: assets/dialogue/rasporad/sprite_3.webp
+            worried: assets/dialogue/rasporad/sprite_4.webp
+            sad: assets/dialogue/rasporad/sprite_5.webp
+            tired: assets/dialogue/rasporad/sprite_6.webp
+            shocked: assets/dialogue/rasporad/sprite_8.webp
+            menacing: assets/dialogue/rasporad/sprite_9.webp
+            smirk: assets/dialogue/rasporad/sprite_10.webp
+            smug: assets/dialogue/rasporad/sprite_11.webp
+            laugh: assets/dialogue/rasporad/sprite_12.webp
+            laughing: assets/dialogue/rasporad/sprite_13.webp
+            angry: assets/dialogue/rasporad/sprite_14.webp
+            furious: assets/dialogue/rasporad/sprite_15.webp
+            aggressive: assets/dialogue/rasporad/sprite_16.webp
+            snarling: assets/dialogue/rasporad/sprite_17.webp
+            annoyed: assets/dialogue/rasporad/sprite_20.webp
+            disgust: assets/dialogue/rasporad/sprite_1.webp
+            exhausted: assets/dialogue/rasporad/sprite_5.webp
+            despair: assets/dialogue/rasporad/sprite_5.webp
+            grin: assets/dialogue/rasporad/sprite_10.webp
       lines:
         - speaker: РАССКАЗ
           text: Щелчок. Распорядитель жив. Это невероятно. Он задумчиво смотрит на последний патрон в центре стола.
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: neutral
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — В данных обстоятельствах продолжать игру будет равносильно вашему убийству. Я вынужден отпустить вас. Ваш денежный выигрыш остается за вами. Вам сегодня очень повезло. Живите и радуйтесь.
         - speaker: РАССКАЗ
           text: Распорядитель поднимается и уходит из комнаты.
@@ -6933,10 +7205,36 @@ scenes:
         to: p373
     view: dialogue
     dialogue:
+      cast:
+        guard:
+          name: ОХРАННИК РАСПОРЯДИТЕЛЯ
+          portraits:
+            neutral: assets/dialogue/guard/sprite_1.webp
+            suspicious: assets/dialogue/guard/sprite_2.webp
+            worried: assets/dialogue/guard/sprite_3.webp
+            sad: assets/dialogue/guard/sprite_4.webp
+            tired: assets/dialogue/guard/sprite_5.webp
+            shocked: assets/dialogue/guard/sprite_8.webp
+            menacing: assets/dialogue/guard/sprite_17.webp
+            smirk: assets/dialogue/guard/sprite_6.webp
+            smug: assets/dialogue/guard/sprite_9.webp
+            laugh: assets/dialogue/guard/sprite_10.webp
+            laughing: assets/dialogue/guard/sprite_11.webp
+            angry: assets/dialogue/guard/sprite_12.webp
+            furious: assets/dialogue/guard/sprite_14.webp
+            aggressive: assets/dialogue/guard/sprite_15.webp
+            snarling: assets/dialogue/guard/sprite_18.webp
+            annoyed: assets/dialogue/guard/sprite_19.webp
+            disgust: assets/dialogue/guard/sprite_20.webp
+            exhausted: assets/dialogue/guard/sprite_5.webp
+            despair: assets/dialogue/guard/sprite_4.webp
+            grin: assets/dialogue/guard/sprite_6.webp
       lines:
         - speaker: РАССКАЗ
           text: Охранники подходят к вам и начинают надевать на голову мешок из плотной ткани.
-        - speaker: ОХРАННИК
+        - actor: guard
+          emotion: neutral
+          speaker: ОХРАННИК
           text: — Нам даны четкие дальнейшие инструкции.
   p372:
     id: p372
@@ -6966,22 +7264,54 @@ scenes:
         to: p347
     view: dialogue
     dialogue:
+      cast:
+        rasporad:
+          name: РАСПОРЯДИТЕЛЬ
+          portraits:
+            neutral: assets/dialogue/rasporad/sprite_2.webp
+            suspicious: assets/dialogue/rasporad/sprite_3.webp
+            worried: assets/dialogue/rasporad/sprite_4.webp
+            sad: assets/dialogue/rasporad/sprite_5.webp
+            tired: assets/dialogue/rasporad/sprite_6.webp
+            shocked: assets/dialogue/rasporad/sprite_8.webp
+            menacing: assets/dialogue/rasporad/sprite_9.webp
+            smirk: assets/dialogue/rasporad/sprite_10.webp
+            smug: assets/dialogue/rasporad/sprite_11.webp
+            laugh: assets/dialogue/rasporad/sprite_12.webp
+            laughing: assets/dialogue/rasporad/sprite_13.webp
+            angry: assets/dialogue/rasporad/sprite_14.webp
+            furious: assets/dialogue/rasporad/sprite_15.webp
+            aggressive: assets/dialogue/rasporad/sprite_16.webp
+            snarling: assets/dialogue/rasporad/sprite_17.webp
+            annoyed: assets/dialogue/rasporad/sprite_20.webp
+            disgust: assets/dialogue/rasporad/sprite_1.webp
+            exhausted: assets/dialogue/rasporad/sprite_5.webp
+            despair: assets/dialogue/rasporad/sprite_5.webp
+            grin: assets/dialogue/rasporad/sprite_10.webp
       lines:
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: neutral
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Объясняю принцип игры.
         - speaker: РАССКАЗ
           text: Распорядитель достал из под стола пластиковый кейс и извлек из него большой хромированный револьвер с кучкой патронов.
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: smirk
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Долго он ждал своего часа. И вот, наконец, настало его время.
         - speaker: ВЫ
           text: — Мы будем играть в «русскую рулетку»?
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: neutral
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Верно. Вот я беру патрон, он еще совсем новенький, в масле. Вкладываю его в барабан этого, совершенно нового, ни разу не использованного револьвера. Вы «играете белыми», как мой гость. Держите. И не забывайте, что вас должно быть хорошо видно вон в той и вон в той  камерах.
         - speaker: РАССКАЗ
           text: Распорядитель показывает в темные углы комнаты и явно улыбается под маской.
         - speaker: ВЫ
           text: — Но, если вы будете играть по-честному, то можете погибнуть?
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: smug
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Конечно. В этом состоит весь смысл и радость игры для меня. Как я могу любить жизнь если не знаю смерти? А как я могу получить удовольствие от еды, если я не голоден?!  Ваш ход!
         - speaker: РАССКАЗ
           text: Распорядитель повышает голос.
@@ -7127,6 +7457,30 @@ scenes:
       – Был у меня один знакомый циркач, метатель ножей. Большой виртуоз в своем деле, между прочим. 30 лет опыта...'
     view: dialogue
     dialogue:
+      cast:
+        rasporad:
+          name: РАСПОРЯДИТЕЛЬ
+          portraits:
+            neutral: assets/dialogue/rasporad/sprite_2.webp
+            suspicious: assets/dialogue/rasporad/sprite_3.webp
+            worried: assets/dialogue/rasporad/sprite_4.webp
+            sad: assets/dialogue/rasporad/sprite_5.webp
+            tired: assets/dialogue/rasporad/sprite_6.webp
+            shocked: assets/dialogue/rasporad/sprite_8.webp
+            menacing: assets/dialogue/rasporad/sprite_9.webp
+            smirk: assets/dialogue/rasporad/sprite_10.webp
+            smug: assets/dialogue/rasporad/sprite_11.webp
+            laugh: assets/dialogue/rasporad/sprite_12.webp
+            laughing: assets/dialogue/rasporad/sprite_13.webp
+            angry: assets/dialogue/rasporad/sprite_14.webp
+            furious: assets/dialogue/rasporad/sprite_15.webp
+            aggressive: assets/dialogue/rasporad/sprite_16.webp
+            snarling: assets/dialogue/rasporad/sprite_17.webp
+            annoyed: assets/dialogue/rasporad/sprite_20.webp
+            disgust: assets/dialogue/rasporad/sprite_1.webp
+            exhausted: assets/dialogue/rasporad/sprite_5.webp
+            despair: assets/dialogue/rasporad/sprite_5.webp
+            grin: assets/dialogue/rasporad/sprite_10.webp
       lines:
         - speaker: РАССКАЗ
           text: Вы подносите револьвер к виску и нажимаете на спуск. Выстрела нет.
@@ -7134,7 +7488,9 @@ scenes:
           text: В револьвере 2 патрона из 6. Ход распорядителя.
         - speaker: РАССКАЗ
           text: Распорядитель берет  со стола револьвер, и задумчиво рассматривает его.
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: smirk
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Был у меня один знакомый циркач, метатель ножей. Большой виртуоз в своем деле, между прочим. 30 лет опыта...
     activity:
       type: taphophobia
@@ -7164,8 +7520,34 @@ scenes:
     ending: lost
     view: dialogue
     dialogue:
+      cast:
+        rasporad:
+          name: РАСПОРЯДИТЕЛЬ
+          portraits:
+            neutral: assets/dialogue/rasporad/sprite_2.webp
+            suspicious: assets/dialogue/rasporad/sprite_3.webp
+            worried: assets/dialogue/rasporad/sprite_4.webp
+            sad: assets/dialogue/rasporad/sprite_5.webp
+            tired: assets/dialogue/rasporad/sprite_6.webp
+            shocked: assets/dialogue/rasporad/sprite_8.webp
+            menacing: assets/dialogue/rasporad/sprite_9.webp
+            smirk: assets/dialogue/rasporad/sprite_10.webp
+            smug: assets/dialogue/rasporad/sprite_11.webp
+            laugh: assets/dialogue/rasporad/sprite_12.webp
+            laughing: assets/dialogue/rasporad/sprite_13.webp
+            angry: assets/dialogue/rasporad/sprite_14.webp
+            furious: assets/dialogue/rasporad/sprite_15.webp
+            aggressive: assets/dialogue/rasporad/sprite_16.webp
+            snarling: assets/dialogue/rasporad/sprite_17.webp
+            annoyed: assets/dialogue/rasporad/sprite_20.webp
+            disgust: assets/dialogue/rasporad/sprite_1.webp
+            exhausted: assets/dialogue/rasporad/sprite_5.webp
+            despair: assets/dialogue/rasporad/sprite_5.webp
+            grin: assets/dialogue/rasporad/sprite_10.webp
       lines:
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: sad
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Очень жаль. Я понимаю, вы надеетесь на чудо. Но чуда не будет.
         - speaker: РАССКАЗ
           text: Распорядитель тяжело вздыхает и поднимает руку. Последнее что вы слышите в своей жизни — его слова. Оглушающий хлопок автоматного выстрела ваш мозг не успевает принять и осознать.
@@ -7282,38 +7664,78 @@ scenes:
         to: p372
     view: dialogue
     dialogue:
+      cast:
+        rasporad:
+          name: РАСПОРЯДИТЕЛЬ
+          portraits:
+            neutral: assets/dialogue/rasporad/sprite_2.webp
+            suspicious: assets/dialogue/rasporad/sprite_3.webp
+            worried: assets/dialogue/rasporad/sprite_4.webp
+            sad: assets/dialogue/rasporad/sprite_5.webp
+            tired: assets/dialogue/rasporad/sprite_6.webp
+            shocked: assets/dialogue/rasporad/sprite_8.webp
+            menacing: assets/dialogue/rasporad/sprite_9.webp
+            smirk: assets/dialogue/rasporad/sprite_10.webp
+            smug: assets/dialogue/rasporad/sprite_11.webp
+            laugh: assets/dialogue/rasporad/sprite_12.webp
+            laughing: assets/dialogue/rasporad/sprite_13.webp
+            angry: assets/dialogue/rasporad/sprite_14.webp
+            furious: assets/dialogue/rasporad/sprite_15.webp
+            aggressive: assets/dialogue/rasporad/sprite_16.webp
+            snarling: assets/dialogue/rasporad/sprite_17.webp
+            annoyed: assets/dialogue/rasporad/sprite_20.webp
+            disgust: assets/dialogue/rasporad/sprite_1.webp
+            exhausted: assets/dialogue/rasporad/sprite_5.webp
+            despair: assets/dialogue/rasporad/sprite_5.webp
+            grin: assets/dialogue/rasporad/sprite_10.webp
       lines:
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: neutral
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — В первую очередь я приветствую вас и поздравляю с тем, что вам удалось сделать то, что удается немногим.
         - speaker: РАССКАЗ
           text: Человек поправляет очки на переносице.
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: neutral
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Теперь, я кратко расскажу вам обо всем. Вы были избраны для участия в игре. Это сложная  и интересная игра. Теперь вы добрались до ее финала.
         - speaker: ВЫ
           text: — Игра?!
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: smug
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Да, да. Игра. Не удивляйтесь. Некоторые влиятельные люди любят подобные развлечения. Когда вас уже не радует ничто в жизни, приходится искать альтернативы для снятия стресса.
         - speaker: РАССКАЗ
           text: Вы погружаетесь с тягостное молчание.
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: smirk
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Теперь, остался последний шаг, и я, как распорядитель этого мероприятия, предлагаю вам одолеть меня в дуэли. Если сможете, то уйдете отсюда живым и не с пустыми карманами.
         - speaker: РАССКАЗ
           text: Человек берет со стола бумажный пакет, достает из него несколько толстых пачек купюр и кладет их перед вами.
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: neutral
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Здесь 30 000$.
         - speaker: ВЫ
           text: — Почему именно столько?
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: smirk
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Столько стоит ваша жизнь. Если вы погибните сегодня, будучи нашим гостем, мы потратим эти деньги на уборку всех следов вашего присутствия в наших обстоятельствах и на обеспечение благовидной истории вашей гибели. Таким образом, если вы победите, вы сэкономите моему работодателю эти деньги и по праву заберете их себе.
         - speaker: ВЫ
           text: — А если я откажусь играть в ваши игры?
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: menacing
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Тогда вам придется снова вернуться под землю, но уже в менее живом виде.
         - speaker: РАССКАЗ
           text: Даже сквозь маску видно, что распорядитель ухмыляется.
         - speaker: ВЫ
           text: — Почему бы вам просто не отпустить меня и не сэкономить деньги?
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: menacing
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Потому, что таковы правила игры. А Игра превыше всего.
   p390:
     id: p390
@@ -7343,12 +7765,38 @@ scenes:
       – Однажды, мы с ним напились до чертиков и он рассказал мне, что жена издевается над ним всевозможными способами, изменяет. А он мог бы легко ее убить, выдав все за несчастный случай во время представления, но не может этого сделать.'
     view: dialogue
     dialogue:
+      cast:
+        rasporad:
+          name: РАСПОРЯДИТЕЛЬ
+          portraits:
+            neutral: assets/dialogue/rasporad/sprite_2.webp
+            suspicious: assets/dialogue/rasporad/sprite_3.webp
+            worried: assets/dialogue/rasporad/sprite_4.webp
+            sad: assets/dialogue/rasporad/sprite_5.webp
+            tired: assets/dialogue/rasporad/sprite_6.webp
+            shocked: assets/dialogue/rasporad/sprite_8.webp
+            menacing: assets/dialogue/rasporad/sprite_9.webp
+            smirk: assets/dialogue/rasporad/sprite_10.webp
+            smug: assets/dialogue/rasporad/sprite_11.webp
+            laugh: assets/dialogue/rasporad/sprite_12.webp
+            laughing: assets/dialogue/rasporad/sprite_13.webp
+            angry: assets/dialogue/rasporad/sprite_14.webp
+            furious: assets/dialogue/rasporad/sprite_15.webp
+            aggressive: assets/dialogue/rasporad/sprite_16.webp
+            snarling: assets/dialogue/rasporad/sprite_17.webp
+            annoyed: assets/dialogue/rasporad/sprite_20.webp
+            disgust: assets/dialogue/rasporad/sprite_1.webp
+            exhausted: assets/dialogue/rasporad/sprite_5.webp
+            despair: assets/dialogue/rasporad/sprite_5.webp
+            grin: assets/dialogue/rasporad/sprite_10.webp
       lines:
         - speaker: РАССКАЗ
           text: В револьвере 4 патрона из 6. Ваш ход.
         - speaker: РАССКАЗ
           text: Пустой щелчок. Ваш противник открывает барабан оружия и добавляет еще один патрон. На столе остаются лежать два патрона.
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: smirk
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Однажды, мы с ним напились до чертиков и он рассказал мне, что жена издевается над ним всевозможными способами, изменяет. А он мог бы легко ее убить, выдав все за несчастный случай во время представления, но не может этого сделать.
     activity:
       type: taphophobia
@@ -7420,12 +7868,38 @@ scenes:
         to: p388
     view: dialogue
     dialogue:
+      cast:
+        rasporad:
+          name: РАСПОРЯДИТЕЛЬ
+          portraits:
+            neutral: assets/dialogue/rasporad/sprite_2.webp
+            suspicious: assets/dialogue/rasporad/sprite_3.webp
+            worried: assets/dialogue/rasporad/sprite_4.webp
+            sad: assets/dialogue/rasporad/sprite_5.webp
+            tired: assets/dialogue/rasporad/sprite_6.webp
+            shocked: assets/dialogue/rasporad/sprite_8.webp
+            menacing: assets/dialogue/rasporad/sprite_9.webp
+            smirk: assets/dialogue/rasporad/sprite_10.webp
+            smug: assets/dialogue/rasporad/sprite_11.webp
+            laugh: assets/dialogue/rasporad/sprite_12.webp
+            laughing: assets/dialogue/rasporad/sprite_13.webp
+            angry: assets/dialogue/rasporad/sprite_14.webp
+            furious: assets/dialogue/rasporad/sprite_15.webp
+            aggressive: assets/dialogue/rasporad/sprite_16.webp
+            snarling: assets/dialogue/rasporad/sprite_17.webp
+            annoyed: assets/dialogue/rasporad/sprite_20.webp
+            disgust: assets/dialogue/rasporad/sprite_1.webp
+            exhausted: assets/dialogue/rasporad/sprite_5.webp
+            despair: assets/dialogue/rasporad/sprite_5.webp
+            grin: assets/dialogue/rasporad/sprite_10.webp
       lines:
         - speaker: РАССКАЗ
           text: Вы скатываетесь в старое овощехранилище или винный погреб и падаете на груду пустых картонных коробок.
         - speaker: РАССКАЗ
           text: В помещении горит тусклый электрический свет, который освещает стоящий в центре стол. За столом сидит человек. Вы вскакиваете и получше рассматриваете его облик. Плотный шарф-маска закрывает его лицо, глаз не видно под дымчатыми стеклами очков. Рядом с человеком стоят две других фигуры рослых мужчин в лыжных масках с автоматами в руках.
-        - speaker: РАСПОРЯДИТЕЛЬ
+        - actor: rasporad
+          emotion: smirk
+          speaker: РАСПОРЯДИТЕЛЬ
           text: — Пожалуйста, присаживайтесь.
         - speaker: РАССКАЗ
           text: Человек указывает на свободный стул на противоположной от себя части стола. У него на редкость тихий и спокойный голос.
@@ -7553,10 +8027,37 @@ scenes:
         value: 0
     dialogue:
       background: assets/dialogue/backgrounds/darkness.webp
+      cast:
+        radio:
+          name: РАДИОВЕДУЩИЙ
+          remote: true
+          portraits:
+            neutral: assets/dialogue/radio/sprite_9.webp
+            suspicious: assets/dialogue/radio/sprite_12.webp
+            worried: assets/dialogue/radio/sprite_3.webp
+            sad: assets/dialogue/radio/sprite_2.webp
+            tired: assets/dialogue/radio/sprite_4.webp
+            shocked: assets/dialogue/radio/sprite_11.webp
+            menacing: assets/dialogue/radio/sprite_18.webp
+            smirk: assets/dialogue/radio/sprite_7.webp
+            smug: assets/dialogue/radio/sprite_10.webp
+            laugh: assets/dialogue/radio/sprite_6.webp
+            laughing: assets/dialogue/radio/sprite_8.webp
+            angry: assets/dialogue/radio/sprite_16.webp
+            furious: assets/dialogue/radio/sprite_17.webp
+            aggressive: assets/dialogue/radio/sprite_19.webp
+            snarling: assets/dialogue/radio/sprite_20.webp
+            annoyed: assets/dialogue/radio/sprite_5.webp
+            disgust: assets/dialogue/radio/sprite_15.webp
+            exhausted: assets/dialogue/radio/sprite_1.webp
+            despair: assets/dialogue/radio/sprite_1.webp
+            grin: assets/dialogue/radio/sprite_10.webp
       lines:
         - speaker: РАССКАЗ
           text: В трубке — весёлый голос ведущего. Он явно не верит ни одному слову.
-        - speaker: ВЕДУЩИЙ
+        - actor: radio
+          emotion: suspicious
+          speaker: ВЕДУЩИЙ
           text: — Вы разыгрываете нас?
           choices:
             - id: radio-q1-a
@@ -7575,7 +8076,9 @@ scenes:
               label: В. Мне всё равно
               text: — Мне всё равно.
               response: — Тогда зачем звонить?
-        - speaker: ВЕДУЩИЙ
+        - actor: radio
+          emotion: smirk
+          speaker: ВЕДУЩИЙ
           text: — Что сказать, чтобы вас услышали?
           choices:
             - id: radio-q2-a

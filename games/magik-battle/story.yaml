@@ -16,17 +16,17 @@ scenes:
     title: Тактическая тренировка
     view: classic
     text: |-
-      Перед тобой поле из десяти на десять гексов. Выбери подсвеченный гекс,
+      Перед тобой поле из сорока пяти на восемь гексов. Выбери подсвеченный гекс,
       чтобы маг прошёл к нему. Каждый ход у тебя четыре шага.
     activity:
       type: tactical
       autoStart: true
       config:
-        width: 10
-        height: 10
+        width: 45
+        height: 8
         start:
-          q: 4
-          r: 4
+          q: 18
+          r: 3
         movesPerTurn: 4
         unitName: МАГ
         unitArt: mage
@@ -37,8 +37,8 @@ scenes:
           hp: 5
           art: zombie
           start:
-            q: 8
-            r: 7
+            q: 33
+            r: 5
         exitScene: outro
         frames:
           idle:

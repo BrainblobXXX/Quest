@@ -1,0 +1,628 @@
+/*
+ * Тема книги «Стань стальной крысой!»: холодная сталь, чертёжная
+ * сетка и янтарные аварийные акценты. Тема подключается через theme: steel-rat.
+ */
+
+body[data-book-theme="steel-rat"] {
+  --screen-bg: #0b1116;
+  --amber: #f0b23f;
+  --green: #74d7df;
+  --cyan: #7bdfea;
+  --magenta: #e2694f;
+  --outside: #05090c;
+  --mono: "Lucida Console", "DejaVu Sans Mono", "Courier New", monospace;
+  --steel-sans: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+  --steel-display: "Arial Narrow", "Trebuchet MS", "Segoe UI", sans-serif;
+  --steel-bg: #0b1116;
+  --steel-bg-deep: #060b0e;
+  --steel-panel: #111b21;
+  --steel-panel-light: #17262d;
+  --steel-ink: #d9e7e9;
+  --steel-muted: #8aa5ac;
+  --steel-line: rgba(122, 175, 188, .24);
+  --steel-line-strong: rgba(122, 199, 214, .58);
+  --steel-cyan: #74d7e2;
+  --steel-ice: #b5edf2;
+  --steel-amber: #f0b23f;
+  --steel-amber-soft: rgba(240, 178, 63, .14);
+  --steel-rust: #e2694f;
+  --steel-danger: #e45c4b;
+  --steel-glow: rgba(116, 215, 226, .16);
+
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(92, 172, 190, .18), transparent 46%),
+    radial-gradient(ellipse at 86% 100%, rgba(214, 119, 60, .12), transparent 48%),
+    radial-gradient(circle at 50% 40%, #121b21 0%, #070c0f 68%, #030608 100%);
+  color: var(--steel-ink);
+  font-family: var(--mono);
+}
+
+body[data-book-theme="steel-rat"] .device {
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(102, 183, 198, .12), transparent 56%),
+    radial-gradient(ellipse at 50% 45%, #202930 0%, #0d1318 64%, #05080a 100%);
+  filter: drop-shadow(0 24px 36px rgba(0, 0, 0, .62));
+}
+
+body[data-book-theme="steel-rat"] .monitor-bezel {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 7px),
+    linear-gradient(180deg, #44525a 0%, #2a353c 44%, #1a2329 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .18),
+    inset 0 -6px 12px rgba(0, 0, 0, .42),
+    0 4px 0 #0c1216,
+    0 14px 20px rgba(0, 0, 0, .48);
+}
+
+body[data-book-theme="steel-rat"] .screen {
+  background: var(--steel-bg);
+  box-shadow:
+    0 0 0 3px #526770,
+    inset 0 0 72px rgba(0, 0, 0, .94),
+    inset 0 0 22px rgba(116, 215, 226, .1);
+}
+
+body[data-book-theme="steel-rat"] .screen::before {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, .18) 0px,
+    rgba(0, 0, 0, .18) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+body[data-book-theme="steel-rat"] .screen::after {
+  background: radial-gradient(ellipse at center, transparent 64%, rgba(0, 0, 0, .42) 100%);
+}
+
+body[data-book-theme="steel-rat"] .screen-content {
+  color: var(--steel-ink);
+  font-family: var(--mono);
+  text-shadow: none;
+}
+
+body[data-book-theme="steel-rat"] .core-lamp-screen {
+  color: var(--steel-ink);
+  background-color: var(--steel-bg);
+  background-image:
+    linear-gradient(rgba(116, 215, 226, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(116, 215, 226, .055) 1px, transparent 1px),
+    radial-gradient(ellipse at 82% 0%, rgba(240, 178, 63, .1), transparent 42%),
+    linear-gradient(180deg, #101920 0%, #0a1116 58%, #070c10 100%);
+  background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
+  font-family: var(--mono);
+}
+
+/* Шапка: стальная панель с чертёжными линиями. */
+body[data-book-theme="steel-rat"] .core-lamp-screen .core-lamp-title,
+body[data-book-theme="steel-rat"] .core-lamp-screen .title-line {
+  border-color: var(--steel-line-strong);
+  color: var(--steel-ink);
+  background:
+    linear-gradient(90deg, rgba(240, 178, 63, .12) 0 4px, transparent 4px),
+    linear-gradient(180deg, rgba(116, 215, 226, .1), rgba(9, 15, 19, .08));
+}
+
+body[data-book-theme="steel-rat"] .core-lamp-title .title-text {
+  color: var(--steel-ice);
+  font-family: var(--steel-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .55);
+}
+
+body[data-book-theme="steel-rat"] .core-lamp-title .core-lamp-hud,
+body[data-book-theme="steel-rat"] .core-lamp-title .core-lamp-hud small {
+  color: var(--steel-muted);
+  text-shadow: none;
+}
+
+body[data-book-theme="steel-rat"] .core-lamp-title .rules-btn,
+body[data-book-theme="steel-rat"] .core-lamp-title .inventory-toggle,
+body[data-book-theme="steel-rat"] .core-lamp-title .map-toggle,
+body[data-book-theme="steel-rat"] .core-lamp-title .stats-toggle,
+body[data-book-theme="steel-rat"] .core-lamp-title .dev-toggle {
+  color: var(--steel-ink);
+  border-color: var(--steel-line-strong);
+  background: rgba(12, 20, 25, .78);
+  text-shadow: none;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .45);
+}
+
+body[data-book-theme="steel-rat"] .core-lamp-title .rules-btn:hover,
+body[data-book-theme="steel-rat"] .core-lamp-title .inventory-toggle:hover,
+body[data-book-theme="steel-rat"] .core-lamp-title .map-toggle:hover,
+body[data-book-theme="steel-rat"] .core-lamp-title .stats-toggle:hover,
+body[data-book-theme="steel-rat"] .core-lamp-title .dev-toggle:hover {
+  color: var(--steel-cyan);
+  border-color: var(--steel-cyan);
+  background: rgba(21, 38, 45, .92);
+}
+
+body[data-book-theme="steel-rat"] .core-lamp-title .dev-toggle.is-active {
+  background: var(--steel-amber);
+  border-color: var(--steel-amber);
+  color: #10160f;
+}
+
+/* Текст и выборы: стальные карточки с бирюзовым кантом. */
+body[data-book-theme="steel-rat"] .scene-text,
+body[data-book-theme="steel-rat"] .scene-raw,
+body[data-book-theme="steel-rat"] .core-lamp-scroll,
+body[data-book-theme="steel-rat"] .core-lamp-log {
+  color: var(--steel-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="steel-rat"] .scene-text,
+body[data-book-theme="steel-rat"] .scene-raw {
+  font-family: var(--steel-sans);
+  line-height: 1.6;
+}
+
+body[data-book-theme="steel-rat"] .core-lamp-speaker {
+  color: var(--steel-amber);
+  text-shadow: none;
+}
+
+body[data-book-theme="steel-rat"] .core-lamp-log {
+  border-top-color: var(--steel-line);
+  color: var(--steel-muted);
+  font-family: var(--mono);
+}
+
+body[data-book-theme="steel-rat"] .core-lamp-note,
+body[data-book-theme="steel-rat"] .core-lamp-clock {
+  color: var(--steel-ink);
+  border-color: var(--steel-line);
+  background: rgba(16, 27, 33, .74);
+}
+
+body[data-book-theme="steel-rat"] .core-lamp-clock b {
+  color: var(--steel-amber);
+}
+
+body[data-book-theme="steel-rat"] .screen-content .choices {
+  border-top-color: var(--steel-line);
+}
+
+body[data-book-theme="steel-rat"] .screen-content .choice,
+body[data-book-theme="steel-rat"] .screen-content .list-item {
+  color: var(--steel-ink);
+  font-family: var(--mono);
+  text-shadow: none;
+}
+
+body[data-book-theme="steel-rat"] .screen-content .choice {
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, .06);
+  border-left: 3px solid rgba(116, 215, 226, .6);
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(27, 41, 48, .88), rgba(15, 24, 30, .88));
+  transition: background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+body[data-book-theme="steel-rat"] .screen-content .choice:hover,
+body[data-book-theme="steel-rat"] .screen-content .choice:focus-visible,
+body[data-book-theme="steel-rat"] .screen-content .choice.selected {
+  color: var(--steel-ice);
+  border-color: rgba(122, 199, 214, .58);
+  border-left-color: var(--steel-cyan);
+  background: rgba(28, 49, 57, .94);
+  box-shadow: 0 0 14px rgba(116, 215, 226, .1);
+}
+
+body[data-book-theme="steel-rat"] .screen-content .choice.selected,
+body[data-book-theme="steel-rat"] .screen-content .menu-focused {
+  background: rgba(28, 49, 57, .94);
+  box-shadow: inset 0 0 0 1px rgba(122, 199, 214, .46), 0 0 14px rgba(116, 215, 226, .1);
+}
+
+body[data-book-theme="steel-rat"] .screen-content .choice.pressed,
+body[data-book-theme="steel-rat"] .screen-content .choice.selected.pressed {
+  color: var(--steel-amber);
+  border-color: var(--steel-amber);
+  background: rgba(56, 48, 28, .94);
+  box-shadow: inset 0 0 0 1px rgba(240, 178, 63, .6), 0 0 17px rgba(240, 178, 63, .14);
+}
+
+body[data-book-theme="steel-rat"] .screen-content .lib-row.menu-focused-row {
+  background: rgba(116, 215, 226, .08);
+  box-shadow: inset 2px 0 0 var(--steel-cyan);
+}
+
+body[data-book-theme="steel-rat"] .core-lamp-screen .choice:focus-visible,
+body[data-book-theme="steel-rat"] .core-lamp-screen .core-view-button:focus-visible {
+  outline: 2px solid rgba(116, 215, 226, .58);
+  outline-offset: 2px;
+}
+
+body[data-book-theme="steel-rat"] .core-view {
+  border-color: var(--steel-line);
+  background: rgba(15, 25, 31, .64);
+}
+
+body[data-book-theme="steel-rat"] .core-view h3,
+body[data-book-theme="steel-rat"] .core-view-button {
+  color: var(--steel-cyan);
+  border-color: var(--steel-line-strong);
+}
+
+body[data-book-theme="steel-rat"] .core-view-button {
+  background: rgba(116, 215, 226, .08);
+}
+
+body[data-book-theme="steel-rat"] .core-view-text,
+body[data-book-theme="steel-rat"] .core-view-meter {
+  color: var(--steel-ink);
+}
+
+body[data-book-theme="steel-rat"] .core-view-text.success,
+body[data-book-theme="steel-rat"] .resolution-wheel.is-done .resolution-wheel-result {
+  color: var(--steel-cyan);
+}
+
+body[data-book-theme="steel-rat"] .resolution-log,
+body[data-book-theme="steel-rat"] .resolution-bar,
+body[data-book-theme="steel-rat"] .resolution-wheel,
+body[data-book-theme="steel-rat"] .resolution-sprite {
+  border-color: var(--steel-line);
+  background: rgba(14, 23, 29, .82);
+  color: var(--steel-ink);
+}
+
+body[data-book-theme="steel-rat"] .settings-note,
+body[data-book-theme="steel-rat"] .core-lamp-hud small,
+body[data-book-theme="steel-rat"] .resolution-wheel-odds,
+body[data-book-theme="steel-rat"] .resolution-summary,
+body[data-book-theme="steel-rat"] .resolution-bar-odds {
+  color: var(--steel-muted);
+}
+
+body[data-book-theme="steel-rat"] .screen-content .confirm-box,
+body[data-book-theme="steel-rat"] .screen-content .confirm-box .list-item {
+  background-color: rgba(9, 16, 20, .97);
+  border-color: var(--steel-line-strong);
+  color: var(--steel-ink);
+  font-family: var(--mono);
+}
+
+body[data-book-theme="steel-rat"] .screen-content button,
+body[data-book-theme="steel-rat"] .screen-content input,
+body[data-book-theme="steel-rat"] .screen-content textarea,
+body[data-book-theme="steel-rat"] .screen-content select {
+  font-family: var(--mono);
+}
+
+body[data-book-theme="steel-rat"] .screen-content .settings-panel,
+body[data-book-theme="steel-rat"] .screen-content .settings-block {
+  color: var(--steel-ink);
+}
+
+body[data-book-theme="steel-rat"] .screen-content .settings-note {
+  color: var(--steel-muted);
+}
+
+body[data-book-theme="steel-rat"] .screen-content .volume.menu-focused {
+  outline-color: rgba(116, 215, 226, .7);
+  box-shadow: 0 0 12px rgba(116, 215, 226, .18);
+}
+
+/* HUD: показатели агента. */
+body[data-book-theme="steel-rat"] .core-lamp-vital {
+  color: var(--steel-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="steel-rat"] .core-lamp-vital b {
+  color: var(--steel-cyan);
+  text-shadow: 0 0 8px rgba(116, 215, 226, .24);
+}
+
+body[data-book-theme="steel-rat"] .core-lamp-vital small {
+  color: var(--steel-muted);
+}
+
+body[data-book-theme="steel-rat"] .core-lamp-vital .vital-icon {
+  fill: var(--steel-amber);
+  filter: drop-shadow(0 0 4px rgba(240, 178, 63, .4));
+}
+
+body[data-book-theme="steel-rat"] .core-lamp-vital.is-money .vital-icon { fill: #ffd15c; }
+body[data-book-theme="steel-rat"] .core-lamp-vital.is-fatigue .vital-icon { fill: #ef9a62; }
+body[data-book-theme="steel-rat"] .core-lamp-vital.is-beer .vital-icon { fill: #efc36a; }
+
+/* Диалоги. */
+body[data-book-theme="steel-rat"] .core-dialogue-stage {
+  border-color: var(--steel-line);
+  background: var(--steel-bg-deep);
+  color: var(--steel-ink);
+  text-shadow: none;
+}
+
+body[data-book-theme="steel-rat"] .core-dialogue-stage::after {
+  background:
+    linear-gradient(180deg, rgba(4, 8, 10, .05) 0%, rgba(4, 8, 10, .26) 46%, rgba(4, 8, 10, .8) 100%),
+    radial-gradient(ellipse at 72% 35%, rgba(116, 215, 226, .1), transparent 55%);
+}
+
+body[data-book-theme="steel-rat"] .core-dialogue-name {
+  color: var(--steel-ink);
+  background: rgba(9, 16, 20, .84);
+  text-shadow: none;
+}
+
+body[data-book-theme="steel-rat"] .core-dialogue-silhouette {
+  color: var(--steel-muted);
+  border-color: var(--steel-line);
+}
+
+body[data-book-theme="steel-rat"] .core-dialogue-window {
+  color: var(--steel-ink);
+  background: rgba(9, 16, 20, .92);
+  border-top-color: var(--steel-line-strong);
+  text-shadow: none;
+}
+
+body[data-book-theme="steel-rat"] .core-dialogue-head,
+body[data-book-theme="steel-rat"] .core-dialogue-actions,
+body[data-book-theme="steel-rat"] .core-dialogue-choices,
+body[data-book-theme="steel-rat"] .core-dialogue-shop .shop-choices,
+body[data-book-theme="steel-rat"] .core-dialogue-items .scene-item-changes {
+  color: var(--steel-ink);
+  border-color: var(--steel-line);
+}
+
+body[data-book-theme="steel-rat"] .core-dialogue-progress,
+body[data-book-theme="steel-rat"] .core-dialogue-finished,
+body[data-book-theme="steel-rat"] .core-dialogue-entry-name,
+body[data-book-theme="steel-rat"] .core-dialogue-shop .shop-title {
+  color: var(--steel-muted);
+}
+
+body[data-book-theme="steel-rat"] .core-dialogue-entry p,
+body[data-book-theme="steel-rat"] .core-dialogue-entry.is-current p {
+  color: var(--steel-ink);
+  text-shadow: none;
+  font-family: var(--steel-sans);
+}
+
+body[data-book-theme="steel-rat"] .core-dialogue-caret {
+  background: var(--steel-amber);
+}
+
+body[data-book-theme="steel-rat"] .core-dialogue-continue {
+  color: var(--steel-ink);
+  border-color: var(--steel-line-strong);
+  background: rgba(16, 27, 33, .86);
+  text-shadow: none;
+}
+
+body[data-book-theme="steel-rat"] .core-dialogue-log,
+body[data-book-theme="steel-rat"] .core-dialogue-body {
+  scrollbar-color: rgba(116, 215, 226, .35) transparent;
+}
+
+body[data-book-theme="steel-rat"] .core-dialogue-log::-webkit-scrollbar-thumb,
+body[data-book-theme="steel-rat"] .core-dialogue-body::-webkit-scrollbar-thumb,
+body[data-book-theme="steel-rat"] .core-dialogue-actions::-webkit-scrollbar-thumb {
+  background: rgba(116, 215, 226, .3);
+}
+
+body[data-book-theme="steel-rat"] .core-dialogue-choices-slot .choice:focus {
+  background: rgba(28, 49, 57, .8);
+  outline-color: var(--steel-line-strong);
+}
+
+/* Лавка и предметы. */
+body[data-book-theme="steel-rat"] .shop-panel {
+  border-color: var(--steel-line-strong);
+  background: rgba(13, 22, 28, .9);
+  color: var(--steel-ink);
+}
+
+body[data-book-theme="steel-rat"] .shop-title {
+  color: var(--steel-amber);
+  border-color: var(--steel-line);
+}
+
+body[data-book-theme="steel-rat"] .shop-offer-icon,
+body[data-book-theme="steel-rat"] .shop-offer-placeholder {
+  background: rgba(116, 215, 226, .08);
+  border-color: var(--steel-line);
+}
+
+body[data-book-theme="steel-rat"] .shop-trade.shop-buy-choice { color: var(--steel-cyan); }
+body[data-book-theme="steel-rat"] .shop-trade.shop-sell-choice { color: #8bd0e8; }
+body[data-book-theme="steel-rat"] .shop-trade.shop-travel-choice { color: var(--steel-amber); }
+
+/* Инвентарь, правила и чертёж лабиринта. */
+body[data-book-theme="steel-rat"] .inventory-panel {
+  border-color: var(--steel-line-strong);
+  background: rgba(12, 21, 27, .94);
+  color: var(--steel-ink);
+}
+
+body[data-book-theme="steel-rat"] .inventory-row .count {
+  color: var(--steel-cyan);
+}
+
+body[data-book-theme="steel-rat"] .inventory-empty {
+  color: var(--steel-muted);
+}
+
+body[data-book-theme="steel-rat"] .rules-btn,
+body[data-book-theme="steel-rat"] .map-toggle,
+body[data-book-theme="steel-rat"] .inventory-toggle,
+body[data-book-theme="steel-rat"] .stats-toggle {
+  border-color: var(--steel-line);
+  background: rgba(16, 27, 33, .76);
+  color: var(--steel-ink);
+}
+
+body[data-book-theme="steel-rat"] .rules-btn:hover,
+body[data-book-theme="steel-rat"] .rules-btn:focus-visible,
+body[data-book-theme="steel-rat"] .map-toggle:hover,
+body[data-book-theme="steel-rat"] .inventory-toggle:hover {
+  color: var(--steel-cyan);
+  border-color: var(--steel-line-strong);
+}
+
+body[data-book-theme="steel-rat"] .rules-btn.on,
+body[data-book-theme="steel-rat"] .map-toggle.is-open,
+body[data-book-theme="steel-rat"] .inventory-toggle.is-open {
+  background: var(--steel-cyan);
+  color: #071013;
+}
+
+body[data-book-theme="steel-rat"] .rules-modal,
+body[data-book-theme="steel-rat"] .map-modal {
+  background: rgba(3, 7, 9, .86);
+}
+
+body[data-book-theme="steel-rat"] .rules-dialog,
+body[data-book-theme="steel-rat"] .map-dialog {
+  border-color: var(--steel-line-strong);
+  background: #0d171d;
+  color: var(--steel-ink);
+  box-shadow: 0 0 30px rgba(0, 0, 0, .72), inset 0 0 30px rgba(116, 215, 226, .06);
+}
+
+body[data-book-theme="steel-rat"] .rules-head {
+  border-bottom-color: var(--steel-line);
+  color: var(--steel-cyan);
+}
+
+body[data-book-theme="steel-rat"] .rules-close {
+  border-color: var(--steel-line-strong);
+  background: rgba(16, 27, 33, .86);
+  color: var(--steel-ink);
+}
+
+body[data-book-theme="steel-rat"] .rules-close:hover {
+  background: var(--steel-cyan);
+  color: #071013;
+}
+
+body[data-book-theme="steel-rat"] .rules-body {
+  color: var(--steel-ink);
+}
+
+body[data-book-theme="steel-rat"] .core-map-canvas {
+  border-color: var(--steel-line-strong);
+  background-color: rgba(7, 16, 21, .78);
+}
+
+body[data-book-theme="steel-rat"] .core-map-grid {
+  background-image:
+    linear-gradient(rgba(116, 215, 226, .13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(116, 215, 226, .13) 1px, transparent 1px);
+}
+
+body[data-book-theme="steel-rat"] .core-map-edges line {
+  stroke: rgba(116, 215, 226, .46);
+}
+
+body[data-book-theme="steel-rat"] .core-map-node {
+  border-color: var(--steel-line-strong);
+  border-radius: 2px;
+  background: rgba(12, 23, 29, .97);
+  color: var(--steel-ink);
+}
+
+body[data-book-theme="steel-rat"] .core-map-node small {
+  color: var(--steel-muted);
+}
+
+body[data-book-theme="steel-rat"] .core-map-node.is-current {
+  background: var(--steel-amber);
+  border-color: var(--steel-amber);
+  color: #11160f;
+  box-shadow: 0 0 14px rgba(240, 178, 63, .3);
+}
+
+body[data-book-theme="steel-rat"] .core-map-title {
+  color: var(--steel-cyan);
+}
+
+body[data-book-theme="steel-rat"] .core-map-empty {
+  color: var(--steel-muted);
+}
+
+/* Нижняя панель: металл и аварийная янтарная подсветка. */
+body[data-book-theme="steel-rat"] .control-panel {
+  background:
+    linear-gradient(180deg, rgba(116, 215, 226, .07), rgba(5, 10, 13, .74));
+}
+
+body[data-book-theme="steel-rat"] .control-brand,
+body[data-book-theme="steel-rat"] .control-power .power-label {
+  color: var(--steel-muted);
+}
+
+body[data-book-theme="steel-rat"] .control-led {
+  background: var(--steel-amber);
+  box-shadow: 0 0 8px rgba(240, 178, 63, .5);
+}
+
+body[data-book-theme="steel-rat"] .control-panel .panel-btn {
+  border-color: rgba(122, 199, 214, .36);
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 7px),
+    linear-gradient(180deg, #26343c, #131d23);
+  color: var(--steel-ink);
+  box-shadow: 0 2px 0 #070c0f, inset 0 1px 0 rgba(255, 255, 255, .09);
+}
+
+body[data-book-theme="steel-rat"] .control-panel .panel-btn:hover:not(:disabled),
+body[data-book-theme="steel-rat"] .control-panel .panel-btn:focus-visible:not(:disabled) {
+  color: var(--steel-cyan);
+  border-color: var(--steel-cyan);
+}
+
+body[data-book-theme="steel-rat"] .control-panel .panel-btn:not(:disabled):active,
+body[data-book-theme="steel-rat"] .control-panel .panel-btn.latched {
+  color: var(--steel-amber);
+  border-color: rgba(240, 178, 63, .6);
+  background: rgba(61, 51, 27, .62);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .35);
+}
+
+body[data-book-theme="steel-rat"] .control-panel .panel-btn.latched .btn-led {
+  background: var(--steel-amber);
+  box-shadow: 0 0 7px rgba(240, 178, 63, .55);
+}
+
+body[data-book-theme="steel-rat"] .control-power .power-btn {
+  border-color: rgba(122, 199, 214, .38);
+  background: radial-gradient(circle at 35% 30%, #2d3c45, #131d23 65%, #070c0f);
+  color: var(--steel-ink);
+  box-shadow: 0 2px 0 #070c0f, inset 0 1px 1px rgba(255, 255, 255, .1);
+}
+
+body[data-book-theme="steel-rat"] .control-power .power-btn:hover:not(:disabled) {
+  color: var(--steel-cyan);
+  border-color: var(--steel-cyan);
+}
+
+body[data-book-theme="steel-rat"] .control-power .power-btn:disabled {
+  color: #4d5b61;
+  border-color: #1b282f;
+  background: radial-gradient(circle at 35% 30%, #172229, #0b1318 65%, #04080a);
+  box-shadow: 0 1px 0 #060b0e;
+}
+
+@media (max-width: 760px) {
+  body[data-book-theme="steel-rat"] .screen-content .choice {
+    padding: 5px 8px;
+  }
+
+  body[data-book-theme="steel-rat"] .core-lamp-title .title-text {
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+}

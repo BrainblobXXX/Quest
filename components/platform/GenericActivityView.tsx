@@ -9,6 +9,7 @@ import { TaphophobiaPhone } from './TaphophobiaPhone';
 import { TaphophobiaNails } from './TaphophobiaNails';
 import { TaphophobiaRoulette } from './TaphophobiaRoulette';
 import { TaphophobiaWound } from './TaphophobiaWound';
+import { TaphophobiaPick } from './TaphophobiaPick';
 
 export function GenericActivityView({ node, onAction, assetBase, assetVersion }: { node: CoreActivityNode; onAction: (action: string) => void; assetBase: string; assetVersion?: string }) {
   const { layout } = node;
@@ -17,6 +18,7 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
   const nailsMode = node.presentation === 'taphophobia' && layout.stage?.kind === 'nails' && Boolean(layout.nails);
   const rouletteMode = node.presentation === 'taphophobia' && layout.stage?.kind === 'roulette' && Boolean(layout.roulette);
   const woundMode = node.presentation === 'taphophobia' && layout.stage?.kind === 'wound' && Boolean(layout.wound);
+  const pickMode = node.presentation === 'taphophobia' && layout.stage?.kind === 'pick' && Boolean(layout.pick);
   if (breathMode && layout.stopChance) {
     return (
       <TaphophobiaBreathRing
@@ -29,6 +31,19 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
         log={layout.log}
         assetBase={assetBase}
         assetVersion={assetVersion}
+        onAction={onAction}
+      />
+    );
+  }
+  if (pickMode && layout.pick) {
+    return (
+      <TaphophobiaPick
+        pick={layout.pick}
+        actions={layout.actions}
+        assetBase={assetBase}
+        assetVersion={assetVersion}
+        status={layout.status}
+        log={layout.log}
         onAction={onAction}
       />
     );

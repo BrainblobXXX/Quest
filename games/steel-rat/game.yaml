@@ -8,6 +8,7 @@ status: beta
 revision: '1'
 entry: prolog
 presentation: classic
+theme: steel-rat
 initial:
   playerName: Новобранец
   counters:

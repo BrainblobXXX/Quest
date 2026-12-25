@@ -10161,3 +10161,33 @@ body.library-preview-open .control-panel::after {
 .dev-graph-search-results { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
 .dev-graph-result { text-align: left; white-space: normal; }
 .dev-node.is-match rect { stroke: #f1c35a; stroke-width: 2; filter: drop-shadow(0 0 5px rgba(217, 178, 76, .5)); }
+
+/* Выбор заклинаний в тактической битве — горизонтальная панель. */
+.tactical-actions.is-spell-select {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+.tactical-actions.is-spell-select .choice {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 46px;
+  text-align: left;
+}
+.tactical-actions.is-spell-select .tactical-action-icon {
+  flex: 0 0 24px;
+  margin-right: 0;
+  vertical-align: 0;
+}
+@media (max-width: 720px) {
+  .tactical-actions.is-spell-select {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tactical-actions.is-spell-select .choice {
+    min-height: 42px;
+    font-size: 12px;
+  }
+}

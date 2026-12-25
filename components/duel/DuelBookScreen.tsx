@@ -56,6 +56,25 @@ export function DuelBookScreen({ core, onExit }: { core: LoadedCoreGame; onExit:
     void preloadDuelStoryAssets(core.story, contentBase, core.assetVersion);
   }, [core.story, core.assetVersion, contentBase]);
 
+  // Меню и сетевая часть файтинга тоже используют тему книги.
+  useEffect(() => {
+    const theme = core.theme ?? core.story.theme ?? core.id;
+    const previousTheme = document.body.dataset.bookTheme;
+    document.body.dataset.bookTheme = theme;
+    let style: HTMLStyleElement | undefined;
+    if (core.themeCssText) {
+      style = document.createElement('style');
+      style.dataset.bookTheme = theme;
+      style.textContent = core.themeCssText;
+      document.head.appendChild(style);
+    }
+    return () => {
+      style?.remove();
+      if (previousTheme) document.body.dataset.bookTheme = previousTheme;
+      else delete document.body.dataset.bookTheme;
+    };
+  }, [core.id, core.story.theme, core.theme, core.themeCssText]);
+
   useEffect(() => {
     if (screen === 'game') return;
     audio.playMusicPlaylist(duelMenuTrackUrls(contentBase), 1.2);
