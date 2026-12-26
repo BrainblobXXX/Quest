@@ -215,8 +215,8 @@ export function CombatView({
                   void runCombatSequence(
                     [
                       { id: 'player-shot', delayMs: 0 },
-                      { id: 'enemy-impact', delayMs: node.effectFrames?.length ? 3000 : CORE_TIMING.shot },
-                      { id: 'impact-end', delayMs: node.effectFrames?.length ? 500 : CORE_TIMING.impact },
+                      { id: 'enemy-impact', delayMs: node.effectFrames?.length ? CORE_TIMING.effect : CORE_TIMING.shot },
+                      { id: 'impact-end', delayMs: node.effectFrames?.length ? CORE_TIMING.effectImpact : CORE_TIMING.impact },
                     ],
                     {
                       onStep: (step) => {

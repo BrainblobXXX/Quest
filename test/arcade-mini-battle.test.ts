@@ -9,6 +9,7 @@ import {
   type CoreStory,
   type PluginContext,
 } from '../lib/core';
+import { CORE_TIMING } from '../lib/core/timing';
 import {
   ZOMBIE_ARCADE_GRENADE_PRICE,
   ZOMBIE_ARCADE_MAX_GRENADES,
@@ -208,6 +209,56 @@ test('arcade mini battle: grenade is available in fight and is consumed on throw
   assert.equal(thrown.battle?.phase, 'rolling');
   assert.equal(thrown.battle?.lastAttackKind, 'grenade');
   assert.ok(thrown.battle?.log.some((line) => line.includes('Гранат')));
+  const thrownView = arcadeMiniBattlePlugin.view?.(thrown);
+  const thrownNode = thrownView?.body[0];
+  let throwDelay = 0;
+  if (thrownNode?.type === 'activity') {
+    const viewState = thrownNode.state as { battleView?: { body?: { type?: string; autoDelay?: number }[] } };
+    throwDelay = viewState.battleView?.body?.find((node) => node.type === 'combat')?.autoDelay ?? 0;
+  }
+  assert.ok(throwDelay > CORE_TIMING.resolve);
+});
+
+test('arcade mini battle: grenades are disabled in the final fight with Yurr', () => {
+  const session = started();
+  const base = stateOf(session);
+  const ctx = context();
+  const wave10 = arcadeMiniBattlePlugin.reduce(
+    { ...base, phase: 'shop' as const, waveNumber: 9, money: 100 },
+    { type: 'next-wave' },
+    ctx,
+  ).state;
+  assert.equal(wave10.waveNumber, 10);
+  assert.equal(wave10.wave?.enemy.kind, 'yurr');
+  assert.ok(wave10.battle);
+
+  const readied = {
+    ...wave10,
+    grenades: 1,
+    battle: {
+      ...wave10.battle,
+      phase: 'fight' as const,
+      grenades: 1,
+      selectedWeaponId: 'sword',
+      lastWeaponTitle: 'Меч',
+    },
+  };
+  const view = arcadeMiniBattlePlugin.view?.(readied);
+  const activityNode = view?.body[0];
+  let actions: { id: string; label: string }[] = [];
+  if (activityNode?.type === 'activity') {
+    const viewState = activityNode.state as { battleView?: { body?: { type?: string; actions?: { id: string; label: string }[] }[] } };
+    const combat = viewState.battleView?.body?.find((node) => node.type === 'combat');
+    actions = combat?.actions ?? [];
+  }
+  assert.ok(!actions.some((action) => action.id === 'use:grenade'));
+
+  const blocked = arcadeMiniBattlePlugin.reduce(readied, {
+    type: 'battle',
+    payload: { type: 'use:grenade' },
+  }, ctx).state;
+  assert.equal(blocked.battle?.phase, 'fight');
+  assert.equal(blocked.grenades, 1);
 });
 
 test('arcade mini battle: finishing a won battle adds loot and opens the shop', () => {

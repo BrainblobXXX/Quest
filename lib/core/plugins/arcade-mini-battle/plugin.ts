@@ -75,9 +75,13 @@ function battleConfigFor(wave: ZombieArcadeWave): ZombieCombatConfig {
     ...(enemy.enemyAttackRoll ? { enemyAttackRoll: enemy.enemyAttackRoll } : {}),
     ...(enemy.attackMultiplier ? { enemyAttackMultiplier: enemy.attackMultiplier } : {}),
     ...(enemy.armor !== undefined ? { threshold: enemy.armor } : {}),
-    grenadeItem: ZOMBIE_ARCADE_GRENADE_ITEM,
-    grenadeDamage: ZOMBIE_ARCADE_GRENADE_DAMAGE,
-    grenadeFreeAction: true,
+    ...(enemy.kind !== 'yurr'
+      ? {
+          grenadeItem: ZOMBIE_ARCADE_GRENADE_ITEM,
+          grenadeDamage: ZOMBIE_ARCADE_GRENADE_DAMAGE,
+          grenadeFreeAction: true,
+        }
+      : {}),
     ...(enemy.kind === 'yurr' ? { allowedWeapons: ['fists', 'penknife', 'baseball_bat', 'axe', 'crowbar', 'sword'] } : {}),
   };
 }

@@ -15,6 +15,8 @@ export const CORE_TIMING = {
   resultHold: 700,
   shot: coreMs(480),
   impact: 420,
+  effect: 3000,
+  effectImpact: 500,
   afterShot: 500,
   enemyHit: coreMs(620),
   // кубики + результат + выстрел + пауза перед ударом врага

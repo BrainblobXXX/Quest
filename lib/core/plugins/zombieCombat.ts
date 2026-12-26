@@ -540,7 +540,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       if (medkitCount(state) > 0 && state.stamina < state.restoreStamina) {
         addFightAction('use:medkit', 'АПТЕЧКА', 'secondary');
       }
-      if (grenadeCount(state) > 0) {
+      if (state.config.grenadeItem && grenadeCount(state) > 0) {
         addFightAction('use:grenade', 'КИНУТЬ ГРАНАТУ', 'secondary', 'assets/items/grenade.webp');
       }
       addFightAction('loadout', 'СМЕНИТЬ ОРУЖИЕ', 'secondary');
@@ -587,7 +587,12 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       ...(state.lastEnemyRoll ? { lastEnemyRoll: state.lastEnemyRoll } : {}),
       ...(state.lastEnemyAttack ? { enemyAttack: true } : {}),
       ...(actions.length ? { actions } : {}),
-      ...(phase === 'rolling' ? { autoAction: 'attack:resolve', autoDelay: CORE_TIMING.resolve + (state.config.allies?.length ?? 0) * CORE_TIMING.ally } : {}),
+      ...(phase === 'rolling' ? {
+        autoAction: 'attack:resolve',
+        autoDelay: (state.lastAttackKind === 'grenade'
+          ? CORE_TIMING.roll + CORE_TIMING.resultHold + CORE_TIMING.effect + CORE_TIMING.effectImpact + 300
+          : CORE_TIMING.resolve) + (state.config.allies?.length ?? 0) * CORE_TIMING.ally,
+      } : {}),
       ...(phase === 'enemy' ? { autoAction: 'attack:enemy', autoDelay: CORE_TIMING.attack } : {}),
       ...(phase === 'dying' ? { autoAction: 'victory:done', autoDelay: CORE_TIMING.victory } : {}),
     };
