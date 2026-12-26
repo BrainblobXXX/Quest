@@ -8,6 +8,8 @@ import {
   ZOMBIE_ARCADE_AMMO_PRICES,
   ZOMBIE_ARCADE_GRENADE_PRICE,
   ZOMBIE_ARCADE_MAX_STAMINA,
+  ZOMBIE_ARCADE_MAX_MEDKITS,
+  ZOMBIE_ARCADE_MAX_GRENADES,
   ZOMBIE_ARCADE_MEDKIT_PRICE,
   ZOMBIE_ARCADE_TOTAL_WAVES,
   ZOMBIE_ARCADE_WEAPON_PRICES,
@@ -165,6 +167,7 @@ export function ArcadeMiniBattleView({
       <p>Ты оказался в подвале вместе с Борисом и Грегором — теми, кто в истории содержит лавку. В боях они не участвуют: ты сражаешься один, а они держат лавку.</p>
       <p>Каждый раунд вы отражаете атаку за атакой. Каждая волна случайна, но становится всё тяжелее: в первой волне половина базового отряда, во второй — базовые 3–8 противников, а дальше количество умножается на 1.5 за каждую следующую волну. В первых двух волнах — только крысы или собаки, начиная с третьей — собаки, обычные зомби и зомби с оружием.</p>
       <p>Волн восемь. Девятая — Зомби-Конг. Десятая — Юрр. За обыск вы получаете от 15 до 25 долларов в базе, сумма тоже умножается на 1.5 за каждую волну. Между волнами можно купить оружие, аптечки, гранаты и патроны у Бориса и Грегора.</p>
+      <p>Ограничения: аптечек — не больше {ZOMBIE_ARCADE_MAX_MEDKITS}, гранат — не больше {ZOMBIE_ARCADE_MAX_GRENADES}.</p>
       <p>Оружие расходует одну коробку патронов за бой. Без патронов им нельзя пользоваться.</p>
       <div className="zombie-arcade-phone">Враги: крысы или собаки в первых двух волнах; с третьей — собаки, зомби без оружия и зомби с оружием.</div>
       <div className="zombie-arcade-buttons">
@@ -193,8 +196,8 @@ export function ArcadeMiniBattleView({
       <div className="zombie-arcade-stats">
         <span>ДЕНЬГИ: ${state.money}</span>
         <VitalHud title="Выносливость" value={state.stamina} max={ZOMBIE_ARCADE_MAX_STAMINA} />
-        <span>АПТЕЧКИ: {state.medkits}</span>
-        <span>ГРАНАТЫ: {state.grenades ?? 0}</span>
+        <span>АПТЕЧКИ: {state.medkits} / {ZOMBIE_ARCADE_MAX_MEDKITS}</span>
+        <span>ГРАНАТЫ: {state.grenades ?? 0} / {ZOMBIE_ARCADE_MAX_GRENADES}</span>
         <span>ПАТРОНЫ: {state.ammo.ammo ?? 0} / {state.ammo.shotgun_ammo ?? 0}</span>
       </div>
       <div className="zombie-arcade-grid">
@@ -231,22 +234,22 @@ export function ArcadeMiniBattleView({
         <button
           type="button"
           className="zombie-arcade-offer"
-          disabled={state.money < ZOMBIE_ARCADE_MEDKIT_PRICE}
+          disabled={state.money < ZOMBIE_ARCADE_MEDKIT_PRICE || state.medkits >= ZOMBIE_ARCADE_MAX_MEDKITS}
           onClick={buyMedkit}
         >
           <img src={`${assetBase}assets/items/medkit.webp`} alt="" />
-          <span><b>Аптечка</b><small>в наличии: {state.medkits}</small></span>
-          <em>${ZOMBIE_ARCADE_MEDKIT_PRICE}</em>
+          <span><b>Аптечка</b><small>в наличии: {state.medkits} / {ZOMBIE_ARCADE_MAX_MEDKITS}</small></span>
+          <em>{state.medkits >= ZOMBIE_ARCADE_MAX_MEDKITS ? 'МАКС' : `$${ZOMBIE_ARCADE_MEDKIT_PRICE}`}</em>
         </button>
         <button
           type="button"
           className="zombie-arcade-offer"
-          disabled={state.money < ZOMBIE_ARCADE_GRENADE_PRICE}
+          disabled={state.money < ZOMBIE_ARCADE_GRENADE_PRICE || (state.grenades ?? 0) >= ZOMBIE_ARCADE_MAX_GRENADES}
           onClick={buyGrenade}
         >
           <img src={`${assetBase}assets/items/grenade.webp`} alt="" />
-          <span><b>Гранаты</b><small>в наличии: {state.grenades ?? 0}</small></span>
-          <em>${ZOMBIE_ARCADE_GRENADE_PRICE}</em>
+          <span><b>Гранаты</b><small>в наличии: {state.grenades ?? 0} / {ZOMBIE_ARCADE_MAX_GRENADES}</small></span>
+          <em>{(state.grenades ?? 0) >= ZOMBIE_ARCADE_MAX_GRENADES ? 'МАКС' : `$${ZOMBIE_ARCADE_GRENADE_PRICE}`}</em>
         </button>
       </div>
       {state.log.length > 0 && <div className="zombie-arcade-log">{state.log.slice(-5).map((line) => <p key={line}>{line}</p>)}</div>}

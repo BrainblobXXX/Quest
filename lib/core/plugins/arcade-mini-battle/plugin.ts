@@ -10,6 +10,8 @@ import {
   ZOMBIE_ARCADE_GRENADE_ITEM,
   ZOMBIE_ARCADE_GRENADE_PRICE,
   ZOMBIE_ARCADE_MAX_STAMINA,
+  ZOMBIE_ARCADE_MAX_MEDKITS,
+  ZOMBIE_ARCADE_MAX_GRENADES,
   ZOMBIE_ARCADE_MEDKIT_PRICE,
   ZOMBIE_ARCADE_TOTAL_WAVES,
   ZOMBIE_ARCADE_WEAPON_DEFS,
@@ -106,8 +108,8 @@ function syncBattle(state: ArcadeMiniBattleState, battle: ZombieCombatState): Ar
     ...state,
     battle,
     stamina: battle.stamina,
-    medkits: battle.medkits ?? state.medkits,
-    grenades: battle.grenades ?? state.grenades ?? 0,
+    medkits: Math.min(ZOMBIE_ARCADE_MAX_MEDKITS, battle.medkits ?? state.medkits),
+    grenades: Math.min(ZOMBIE_ARCADE_MAX_GRENADES, battle.grenades ?? state.grenades ?? 0),
   };
 }
 
@@ -126,8 +128,8 @@ function finishBattle(state: ArcadeMiniBattleState, ctx: PluginContext): ArcadeM
       ...state,
       phase: 'defeat',
       stamina: state.battle.stamina,
-      medkits: state.battle.medkits ?? state.medkits,
-      grenades: state.battle.grenades ?? state.grenades ?? 0,
+      medkits: Math.min(ZOMBIE_ARCADE_MAX_MEDKITS, state.battle.medkits ?? state.medkits),
+      grenades: Math.min(ZOMBIE_ARCADE_MAX_GRENADES, state.battle.grenades ?? state.grenades ?? 0),
       battle: undefined,
     };
   }
@@ -138,8 +140,8 @@ function finishBattle(state: ArcadeMiniBattleState, ctx: PluginContext): ArcadeM
     ...state,
     phase: won ? 'victory' : 'shop',
     stamina: state.battle.stamina,
-    medkits: state.battle.medkits ?? state.medkits,
-    grenades: state.battle.grenades ?? state.grenades ?? 0,
+    medkits: Math.min(ZOMBIE_ARCADE_MAX_MEDKITS, state.battle.medkits ?? state.medkits),
+    grenades: Math.min(ZOMBIE_ARCADE_MAX_GRENADES, state.battle.grenades ?? state.grenades ?? 0),
     money: state.money + loot,
     lastLoot: loot,
     battle: undefined,
@@ -232,11 +234,11 @@ export const arcadeMiniBattlePlugin: MechanicPlugin<ArcadeMiniBattleState, Arcad
         };
       }
     } else if (type === 'buy-medkit') {
-      if (state.phase === 'shop' && state.money >= ZOMBIE_ARCADE_MEDKIT_PRICE) {
+      if (state.phase === 'shop' && state.money >= ZOMBIE_ARCADE_MEDKIT_PRICE && state.medkits < ZOMBIE_ARCADE_MAX_MEDKITS) {
         next = { ...state, money: state.money - ZOMBIE_ARCADE_MEDKIT_PRICE, medkits: state.medkits + 1, log: [...state.log, 'КУПЛЕНО: аптечка.'] };
       }
     } else if (type === 'buy-grenade') {
-      if (state.phase === 'shop' && state.money >= ZOMBIE_ARCADE_GRENADE_PRICE) {
+      if (state.phase === 'shop' && state.money >= ZOMBIE_ARCADE_GRENADE_PRICE && (state.grenades ?? 0) < ZOMBIE_ARCADE_MAX_GRENADES) {
         next = { ...state, money: state.money - ZOMBIE_ARCADE_GRENADE_PRICE, grenades: (state.grenades ?? 0) + 1, log: [...state.log, 'КУПЛЕНО: граната.'] };
       }
     } else if (type === 'restart') {

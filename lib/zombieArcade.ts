@@ -112,6 +112,8 @@ export const ZOMBIE_ARCADE_WEAPON_PRICES: Record<string, number> = {
 export const ZOMBIE_ARCADE_AMMO_PRICES: Record<string, number> = { ammo: 10, shotgun_ammo: 15 };
 export const ZOMBIE_ARCADE_MEDKIT_PRICE = 25;
 export const ZOMBIE_ARCADE_GRENADE_PRICE = 20;
+export const ZOMBIE_ARCADE_MAX_MEDKITS = 3;
+export const ZOMBIE_ARCADE_MAX_GRENADES = 5;
 export const ZOMBIE_ARCADE_GRENADE_ITEM = 'grenade';
 export const ZOMBIE_ARCADE_GRENADE_DAMAGE = '2d6+1';
 

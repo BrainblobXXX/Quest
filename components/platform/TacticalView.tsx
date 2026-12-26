@@ -437,9 +437,9 @@ export function TacticalView({
                 draggable={false}
                 style={{
                   '--spell-start-x': `${(unit.x / metrics.width) * 100}%`,
-                  '--spell-start-y': `calc(${(unit.y / metrics.height) * 100}% - max(1.96cqw, 9px))`,
+                  '--spell-start-y': `calc(${(unit.y / metrics.height) * 100}% - max(1.96cqw, 13.5px))`,
                   '--spell-end-x': `${(castTarget.x / metrics.width) * 100}%`,
-                  '--spell-end-y': `calc(${(castTarget.y / metrics.height) * 100}% - max(1.96cqw, 9px))`,
+                  '--spell-end-y': `calc(${(castTarget.y / metrics.height) * 100}% - max(1.96cqw, 13.5px))`,
                   zIndex: 10000,
                 } as React.CSSProperties}
               />

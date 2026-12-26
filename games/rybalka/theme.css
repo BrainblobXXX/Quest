@@ -895,3 +895,16 @@ body[data-book-theme="rybalka"] .core-lamp-screen:not(.is-competition) .fishing-
   background-repeat: no-repeat;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), inset 0 0 42px rgba(42, 82, 75, .12);
 }
+
+/* Мобильная рыбалка: сильнее приближаем озеро, чтобы удочка была над водой. */
+@media (max-width: 760px) {
+  body[data-book-theme="rybalka"] .core-lamp-screen:not(.is-competition) .fishing-visual {
+    background-size: cover, 150% auto;
+    background-position: center, center 58%;
+  }
+
+  body[data-book-theme="rybalka"] .core-lamp-screen:not(.is-competition) .fishing-visual .generic-stage-primary {
+    align-items: center;
+    justify-content: center;
+  }
+}

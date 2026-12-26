@@ -10191,3 +10191,59 @@ body.library-preview-open .control-panel::after {
     font-size: 12px;
   }
 }
+
+/* Мобильные мини-игры: действия — под анимацией, а не над ней. */
+@media (max-width: 760px) {
+  .core-lamp-screen .combat-layout-with-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .core-lamp-screen .combat-layout-with-visual > .combat-main {
+    display: contents;
+  }
+
+  .core-lamp-screen .combat-layout-with-visual .breath-control-panel,
+  .core-lamp-screen .combat-layout-with-visual .wound-control-panel,
+  .core-lamp-screen .combat-layout-with-visual .nails-control-panel,
+  .core-lamp-screen .combat-layout-with-visual .roulette-control-panel,
+  .core-lamp-screen .combat-layout-with-visual .lockpick-control-panel {
+    display: contents !important;
+  }
+
+  .core-lamp-screen .combat-layout-with-visual > .combat-main > *,
+  .core-lamp-screen .combat-layout-with-visual .breath-control-panel > *,
+  .core-lamp-screen .combat-layout-with-visual .wound-control-panel > *,
+  .core-lamp-screen .combat-layout-with-visual .nails-control-panel > *,
+  .core-lamp-screen .combat-layout-with-visual .roulette-control-panel > *,
+  .core-lamp-screen .combat-layout-with-visual .lockpick-control-panel > * {
+    order: 0;
+  }
+
+  .core-lamp-screen .combat-layout-with-visual > .combat-visual,
+  .core-lamp-screen .combat-layout-with-visual > .fishing-visual {
+    order: 5;
+    width: 100%;
+    margin: 0;
+  }
+
+  .core-lamp-screen .combat-layout-with-visual .combat-choices,
+  .core-lamp-screen .combat-layout-with-visual .stop-chance,
+  .core-lamp-screen .combat-layout-with-visual .breath-action-button,
+  .core-lamp-screen .combat-layout-with-visual .wound-tighten-button,
+  .core-lamp-screen .combat-layout-with-visual .nails-pull-button,
+  .core-lamp-screen .combat-layout-with-visual .roulette-actions,
+  .core-lamp-screen .combat-layout-with-visual .lockpick-actions {
+    order: 9;
+  }
+
+  .core-lamp-screen .combat-layout-with-visual .breath-ring-hint,
+  .core-lamp-screen .combat-layout-with-visual .wound-hint,
+  .core-lamp-screen .combat-layout-with-visual .nails-hint,
+  .core-lamp-screen .combat-layout-with-visual .roulette-hint,
+  .core-lamp-screen .combat-layout-with-visual .lockpick-hint {
+    order: 3;
+  }
+}

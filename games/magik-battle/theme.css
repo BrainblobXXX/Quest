@@ -1067,11 +1067,67 @@ body[data-book-theme="magik-battle"] .core-lamp-scroll:has(.tactical-panel) > .s
 /* Мобильный тактический экран: не даём полю и заднику схлопнуться в узкую полоску. */
 @media (max-width: 720px) {
   body[data-book-theme="magik-battle"] .tactical-panel .tactical-map {
-    min-height: clamp(135px, 21.5vh, 198px);
+    height: clamp(135px, 21.5vh, 198px);
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
   }
 }
 
 /* Проджектайлы летят на уровне груди персонажа, а не пояса. */
 body[data-book-theme="magik-battle"] .tactical-panel .tactical-map {
   container-type: inline-size;
+}
+
+/* Мобильная тактическая арена: поле в 1.5 раза крупнее и скроллится по ширине. */
+@media (max-width: 720px) {
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-stage {
+    overflow-x: auto;
+    overflow-y: hidden;
+    align-items: flex-start;
+    justify-content: flex-start;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-map {
+    flex: 0 0 auto;
+    width: 150%;
+    max-width: none;
+    height: clamp(203px, 32.25vh, 297px);
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-unit.is-vector,
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-enemy {
+    min-width: 24px;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-corpse {
+    min-width: 27px;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-wall {
+    min-width: 15px;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-spell {
+    min-width: 12px;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-shield {
+    min-width: 17px;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-unit-name {
+    font-size: 13.5px;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-enemy-hp {
+    height: 6px;
+    margin-top: 3px;
+  }
 }

@@ -11,6 +11,8 @@ import {
 } from '../lib/core';
 import {
   ZOMBIE_ARCADE_GRENADE_PRICE,
+  ZOMBIE_ARCADE_MAX_GRENADES,
+  ZOMBIE_ARCADE_MAX_MEDKITS,
   ZOMBIE_ARCADE_WEAPON_DEFS,
   ZOMBIE_ARCADE_WEAPON_PRICES,
 } from '../lib/zombieArcade';
@@ -119,6 +121,42 @@ test('arcade mini battle: shop purchases require money and are recorded', () => 
   ).state;
   assert.equal(withGrenade.money, 60 - ZOMBIE_ARCADE_GRENADE_PRICE);
   assert.equal(withGrenade.grenades, 1);
+});
+
+test('arcade mini battle: medkits and grenades are capped in the shop', () => {
+  const session = started();
+  const base = stateOf(session);
+  const ctx = context();
+  const shop = { ...base, phase: 'shop' as const, money: 500, waveNumber: 1 };
+
+  const medkitsAtCap = arcadeMiniBattlePlugin.reduce(
+    { ...shop, medkits: ZOMBIE_ARCADE_MAX_MEDKITS },
+    { type: 'buy-medkit' },
+    ctx,
+  ).state;
+  assert.equal(medkitsAtCap.medkits, ZOMBIE_ARCADE_MAX_MEDKITS);
+  assert.equal(medkitsAtCap.money, 500);
+
+  const grenadesAtCap = arcadeMiniBattlePlugin.reduce(
+    { ...shop, grenades: ZOMBIE_ARCADE_MAX_GRENADES },
+    { type: 'buy-grenade' },
+    ctx,
+  ).state;
+  assert.equal(grenadesAtCap.grenades, ZOMBIE_ARCADE_MAX_GRENADES);
+  assert.equal(grenadesAtCap.money, 500);
+
+  const lastMedkit = arcadeMiniBattlePlugin.reduce(
+    { ...shop, medkits: ZOMBIE_ARCADE_MAX_MEDKITS - 1 },
+    { type: 'buy-medkit' },
+    ctx,
+  ).state;
+  assert.equal(lastMedkit.medkits, ZOMBIE_ARCADE_MAX_MEDKITS);
+  const lastGrenade = arcadeMiniBattlePlugin.reduce(
+    { ...shop, grenades: ZOMBIE_ARCADE_MAX_GRENADES - 1 },
+    { type: 'buy-grenade' },
+    ctx,
+  ).state;
+  assert.equal(lastGrenade.grenades, ZOMBIE_ARCADE_MAX_GRENADES);
 });
 
 test('arcade mini battle: weapon balance and shop order for the alpha list', () => {
