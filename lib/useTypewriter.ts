@@ -30,17 +30,19 @@ export function useTypewriter(text: string, options: Options = {}) {
   const speedRef = useRef(speedMs);
   const commaPauseRef = useRef(commaPauseMs);
   const periodPauseRef = useRef(periodPauseMs);
-  speedRef.current = Math.max(1, speedMs / typingSpeed);
-  commaPauseRef.current = Math.max(1, commaPauseMs / typingSpeed);
-  periodPauseRef.current = Math.max(1, periodPauseMs / typingSpeed);
   const finishedRef = useRef(false);
-  const activeResetRef = useRef(resetKey);
-  const activeTextRef = useRef(text);
-  const freshLine = activeResetRef.current !== resetKey || activeTextRef.current !== text;
-  if (freshLine) {
-    activeResetRef.current = resetKey;
-    activeTextRef.current = text;
-  }
+  const [prevLine, setPrevLine] = useState({ resetKey, text });
+  const freshLine = prevLine.resetKey !== resetKey || prevLine.text !== text;
+
+  useEffect(() => {
+    speedRef.current = Math.max(1, speedMs / typingSpeed);
+    commaPauseRef.current = Math.max(1, commaPauseMs / typingSpeed);
+    periodPauseRef.current = Math.max(1, periodPauseMs / typingSpeed);
+  }, [speedMs, commaPauseMs, periodPauseMs, typingSpeed]);
+
+  useEffect(() => {
+    setPrevLine({ resetKey, text });
+  }, [resetKey, text]);
 
   useEffect(() => {
     finishedRef.current = false;
@@ -83,8 +85,7 @@ export function useTypewriter(text: string, options: Options = {}) {
   }, [text, charsPerTick, enabled, resetKey]);
 
   const skip = useCallback(() => {
-    activeResetRef.current = resetKey;
-    activeTextRef.current = text;
+    setPrevLine({ resetKey, text });
     finishedRef.current = true;
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);

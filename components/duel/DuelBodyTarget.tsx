@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { GAME_ZONE_LABELS, FIGHTER_GENDER, fighterSilhouette, type FighterAction } from '@/lib/duel/config';
+import { GAME_ZONE_LABELS, FIGHTER_GENDER, fighterSilhouette } from '@/lib/duel/config';
 import type { DuelZone, FighterCharacter } from '@/lib/duel/types';
 
 const SILHOUETTES = {

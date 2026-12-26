@@ -18,7 +18,7 @@ function packageSession() {
 }
 
 function startFight(scene: string) {
-  const { registry, session } = packageSession();
+  const { session } = packageSession();
   let current = dispatch(session, { type: 'goto', scene });
   current = dispatch(current, { type: 'activity.start' });
   return current;
@@ -71,7 +71,7 @@ test('duel-team: бот-бой выбирает противника из фла
 });
 
 test('duel-team: pvp-режим ждёт действия обеих сторон', () => {
-  const { registry, session } = packageSession();
+  const { session } = packageSession();
   let current = dispatch(session, { type: 'effects', effects: [
     { type: 'set_flag', id: 'networkHostCharacter', value: 'zahar' },
     { type: 'set_flag', id: 'networkGuestCharacter', value: 'bimbo' },
@@ -92,7 +92,7 @@ test('duel-team: pvp-режим ждёт действия обеих сторо�
 });
 
 test('duel-team: 2 на 2, защита и контратака, боты не защищают', () => {
-  const { registry, session } = packageSession();
+  const { session } = packageSession();
   let current = dispatch(session, { type: 'effects', effects: [{ type: 'set_flag', id: 'heroine', value: 'alt_girl' }] });
   current = dispatch(current, { type: 'goto', scene: 'chapter_7_fight' });
   current = dispatch(current, { type: 'activity.start' });
@@ -114,7 +114,7 @@ test('duel-team: 2 на 2, защита и контратака, боты не �
 });
 
 test('duel-team: взаимная атака разрешается одним обменом', () => {
-  const { registry, session } = packageSession();
+  const { session } = packageSession();
   let current = dispatch(session, { type: 'effects', effects: [{ type: 'set_flag', id: 'heroine', value: 'alt_girl' }] });
   current = dispatch(current, { type: 'goto', scene: 'chapter_7_fight' });
   current = dispatch(current, { type: 'activity.start' });

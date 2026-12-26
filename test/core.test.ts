@@ -22,6 +22,7 @@ const story: CoreStory = {
     flags: { met_guide: true },
     time: { day: 2 },
   },
+  items: { coin: { title: 'Монета' } },
   scenes: {
     start: {
       id: 'start',

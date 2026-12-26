@@ -1,14 +1,38 @@
 import { applyEffects } from './effects';
 import { evaluateCondition } from './conditions';
+import { builtinPlugins } from './plugins';
 import type { Rng } from '../rng';
 import type {
   CoreActorState,
   CoreChoice,
+  CoreCondition,
+  CoreEffect,
   CoreScene,
   CoreSceneProp,
   CoreState,
   CoreStory,
 } from './types';
+
+function walkConditionRefs(condition: CoreCondition | undefined, visit: (condition: CoreCondition) => void): void {
+  if (!condition || typeof condition !== 'object') return;
+  visit(condition);
+  if ('not' in condition && condition.not) walkConditionRefs(condition.not, visit);
+  if ('all' in condition && Array.isArray(condition.all)) for (const nested of condition.all) walkConditionRefs(nested, visit);
+  if ('any' in condition && Array.isArray(condition.any)) for (const nested of condition.any) walkConditionRefs(nested, visit);
+}
+
+/** Собирает имена счётчиков, упомянутые в конфигах activity (ключи *counter*). */
+function collectCounterConfigNames(value: unknown, into: Set<string>): void {
+  if (!value || typeof value !== 'object') return;
+  if (Array.isArray(value)) {
+    for (const item of value) collectCounterConfigNames(item, into);
+    return;
+  }
+  for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+    if (/counter/i.test(key) && typeof nested === 'string' && nested) into.add(nested);
+    else collectCounterConfigNames(nested, into);
+  }
+}
 
 export class CoreStoryError extends Error {
   constructor(
@@ -32,11 +56,25 @@ export function availableChoices(story: CoreStory, state: CoreState): CoreChoice
   return (scene.choices ?? []).filter((choice) => evaluateCondition(state, choice.if));
 }
 
+/**
+ * Единое правило стартовых счётчиков: `stats[id].initial` — значение по
+ * умолчанию, а явный `initial.counters[id]` его переопределяет. Оба поля —
+ * и `player.counters`, и `state.initialCounters` — считаются отсюда.
+ */
+export function resolveInitialCounters(story: CoreStory): Record<string, number> {
+  const counters: Record<string, number> = {};
+  for (const [id, stat] of Object.entries(story.stats ?? {})) {
+    if (stat.initial !== undefined) counters[id] = stat.initial;
+  }
+  return { ...counters, ...(story.initial?.counters ?? {}) };
+}
+
 export function createPlayer(story: CoreStory): CoreActorState {
+  const counters = resolveInitialCounters(story);
   return {
     id: 'player',
     name: story.initial?.playerName ?? 'ИГРОК',
-    counters: { ...(story.initial?.counters ?? {}) },
+    counters,
     items: Object.fromEntries(
       Object.entries(story.initial?.items ?? {}).map(([id, count]) => [id, { count }]),
     ),
@@ -95,7 +133,7 @@ export function createState(story: CoreStory): CoreState {
     log: [],
     sceneLogStart: 0,
     initialRollDone: false,
-    initialCounters: { ...(story.initial?.counters ?? {}) },
+    initialCounters: resolveInitialCounters(story),
     pluginState: {},
     encounters: Object.fromEntries(
       Object.entries(story.encounters ?? {}).map(([id, encounter]) => [
@@ -116,7 +154,7 @@ export function createState(story: CoreStory): CoreState {
  * Кровотечение: каждый новый переход тратит одну комнату. Найденная аптечка
  * расходуется автоматически и снимает кровотечение.
  */
-function applyBleeding(story: CoreStory, state: CoreState): CoreState {
+function applyBleeding(story: CoreStory, state: CoreState, rng: Rng = Math.random): CoreState {
   const bleeding = story.bleeding;
   if (!bleeding) return state;
   const remainingBefore = state.player.counters[bleeding.counter] ?? 0;
@@ -146,14 +184,18 @@ function applyBleeding(story: CoreStory, state: CoreState): CoreState {
   }
 
   log.push('КРОВОТЕЧЕНИЕ: три комнаты истекли.');
-  return {
+  const dead: CoreState = {
     ...state,
-    scene: bleeding.deathScene,
     status: 'lost',
-    sceneLogStart: log.length,
     player: { ...state.player, counters },
     log,
   };
+  if (story.scenes[bleeding.deathScene]) {
+    // Смерть от кровотечения — такой же переход: visited/onEnter сцены смерти
+    // должны сработать (через enterScene), а не просто меняем state.scene.
+    return enterScene(story, dead, bleeding.deathScene, rng, { skipTransitionCost: true });
+  }
+  return { ...dead, scene: bleeding.deathScene, sceneLogStart: log.length };
 }
 
 /** Войти в сцену и применить её onEnter. */
@@ -162,8 +204,19 @@ export function enterScene(
   state: CoreState,
   id: string,
   rng: Rng = Math.random,
-  options?: { skipTransitionCost?: boolean; forceTransitionCost?: boolean },
+  options?: {
+    skipTransitionCost?: boolean;
+    forceTransitionCost?: boolean;
+    /** Внутреннее: глубина рекурсии переходов (защита от циклов). */
+    enterDepth?: number;
+    /** Внутреннее: цепочка сцен, пройденных через onEnter-goto. */
+    gotoChain?: readonly string[];
+  },
 ): CoreState {
+  const enterDepth = options?.enterDepth ?? 0;
+  if (enterDepth > 64) throw new CoreStoryError('E_GOTO_CYCLE', `transition recursion too deep at scene ${id}`);
+  const gotoChain = options?.gotoChain ?? [];
+  if (gotoChain.includes(id)) throw new CoreStoryError('E_GOTO_CYCLE', `goto cycle: ${[...gotoChain, id].join(' -> ')}`);
   const scene = story.scenes[id];
   if (!scene) throw new CoreStoryError('E_SCENE_MISSING', `scene ${id}`);
   const carried = state.scene !== id ? openSingleProp(story, state, state.scene) : state;
@@ -196,7 +249,7 @@ export function enterScene(
           { ...sceneCarried, status: 'lost' },
           transitionCost.deathScene,
           rng,
-          { skipTransitionCost: true },
+          { skipTransitionCost: true, enterDepth: enterDepth + 1 },
         );
       }
     }
@@ -206,39 +259,47 @@ export function enterScene(
     scene: id,
     visited: sceneCarried.visited[sceneCarried.visited.length - 1] === id ? sceneCarried.visited : [...sceneCarried.visited, id],
     sceneLogStart: sceneCarried.log.length,
+    // Курсор диалога привязан к сцене: при переходе в другую сцену сбрасываем.
+    ...(sceneCarried.scene === id ? {} : { dialogueCursor: undefined }),
   };
   let next = applyEffects(entered, scene.onEnter, story.items, rng);
-  if (carried.scene !== id) next = applyBleeding(story, next);
+  if (next.scene !== id) {
+    // onEnter содержит goto: это полноценный переход в целевую сцену, а не
+    // просто подмена state.scene.
+    return enterScene(story, { ...next, scene: id }, next.scene, rng, {
+      enterDepth: enterDepth + 1,
+      gotoChain: [...gotoChain, id],
+    });
+  }
+  if (carried.scene !== id) next = applyBleeding(story, next, rng);
   const vitalIds = Object.entries(story.stats ?? {})
     .filter(([, stat]) => stat.vital)
     .map(([statId]) => statId);
   if (vitalIds.length === 0) return next;
   const counters = { ...next.player.counters };
-  let depleted = false;
-  for (const statId of vitalIds) {
-    const value = counters[statId] ?? 0;
-    if (value <= 0) depleted = true;
-    counters[statId] = Math.max(0, value);
-  }
+  const depleted = vitalIds.filter((statId) => (counters[statId] ?? 0) <= 0);
+  for (const statId of vitalIds) counters[statId] = Math.max(0, counters[statId] ?? 0);
   let clamped: CoreState = { ...next, player: { ...next.player, counters } };
   const medkits = clamped.player.items.medkit?.count ?? 0;
-  if (depleted && medkits > 0 && vitalIds.includes('stamina') && clamped.status === 'active' && id !== '__death') {
+  // Текущий контракт ядра: аптечка лечит только «stamina», и только если именно
+  // она истощена. Истощённый другой vital не «воскрешается» чужой аптечкой.
+  if (depleted.includes('stamina') && medkits > 0 && vitalIds.includes('stamina') && clamped.status === 'active' && id !== '__death') {
     const target = clamped.initialCounters?.stamina ?? story.stats?.stamina?.initial ?? story.stats?.stamina?.max ?? 20;
     if (target > 0) {
-      counters.stamina = Math.max(1, target);
+      const healedCounters = { ...clamped.player.counters, stamina: Math.max(1, target) };
       const items = { ...clamped.player.items };
       if (medkits > 1) items.medkit = { ...items.medkit, count: medkits - 1 };
       else delete items.medkit;
       clamped = {
         ...clamped,
-        player: { ...clamped.player, counters, items },
+        player: { ...clamped.player, counters: healedCounters, items },
         log: [...clamped.log, 'АПТЕЧКА: Выносливость восстановлена автоматически.'],
       };
-      depleted = false;
     }
   }
-  if (!depleted || clamped.status !== 'active' || id === '__death') return clamped;
-  const death = story.scenes.__death ? enterScene(story, { ...clamped, status: 'lost' }, '__death', rng) : { ...clamped, status: 'lost' as const };
+  const stillDepleted = depleted.some((statId) => (clamped.player.counters[statId] ?? 0) <= 0);
+  if (!stillDepleted || clamped.status !== 'active' || id === '__death') return clamped;
+  const death = story.scenes.__death ? enterScene(story, { ...clamped, status: 'lost' }, '__death', rng, { enterDepth: enterDepth + 1 }) : { ...clamped, status: 'lost' as const };
   return death;
 }
 
@@ -248,7 +309,7 @@ export function choose(story: CoreStory, state: CoreState, choiceId: string, rng
   const choice = availableChoices(story, state).find((item) => item.id === choiceId);
   if (!choice) throw new CoreStoryError('E_CHOICE_UNAVAILABLE', `choice ${choiceId}`);
 
-  let next = applyEffects(state, choice.effects, story.items);
+  let next = applyEffects(state, choice.effects, story.items, rng);
   if (choice.openProp) next = markPropOpen(next, state.scene, choice.openProp);
   const target = choice.to ?? (next.scene !== state.scene ? next.scene : undefined);
   if (!target) throw new CoreStoryError('E_CHOICE_TARGET', `choice ${choiceId} has no target`);
@@ -304,6 +365,15 @@ export function validateStory(story: CoreStory): string[] {
       ...(scene.choices ?? []).flatMap((choice) =>
         (choice.effects ?? []).filter((effect) => effect.type === 'goto').map((effect) => effect.scene),
       ),
+      ...((scene.dialogue?.lines ?? []).flatMap((line) => [
+        ...(line.effects ?? []),
+        ...(line.choices ?? []).flatMap((reply) => [
+          ...(reply.effects ?? []),
+          ...(reply.random ?? []).flatMap((variant) => variant.effects ?? []),
+        ]),
+      ])
+        .filter((effect): effect is Extract<CoreEffect, { type: 'goto' }> => effect.type === 'goto')
+        .map((effect) => effect.scene)),
     ].filter((target): target is string => Boolean(target));
     for (const target of targets) {
       if (!story.scenes[target]) errors.push(`E_TARGET_MISSING:${id}->${target}`);
@@ -312,6 +382,153 @@ export function validateStory(story: CoreStory): string[] {
   for (const location of story.map?.locations ?? []) {
     if (location.scene && !story.scenes[location.scene]) {
       errors.push(`E_MAP_TARGET_MISSING:${location.id}->${location.scene}`);
+    }
+  }
+  for (const transitionCost of [story.transitionCost, ...(story.transitionCosts ?? [])]) {
+    if (transitionCost?.deathScene && !story.scenes[transitionCost.deathScene]) {
+      errors.push(`E_DEATH_SCENE_MISSING:${transitionCost.deathScene}`);
+    }
+  }
+  if (story.bleeding) {
+    if (!story.scenes[story.bleeding.deathScene]) {
+      errors.push(`E_BLEEDING_DEATH_MISSING:${story.bleeding.deathScene}`);
+    }
+    if (story.bleeding.medkit && !story.items?.[story.bleeding.medkit]) {
+      errors.push(`E_BLEEDING_MEDKIT_MISSING:${story.bleeding.medkit}`);
+    }
+  }
+  for (const scene of Object.values(story.scenes)) {
+    if (scene.nextRoute?.item && !story.items?.[scene.nextRoute.item]) {
+      errors.push(`E_ROUTE_ITEM_MISSING:${scene.id}:${scene.nextRoute.item}`);
+    }
+  }
+  // Циклы onEnter-goto (A -> B -> A) приводят к бесконечной рекурсии enterScene.
+  {
+    const gotoEdges = new Map<string, string[]>();
+    for (const scene of Object.values(story.scenes)) {
+      const targets = (scene.onEnter ?? [])
+        .filter((effect): effect is Extract<CoreEffect, { type: 'goto' }> => effect.type === 'goto')
+        .map((effect) => effect.scene)
+        .filter((target) => Boolean(story.scenes[target]));
+      if (targets.length) gotoEdges.set(scene.id, targets);
+    }
+    const visiting = new Set<string>();
+    const done = new Set<string>();
+    let cycleAt: string | null = null;
+    const visit = (sceneId: string): boolean => {
+      if (visiting.has(sceneId)) return true;
+      if (done.has(sceneId)) return false;
+      visiting.add(sceneId);
+      for (const target of gotoEdges.get(sceneId) ?? []) {
+        if (visit(target)) return true;
+      }
+      visiting.delete(sceneId);
+      done.add(sceneId);
+      return false;
+    };
+    for (const sceneId of gotoEdges.keys()) {
+      if (visit(sceneId)) { cycleAt = sceneId; break; }
+    }
+    if (cycleAt) errors.push(`E_GOTO_CYCLE:${cycleAt}`);
+  }
+
+  // Ссылки на плагины, предметы, счётчики и актёров.
+  const builtinPluginIds = new Set(builtinPlugins.map((plugin) => plugin.manifest.id));
+  const knownItems = new Set<string>([
+    ...Object.keys(story.items ?? {}),
+    ...Object.keys(story.initial?.items ?? {}),
+  ]);
+  const knownCounters = new Set<string>([
+    ...Object.keys(story.stats ?? {}),
+    ...Object.keys(story.initial?.counters ?? {}),
+    ...Object.keys(story.initial?.world ?? {}),
+    ...(story.hiddenCounters ?? []),
+  ]);
+  if (story.bleeding?.counter) knownCounters.add(story.bleeding.counter);
+  const transitionCosts = [story.transitionCost, ...(story.transitionCosts ?? [])];
+  for (const cost of transitionCosts) {
+    if (cost?.counter) knownCounters.add(cost.counter);
+  }
+  const scenes = Object.values(story.scenes);
+  for (const scene of scenes) {
+    const refs = [
+      ...(scene.activity ? [scene.activity] : []),
+      ...(scene.activity?.preActions ?? []),
+    ];
+    for (const ref of refs) {
+      // optional preAction с отсутствующим плагином runtime пропускает — это не ошибка.
+      const optional = 'optional' in ref && ref.optional === true;
+      if (!optional && ref.type && !builtinPluginIds.has(ref.type)) {
+        errors.push(`E_ACTIVITY_PLUGIN_MISSING:${scene.id}:${ref.type}`);
+      }
+      collectCounterConfigNames(ref.config, knownCounters);
+    }
+  }
+  const checkItem = (id: string, sceneId: string) => {
+    if (!knownItems.has(id)) errors.push(`E_ITEM_REF_MISSING:${sceneId}:${id}`);
+  };
+  const checkCounter = (id: string, sceneId: string) => {
+    if (!knownCounters.has(id)) errors.push(`E_COUNTER_REF_MISSING:${sceneId}:${id}`);
+  };
+  const checkCondition = (condition: CoreCondition | undefined, sceneId: string) => {
+    walkConditionRefs(condition, (current) => {
+      if ('item' in current && current.item?.id) checkItem(current.item.id, sceneId);
+      if ('counter' in current && current.counter?.id) checkCounter(current.counter.id, sceneId);
+    });
+  };
+  const checkEffects = (effects: readonly CoreEffect[] | undefined, sceneId: string) => {
+    for (const effect of effects ?? []) {
+      if (effect.if) checkCondition(effect.if, sceneId);
+      switch (effect.type) {
+        case 'set_item':
+        case 'add_item':
+          checkItem(effect.id, sceneId);
+          break;
+        case 'keep_items':
+          for (const id of effect.ids) checkItem(id, sceneId);
+          for (const id of Object.keys(effect.max ?? {})) checkItem(id, sceneId);
+          break;
+        case 'set_counter':
+        case 'add_counter':
+        case 'roll_counter':
+        case 'random_counter':
+          checkCounter(effect.id, sceneId);
+          break;
+        case 'subtract_counter':
+          checkCounter(effect.id, sceneId);
+          checkCounter(effect.source, sceneId);
+          break;
+        default:
+          break;
+      }
+    }
+  };
+  for (const scene of scenes) {
+    checkEffects(scene.onEnter, scene.id);
+    for (const choice of scene.choices ?? []) {
+      checkCondition(choice.if, scene.id);
+      checkEffects(choice.effects, scene.id);
+    }
+    for (const route of scene.nextRoutes ?? []) checkCondition(route.if, scene.id);
+    if (scene.roll?.counter?.id) checkCounter(scene.roll.counter.id, scene.id);
+    const cast = scene.dialogue?.cast ?? {};
+    for (const line of scene.dialogue?.lines ?? []) {
+      checkCondition(line.if, scene.id);
+      checkEffects(line.effects, scene.id);
+      if (line.actor && !cast[line.actor]) errors.push(`E_ACTOR_REF_MISSING:${scene.id}:${line.actor}`);
+      for (const reply of line.choices ?? []) {
+        checkCondition(reply.if, scene.id);
+        checkEffects(reply.effects, scene.id);
+        if (reply.responseActor && !cast[reply.responseActor]) {
+          errors.push(`E_ACTOR_REF_MISSING:${scene.id}:${reply.responseActor}`);
+        }
+        for (const variant of reply.random ?? []) {
+          checkEffects(variant.effects, scene.id);
+          if (variant.responseActor && !cast[variant.responseActor]) {
+            errors.push(`E_ACTOR_REF_MISSING:${scene.id}:${variant.responseActor}`);
+          }
+        }
+      }
     }
   }
   return errors;

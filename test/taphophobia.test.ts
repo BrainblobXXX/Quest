@@ -4,7 +4,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import { parsePackageYaml } from '../lib/core/package';
 import { builtinPlugins } from '../lib/core/plugins';
 import { createPluginRegistry, createSession, dispatch } from '../lib/core';
-import { fishingChanceHit } from '../lib/core/fishingChance';
 import { taphophobiaPlugin, type TaphophobiaConfig, type TaphophobiaState } from '../lib/core/plugins/taphophobia';
 import type { PluginContext } from '../lib/core';
 

@@ -6,6 +6,8 @@ import type { RoomCallbacks } from './types';
 export type RoomHostConfig = {
   code: string;
   peer?: PeerRuntimeConfig;
+  /** Префикс PeerJS-комнаты (обычно quest-<gameId>-), чтобы книги не делили пространство кодов. */
+  prefix?: string;
 };
 
 /** Комната движка: пока использует одного гостя, но не знает конкретную игру. */
@@ -19,7 +21,7 @@ export class RoomHost {
       onMessage: callbacks.onMessage,
       onClose: callbacks.onClose,
       onError: callbacks.onError,
-    }, config.peer);
+    }, config.peer, config.prefix);
   }
 
   send(message: unknown): void {

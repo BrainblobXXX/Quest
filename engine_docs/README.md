@@ -10,7 +10,8 @@
 - пакеты: `games/rybalka`, `games/zombie-blood`, `games/duel-fight`, `games/magik-battle`, `games/steel-rat` (alpha);
 - новые core-механики: `duel-competition` (соревнования) и `arcade-mini-battle` (аркадная мини-битва);
 - тесты: `npx tsx --test test/*.test.ts`;
-- проверка пакета: `npm run core:validate -- <game-id>`.
+- проверка пакета: `npm run core:validate -- <game-id>` или
+  `npm run core:validate -- games/<game-id>` (оба варианта принимают id и путь).
 
 ## Актуальные документы
 
@@ -20,7 +21,9 @@
 - [SAVE_MIGRATIONS.md](SAVE_MIGRATIONS.md) — сохранения и версии.
 - [ASSETS.md](ASSETS.md) — правила путей и форматов ассетов.
 - [STORY_UI.md](STORY_UI.md) — typewriter, появление ассетов, эффекты и диалоги.
+- [BOOKSHELL_PLAN.md](BOOKSHELL_PLAN.md) — data-driven оболочка книг (BookShell).
 - [PLATFORM_PLAN.md](PLATFORM_PLAN.md) — текущее состояние и backlog.
+- [FIX_PLAN.md](FIX_PLAN.md) — план устранения проблем движка (передаётся исполнителю).
 - [PERSPECTIVES.md](PERSPECTIVES.md) — перспективные направления (исследование, не текущий этап).
 - [SANDBOX.md](SANDBOX.md) — runtime Worker-sandbox без UI-страниц.
 - [DOOR_ILLUSTRATION_TRANSITIONS.md](DOOR_ILLUSTRATION_TRANSITIONS.md) — карта дверных сцен.
@@ -32,8 +35,9 @@
 - [../games/rybalka](../games/rybalka) — «Рыбалка», 8 сцен, activity `rybalka-fishing`.
 - [../games/zombie-blood](../games/zombie-blood) — «Кровь зомби», 414 сцен, `zombie-combat`, `zombie-attrition`, диалоги и двери; аркада — activity `arcade-mini-battle`.
 - [../games/duel-fight](../games/duel-fight) — «Файтинг на районе», `duel-arena` / `duel-team`.
-- [../games/magik-battle](../games/magik-battle) — «Магическая битва», тактическая мини-игра.
-- [../games/steel-rat](../games/steel-rat) — «Стань стальной крысой!», alpha, 352 сцены, диалоги, броски, 5 концовок.
+- [../games/magik-battle](../games/magik-battle) — «Магическая битва», тактическая мини-игра (замороженная демка).
+- [../games/steel-rat](../games/steel-rat) — «Стань стальной крысой!», 353 сцены, диалоги, броски, 5 концовок.
+- [../games/taphophobia](../games/taphophobia) — «Тафофобия», 378 сцен, хоррор с мини-играми `taphophobia`.
 
 ## Удалённые dev-страницы
 

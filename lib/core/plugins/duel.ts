@@ -113,16 +113,24 @@ export const duelPlugin: MechanicPlugin<DuelState, DuelConfig> = {
       return { state: next, effects, status: 'active' };
     }
 
+    if (playerTotal === enemyTotal) {
+      // Ничья: никто не получает урон, внутренний и мировой hp не расходятся.
+      return {
+        state: { ...state, round: round + 1, last: 'ПАРИРОВАНО.' },
+        effects,
+        status: 'active',
+      };
+    }
+
     const damage = state.config.enemyDamage ?? 1;
     const nextHp = Math.max(0, state.playerHp - damage);
     const next: DuelState = {
       ...state,
       playerHp: nextHp,
       round: round + 1,
-      last: playerTotal === enemyTotal ? 'ПАРИРОВАНО.' : `ВАС РАНИЛИ: −${damage}.`,
+      last: `ВАС РАНИЛИ: −${damage}.`,
     };
-    const hpDelta = playerTotal === enemyTotal ? 0 : -damage;
-    const hpEffects = hpDelta === 0 ? [] : [{ type: 'add_counter' as const, id: state.config.hpCounter ?? 'hp', delta: hpDelta }];
+    const hpEffects = [{ type: 'add_counter' as const, id: state.config.hpCounter ?? 'hp', delta: -damage }];
     if (nextHp <= 0) {
       return {
         state: next,

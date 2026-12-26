@@ -6,10 +6,22 @@ import { evaluateCondition, type CoreDialogue, type CoreDialogueLine, type CoreS
 import { useTypewriter } from '@/lib/useTypewriter';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { configurePreloadCache, preloadImage, preloadImages } from '@/lib/preload';
+import {
+  initialDialogueState,
+  shouldApplyLineEffects,
+  shouldResetDialogueOnChange,
+} from '@/lib/dialogueCursor';
+
+function joinAssetUrl(assetBase: string, path: string): string {
+  if (/^(?:https?:|data:|\/)/.test(path)) return path;
+  const clean = path.replace(/^\//, '');
+  if (/\/assets\/$/.test(assetBase) && clean.startsWith('assets/')) return `${assetBase}${clean.slice('assets/'.length)}`;
+  return `${assetBase}${clean}`;
+}
 
 function resolveAsset(path: string | undefined, assetBase: string, assetVersion?: string): string | undefined {
   if (!path) return undefined;
-  const url = /^(?:https?:|data:|\/)/.test(path) ? path : `${assetBase}${path.replace(/^\//, '')}`;
+  const url = joinAssetUrl(assetBase, path);
   if (!assetVersion || /^(?:https?:|data:)/.test(url) || /[?&]v=/.test(url)) return url;
   return `${url}${url.includes('?') ? '&' : '?'}v=${encodeURIComponent(assetVersion)}`;
 }
@@ -65,6 +77,10 @@ export function DialogueSceneView({
   className,
   onChooseLetter,
   onTextProgress,
+  initialLine,
+  initialResolved,
+  onCursorChange,
+  rng = Math.random,
 }: {
   dialogue: CoreDialogue;
   assetBase?: string;
@@ -85,10 +101,20 @@ export function DialogueSceneView({
   onChooseLetter?: (letter: string) => void;
   /** Видимый текст диалога и признак завершения — для отложенного показа предметов. */
   onTextProgress?: (text: string, done: boolean) => void;
+  /** Начальный курсор диалога (восстановление после перезагрузки). */
+  initialLine?: number;
+  /** Уже выбранные случайные реплики. */
+  initialResolved?: Record<number, string>;
+  /** Персист курсора/выбранных реплик. */
+  onCursorChange?: (cursor: { line: number; resolved: Record<number, string> }) => void;
+  /** Сессионный rng для случайных реплик/ответов. */
+  rng?: () => number;
 }) {
-  const [lineIndex, setLineIndex] = useState(0);
+  const [initialCursor] = useState(() => initialDialogueState(initialLine, initialResolved));
+  const [lineIndex, setLineIndex] = useState(initialCursor.lineIndex);
   const [finished, setFinished] = useState(false);
-  const [resolvedReplies, setResolvedReplies] = useState<Record<number, string>>({});
+  const [resolvedReplies, setResolvedReplies] = useState<Record<number, string>>(initialCursor.resolvedReplies);
+  const restoredFromLineRef = useRef(initialLine);
   const [replyReaction, setReplyReaction] = useState<{ actor?: string; emotion?: string } | null>(null);
   const [replyReveal, setReplyReveal] = useState<{ lineIndex: number; text: string; charCount: number } | null>(null);
   const [portraitLayers, setPortraitLayers] = useState<{
@@ -107,13 +133,15 @@ export function DialogueSceneView({
   onEffectsRef.current = onEffects;
   const onTextProgressRef = useRef(onTextProgress);
   onTextProgressRef.current = onTextProgress;
+  const onCursorChangeRef = useRef(onCursorChange);
+  onCursorChangeRef.current = onCursorChange;
   const appliedEffectsRef = useRef(new Set<number>());
+  const prevDialogueRef = useRef<CoreDialogue | null>(null);
   const finishedNotified = useRef(false);
 
-  const [initialState] = useState(() => state);
   const lines = useMemo(
-    () => dialogue.lines.filter((item) => !item.if || !initialState || evaluateCondition(initialState, item.if)),
-    [dialogue.lines, initialState],
+    () => dialogue.lines.filter((item) => !item.if || !state || evaluateCondition(state, item.if)),
+    [dialogue.lines, state],
   );
   const line = lines[lineIndex];
   const interpolate = (value: string) => counters
@@ -134,20 +162,34 @@ export function DialogueSceneView({
   finishedRef.current = finished;
 
   useEffect(() => {
+    // Сбрасываем прогресс только при реальной смене диалога, но не на первом
+    // монтировании: иначе восстановленный из сейва курсор теряется.
+    if (!shouldResetDialogueOnChange(prevDialogueRef.current, dialogue)) {
+      prevDialogueRef.current = dialogue;
+      return;
+    }
+    prevDialogueRef.current = dialogue;
     setLineIndex(0);
     setFinished(false);
     setResolvedReplies({});
     setReplyReaction(null);
     setReplyReveal(null);
+    restoredFromLineRef.current = undefined;
     appliedEffectsRef.current = new Set();
     finishedNotified.current = false;
   }, [dialogue]);
 
   useEffect(() => {
-    if (!line?.effects?.length || appliedEffectsRef.current.has(lineIndex)) return;
+    if (!line?.effects?.length) return;
+    // Восстановленные строки 0..restoredFromLine уже применялись до перезагрузки.
+    if (!shouldApplyLineEffects(lineIndex, restoredFromLineRef.current, appliedEffectsRef.current)) return;
     appliedEffectsRef.current.add(lineIndex);
     onEffectsRef.current?.(line.effects);
   }, [line, lineIndex]);
+
+  useEffect(() => {
+    onCursorChangeRef.current?.({ line: lineIndex, resolved: resolvedReplies });
+  }, [lineIndex, resolvedReplies]);
 
   useEffect(() => {
     if (!replyReveal) return;
@@ -420,7 +462,6 @@ export function DialogueSceneView({
     return () => window.clearTimeout(timer);
   }, [lineTypewriter.done, typing, finished, hasReplies, nextHasReplies, nextLine, lineIndex, portraitLayers.transitioning]);
 
-  const speaker = line ? lineSpeaker(line, dialogue.cast) : 'РАССКАЗ';
   const isRemotePortrait = (actor?: string) => Boolean((dialogue.remote && actor === 'jim') || (actor && dialogue.cast?.[actor]?.remote));
   const stageBackground = useMemo(() => {
     for (let index = lineIndex; index >= 0; index -= 1) {
@@ -539,13 +580,13 @@ export function DialogueSceneView({
                   onClick={(event) => {
                     event.stopPropagation();
                     const variant = reply.random?.length
-                      ? reply.random[Math.min(reply.random.length - 1, Math.floor(Math.random() * reply.random.length))]
+                      ? reply.random[Math.min(reply.random.length - 1, Math.floor(rng() * reply.random.length))]
                       : undefined;
                     const effects = [...(reply.effects ?? []), ...(variant?.effects ?? [])];
                     if (effects.length) onEffectsRef.current?.(effects);
                     const responseSource = variant?.response ?? reply.response;
                     const response = Array.isArray(responseSource)
-                      ? responseSource[Math.min(responseSource.length - 1, Math.floor(Math.random() * responseSource.length))]
+                      ? responseSource[Math.min(responseSource.length - 1, Math.floor(rng() * responseSource.length))]
                       : responseSource;
                     const responseEmotion = variant?.responseEmotion ?? reply.responseEmotion;
                     if (responseEmotion) {

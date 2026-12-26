@@ -9,6 +9,7 @@ entry: prologue
 presentation: classic
 theme: taphophobia
 revision: '0.3'
+menuOnStart: true
 cover: assets/cover.webp
 initial:
   playerName: Погребённый

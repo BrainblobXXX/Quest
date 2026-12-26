@@ -32,9 +32,12 @@ export function parseDice(formula: string | undefined): { count: number; faces: 
   if (!formula) return null;
   const match = /^(\d+)d(\d+)([+-]\d+)?$/i.exec(formula.replace(/[−–]/g, '-').trim());
   if (!match) return null;
+  const count = Number(match[1]);
+  const faces = Number(match[2]);
+  if (count < 1 || faces < 1) return null;
   return {
-    count: Math.max(1, Number(match[1])),
-    faces: Math.max(2, Number(match[2])),
+    count,
+    faces,
     bonus: Number(match[3] ?? 0),
   };
 }

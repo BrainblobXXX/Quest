@@ -9,6 +9,8 @@ presentation: classic
 theme: rybalka
 revision: '2'
 status: release
+features:
+  fishing: true
 initial:
   playerName: Рыбак
   counters:

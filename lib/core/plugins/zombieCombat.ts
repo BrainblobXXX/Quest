@@ -462,6 +462,12 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
     const weapons = config.weapons ?? defaultWeapons();
     const usableWeaponIds = old.usableWeaponIds ?? weapons.map((weapon) => weapon.id);
     const stuck = (old.phase === 'rolling' || old.phase === 'enemy') && !old.pending;
+    const prebattle = old.prebattle;
+    const phase = old.phase === 'prebattle' && !prebattle
+      ? 'loadout'
+      : stuck
+        ? 'fight'
+        : old.phase ?? 'loadout';
     return {
       config,
       stamina: old.stamina ?? 20,
@@ -474,7 +480,8 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
       done: old.done ?? false,
       restoreStamina: old.restoreStamina ?? old.maxStamina ?? 20,
       animationState: old.animationState ?? 'passive',
-      phase: stuck ? 'fight' : old.phase ?? 'loadout',
+      ...(prebattle ? { prebattle } : {}),
+      phase,
       log: old.log ?? [],
       usableWeaponIds,
       selectedWeaponId: old.selectedWeaponId ?? usableWeaponIds[0] ?? 'fists',

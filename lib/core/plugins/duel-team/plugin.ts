@@ -1,13 +1,13 @@
 import type { CoreEffect } from '../../types';
 import type { CoreViewModel } from '../../view';
-import type { MechanicPlugin, PluginContext, PluginResult } from '../../plugin';
-import { botActions, buildProtection, botsTarget, createUnits, livingUnits, resetRound, resolveTeam, validateTargets, validateZones, validateZonesFor } from './rules';
+import type { MechanicPlugin, PluginContext, PluginEvent, PluginResult } from '../../plugin';
+import { botActions, buildProtection, botsTarget, createUnits, livingUnits, resetRound, resolveTeam, shuffled, validateTargets, validateZones, validateZonesFor } from './rules';
 import type { DuelTeamConfig, DuelTeamState, TeamActions, TeamTargets } from './types';
 
 function initialState(config: DuelTeamConfig, ctx: PluginContext): DuelTeamState {
   const units = createUnits(config, { ...ctx.flags });
   const players = Object.values(units).filter((unit) => unit.side === 'player').map((unit) => unit.id);
-  const enemies = Object.values(units).filter((unit) => unit.side === 'enemy').map((unit) => unit.id).sort(() => ctx.rng() - 0.5);
+  const enemies = shuffled(Object.values(units).filter((unit) => unit.side === 'enemy').map((unit) => unit.id), ctx.rng);
   const autoTargets: Record<string, string> = {};
   if (config.autoTargets) {
     const firstPlayer = players[0];
@@ -94,8 +94,9 @@ export const duelTeamPlugin: MechanicPlugin<DuelTeamState, DuelTeamConfig> = {
     };
   },
 
-  reduce(state, event: { type: string; payload?: unknown }, ctx): PluginResult<DuelTeamState> {
+  reduce(state, event: PluginEvent, ctx): PluginResult<DuelTeamState> {
     if (event.type === 'targets' && event.payload && typeof event.payload === 'object') {
+      if (state.phase !== 'targets') return { state, effects: [], status: 'active' };
       const playerTargets = event.payload as TeamTargets;
       const error = validateTargets(state, playerTargets);
       if (error) return { state, effects: [{ type: 'log', text: error }], status: 'active' };
@@ -105,8 +106,12 @@ export const duelTeamPlugin: MechanicPlugin<DuelTeamState, DuelTeamConfig> = {
     }
 
     if (event.type === 'zones' && event.payload && typeof event.payload === 'object') {
+      if (state.phase !== 'zones') return { state, effects: [], status: 'active' };
       const raw = event.payload as { side?: 'player' | 'enemy'; actions?: TeamActions } | TeamActions;
-      const side: 'player' | 'enemy' = raw && typeof raw === 'object' && 'side' in raw && raw.side === 'enemy' ? 'enemy' : 'player';
+      const payloadSide: 'player' | 'enemy' = raw && typeof raw === 'object' && 'side' in raw && raw.side === 'enemy' ? 'enemy' : 'player';
+      const side: 'player' | 'enemy' = state.mode === 'pvp'
+        ? (event.actor === 'guest' ? 'enemy' : event.actor === 'host' ? 'player' : payloadSide)
+        : payloadSide;
       const playerActions = (raw && typeof raw === 'object' && 'actions' in raw && raw.actions ? raw.actions : raw) as TeamActions;
       if (state.mode === 'pvp') {
         const error = validateZonesFor(state, playerActions, side);
@@ -129,12 +134,14 @@ export const duelTeamPlugin: MechanicPlugin<DuelTeamState, DuelTeamConfig> = {
     }
 
     if (event.type === 'battle-done') {
-      if (state.battle?.winnerSide) {
+      if (state.phase !== 'battle') return { state, effects: [], status: 'active' };
+      // Ничья (обе команды выбыли) тоже завершает бой, а не даёт пустой order.
+      if (state.battle?.winnerSide || state.battle?.draw) {
         return {
           state: { ...state, phase: 'finished' },
           effects: finishedEffects(state),
           status: 'completed',
-          outcome: { winner: state.winnerSide },
+          outcome: { winner: state.battle.winnerSide, draw: state.battle.draw },
         };
       }
       return { state: resetRound(state, ctx.rng), effects: [], status: 'active' };

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "duel-team config",
+  "type": "object",
+  "required": ["mode", "player", "enemies"],
+  "properties": {
+    "mode": { "enum": ["bot", "pvp"] },
+    "autoTargets": { "type": "boolean" },
+    "player": { "type": "array", "items": { "$ref": "#/$defs/unit" } },
+    "enemies": { "type": "array", "items": { "$ref": "#/$defs/unit" } },
+    "background": { "type": "string" },
+    "introLog": { "type": "array", "items": { "type": "string" } },
+    "successScene": { "type": "string" },
+    "failureScene": { "type": "string" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "fighter": {
+      "enum": ["gopnic", "zahar", "alco", "bomz", "bimbo", "alt_girl", "normie"]
+    },
+    "unit": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "character": { "$ref": "#/$defs/fighter" },
+        "characterFlag": { "type": "string" },
+        "maxHp": { "type": "number" },
+        "hp": { "type": "number" },
+        "baseDefenseLimit": { "type": "number" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

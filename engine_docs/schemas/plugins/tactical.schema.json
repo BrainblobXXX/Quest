@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tactical config",
+  "type": "object",
+  "properties": {
+    "width": { "type": "integer", "minimum": 1 },
+    "height": { "type": "integer", "minimum": 1 },
+    "start": { "$ref": "#/$defs/cell" },
+    "movesPerTurn": { "type": "integer", "minimum": 1 },
+    "frames": {
+      "type": "object",
+      "properties": {
+        "idle": { "type": "array", "items": { "type": "string" } },
+        "walk": { "type": "array", "items": { "type": "string" } },
+        "cast": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "spells": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "range": { "type": "number" },
+          "icon": { "type": "string" },
+          "projectile": { "type": "string" },
+          "visual": { "enum": ["projectile", "wall", "shield"] },
+          "target": { "enum": ["self", "cell"] },
+          "turns": { "type": "number" },
+          "damage": { "type": "number" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "background": { "type": "string" },
+    "exitScene": { "type": "string" },
+    "unitName": { "type": "string" },
+    "unitArt": { "type": "string" },
+    "headerArt": { "type": "string" },
+    "floorArt": { "type": "string" },
+    "enemy": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "hp": { "type": "number" },
+        "art": { "type": "string" },
+        "start": { "$ref": "#/$defs/cell" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "cell": {
+      "type": "object",
+      "required": ["q", "r"],
+      "properties": {
+        "q": { "type": "number" },
+        "r": { "type": "number" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

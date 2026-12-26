@@ -2,8 +2,8 @@ import type { CoreEffect } from '../../types';
 import type { CoreViewModel } from '../../view';
 import type { MechanicPlugin, PluginContext, PluginResult } from '../../plugin';
 import { buildBattleScript } from './battleScript';
-import { botAction, chooseCharacter, createDuel, rematch, resolveRound, startDuel, validateAction } from './rules';
-import type { DuelAction, DuelArenaConfig, DuelArenaEvent, DuelArenaState, FighterCharacter } from './types';
+import { botAction, chooseCharacter, createDuel, resolveRound, startDuel, validateAction } from './rules';
+import type { DuelAction, DuelArenaConfig, DuelArenaState, FighterCharacter } from './types';
 
 const ROSTER: readonly FighterCharacter[] = ['gopnic', 'zahar', 'alco', 'bomz', 'bimbo', 'alt_girl', 'normie'];
 
@@ -58,11 +58,8 @@ function buildInitialState(config: DuelArenaConfig, ctx: PluginContext): DuelAre
     opponentName: config.opponentName ?? 'БОТ',
     successScene: config.successScene,
     failureScene: config.failureScene,
+    config,
   };
-}
-
-function effectResult(result: PluginResult<DuelArenaState>, state: DuelArenaState, effects: readonly CoreEffect[] = []): PluginResult<DuelArenaState> {
-  return { ...result, state, effects };
 }
 
 export const duelArenaPlugin: MechanicPlugin<DuelArenaState, DuelArenaConfig> = {
@@ -118,7 +115,14 @@ export const duelArenaPlugin: MechanicPlugin<DuelArenaState, DuelArenaConfig> = 
     }
 
     if (event.type === 'rematch' || event.type === 'restart') {
-      return { state: buildInitialState({ mode: 'bot', opponentName: state.opponentName, background: state.background, successScene: state.successScene, failureScene: state.failureScene }, ctx), effects: [], status: 'active' };
+      const config = state.config ?? {
+        mode: state.mode,
+        opponentName: state.opponentName,
+        background: state.background,
+        successScene: state.successScene,
+        failureScene: state.failureScene,
+      };
+      return { state: buildInitialState(config, ctx), effects: [], status: 'active' };
     }
 
     if (event.type !== 'action') return { state, effects: [], status: 'active' };
@@ -146,7 +150,7 @@ export const duelArenaPlugin: MechanicPlugin<DuelArenaState, DuelArenaConfig> = 
     }
 
     const { state: next, result } = resolveRound(state.duel, hostAction!, guestAction, ctx.rng);
-    const script = buildBattleScript(result, state.duel.host.name, state.duel.guest.name);
+    const script = buildBattleScript(result, state.duel.host.name, state.duel.guest.name, ctx.rng);
     const finished = next.status === 'finished';
     const outcome: 'win' | 'lose' | null = finished ? (next.winner === 'host' ? 'win' : 'lose') : null;
     const nextState = { ...state, duel: next, phase: (finished ? 'finished' : 'battle') as 'finished' | 'battle', lastRound: result, lastScript: script, pendingOutcome: outcome, pendingHostAction: null, pendingGuestAction: null };

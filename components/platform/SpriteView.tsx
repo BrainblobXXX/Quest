@@ -70,8 +70,14 @@ export function SpriteView({
 
   useEffect(() => {
     let cancelled = false;
+    const join = (path: string) => {
+      if (/^(https?:|data:|\/)/.test(path)) return path;
+      const clean = path.replace(/^\//, '');
+      if (/\/assets\/$/.test(assetBase) && clean.startsWith('assets/')) return `${assetBase}${clean.slice('assets/'.length)}`;
+      return `${assetBase}${clean}`;
+    };
     if (directFrames?.length) {
-      setFrames(directFrames.map((path) => /^(https?:|data:|\/)/.test(path) ? path : `${assetBase}${path.replace(/^\//, '')}`));
+      setFrames(directFrames.map(join));
       setFrame(0);
       return () => { cancelled = true; };
     }
@@ -80,7 +86,7 @@ export function SpriteView({
       return () => { cancelled = true; };
     }
     const source = asset;
-    const url = /^(https?:|data:|\/)/.test(source) ? source : `${assetBase}${source.replace(/^\//, '')}`;
+    const url = join(source);
     setFailed(false);
     setFrames([]);
     setFrame(0);
@@ -103,7 +109,7 @@ export function SpriteView({
         }
       }
     };
-    const cached = assetCache.get(source);
+    const cached = assetCache.get(url);
     if (cached) {
       try { apply(cached); } catch { setFailed(true); }
       return () => { cancelled = true; };
@@ -111,7 +117,7 @@ export function SpriteView({
     fetch(url, { cache: 'force-cache' })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error(String(response.status))))
       .then((json) => {
-        assetCache.set(source, json as SpriteAsset);
+        assetCache.set(url, json as SpriteAsset);
         apply(json as SpriteAsset);
       })
       .catch(() => { if (!cancelled) setFailed(true); });
@@ -163,7 +169,7 @@ export async function preloadSprite(asset: string, assetBase = ''): Promise<void
   const url = /^(https?:|data:|\/)/.test(asset) ? asset : `${assetBase}${asset.replace(/^\//, '')}`;
   try {
     const json = (await (await fetch(url, { cache: 'force-cache' })).json()) as SpriteAsset;
-    assetCache.set(asset, json);
+    assetCache.set(url, json);
     const baseDir = asset.slice(0, asset.lastIndexOf('/') + 1);
     const absolute = (path: string) => /^(https?:|data:|\/)/.test(path)
       ? path

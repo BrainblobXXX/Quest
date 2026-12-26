@@ -1,6 +1,8 @@
 import { parse as parseYaml } from 'yaml';
 import { validateStory, CoreStoryError } from './story';
 import { validatePackageSchema } from './schema';
+import { validatePluginConfig } from './plugin-schemas';
+import { builtinPlugins } from './plugins';
 import type { CoreEffect, CoreItemDef, CoreMap, CoreScene, CoreStory, CoreSoundtrack, CoreTransitionCost } from './types';
 
 export type CoreManifest = {
@@ -14,6 +16,10 @@ export type CoreManifest = {
   presentation?: string;
   theme?: string;
   revision?: string;
+  /** Открывать внутриигровое меню при старте (если нет сейва). */
+  menuOnStart?: boolean;
+  /** Книго-специфичные фичи отображения (duelStory/fishing/…) — вместо id-веток в общем коде. */
+  features?: Record<string, boolean>;
   plugins?: Record<string, Record<string, unknown>>;
   soundtrack?: CoreSoundtrack;
   initial?: CoreStory['initial'];
@@ -67,6 +73,18 @@ function readManifest(raw: unknown): CoreManifest {
     ...(typeof value.presentation === 'string' ? { presentation: value.presentation } : {}),
     ...(typeof value.theme === 'string' && value.theme.trim() ? { theme: value.theme.trim() } : {}),
     ...(typeof value.revision === 'string' ? { revision: value.revision } : {}),
+    ...(value.menuOnStart === true ? { menuOnStart: true } : {}),
+    ...((() => {
+      const features = value.features;
+      if (features && typeof features === 'object' && !Array.isArray(features)) {
+        const out: Record<string, boolean> = {};
+        for (const [k, v] of Object.entries(features as Record<string, unknown>)) {
+          if (typeof v === 'boolean') out[k] = v;
+        }
+        return Object.keys(out).length ? { features: out } : {};
+      }
+      return {};
+    })()),
     ...(value.plugins && typeof value.plugins === 'object' && !Array.isArray(value.plugins)
       ? { plugins: value.plugins as Record<string, Record<string, unknown>> }
       : {}),
@@ -126,6 +144,38 @@ function readStory(raw: unknown): CoreStoryFile {
   };
 }
 
+/** Валидация конфигов activity на уровне пакета (схемы + plugin.validate). */
+function validateStoryActivityConfigs(story: CoreStory): string[] {
+  const errors: string[] = [];
+  const plugins = new Map<string, { validate?: (config: unknown) => string[] }>();
+  for (const plugin of builtinPlugins) {
+    plugins.set(plugin.manifest.id, plugin as unknown as { validate?: (config: unknown) => string[] });
+  }
+  for (const scene of Object.values(story.scenes)) {
+    const refs = [
+      ...(scene.activity ? [scene.activity] : []),
+      ...(scene.activity?.preActions ?? []),
+    ];
+    for (const ref of refs) {
+      const config = ref.config ?? {};
+      const plugin = plugins.get(ref.type);
+      if (plugin?.validate) {
+        try {
+          for (const message of plugin.validate(config)) {
+            errors.push(`E_PLUGIN_CONFIG:${scene.id}:${ref.type}:${message}`);
+          }
+        } catch (error) {
+          errors.push(`E_PLUGIN_CONFIG:${scene.id}:${ref.type}:${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
+      for (const message of validatePluginConfig(ref.type, config)) {
+        errors.push(`E_PLUGIN_CONFIG:${scene.id}:${ref.type}:${message}`);
+      }
+    }
+  }
+  return errors;
+}
+
 /** Собрать CoreStory из game.yaml + story.yaml. */
 export function assemblePackage(rawManifest: unknown, rawStory: unknown): CorePackageResult {
   try {
@@ -156,6 +206,7 @@ export function assemblePackage(rawManifest: unknown, rawStory: unknown): CorePa
       scenes: storyFile.scenes,
     };
     const errors = validateStory(story);
+    if (errors.length === 0) errors.push(...validateStoryActivityConfigs(story));
     return errors.length === 0
       ? { ok: true, package: { manifest, story }, errors: [] }
       : { ok: false, package: { manifest, story }, errors };

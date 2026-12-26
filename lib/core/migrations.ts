@@ -36,13 +36,17 @@ function activity(value: unknown): CoreActivityState | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
   const source = value as AnyState;
   if (typeof source.pluginId !== 'string') return undefined;
+  const status = source.status;
   return {
     id: typeof source.id === 'string' ? source.id : 'activity',
     pluginId: source.pluginId,
     config: object(source.config) as Record<string, unknown>,
     state: source.state,
-    status: source.status === 'completed' || source.status === 'cancelled' ? source.status : 'active',
+    status: status === 'active' || status === 'completed' || status === 'cancelled' ? status : 'cancelled',
     ...(typeof source.pluginVersion === 'string' ? { pluginVersion: source.pluginVersion } : {}),
+    ...(typeof source.stateVersion === 'number' ? { stateVersion: source.stateVersion } : {}),
+    ...(typeof source.logStart === 'number' ? { logStart: source.logStart } : {}),
+    ...(source.sandbox !== undefined ? { sandbox: source.sandbox as CoreActivityState['sandbox'] } : {}),
   };
 }
 
@@ -52,6 +56,12 @@ export function migrateState(raw: unknown): CoreState {
   const version = typeof source.version === 'number' ? source.version : 0;
   if (version > CORE_STATE_VERSION) {
     throw new Error(`E_STATE_VERSION_FUTURE:${version}`);
+  }
+
+  // Текущая версия состояния уже в нужной форме: возвращаем как есть, чтобы
+  // не реконструировать activity и не терять logStart/stateVersion/sandbox.
+  if (version === CORE_STATE_VERSION) {
+    return source as unknown as CoreState;
   }
 
   const player = actor(source.player, 'player', typeof source.playerName === 'string' ? source.playerName : 'ИГРОК');

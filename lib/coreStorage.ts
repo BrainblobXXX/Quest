@@ -30,16 +30,41 @@ export function loadCoreSession(story: CoreStory, registry: PluginRegistry): Cor
   }
 }
 
-export function saveCoreSession(session: CoreSession): void {
-  if (typeof window === 'undefined') return;
+function isQuotaError(error: unknown): boolean {
+  return error instanceof DOMException && (error.name === 'QuotaExceededError' || error.code === 22);
+}
+
+/** Возвращает true, если сейв записался; false при переполнении/приватном режиме. */
+export function saveCoreSession(session: CoreSession): boolean {
+  if (typeof window === 'undefined') return false;
+  const save = createSave(session);
   try {
-    window.localStorage.setItem(key(session.story.id), JSON.stringify(createSave(session)));
-  } catch {
-    // приватный режим/переполнение — не ломаем игру
+    window.localStorage.setItem(key(session.story.id), JSON.stringify(save));
+    return true;
+  } catch (error) {
+    if (isQuotaError(error)) {
+      // Переполнение: пробуем минимальный сейв без журнала событий.
+      try {
+        window.localStorage.setItem(key(session.story.id), JSON.stringify({ ...save, events: [] }));
+        return true;
+      } catch {
+        // всё ещё переполнено/приватный режим — не ломаем игру
+      }
+    }
+    return false;
   }
 }
 
 export function clearCoreSession(storyId: string): void {
   if (typeof window === 'undefined') return;
   window.localStorage.removeItem(key(storyId));
+}
+
+export function hasCoreSave(storyId: string): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return Boolean(window.localStorage.getItem(key(storyId)));
+  } catch {
+    return false;
+  }
 }

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  FIGHTER_CHARACTERS,
   FIGHTER_LABELS,
   FIGHTER_WIN_PORTRAITS,
   GAME_MAX_HP,
@@ -10,7 +9,7 @@ import {
   GAME_ZONES,
   fighterActionDuration,
 } from '@/lib/duel/config';
-import type { BattleScript, DuelArenaState, DuelAction, DuelRoundResult, DuelState, DuelZone, FighterCharacter } from '@/lib/core/plugins/duel-arena/types';
+import type { BattleScript, DuelArenaState, DuelAction, DuelRoundResult, DuelZone, FighterCharacter } from '@/lib/core/plugins/duel-arena/types';
 import { audio } from '@/lib/audio';
 import { DuelFighterSprite } from '@/components/duel/DuelFighterSprite';
 import { DuelBodyTarget } from '@/components/duel/DuelBodyTarget';
@@ -46,7 +45,7 @@ export function DuelArenaView({ state, onAction, assetBase, onExit, localSlot = 
   const [submitting, setSubmitting] = useState(false);
   const [resolving, setResolving] = useState(false);
   const [showResult, setShowResult] = useState(false);
-  const [fightBanner, setFightBanner] = useState(false);
+  const [fightBanner] = useState(false);
   const [coin, setCoin] = useState<'flipping' | 'host' | 'guest' | null>(null);
   const [keyboardZone, setKeyboardZone] = useState<DuelZone>('head');
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -67,8 +66,6 @@ export function DuelArenaView({ state, onAction, assetBase, onExit, localSlot = 
   const canSubmit = !submitting && !resolving && attack !== null && defenses.length === defenseLimit && duel.status === 'active';
   const targetCharacter = stage === 'attack' ? opponentCharacter : localCharacter;
 
-  const pushLog = useCallback((line: LogLine) => setLog((current) => [...current.slice(-60), line]), []);
-
   const reset = useCallback(() => {
     setAttack(null);
     setDefenses([]);
@@ -84,7 +81,7 @@ export function DuelArenaView({ state, onAction, assetBase, onExit, localSlot = 
 
   useEffect(() => {
     if (state.phase === 'select') reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [state.phase, duel.round]);
 
   useEffect(() => {
@@ -101,7 +98,7 @@ export function DuelArenaView({ state, onAction, assetBase, onExit, localSlot = 
     const script = state.lastScript as BattleScript;
     const myToken = ++token.current;
     void runBattle(myToken, round, script);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [state.phase, state.lastRound, state.lastScript]);
 
   const wait = (ms: number) => new Promise<void>((resolve) => {

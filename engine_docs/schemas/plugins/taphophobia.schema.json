@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "taphophobia config",
+  "type": "object",
+  "required": ["mode", "success"],
+  "properties": {
+    "mode": {
+      "enum": ["coffin", "nails", "breath", "phone", "fire", "cuffs", "wound", "lock", "pick", "combine", "radio", "therapy", "inspect", "roulette"]
+    },
+    "success": { "type": "string" },
+    "failure": { "type": "string" },
+    "successFlag": { "type": "string" },
+    "failureFlag": { "type": "string" },
+    "failureWarning": { "type": "string" },
+    "title": { "type": "string" },
+    "stageTitle": { "type": "string" },
+    "stageDetail": { "type": "string" },
+    "intro": { "type": "string" },
+    "steps": { "type": "number" },
+    "tutorial": { "type": "boolean" },
+    "chance": { "type": "number" },
+    "maxMisses": { "type": "number" },
+    "bloodCost": { "type": "number" },
+    "tensionMin": { "type": "number" },
+    "tensionMax": { "type": "number" },
+    "tensionSpeed": { "type": "number" },
+    "bandageAssets": { "type": "array", "items": { "type": "string" } },
+    "successClearFlag": { "type": "string" },
+    "nails": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "asset": { "type": "string" },
+          "initialState": { "type": "number" },
+          "greenDegrees": { "type": "number" },
+          "speed": { "type": "number" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "contacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "number": { "type": "string" },
+          "reply": { "type": "string" },
+          "target": { "type": "boolean" },
+          "route": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "pin": { "type": ["string", "number"] },
+    "pinUnlockTarget": { "type": "string" },
+    "pinAttempts": { "type": "number" },
+    "pinHints": { "type": "array", "items": { "type": "string" } },
+    "startScreen": { "enum": ["pin", "contacts"] },
+    "phoneAsset": { "type": "string" },
+    "code": { "type": ["string", "number"] },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "recipes": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
+    "recipe": { "type": "array", "items": { "type": "string" } },
+    "reward": { "type": "string" },
+    "rewardCount": { "type": "number" },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["prompt", "options", "answer"],
+        "properties": {
+          "prompt": { "type": "string" },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "answer": { "type": "number" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "minCorrect": { "type": "number" },
+    "hotspots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "detail": { "type": "string" },
+          "required": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "chambers": { "type": "number" },
+    "bulletCount": { "type": "number" },
+    "turn": { "enum": ["player", "host"] },
+    "pistolAsset": { "type": "string" },
+    "guardTarget": { "type": "string" },
+    "doubleTarget": { "type": "string" },
+    "lockAsset": { "type": "string" },
+    "pickAsset": { "type": "string" },
+    "pickTolerance": { "type": "number" }
+  },
+  "additionalProperties": false
+}

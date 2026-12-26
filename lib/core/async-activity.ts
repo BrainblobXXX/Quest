@@ -1,8 +1,8 @@
 import { applyEffects } from './effects';
-import { createPluginContext } from './plugin-host';
 import { validatePluginConfig } from './plugin-schemas';
 import { enterScene, CoreStoryError } from './story';
 import type { CoreActivityState, CoreEffect, CoreEvent, CoreState, CoreStory } from './types';
+import type { Rng } from '../rng';
 
 export type AsyncActivityStep = {
   state: unknown;
@@ -100,13 +100,13 @@ export class AsyncActivityRuntime {
     };
   }
 
-  async event(state: CoreState, event: { type: string; payload?: unknown }): Promise<AsyncActivityResult> {
+  async event(state: CoreState, event: { type: string; payload?: unknown }, rng: Rng = Math.random): Promise<AsyncActivityResult> {
     const activity = state.activity;
     if (!activity || activity.status !== 'active') {
       throw new CoreStoryError('E_ACTIVITY_INACTIVE', 'no active sandbox activity');
     }
     const result = await this.driver.event(event.type, event.payload);
-    const nextState = applyEffects(state, result.effects, this.story.items);
+    const nextState = applyEffects(state, result.effects, this.story.items, rng);
     const target = result.effects
       .filter((effect) => effect.type === 'goto')
       .map((effect) => effect.scene)
@@ -115,7 +115,7 @@ export class AsyncActivityRuntime {
     const cleanState = finished && activity.logStart !== undefined
       ? { ...nextState, log: nextState.log.slice(0, activity.logStart) }
       : nextState;
-    let next = target ? enterScene(this.story, cleanState, target) : cleanState;
+    let next = target ? enterScene(this.story, cleanState, target, rng) : cleanState;
     if (result.status === 'active' && !target) {
       next = { ...next, activity: { ...activity, state: result.state } };
     } else {

@@ -2,6 +2,9 @@ import type { MechanicPlugin, PluginResult } from '../plugin';
 import { fishingChanceHit } from '../fishingChance';
 import type { CoreActivityAction, CoreViewNode, CoreViewModel } from '../view';
 
+const DEFAULT_MAX_FATIGUE = 10;
+const DEFAULT_MAX_INTOXICATION = 10;
+
 export type RybalkaBait = {
   id: string;
   label: string;
@@ -191,23 +194,6 @@ function finishStatus(state: RybalkaFishingState): 'active' | 'completed' {
   return state.phase === 'result' ? 'completed' : 'active';
 }
 
-function resolution(
-  state: RybalkaFishingState,
-  id: string,
-  label: string,
-  chance: number,
-  success: boolean,
-): NonNullable<RybalkaFishingState['resolution']> {
-  return {
-    id,
-    label,
-    chance,
-    result: success ? 'success' : 'failure',
-    ...(state.config.resolutionSkin ? { skin: state.config.resolutionSkin } : {}),
-    ...(state.config.showOdds ? { showOdds: true } : {}),
-  };
-}
-
 export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFishingConfig> = {
   manifest: {
     id: 'rybalka-fishing',
@@ -236,7 +222,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
       phase: 'bait',
       baitCounts,
       casts: 0,
-      fatigue: Math.min(config.maxFatigue ?? 10, Math.max(0, ctx.counters.fatigue ?? 0)),
+      fatigue: Math.min(config.maxFatigue ?? DEFAULT_MAX_FATIGUE, Math.max(0, ctx.counters.fatigue ?? 0)),
       caught: 0,
       message: 'Выберите наживку.',
       ...(config.netItem ? {
@@ -250,7 +236,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
       beerCount: config.beerItem ? (ctx.items[config.beerItem]?.count ?? 0) : 0,
       lunchCount: config.lunchItem ? (ctx.items[config.lunchItem]?.count ?? 0) : 0,
       coffeeCount: config.coffeeItem ? (ctx.items[config.coffeeItem]?.count ?? 0) : 0,
-      intoxication: Math.min(config.maxIntoxication ?? 10, Math.max(0, ctx.counters.intoxication ?? 0)),
+      intoxication: Math.min(config.maxIntoxication ?? DEFAULT_MAX_INTOXICATION, Math.max(0, ctx.counters.intoxication ?? 0)),
       time: Math.max(config.dayStart ?? 240, Math.min(config.dayEnd ?? 1320, ctx.counters.fishingTime ?? config.dayStart ?? 240)),
       money: ctx.counters.money ?? 0,
       inventoryFish: config.fish
@@ -273,7 +259,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
       beerCount: old.beerCount ?? 0,
       lunchCount: old.lunchCount ?? 0,
       coffeeCount: old.coffeeCount ?? 0,
-      intoxication: Math.min(old.config?.maxIntoxication ?? 10, Math.max(0, old.intoxication ?? 0)),
+      intoxication: Math.min(old.config?.maxIntoxication ?? DEFAULT_MAX_INTOXICATION, Math.max(0, old.intoxication ?? 0)),
       time: old.time ?? 240,
       money: old.money ?? 0,
       inventoryFish: old.inventoryFish ?? [],
@@ -282,8 +268,8 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
 
   view(state): CoreViewModel {
     const config = state.config;
-    const maxFatigue = config.maxFatigue ?? 5;
-    const maxIntoxication = config.maxIntoxication ?? 10;
+    const maxFatigue = config.maxFatigue ?? DEFAULT_MAX_FATIGUE;
+    const maxIntoxication = config.maxIntoxication ?? DEFAULT_MAX_INTOXICATION;
     const dayEnd = config.dayEnd ?? 1320;
     const dayOver = state.time >= dayEnd;
     const allFish = config.fish.length > 0
@@ -450,7 +436,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
       }
       const dayEnd = state.config.dayEnd ?? 1320;
       if (state.time >= dayEnd) return { state, effects: [], status: 'active' };
-      const maxIntoxication = state.config.maxIntoxication ?? 10;
+      const maxIntoxication = state.config.maxIntoxication ?? DEFAULT_MAX_INTOXICATION;
       const fatigue = Math.max(0, state.fatigue - 2);
       const intoxication = Math.min(maxIntoxication, state.intoxication + 1);
       const time = Math.min(dayEnd, state.time + (state.config.beerMinutes ?? 15));
@@ -466,7 +452,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
           animation: { kind: 'idle', title: 'УДОЧКА', detail: 'Пиво немного взбодрило.' },
         },
         effects: [
-          { type: 'add_item', id: 'beer', count: -1 },
+          { type: 'add_item', id: state.config.beerItem ?? 'beer', count: -1 },
           { type: 'set_counter', id: 'fatigue', value: fatigue },
           { type: 'set_counter', id: 'intoxication', value: intoxication },
           { type: 'set_counter', id: 'fishingTime', value: time },
@@ -484,7 +470,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
       }
       const dayEnd = state.config.dayEnd ?? 1320;
       if (state.time >= dayEnd) return { state, effects: [], status: 'active' };
-      const maxIntoxication = state.config.maxIntoxication ?? 10;
+      const maxIntoxication = state.config.maxIntoxication ?? DEFAULT_MAX_INTOXICATION;
       const fatigue = Math.max(0, state.fatigue - 2);
       const intoxication = Math.max(0, state.intoxication - 2);
       const time = Math.min(dayEnd, state.time + (state.config.lunchMinutes ?? 30));
@@ -500,7 +486,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
           animation: { kind: 'idle', title: 'УДОЧКА', detail: 'Обед вернул силы.' },
         },
         effects: [
-          { type: 'add_item', id: 'lunch', count: -1 },
+          { type: 'add_item', id: state.config.lunchItem ?? 'lunch', count: -1 },
           { type: 'set_counter', id: 'fatigue', value: fatigue },
           { type: 'set_counter', id: 'intoxication', value: Math.max(0, Math.min(maxIntoxication, intoxication)) },
           { type: 'set_counter', id: 'fishingTime', value: time },
@@ -516,7 +502,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
       if (state.fatigue <= 0 && state.intoxication <= 0) {
         return { state, effects: [], status: 'active' };
       }
-      const maxIntoxication = state.config.maxIntoxication ?? 10;
+      const maxIntoxication = state.config.maxIntoxication ?? DEFAULT_MAX_INTOXICATION;
       const fatigue = Math.max(0, state.fatigue - 1);
       const intoxication = Math.max(0, state.intoxication - 1);
       const time = Math.min(state.config.dayEnd ?? 1320, state.time + (state.config.coffeeMinutes ?? 15));
@@ -532,7 +518,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
           animation: { kind: 'idle', title: 'УДОЧКА', detail: 'Кофе взбодрил.' },
         },
         effects: [
-          { type: 'add_item', id: 'coffee', count: -1 },
+          { type: 'add_item', id: state.config.coffeeItem ?? 'coffee', count: -1 },
           { type: 'set_counter', id: 'fatigue', value: fatigue },
           { type: 'set_counter', id: 'intoxication', value: Math.max(0, Math.min(maxIntoxication, intoxication)) },
           { type: 'set_counter', id: 'fishingTime', value: time },
@@ -555,9 +541,9 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
     }
 
     if (event.type.startsWith('bait:')) {
+      if (state.phase !== 'bait') return { state, effects: [], status: 'active' };
       const baitId = event.type.slice('bait:'.length);
       if ((state.baitCounts[baitId] ?? 0) <= 0) return { state, effects: [], status: 'active' };
-      const maxFatigue = state.config.maxFatigue ?? 5;
       if (state.time >= (state.config.dayEnd ?? 1320)) return { state, effects: [], status: 'active' };
       return {
         state: {
@@ -592,7 +578,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
       const chance = Math.max(0.05, fatigueAdjustedChance(
         state.config.biteChance ?? 0.65,
         state.fatigue,
-        state.config.maxFatigue ?? 5,
+        state.config.maxFatigue ?? DEFAULT_MAX_FATIGUE,
       ) * timeMultiplier(nextTime, state.config));
 
       return {
@@ -658,7 +644,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
             status: 'active',
           };
         }
-        const maxFatigue = state.config.maxFatigue ?? 5;
+        const maxFatigue = state.config.maxFatigue ?? DEFAULT_MAX_FATIGUE;
         const fatigue = Math.min(maxFatigue, state.fatigue + 1);
         return {
           state: {
@@ -685,7 +671,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
           state: {
             ...state,
             caught: state.caught + 1,
-            fatigue: Math.min(state.config.maxFatigue ?? 5, state.fatigue + 1),
+            fatigue: Math.min(state.config.maxFatigue ?? DEFAULT_MAX_FATIGUE, state.fatigue + 1),
             fishId: fish?.id ?? state.fishId,
             inventoryFish: fish && !state.inventoryFish.includes(fish.id)
               ? [...state.inventoryFish, fish.id]
@@ -700,12 +686,12 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
           },
           effects: [
             ...(fish ? [{ type: 'add_item' as const, id: fish.item, count: 1 }] : []),
-            { type: 'set_counter', id: 'fatigue', value: Math.min(state.config.maxFatigue ?? 5, state.fatigue + 1) },
+            { type: 'set_counter', id: 'fatigue', value: Math.min(state.config.maxFatigue ?? DEFAULT_MAX_FATIGUE, state.fatigue + 1) },
           ],
           status: 'active',
         };
       }
-      const fatigue = Math.min(state.config.maxFatigue ?? 10, state.fatigue + 1);
+      const fatigue = Math.min(state.config.maxFatigue ?? DEFAULT_MAX_FATIGUE, state.fatigue + 1);
       return {
         state: {
           ...state,
@@ -754,7 +740,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
           state: {
             ...state,
             caught: state.caught + 1,
-            fatigue: Math.min(state.config.maxFatigue ?? 5, state.fatigue + 1),
+            fatigue: Math.min(state.config.maxFatigue ?? DEFAULT_MAX_FATIGUE, state.fatigue + 1),
             inventoryFish: !state.inventoryFish.includes(fish.id)
               ? [...state.inventoryFish, fish.id]
               : state.inventoryFish,
@@ -776,9 +762,9 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
           },
           effects: [
             { type: 'add_item', id: fish.item, count: 1 },
-            { type: 'set_counter', id: 'fatigue', value: Math.min(state.config.maxFatigue ?? 5, state.fatigue + 1) },
+            { type: 'set_counter', id: 'fatigue', value: Math.min(state.config.maxFatigue ?? DEFAULT_MAX_FATIGUE, state.fatigue + 1) },
             { type: 'set_counter', id: 'netDurability', value: netUses },
-            ...(netBroke ? [{ type: 'add_item' as const, id: 'net', count: -1 }] : []),
+            ...(netBroke ? [{ type: 'add_item' as const, id: state.config.netItem ?? 'net', count: -1 }] : []),
           ],
           status: 'active',
         };
@@ -791,7 +777,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
       const chance = Math.max(0.05, fatigueAdjustedChance(
         baseCatchChance,
         state.fatigue,
-        state.config.maxFatigue ?? 5,
+        state.config.maxFatigue ?? DEFAULT_MAX_FATIGUE,
       ) * timeMultiplier(time, state.config));
 
       return {

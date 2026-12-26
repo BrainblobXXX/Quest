@@ -40,14 +40,36 @@ function peerOptions(config?: PeerRuntimeConfig): PeerOptions {
   return options;
 }
 
-export function createPeerHost(code: string, callbacks: PeerConnectionCallbacks, config?: PeerRuntimeConfig): PeerConnectionHandle {
-  const peer = new Peer(`${PEER_ROOM_PREFIX}${code.toUpperCase()}`, peerOptions(config));
+export function createPeerHost(
+  code: string,
+  callbacks: PeerConnectionCallbacks,
+  config?: PeerRuntimeConfig,
+  prefix: string = PEER_ROOM_PREFIX,
+): PeerConnectionHandle {
+  // Не падаем молча в публичный PeerJS: без собственного сервера сеть недоступна.
+  if (!config?.host) {
+    queueMicrotask(() => callbacks.onError?.('PEER_CONFIG_MISSING'));
+    return { send() {}, close() {} };
+  }
+  const peer = new Peer(`${prefix}${code.toUpperCase()}`, peerOptions(config));
   let connection: DataConnection | null = null;
   let opened = false;
+  const pending: string[] = [];
+  const flush = () => {
+    while (pending.length && connection?.open) {
+      const item = pending.shift()!;
+      try { connection.send(item); } catch { /* connection may close mid-send */ }
+    }
+  };
 
   const attach = (incoming: DataConnection) => {
-    // Переподключение гостя: новая входящая связь заменяет старую,
-    // которая могла остаться формально открытой после потери сети.
+    // Не даём третьему игроку «перехватить» живую сессию: пока существующее
+    // соединение открыто, новое входящее отклоняем. Переподключение допустимо
+    // только когда старое соединение уже закрыто/потеряно.
+    if (connection && connection.open) {
+      try { incoming.close(); } catch { /* already closed */ }
+      return;
+    }
     if (connection && connection !== incoming) {
       const stale = connection;
       connection = null;
@@ -60,6 +82,7 @@ export function createPeerHost(code: string, callbacks: PeerConnectionCallbacks,
       if (opened) return;
       opened = true;
       callbacks.onConnected?.();
+      flush();
     };
     if (incoming.open) connected();
     incoming.on('open', connected);
@@ -75,7 +98,7 @@ export function createPeerHost(code: string, callbacks: PeerConnectionCallbacks,
 
   peer.on('open', () => callbacks.onReady?.());
   peer.on('connection', attach);
-  peer.on('error', (error) => callbacks.onError?.(error.type ?? 'PEER_ERROR'));
+  peer.on('error', (error) => callbacks.onError?.(error.type === 'unavailable-id' ? 'ROOM_IN_USE' : (error.type ?? 'PEER_ERROR')));
   peer.on('disconnected', () => {
     if (peer.destroyed) return;
     window.setTimeout(() => {
@@ -88,6 +111,7 @@ export function createPeerHost(code: string, callbacks: PeerConnectionCallbacks,
   return {
     send(message) {
       if (connection?.open) connection.send(message);
+      else if (pending.length < 64) pending.push(message);
     },
     close() {
       connection?.close();
@@ -97,14 +121,34 @@ export function createPeerHost(code: string, callbacks: PeerConnectionCallbacks,
 }
 
 /** Гость подключается к хосту по коду комнаты. */
-export function connectPeerGuest(code: string, callbacks: PeerConnectionCallbacks, config?: PeerRuntimeConfig): PeerConnectionHandle {
+export function connectPeerGuest(
+  code: string,
+  callbacks: PeerConnectionCallbacks,
+  config?: PeerRuntimeConfig,
+  prefix: string = PEER_ROOM_PREFIX,
+): PeerConnectionHandle {
+  // Не падаем молча в публичный PeerJS: без собственного сервера сеть недоступна.
+  if (!config?.host) {
+    queueMicrotask(() => callbacks.onError?.('PEER_CONFIG_MISSING'));
+    return { send() {}, close() {} };
+  }
   const peer = new Peer(peerOptions(config));
   let connection: DataConnection | null = null;
+  const pending: string[] = [];
+  const flush = () => {
+    while (pending.length && connection?.open) {
+      const item = pending.shift()!;
+      try { connection.send(item); } catch { /* connection may close mid-send */ }
+    }
+  };
 
   peer.on('open', () => {
-    const target = `${PEER_ROOM_PREFIX}${code.toUpperCase()}`;
+    const target = `${prefix}${code.toUpperCase()}`;
     connection = peer.connect(target, { reliable: true });
-    connection.on('open', () => callbacks.onConnected?.());
+    connection.on('open', () => {
+      callbacks.onConnected?.();
+      flush();
+    });
     connection.on('data', (data) => callbacks.onMessage?.(typeof data === 'string' ? data : JSON.stringify(data)));
     connection.on('close', () => callbacks.onClose?.());
     connection.on('error', () => callbacks.onError?.('PEER_CONNECTION_ERROR'));
@@ -117,6 +161,7 @@ export function connectPeerGuest(code: string, callbacks: PeerConnectionCallback
   return {
     send(message) {
       if (connection?.open) connection.send(message);
+      else if (pending.length < 64) pending.push(message);
     },
     close() {
       connection?.close();

@@ -5,7 +5,7 @@ import { createBuiltinRegistry, type CoreState, type CoreViewModel } from '@/lib
 import { CoreRoomGuest, CoreRoomHost } from '@/lib/room/CoreRoomAdapter';
 import { audio } from '@/lib/audio';
 import { duelMenuTrackUrls } from '@/lib/duel/soundtrack';
-import { FIGHTER_CHARACTERS, FIGHTER_LABELS, FIGHTER_PORTRAITS } from '@/lib/duel/config';
+import { FIGHTER_CHARACTERS, FIGHTER_LABELS, FIGHTER_PORTRAITS, isFighterCharacter } from '@/lib/duel/config';
 import { DuelArenaView } from '@/components/platform/DuelArenaView';
 import { DuelTeamView } from '@/components/platform/DuelTeamView';
 import type { LoadedCoreGame } from '@/lib/games-core';
@@ -13,7 +13,7 @@ import type { FighterCharacter } from '@/lib/duel/types';
 import type { PeerRuntimeConfig } from '@/lib/net/peer';
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const makeCode = () => Array.from({ length: 6 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join('');
+const makeCode = () => Array.from({ length: 8 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join('');
 const registry = createBuiltinRegistry();
 const asset = (base: string, path: string) => `${base}${path}`;
 
@@ -151,7 +151,7 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
         if (nextState.scene === 'network_end') setView('end'); else setView('fight');
       },
       onLobby: (message) => {
-        if (message.type === 'character' && typeof message.character === 'string') {
+        if (message.type === 'character' && isFighterCharacter(message.character as string | null | undefined)) {
           guestChar.current = message.character as FighterCharacter;
           setOpponentConfirmed(true);
           if (hostChar.current) startHostFight();
@@ -171,7 +171,8 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
   const startHostFight = () => {
     if (!hostRef.current || !hostChar.current || !guestChar.current || started.current) return;
     started.current = true;
-    hostRef.current.start({ networkHostCharacter: hostChar.current, networkGuestCharacter: guestChar.current });
+    const state = hostRef.current.start({ networkHostCharacter: hostChar.current, networkGuestCharacter: guestChar.current });
+    if (!state) started.current = false;
   };
 
   function scheduleGuestAttempt() {
@@ -206,9 +207,13 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
 
   function startGuestAttempt(roomCode: string) {
     const token = ++reconnectToken.current;
+    const rejoinToken = guestCodeRef.current === roomCode ? guestRef.current?.rejoinToken : undefined;
     guestRef.current?.close();
     guestRef.current = new CoreRoomGuest({
       code: roomCode,
+      gameId: core.story.id,
+      gameVersion: core.story.revision,
+      rejoinToken,
       peer: peerConfig,
       onConnected: () => {
         if (token !== reconnectToken.current || closingRef.current) return;
@@ -242,7 +247,7 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
       },
       onLobby: (message) => {
         if (token !== reconnectToken.current || closingRef.current) return;
-        if (message.type === 'character' && typeof message.character === 'string') setOpponentConfirmed(true);
+        if (message.type === 'character' && isFighterCharacter(message.character as string | null | undefined)) setOpponentConfirmed(true);
       },
       onError: (codeError) => {
         if (token !== reconnectToken.current || closingRef.current) return;
@@ -443,7 +448,7 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
             ) : (
               <>
                 <div className="duel-kicker">ВВЕДИТЕ КОД СЕРВЕРА</div>
-                <input className="duel-input" autoFocus maxLength={6} value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} onKeyDown={(e) => { if (e.key === 'Enter') connectGuest(); }} />
+                <input className="duel-input" autoFocus maxLength={8} value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} onKeyDown={(e) => { if (e.key === 'Enter') connectGuest(); }} />
                 <button type="button" className="duel-button is-green" onClick={connectGuest}>ВВЕСТИ</button>
               </>
             )}

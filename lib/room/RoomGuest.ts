@@ -6,6 +6,7 @@ import type { RoomCallbacks } from './types';
 export type RoomGuestConfig = {
   code: string;
   peer?: PeerRuntimeConfig;
+  prefix?: string;
 };
 
 /** Гостевая сторона комнаты. */
@@ -18,7 +19,7 @@ export class RoomGuest {
       onMessage: callbacks.onMessage,
       onClose: callbacks.onClose,
       onError: callbacks.onError,
-    }, config.peer);
+    }, config.peer, config.prefix);
   }
 
   send(message: unknown): void {

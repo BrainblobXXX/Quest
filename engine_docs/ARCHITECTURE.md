@@ -36,8 +36,16 @@ CoreViewModel
         ↓
 CoreGameScreen / CoreView / ActivityPresentation
         ↓
+BookShell (меню книги по BookConfig + BookAdapter)
+        ↓
 localStorage (quest:core:<id>)
 ```
+
+Оболочка книги (`components/platform/BookShell.tsx`) — стандартный слой для всех
+книг: рендерит меню, опции, выбор персонажа и вход в сеть по декларативному
+`BookConfig` из `lib/books/registry.ts`. Исключение — замороженная `magik-battle`:
+она не зарегистрирована в `BOOKS` и открывается напрямую через `CoreGameScreen`.
+`app/page.tsx` больше не содержит per-book веток.
 
 ## 3. Пакет
 
@@ -46,6 +54,10 @@ localStorage (quest:core:<id>)
 - `format: game/1`;
 - `id`, `title`, `entry`, `author`;
 - `presentation`, `revision`, `theme`;
+- `menuOnStart` — легаси-поле: меню книги теперь задаёт `BookAdapter.customMenu`
+  (например, у «Тафофобии»), поле читается пакетом для совместимости;
+- `features` — книго-специфичные фичи отображения (`duelStory`, `fishing`, …)
+  вместо id-веток в общих компонентах;
 - `genre`, `type`, `status`, `cover`;
 - `initial` (playerName, counters, items, flags);
 - `plugins`.
@@ -166,6 +178,11 @@ zombie-combat (prebattleOnly) → zombie-combat
 
 `CoreView` не импортирует конкретные боевые/рыболовные компоненты.
 
+Оболочка книги — `components/platform/BookShell.tsx`: меню, опции, выбор
+персонажа, «ПРОДОЛЖИТЬ/НАЧАТЬ ЗАНОВО» и вход в сеть по `BookConfig` +
+`BookAdapter`. Реестр — `lib/books/registry.ts` + `lib/books/adapters.ts`.
+Книги без оболочки получают минимальное меню автоматически.
+
 Сюжетный и standalone UI:
 
 - `CoreGameScreen` — сюжетный режим и хост для standalone-мини-игр;
@@ -183,13 +200,19 @@ Standalone-мини-игры (рыболовное соревнование, а�
 
 ## 7. Книги
 
-Актуальные пакеты:
+Актуальные пакеты (все через `BookShell`, кроме замороженной `magik-battle`):
 
-- `games/rybalka` — 8 сцен, рыбалка, лавка, диалоги;
+- `games/duel-fight` — 23 сцены, пошаговый файтинг, сеть, выбор героини/бойца;
+- `games/rybalka` — 8 сцен, рыбалка, лавка, диалоги, соревнование, сеть;
 - `games/zombie-blood` — 414 сцен, бой, предбои, двери, диалоги, смерть,
-  аркада `arcade-mini-battle`.
+  аркада `arcade-mini-battle`;
+- `games/steel-rat` — 353 сцены, сюжетная книга (минимальное меню);
+- `games/taphophobia` — 378 сцен, хоррор с мини-играми (минимальное меню);
+- `games/magik-battle` — 3 сцены, **замороженная демка** тактики.
 
-Пакеты используют один runtime. Легаси `quest2` в runtime отсутствует.
+Пакеты используют один runtime. Легаси `quest2` в runtime отсутствует; старый
+`lib/engine.ts` / `lib/parse.ts` / `lib/combat.ts` / `lib/mechanics/*` /
+`components/screens/GameScreen.tsx` удалены.
 
 ## 8. Ассеты
 

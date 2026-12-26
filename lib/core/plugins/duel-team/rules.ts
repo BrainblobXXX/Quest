@@ -1,16 +1,21 @@
-import type { CoreEffect } from '../../types';
-import { createDuel, chooseCharacter, resolveRound, startDuel, validateAction, NO_EFFECT, effectWithBaseLimit, effectsFromRound, initialEffect } from '../duel-arena/rules';
-import type { DuelAction, DuelFighter, DuelRoundResult, DuelState, DuelZone, FighterCharacter } from '../duel-arena/types';
+import { createDuel, chooseCharacter, resolveRound, startDuel, validateAction, NO_EFFECT } from '../duel-arena/rules';
+import type { DuelAction, DuelRoundResult, DuelState, DuelZone, FighterCharacter } from '../duel-arena/types';
 import type { DuelTeamConfig, DuelTeamState, TeamBattleEvent, TeamBattleResult, TeamSide, TeamUnit, TeamUnitConfig } from './types';
 
 export const TEAM_MAX_HP = 3;
 
+const ROSTER: readonly FighterCharacter[] = ['gopnic', 'zahar', 'alco', 'bomz', 'bimbo', 'alt_girl', 'normie'];
+
+function isFighterCharacter(value: unknown): value is FighterCharacter {
+  return typeof value === 'string' && (ROSTER as readonly string[]).includes(value);
+}
+
 function resolveCharacter(unit: TeamUnitConfig, flags: Record<string, unknown>, fallback: FighterCharacter): FighterCharacter {
   if (unit.characterFlag) {
     const value = flags[unit.characterFlag];
-    if (typeof value === 'string') return value as FighterCharacter;
+    if (isFighterCharacter(value)) return value;
   }
-  return unit.character ?? fallback;
+  return unit.character && isFighterCharacter(unit.character) ? unit.character : fallback;
 }
 
 function unitFromConfig(id: string, side: TeamSide, config: TeamUnitConfig, flags: Record<string, unknown>, fallback: FighterCharacter): TeamUnit {
@@ -24,6 +29,7 @@ function unitFromConfig(id: string, side: TeamSide, config: TeamUnitConfig, flag
     hp: config.hp ?? maxHp,
     maxHp,
     effects: config.baseDefenseLimit === undefined ? NO_EFFECT : { ...NO_EFFECT, defenseLimit: config.baseDefenseLimit },
+    ...(config.baseDefenseLimit !== undefined ? { baseDefenseLimit: config.baseDefenseLimit } : {}),
     alive: true,
   };
 }
@@ -127,8 +133,8 @@ function applyPair(state: DuelTeamState, aId: string, bId: string, events: TeamB
     duel = startDuel(duel);
     duel = {
       ...duel,
-      host: { ...duel.host, name: host.name, hp: host.hp, maxHp: host.maxHp, effects: host.effects, baseDefenseLimit: host.hp === host.maxHp ? undefined : undefined },
-      guest: { ...duel.guest, name: guest.name, hp: guest.hp, maxHp: guest.maxHp, effects: guest.effects },
+      host: { ...duel.host, name: host.name, hp: host.hp, maxHp: host.maxHp, effects: host.effects, ...(host.baseDefenseLimit !== undefined ? { baseDefenseLimit: host.baseDefenseLimit } : {}) },
+      guest: { ...duel.guest, name: guest.name, hp: guest.hp, maxHp: guest.maxHp, effects: guest.effects, ...(guest.baseDefenseLimit !== undefined ? { baseDefenseLimit: guest.baseDefenseLimit } : {}) },
     };
     return duel;
   };
@@ -233,7 +239,7 @@ export function resolveTeam(state: DuelTeamState, actions: Record<string, DuelAc
   return { round: state.round, events, winnerSide, draw: playersAlive === 0 && enemiesAlive === 0, startUnits };
 }
 
-function shuffled<T>(items: readonly T[], rng: () => number): T[] {
+export function shuffled<T>(items: readonly T[], rng: () => number): T[] {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i -= 1) {
     const j = Math.floor(rng() * (i + 1));

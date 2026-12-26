@@ -66,8 +66,8 @@ export function duelRoundScore(playerCaught: boolean, botCaught: boolean): { pla
   return { playerPoint: playerCaught, botPoint: botCaught };
 }
 
-export function duelWinner(playerScore: number, botScore: number): RybalkaDuelWinner {
-  if (playerScore >= RYBALKA_DUEL_TARGET) return 'player';
-  if (botScore >= RYBALKA_DUEL_TARGET) return 'bot';
+export function duelWinner(playerScore: number, botScore: number, targetScore: number = RYBALKA_DUEL_TARGET): RybalkaDuelWinner {
+  if (playerScore >= targetScore) return 'player';
+  if (botScore >= targetScore) return 'bot';
   return null;
 }

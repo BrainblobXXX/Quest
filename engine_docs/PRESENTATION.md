@@ -120,6 +120,10 @@ Standalone-мини-игры используют тот же `CoreGameScreen`/`
 Отдельного `CoreBattleScreen` больше нет: standalone-бой и аркада
 организованы через core-механику и presentation registry.
 
+Оболочка книги (`BookShell`) — не presentation-профиль, а слой меню над
+`CoreGameScreen`: рендерит меню, опции, выбор персонажа и сеть по `BookConfig`.
+Подробнее: [BOOKSHELL_PLAN.md](BOOKSHELL_PLAN.md).
+
 Typewriter и появление ассетов относятся к story UI, а не к presentation registry.
 Подробнее: [STORY_UI.md](STORY_UI.md).
 

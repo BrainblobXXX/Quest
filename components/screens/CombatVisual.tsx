@@ -79,7 +79,7 @@ export default function CombatVisual({
         <div className="combat-fighter-label">{enemyName.toUpperCase()}</div>
         {image ? (
           <div className="combat-placeholder-art">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img
               className={`combat-placeholder-image${showImage ? ' is-ready' : ''}${imageState === 'invalid' ? ' is-invalid' : ''}`}
               src={image}

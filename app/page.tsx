@@ -7,10 +7,10 @@ import Loading from '@/components/screens/Loading';
 import Library from '@/components/screens/Library';
 import Settings from '@/components/screens/Settings';
 import CoreGameScreen from '@/components/screens/CoreGameScreen';
+import { BookShell } from '@/components/platform/BookShell';
 import ErrorScreen from '@/components/screens/ErrorScreen';
-import { DuelBookScreen } from '@/components/duel/DuelBookScreen';
-import { ZombieBookScreen } from '@/components/zombie/ZombieBookScreen';
-import { RybalkaBookScreen } from '@/components/rybalka/RybalkaBookScreen';
+import { BOOKS } from '@/lib/books/registry';
+import { BOOK_ADAPTERS } from '@/lib/books/adapters';
 import { audio } from '@/lib/audio';
 import { loadIndex, type LoadProgress } from '@/lib/games-index';
 import { loadCoreGame, type LoadedCoreGame } from '@/lib/games-core';
@@ -42,9 +42,7 @@ export default function Page() {
   const [saves, setSaves] = useState<Record<string, string | undefined>>({});
   const [sourceAt, setSourceAt] = useState<string | null>(null);
   const [coreGame, setCoreGame] = useState<LoadedCoreGame | null>(null);
-  const [duelBook, setDuelBook] = useState<LoadedCoreGame | null>(null);
-  const [zombieBook, setZombieBook] = useState<LoadedCoreGame | null>(null);
-  const [rybalkaBook, setRybalkaBook] = useState<LoadedCoreGame | null>(null);
+  const [book, setBook] = useState<LoadedCoreGame | null>(null);
   const [coreRestartToken, setCoreRestartToken] = useState(0);
   const [loading, setLoading] = useState<LoadingBook | null>(null);
   const [sound, setSound] = useState(true);
@@ -193,28 +191,12 @@ export default function Page() {
       if (loadToken.current !== token) return;
       setLoading(null);
       setError(null);
-      if (id === 'duel-fight') {
-        setDuelBook(core);
-        setZombieBook(null);
-        setRybalkaBook(null);
+      if (BOOKS[id] && BOOK_ADAPTERS[id]) {
+        setBook(core);
         setCoreGame(null);
-        setScreen('duel');
-      } else if (id === 'zombie-blood') {
-        setZombieBook(core);
-        setDuelBook(null);
-        setRybalkaBook(null);
-        setCoreGame(null);
-        setScreen('zombie');
-      } else if (id === 'rybalka') {
-        setRybalkaBook(core);
-        setDuelBook(null);
-        setZombieBook(null);
-        setCoreGame(null);
-        setScreen('rybalka');
+        setScreen('book');
       } else {
-        setDuelBook(null);
-        setZombieBook(null);
-        setRybalkaBook(null);
+        setBook(null);
         setCoreGame(core);
         setScreen('game');
       }
@@ -232,18 +214,14 @@ export default function Page() {
     clearCoreSession(id);
     audio.click();
     if (coreGame?.id === id) setCoreGame(null);
-    if (duelBook?.id === id) setDuelBook(null);
-    if (zombieBook?.id === id) setZombieBook(null);
-    if (rybalkaBook?.id === id) setRybalkaBook(null);
+    if (book?.id === id) setBook(null);
     refreshSaves();
-  }, [coreGame, duelBook, refreshSaves]);
+  }, [coreGame, book, refreshSaves]);
 
   const toLibrary = useCallback(() => {
     cancelLoading();
     setCoreGame(null);
-    setDuelBook(null);
-    setZombieBook(null);
-    setRybalkaBook(null);
+    setBook(null);
     setSettingsOverlay(false);
     setConfirmRestart(false);
     audio.stopMusic();
@@ -263,26 +241,16 @@ export default function Page() {
       setScreen('game');
       return;
     }
-    if (screen === 'duel' && duelBook) {
+    if (screen === 'book' && book) {
       audio.click();
-      setScreen('duel');
-      return;
+      setScreen('book');
     }
-    if (screen === 'zombie' && zombieBook) {
-      audio.click();
-      setScreen('zombie');
-      return;
-    }
-    if (screen === 'rybalka' && rybalkaBook) {
-      audio.click();
-      setScreen('rybalka');
-    }
-  }, [screen, coreGame, duelBook, zombieBook, rybalkaBook, settingsOverlay]);
+  }, [screen, coreGame, book, settingsOverlay]);
 
   const toSettings = useCallback(() => {
     cancelLoading();
     setConfirmRestart(false);
-    const inGame = (screen === 'game' && Boolean(coreGame)) || (screen === 'duel' && Boolean(duelBook)) || (screen === 'zombie' && Boolean(zombieBook)) || (screen === 'rybalka' && Boolean(rybalkaBook));
+    const inGame = (screen === 'game' && Boolean(coreGame)) || (screen === 'book' && Boolean(book));
     if (inGame) {
       audio.click();
       setSettingsOverlay(true);
@@ -292,7 +260,7 @@ export default function Page() {
     audio.click();
     setSettingsOverlay(false);
     setScreen('settings');
-  }, [cancelLoading, screen, coreGame, duelBook, zombieBook, rybalkaBook]);
+  }, [cancelLoading, screen, coreGame, book]);
 
   const handlePower = useCallback(() => {
     if (screen === 'game' && coreGame) {
@@ -369,7 +337,7 @@ export default function Page() {
     <Monoblock
       screen={screen}
       settingsActive={settingsOverlay}
-      gameAvailable={Boolean(coreGame || duelBook || zombieBook || rybalkaBook)}
+      gameAvailable={Boolean(coreGame || book)}
       powerAvailable={screen === 'game' && Boolean(coreGame)}
       onLibrary={toLibrary}
       onGame={toGame}
@@ -404,9 +372,9 @@ export default function Page() {
       {screen === 'game' && coreGame && (
         <CoreGameScreen key={`core:${coreRestartToken}`} core={coreGame} onExit={toLibrary} />
       )}
-      {screen === 'duel' && duelBook && <DuelBookScreen core={duelBook} onExit={toLibrary} />}
-      {screen === 'zombie' && zombieBook && <ZombieBookScreen core={zombieBook} onExit={toLibrary} />}
-      {screen === 'rybalka' && rybalkaBook && <RybalkaBookScreen core={rybalkaBook} onExit={toLibrary} />}
+      {screen === 'book' && book && BOOKS[book.id] && BOOK_ADAPTERS[book.id] && (
+        <BookShell core={book} config={BOOKS[book.id]} adapter={BOOK_ADAPTERS[book.id]} onExit={toLibrary} />
+      )}
       {settingsOverlay && (
         <div className="settings-overlay" role="dialog" aria-modal="true" aria-label="Настройки">
           <Settings

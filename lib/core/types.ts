@@ -96,6 +96,10 @@ export type CoreState = {
   encounters?: Record<string, CoreEncounterState>;
   activity?: CoreActivityState;
   activityQueue?: CoreActivityRef[];
+  /** Прогресс диалога сцены: курсор и выбранные случайные реплики. */
+  dialogueCursor?: { scene: string; line: number; resolved: Record<number, string> };
+  /** Run-параметры (сложность, опции) — входят в сейв и восстанавливаются при «ПРОДОЛЖИТЬ». */
+  runOptions?: Record<string, string>;
 };
 
 export type CoreCondition =
@@ -455,7 +459,9 @@ export type CoreCommand =
   | { type: 'advance' }
   | { type: 'restart' }
   | { type: 'activity.start' }
-  | { type: 'activity.event'; event: { type: string; payload?: unknown } }
+  | { type: 'activity.event'; event: { type: string; payload?: unknown; actor?: 'host' | 'guest' } }
+  | { type: 'dialogue.cursor'; scene: string; line: number; resolved: Record<number, string> }
+  | { type: 'runOptions.set'; options: Record<string, string> }
   | { type: 'goto'; scene: string }
   | { type: 'roll'; faces?: readonly number[]; total?: number }
   | { type: 'effects'; effects: readonly CoreEffect[] }

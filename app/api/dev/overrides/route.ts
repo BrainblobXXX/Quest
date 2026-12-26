@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { devGamesDir } from '@/lib/dev/serverPaths';
 import type { DevStoryPatch } from '@/lib/dev/patch';

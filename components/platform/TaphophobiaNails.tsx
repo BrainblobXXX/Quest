@@ -235,7 +235,7 @@ export function TaphophobiaNails({
                 >
                   {!removedNail && (
                     <span className="nails-nail-clip">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      { }
                       <img
                         className="nails-nail-img"
                         src={assetSrc(assetBase, nail.asset, assetVersion)}
@@ -285,7 +285,7 @@ export function TaphophobiaNails({
               <span className="nails-removed-empty">вытащенные гвозди</span>
             ) : (
               removed.map((nail, index) => (
-                // eslint-disable-next-line @next/next/no-img-element
+                 
                 <img
                   key={`${nail.asset}-${index}`}
                   className="nails-removed-img"

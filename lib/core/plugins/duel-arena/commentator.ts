@@ -188,15 +188,11 @@ export const COMMENTARY: Record<CommentaryCategory, readonly string[]> = {
   ],
 }
 
-const lastPick: Partial<Record<CommentaryCategory, string>> = {}
-
-export function pickCommentator(category: CommentaryCategory): string | null {
+export function pickCommentator(category: CommentaryCategory, rng: () => number = Math.random): string | null {
   const list = COMMENTARY[category]
   if (!list.length) return null
-  const candidates = list.length > 1 ? list.filter((line) => line !== lastPick[category]) : list
-  const line = candidates[Math.floor(Math.random() * candidates.length)]
-  lastPick[category] = line
-  return line
+  const index = Math.min(list.length - 1, Math.floor(rng() * list.length))
+  return list[index]
 }
 
 export function formatCommentary(template: string, attacker: string, defender: string): string {

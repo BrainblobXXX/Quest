@@ -1,5 +1,5 @@
 import { createRng } from '../rng';
-import type { CoreEvent, CoreState, CoreStory } from './types';
+import type { CoreEvent, CoreStory } from './types';
 import { migrateState } from './migrations';
 import type { CoreSession } from './session';
 import type { PluginRegistry } from './plugin-registry';
@@ -17,6 +17,9 @@ export type CoreSave = {
   events?: CoreEvent[];
 };
 
+/** Кольцевой буфер событий — не даём сейву расти без границ. */
+const MAX_SAVE_EVENTS = 200;
+
 export function createSave(session: CoreSession): CoreSave {
   return {
     format: 'core-save/1',
@@ -25,7 +28,7 @@ export function createSave(session: CoreSession): CoreSave {
     ...(session.story.revision ? { storyRevision: session.story.revision } : {}),
     state: session.state,
     ...(session.seed === undefined ? {} : { seed: session.seed }),
-    events: session.events,
+    events: session.events.slice(-MAX_SAVE_EVENTS),
   };
 }
 
@@ -42,6 +45,12 @@ export function restoreSession(story: CoreStory, save: CoreSave, registry?: Plug
       `save revision ${save.storyRevision} does not match story revision ${story.revision}`,
     );
   }
+  if (save.version > CORE_SAVE_VERSION) {
+    throw new CoreStoryError(
+      'E_SAVE_VERSION_FUTURE',
+      `save version ${save.version} is newer than supported version ${CORE_SAVE_VERSION}`,
+    );
+  }
   let state = migrateState(save.state);
   if (state.scene && !story.scenes[state.scene]) {
     throw new CoreStoryError('E_SAVE_SCENE', `scene ${state.scene} is missing`);
@@ -50,22 +59,27 @@ export function restoreSession(story: CoreStory, save: CoreSave, registry?: Plug
     const plugin =
       registry.get(state.activity.pluginId, state.activity.pluginVersion)
       ?? registry.get(state.activity.pluginId);
-    const currentStateVersion = state.activity.stateVersion ?? 0;
-    const targetStateVersion = plugin?.manifest.stateVersion ?? 1;
-    const versionChanged = plugin && (
-      state.activity.pluginVersion !== plugin.manifest.version ||
-      currentStateVersion < targetStateVersion
-    );
-    if (plugin?.migrate && versionChanged) {
-      state = {
-        ...state,
-        activity: {
-          ...state.activity,
-          state: plugin.migrate(state.activity.state, state.activity.pluginVersion ?? '0'),
-          pluginVersion: plugin.manifest.version,
-          stateVersion: targetStateVersion,
-        },
-      };
+    if (!plugin) {
+      // Плагин удалён/недоступен: не оставляем мягкий лок, а возвращаем игрока
+      // к сцене истории, отбрасывая неразрешимую activity.
+      state = { ...state, activity: undefined, activityQueue: undefined };
+    } else {
+      const currentStateVersion = state.activity.stateVersion ?? 0;
+      const targetStateVersion = plugin.manifest.stateVersion ?? 1;
+      const versionChanged =
+        state.activity.pluginVersion !== plugin.manifest.version ||
+        currentStateVersion < targetStateVersion;
+      if (plugin.migrate && versionChanged) {
+        state = {
+          ...state,
+          activity: {
+            ...state.activity,
+            state: plugin.migrate(state.activity.state, String(state.activity.stateVersion ?? 0)),
+            pluginVersion: plugin.manifest.version,
+            stateVersion: targetStateVersion,
+          },
+        };
+      }
     }
   }
   return {

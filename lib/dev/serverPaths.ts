@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 export function devGamesDir(): string | null {
   const explicit = process.env.DEV_GAMES_DIR ?? process.env.GAMES_DIR;
   if (explicit) return resolve(explicit);
-  const cwd = resolve(process.cwd());
+  const cwd = resolve(/*turbopackIgnore: true*/ process.cwd());
   if (cwd.endsWith('/.next/standalone') || cwd.endsWith('\\.next\\standalone')) {
     return resolve(cwd, '..', '..', 'games');
   }

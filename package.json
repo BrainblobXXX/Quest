@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit --incremental false",
     "start": "node .next/standalone/server.js",
     "pack:standalone": "node scripts/pack-standalone.mjs",
-    "lint": "next lint",
+    "lint": "eslint .",
     "postbuild": "node scripts/copy-standalone.mjs",
     "svg:optimize": "node scripts/optimize-svg.mjs",
     "start:devtools": "DEV_MODE=1 NEXT_PUBLIC_DEV_MODE=1 DEV_GAMES_DIR=\"$PWD/games\" GAMES_DIR=\"$PWD/games\" next start",
@@ -24,6 +24,7 @@
     "assets:webp": "python3 scripts/convert-assets-webp.py --quality 82 --delete-originals"
   },
   "dependencies": {
+    "ajv": "^8.20.0",
     "next": "16.4.3",
     "peer": "^1.0.2",
     "peerjs": "^1.5.5",
@@ -32,14 +33,19 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@next/eslint-plugin-next": "^16.5.3",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
     "playwright": "^1.50.1",
     "svgo": "^4.1.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.77.0"
   }
 }

@@ -16,7 +16,7 @@ import type { LoadedCoreGame } from '@/lib/games-core';
 import type { PeerRuntimeConfig } from '@/lib/net/peer';
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const makeCode = () => Array.from({ length: 6 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join('');
+const makeCode = () => Array.from({ length: 8 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join('');
 const registry = createBuiltinRegistry();
 
 type View = 'menu' | 'host' | 'join' | 'game';
@@ -139,6 +139,10 @@ export function RybalkaNetworkScreen({ core, onExit }: { core: LoadedCoreGame; o
       peer: peerConfig,
       onConnected: () => {
         if (closingRef.current) return;
+        setStatus('ПРОВЕРКА ГОСТЯ…');
+      },
+      onHandshake: () => {
+        if (closingRef.current) return;
         setStatus('ГОСТЬ ПОДКЛЮЧИЛСЯ');
         if (!hostStartedRef.current) {
           hostStartedRef.current = true;
@@ -173,6 +177,8 @@ export function RybalkaNetworkScreen({ core, onExit }: { core: LoadedCoreGame; o
 
     guestRef.current = new CoreRoomGuest({
       code: roomCode,
+      gameId: story.id,
+      gameVersion: story.revision,
       peer: peerConfig,
       onConnected: () => {
         if (closingRef.current) return;
@@ -227,7 +233,7 @@ export function RybalkaNetworkScreen({ core, onExit }: { core: LoadedCoreGame; o
               <input
                 className="duel-input"
                 autoFocus
-                maxLength={6}
+                maxLength={8}
                 value={joinCode}
                 onChange={(event) => setJoinCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
                 onKeyDown={(event) => { if (event.key === 'Enter') connectGuest(); }}
@@ -272,7 +278,7 @@ export function RybalkaNetworkScreen({ core, onExit }: { core: LoadedCoreGame; o
           <input
             className="duel-input"
             autoFocus
-            maxLength={6}
+            maxLength={8}
             value={joinCode}
             onChange={(event) => setJoinCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
             onKeyDown={(event) => { if (event.key === 'Enter') connectGuest(); }}

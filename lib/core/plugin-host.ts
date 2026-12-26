@@ -15,10 +15,17 @@ export function createPluginContext(
     rng,
     now: () => state.time.turn,
     counters: { ...state.world, ...state.player.counters },
-    initialCounters: state.initialCounters ?? {},
-    items: state.player.items,
-    flags: state.flags,
-    encounters: state.encounters ?? {},
+    initialCounters: { ...(state.initialCounters ?? {}) },
+    items: Object.fromEntries(
+      Object.entries(state.player.items).map(([id, item]) => [id, { ...item }]),
+    ),
+    flags: { ...state.flags },
+    encounters: Object.fromEntries(
+      Object.entries(state.encounters ?? {}).map(([id, encounter]) => [
+        id,
+        { ...encounter, history: [...encounter.history] },
+      ]),
+    ),
     getAssetUrl,
   };
 }
@@ -75,7 +82,11 @@ export function startActivityRef(
   rng: () => number,
   ref: CoreActivityRef,
 ): { state: CoreState; events: CoreEvent[] } {
-  const preActions = ref.preActions ?? [];
+  // `optional` preAction пропускается, если его плагин недоступен.
+  const preActions = (ref.preActions ?? []).filter((pre) => {
+    if (!pre.optional) return true;
+    return Boolean(registry.get(pre.type));
+  });
   if (preActions.length === 0) {
     return startActivityRefInternal(story, state, registry, rng, ref, state.activityQueue ?? []);
   }
@@ -122,13 +133,25 @@ export function sendActivityEvent(
   if (!activity || activity.status !== 'active') {
     throw new CoreStoryError('E_ACTIVITY_INACTIVE', 'no active activity');
   }
-  const plugin: MechanicPlugin | undefined = registry.get(activity.pluginId, activity.pluginVersion);
+  const plugin: MechanicPlugin | undefined =
+    registry.get(activity.pluginId, activity.pluginVersion)
+    ?? registry.get(activity.pluginId);
   if (!plugin) throw new CoreStoryError('E_PLUGIN_MISSING', activity.pluginId);
 
   const ctx = createPluginContext(state, rng);
   const result = plugin.reduce(activity.state, event, ctx);
-  const nextState = applyEffects(state, result.effects, story.items, rng);
-  const target = result.effects
+  if (!result || typeof result !== 'object') {
+    throw new CoreStoryError('E_PLUGIN_RESULT', 'plugin reduce returned a non-object result');
+  }
+  if (result.status !== 'active' && result.status !== 'completed' && result.status !== 'cancelled') {
+    throw new CoreStoryError('E_PLUGIN_RESULT', `invalid activity status: ${String(result.status)}`);
+  }
+  const effects = result.effects ?? [];
+  if (!Array.isArray(effects)) {
+    throw new CoreStoryError('E_PLUGIN_RESULT', 'plugin effects must be an array');
+  }
+  const nextState = applyEffects(state, effects, story.items, rng);
+  const target = effects
     .filter((effect) => effect.type === 'goto')
     .map((effect) => effect.scene)
     .at(-1);
@@ -155,8 +178,12 @@ export function sendActivityEvent(
     next = { ...next, activity: undefined };
   }
 
-  if (finished && !target && next.activityQueue?.length) {
-    const [nextRef, ...rest] = next.activityQueue;
+  // Любое завершение/goto очищает очередь, чтобы она не «протекала» в новую сцену.
+  const queued = finished && !target ? next.activityQueue : undefined;
+  if (finished) next = { ...next, activityQueue: undefined };
+
+  if (queued?.length) {
+    const [nextRef, ...rest] = queued;
     const started = startActivityRefInternal(
       story,
       { ...next, activity: undefined, activityQueue: rest },

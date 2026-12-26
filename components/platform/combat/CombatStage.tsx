@@ -18,7 +18,7 @@ export function CombatStage({
   assetBase = '',
   enemyAsset,
   effectFrames,
-  effectLabel,
+  effectLabel: _effectLabel,
   prebattle = false,
   weaponTitle,
   weaponIcon,

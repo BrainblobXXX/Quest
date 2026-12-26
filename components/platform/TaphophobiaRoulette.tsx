@@ -130,7 +130,7 @@ export function TaphophobiaRoulette({
 
         <aside className="fishing-visual generic-activity-stage roulette-stage" aria-label="Барабан револьвера">
           <div className="roulette-stage-inner">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img
               className="roulette-pistol"
               src={assetSrc(assetBase, roulette.pistolAsset, assetVersion)}

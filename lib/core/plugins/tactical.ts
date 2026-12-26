@@ -174,7 +174,6 @@ function moveEnemy(state: TacticalState): { enemy?: TacticalState['enemy']; log:
 function tacticalView(state: TacticalState): CoreViewModel {
   const { width, height, q, r, phase } = state;
   const spells = state.config.spells ?? [];
-  const selected = spellById(state, state.selectedSpellId);
   const actions: CoreActivityAction[] = [];
 
   if (phase === 'move') {
@@ -265,6 +264,43 @@ export const tacticalPlugin: MechanicPlugin<TacticalState, TacticalConfig> = {
 
   createState(config) {
     return normalise(config);
+  },
+
+  migrate(state: unknown, _fromVersion: string): TacticalState {
+    const source = (state ?? {}) as Partial<TacticalState>;
+    const base = normalise(source.config ?? {});
+    const enemy = source.enemy
+      ? {
+          id: source.enemy.id ?? 'zombie',
+          name: source.enemy.name ?? 'ЗОМБИ',
+          q: source.enemy.q ?? base.q,
+          r: source.enemy.r ?? base.r,
+          hp: source.enemy.hp ?? 5,
+          maxHp: source.enemy.maxHp ?? source.enemy.hp ?? 5,
+          ...(source.enemy.art ? { art: source.enemy.art } : {}),
+          facing: (source.enemy.facing === 'right' ? 'right' : 'left') as 'left' | 'right',
+        }
+      : base.enemy;
+    return {
+      ...base,
+      q: typeof source.q === 'number' ? source.q : base.q,
+      r: typeof source.r === 'number' ? source.r : base.r,
+      movesLeft: typeof source.movesLeft === 'number' ? source.movesLeft : base.movesLeft,
+      movesPerTurn: typeof source.movesPerTurn === 'number' ? source.movesPerTurn : base.movesPerTurn,
+      turn: typeof source.turn === 'number' ? source.turn : base.turn,
+      phase: source.phase && PHASE_LABELS[source.phase as TacticalPhase] ? source.phase : base.phase,
+      facing: source.facing === 'left' || source.facing === 'right' ? source.facing : base.facing,
+      enemy,
+      corpses: Array.isArray(source.corpses) ? source.corpses : [],
+      walls: Array.isArray(source.walls) ? source.walls : [],
+      selectedSpellId: typeof source.selectedSpellId === 'string' ? source.selectedSpellId : undefined,
+      activeSpellId: typeof source.activeSpellId === 'string' ? source.activeSpellId : undefined,
+      castTarget: source.castTarget ?? undefined,
+      castKey: typeof source.castKey === 'number' ? source.castKey : undefined,
+      shield: source.shield ?? undefined,
+      log: Array.isArray(source.log) ? source.log : base.log,
+      finished: source.finished === true ? true : undefined,
+    };
   },
 
   view(state) {

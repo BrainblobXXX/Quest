@@ -13,7 +13,6 @@ import {
   RYBALKA_DUEL_BASE_BITE,
   RYBALKA_DUEL_BASE_CATCH,
   RYBALKA_DUEL_MAX_FATIGUE,
-  RYBALKA_DUEL_MAX_INTOXICATION,
   RYBALKA_DUEL_TARGET,
 } from '../../../rybalkaCompetition';
 import type {
@@ -23,8 +22,6 @@ import type {
   DuelCompetitionSide,
   DuelCompetitionState,
   DuelCompetitionViewState,
-  RybalkaCompetitionGuestStage,
-  RybalkaCompetitionHostStage,
   RybalkaCompetitionState,
 } from './types';
 
@@ -63,17 +60,14 @@ function guestOutcomeFor(plan: DuelCompetitionOutcome | undefined): DuelCompetit
   return plan ?? { bite: false, caught: false };
 }
 
-function eventSide(event: { payload?: unknown }): DuelCompetitionSide {
+function eventSide(event: { payload?: unknown; actor?: 'host' | 'guest' }): DuelCompetitionSide {
+  if (event.actor === 'host' || event.actor === 'guest') return event.actor;
   const payload = event.payload as { side?: unknown } | undefined;
   return payload?.side === 'guest' ? 'guest' : 'host';
 }
 
 function sideFatigue(state: DuelCompetitionState, side: DuelCompetitionSide): number {
   return side === 'host' ? state.contestState.fatigue : state.contestState.guestFatigue;
-}
-
-function sideIntoxication(state: DuelCompetitionState, side: DuelCompetitionSide): number {
-  return side === 'host' ? state.contestState.intoxication : state.contestState.guestIntoxication;
 }
 
 function sideChances(state: DuelCompetitionState, side: DuelCompetitionSide): { bite: number; catch: number } {
@@ -111,7 +105,7 @@ function finishRoundIfReady(state: DuelCompetitionState): DuelCompetitionState {
   const points = duelRoundScore(state.host.outcome.caught, state.guest.outcome.caught);
   const hostScore = state.host.score + (points.playerPoint ? 1 : 0);
   const guestScore = state.guest.score + (points.botPoint ? 1 : 0);
-  const winner = duelWinner(hostScore, guestScore);
+  const winner = duelWinner(hostScore, guestScore, state.targetScore);
   const winnerSide = winner === 'player' ? 'host' : winner === 'bot' ? 'guest' : null;
   const roundResult = {
     round: state.round,
@@ -379,6 +373,7 @@ export const duelCompetitionPlugin: MechanicPlugin<DuelCompetitionState, DuelCom
     } else if (type === 'next-round') {
       if (state.phase === 'round-end' && !state.winner) next = resetForReady(state, state.round + 1);
     } else if (type === 'restart') {
+      if (state.mode === 'pvp' && event.actor !== 'host') return { state, effects: [], status: 'active' };
       next = createInitialState({ contest: state.contest, mode: state.mode, targetScore: state.targetScore });
     }
     return { state: next, effects: [], status: 'active' };

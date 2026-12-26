@@ -1,7 +1,7 @@
 'use client';
 
 import { focusAndReveal } from '@/lib/focusAndReveal';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { createPortal } from 'react-dom';
 import {
@@ -28,7 +28,9 @@ import { HeartbeatSound } from '@/components/platform/HeartbeatSound';
 import { CoreView } from '@/components/platform/CoreView';
 import { HeaderIcon } from '@/components/platform/HeaderIcon';
 import { instructionForCore } from '@/lib/coreInstructions';
+import { startingRolls } from '@/lib/initialRolls';
 import { useTypewriter } from '@/lib/useTypewriter';
+import { useBookTheme } from '@/lib/useBookTheme';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { SceneProps } from '@/components/screens/SceneProp';
 import { CoreItemChanges, type CoreItemChange } from '@/components/platform/CoreItemChanges';
@@ -41,14 +43,9 @@ import { MapView } from '@/components/platform/MapView';
 import { DialogueSceneView } from '@/components/platform/DialogueSceneView';
 import { DeathEffect } from '@/components/platform/DeathEffect';
 import { StateEffect } from '@/components/platform/StateEffect';
-import TaphophobiaMenu from '@/components/screens/TaphophobiaMenu';
 import { FIGHTER_WIN_PORTRAITS } from '@/lib/duel/config';
 import { DUEL_FIGHT_MUSIC, duelMenuTrackUrls } from '@/lib/duel/soundtrack';
 import type { FighterCharacter } from '@/lib/duel/types';
-
-function activityState(session: CoreSession): Record<string, unknown> | undefined {
-  return session.state.activity?.state as Record<string, unknown> | undefined;
-}
 
 const DevPanel = dynamic(() => import('@/components/dev/DevPanel'), { ssr: false });
 const StoryGraphModal = dynamic(() => import('@/components/dev/StoryGraphModal'), { ssr: false });
@@ -60,14 +57,23 @@ function formatClock(minutes: number): string {
   return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
 }
 
+function joinAssetUrl(base: string, path: string): string {
+  if (/^(https?:|data:|\/)/.test(path)) return path;
+  const clean = path.replace(/^\//, '');
+  // Единое соглашение: base — корень пакета. Если книга передала base с
+  // /assets/, а путь уже начинается с assets/ — не дублируем префикс.
+  if (/\/assets\/$/.test(base) && clean.startsWith('assets/')) return `${base}${clean.slice('assets/'.length)}`;
+  return `${base}${clean}`;
+}
+
 function assetUrl(base: string, path: string, version?: string): string {
-  const url = /^(https?:|data:|\/)/.test(path) ? path : `${base}${path.replace(/^\//, '')}`;
+  const url = joinAssetUrl(base, path);
   if (!version || /^(https?:|data:)/.test(url) || /[?&]v=/.test(url)) return url;
   return `${url}${url.includes('?') ? '&' : '?'}v=${encodeURIComponent(version)}`;
 }
 
-function deathSoundUrl(base: string, version: string, kind: string): string | undefined {
-  const file = kind === 'gunshot'
+function deathSoundFile(kind: string): string | undefined {
+  return kind === 'gunshot'
     ? 'assets/sounds/weapons/pistol.mp3'
     : kind === 'infection' || kind === 'poison' || kind === 'bleed'
       ? 'assets/sounds/effects/infection.mp3'
@@ -80,15 +86,23 @@ function deathSoundUrl(base: string, version: string, kind: string): string | un
             : kind === 'vehicle'
               ? 'assets/sounds/effects/head_bunp.mp3'
               : undefined;
-  return file ? assetUrl(base, file, version) : undefined;
 }
 
-function stateSoundUrl(base: string, version: string, kind: string): string | undefined {
-  const file = kind === 'gas'
+function stateSoundFile(kind: string): string | undefined {
+  return kind === 'gas'
     ? 'assets/sounds/effects/gas.mp3'
     : kind === 'knockout' || kind === 'stun'
       ? 'assets/sounds/effects/head_bunp.mp3'
       : undefined;
+}
+
+function deathSoundUrl(base: string, version: string, kind: string): string | undefined {
+  const file = deathSoundFile(kind);
+  return file ? assetUrl(base, file, version) : undefined;
+}
+
+function stateSoundUrl(base: string, version: string, kind: string): string | undefined {
+  const file = stateSoundFile(kind);
   return file ? assetUrl(base, file, version) : undefined;
 }
 
@@ -110,16 +124,6 @@ function CoreEffectIcon({ icon }: { icon?: string }) {
   return <span aria-hidden="true">✦</span>;
 }
 
-function startingRolls(story: LoadedCoreGame['story']) {
-  return Object.entries(story.stats ?? {})
-    .filter(([, stat]) => Boolean(stat.roll))
-    .map(([id, stat]) => ({
-      id,
-      title: stat.title ?? id,
-      base: stat.initial ?? 0,
-      formula: stat.roll ?? '2d6',
-    }));
-}
 function renderSceneText(
   text: string,
   options: readonly { id: string; letter?: string }[],
@@ -166,12 +170,21 @@ export default function CoreGameScreen({
   onExit,
   onRestart,
   saveProgress = true,
+  runOptions,
+  resume = true,
+  initialAuthors = false,
 }: {
   core: LoadedCoreGame;
   onExit: () => void;
   onRestart?: () => void;
   /** Отключить автосохранение и загрузку для тренировочных/сетевых режимов. */
   saveProgress?: boolean;
+  /** Загружать существующий сейв при старте; false — начать новую игру. */
+  resume?: boolean;
+  /** Run-параметры новой игры (сложность/опции) — пишутся в сейв. */
+  runOptions?: Record<string, string>;
+  /** Открыть экран «Об авторах» (запуск из BookShell). */
+  initialAuthors?: boolean;
 }) {
   const assetVersion = core.assetVersion ?? core.story.revision ?? core.id;
   const bookTheme = core.theme ?? core.story.theme ?? core.id;
@@ -192,6 +205,7 @@ export default function CoreGameScreen({
   const devSaveTimerRef = useRef<number | null>(null);
   const [dialogueProgress, setDialogueProgress] = useState<{ text: string; done: boolean }>({ text: '', done: false });
   const [zoom, setZoom] = useState(false);
+  const [saveWarning, setSaveWarning] = useState(false);
   const [itemChanges, setItemChanges] = useState<CoreItemChange[]>([]);
   const [sceneTransition, setSceneTransition] = useState(false);
   const [dialogueDeathStarted, setDialogueDeathStarted] = useState(false);
@@ -205,16 +219,21 @@ export default function CoreGameScreen({
   const damageFlashKeyRef = useRef<string | null>(null);
   const hitFlashTimerRef = useRef<number | null>(null);
   const [initial] = useState(() => {
-    const saved = saveProgress ? loadCoreSession(core.story, registry) : null;
+    if (initialAuthors) {
+      const next = createSession(core.story, undefined, registry);
+      return { session: next, rolls: [], hasSave: false };
+    }
+    const saved = saveProgress && resume ? loadCoreSession(core.story, registry) : null;
     const next = saved ?? createSession(core.story, undefined, registry);
+    if (!saved && runOptions) {
+      next.state.runOptions = { ...runOptions };
+    }
     const atStart = !saved || (saved.state.scene === core.story.start && saved.state.visited.length <= 1);
     const needsRoll = atStart && !saved?.state.initialRollDone;
     const rolls = needsRoll ? startingRolls(core.story) : [];
     return { session: next, rolls, hasSave: Boolean(saved) };
   });
-  const [menuOpen, setMenuOpen] = useState(core.story.id === 'taphophobia');
-  const [authorsMode, setAuthorsMode] = useState(false);
-  const mainSessionRef = useRef<CoreSession | null>(null);
+  const authorsMode = Boolean(initialAuthors);
   const [session, setSession] = useState<CoreSession>(initial.session);
   const [initialRolls, setInitialRolls] = useState(initial.rolls);
   const initialRoll = initialRolls[0];
@@ -228,25 +247,7 @@ export default function CoreGameScreen({
 
   // Тема книги: data-атрибут и CSS применяются до первой отрисовки,
   // чтобы при открытии и перезапуске не мигало стандартное оформление.
-  // CSS уже пришёл вместе с книгой; относительные url() в нём переписаны
-  // загрузчиком на абсолютные пути пакета.
-  const useThemeLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
-  useThemeLayoutEffect(() => {
-    const previousTheme = document.body.dataset.bookTheme;
-    document.body.dataset.bookTheme = bookTheme;
-    let style: HTMLStyleElement | undefined;
-    if (core.themeCssText) {
-      style = document.createElement('style');
-      style.dataset.bookTheme = bookTheme;
-      style.textContent = core.themeCssText;
-      document.head.appendChild(style);
-    }
-    return () => {
-      style?.remove();
-      if (previousTheme) document.body.dataset.bookTheme = previousTheme;
-      else delete document.body.dataset.bookTheme;
-    };
-  }, [bookTheme, core.themeCssText]);
+  useBookTheme(core, core.story.theme);
 
   useEffect(() => {
     if (!DEV_MODE) return;
@@ -278,11 +279,11 @@ export default function CoreGameScreen({
   }, []);
 
   const scene = currentScene(session);
-  const duelStoryEnding = core.story.id === 'duel-fight' && scene.id.startsWith('chapter_8_') && session.state.status !== 'active';
+  const duelStoryEnding = Boolean(core.features?.duelStory) && scene.id.startsWith('chapter_8_') && session.state.status !== 'active';
   const heroineFlag = String(session.state.flags.heroine ?? 'alt_girl');
   const endingHeroine: FighterCharacter = heroineFlag === 'bimbo' ? 'bimbo' : heroineFlag === 'normie' ? 'normie' : 'alt_girl';
 
-  const isDuelStory = core.story.id === 'duel-fight';
+  const isDuelStory = Boolean(core.features?.duelStory);
   const isCompetition = scene.activity?.type === 'duel-competition' || session.state.activity?.pluginId === 'duel-competition' || scene.activity?.type === 'arcade-mini-battle' || session.state.activity?.pluginId === 'arcade-mini-battle';
   const isDuelBattle = isDuelStory && scene.activity?.type === 'duel-team';
   useEffect(() => {
@@ -514,9 +515,6 @@ export default function CoreGameScreen({
       displayedCounters[id] = preEffectCounters[id] ?? displayedCounters[id] ?? 0;
     }
   }
-  const visibleItemChanges = storyTyping
-    ? itemChanges.filter((change) => textReaches(change.title))
-    : itemChanges;
 
   const triggerHitFlash = () => {
     setHitFlash(true);
@@ -596,31 +594,30 @@ export default function CoreGameScreen({
 
 
   useEffect(() => {
-    if (menuOpen || authorsMode) return;
+    if (authorsMode) return;
     const ref = scene.activity;
     if (!ref?.autoStart || session.state.activity) return;
     setSession((current) => dispatch(current, { type: 'activity.start' }));
-  }, [scene.id, scene.activity, session.state.activity, menuOpen, authorsMode]);
+  }, [scene.id, scene.activity, session.state.activity, authorsMode]);
   useEffect(() => {
-    if (menuOpen || authorsMode) return;
-    if (saveProgress && !initialRolls.length) saveCoreSession(session);
-  }, [session, initialRolls.length, saveProgress, menuOpen, authorsMode]);
+    if (authorsMode) return;
+    if (saveProgress && !initialRolls.length) {
+      // Переполненное хранилище: показываем предупреждение, а не молчим.
+      setSaveWarning(!saveCoreSession(session));
+    }
+  }, [session, initialRolls.length, saveProgress, authorsMode]);
 
   useEffect(() => {
-    // Прогреваем звуки эффектов, чтобы удар/взрыв/газ стартовали вместе
-    // с визуальной маской, а не после загрузки mp3. Книги без эффектов
-    // не должны тянуть несуществующие файлы и шуметь 404 в консоли.
-    const hasEffects = Object.values(core.story.scenes).some((item) => item.stateEffect || item.deathEffect);
-    if (!hasEffects) return;
-    for (const file of [
-      'assets/sounds/effects/infection.mp3',
-      'assets/sounds/effects/explosion.mp3',
-      'assets/sounds/effects/fall.mp3',
-      'assets/sounds/effects/gas.mp3',
-      'assets/sounds/effects/head_bunp.mp3',
-      'assets/sounds/enemies/dog.mp3',
-      'assets/sounds/weapons/pistol.mp3',
-    ]) {
+    // Прогреваем только те звуки эффектов, которые реально встречаются в книге,
+    // чтобы не тянуть отсутствующие файлы (404) и не тратить трафик.
+    const files = new Set<string>();
+    for (const scene of Object.values(core.story.scenes)) {
+      const deathFile = scene.deathEffect ? deathSoundFile(scene.deathEffect) : undefined;
+      if (deathFile) files.add(deathFile);
+      const stateFile = scene.stateEffect ? stateSoundFile(scene.stateEffect) : undefined;
+      if (stateFile) files.add(stateFile);
+    }
+    for (const file of files) {
       const clip = new Audio(assetUrl(core.assetBase, file, assetVersion));
       clip.preload = 'auto';
       clip.load();
@@ -757,7 +754,7 @@ export default function CoreGameScreen({
   }, [core.story, scene]);
 
   const activity = session.state.activity;
-  const fishingTime = core.story.id === 'rybalka'
+  const fishingTime = core.features?.fishing
     ? (session.state.player.counters.fishingTime ?? 240)
     : undefined;
   const plugin = activity ? registry.get(activity.pluginId) : undefined;
@@ -806,7 +803,7 @@ export default function CoreGameScreen({
   const inventory = [
     ...Object.entries(session.state.player.items)
       .filter(([, item]) => item.count > 0)
-      .filter(([id, item]) => !sceneAddedItemIds.has(id) || itemMentioned(id, core.story.items?.[id]?.title ?? id.toUpperCase()))
+      .filter(([id]) => !sceneAddedItemIds.has(id) || itemMentioned(id, core.story.items?.[id]?.title ?? id.toUpperCase()))
       .map(([id, item]) => {
         const snapshotCount = sceneItemSnapshotRef.current[id] ?? 0;
         const count = !itemMentioned(id, core.story.items?.[id]?.title ?? id.toUpperCase()) && snapshotCount > item.count
@@ -903,7 +900,6 @@ export default function CoreGameScreen({
   };
 
   useEffect(() => {
-    if (menuOpen) return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target;
       if (target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
@@ -1014,7 +1010,7 @@ export default function CoreGameScreen({
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [rulesOpen, mapOpen, zoom, inventoryOpen, menuOpen]);
+  }, [rulesOpen, mapOpen, zoom, inventoryOpen]);
 
   const sendActivity = useCallback((action: string, payload?: unknown) => {
     setSession((current) => dispatch(current, { type: 'activity.event', event: { type: action, ...(payload !== undefined ? { payload } : {}) } }));
@@ -1031,46 +1027,9 @@ export default function CoreGameScreen({
     setSession(createSession(core.story, undefined, registry));
   };
 
-  const startNewFromMenu = () => {
-    clearCoreSession(core.story.id);
-    prevItems.current = null;
-    setItemChanges([]);
-    setInventoryOpen(false);
-    setRulesOpen(false);
-    setMapOpen(false);
-    setZoom(false);
-    setInitialRolls(startingRolls(core.story));
-    setSession(createSession(core.story, undefined, registry));
-    setMenuOpen(false);
-  };
-
-  const startAuthorsFromMenu = () => {
-    mainSessionRef.current = session;
-    prevItems.current = null;
-    setItemChanges([]);
-    setInventoryOpen(false);
-    setRulesOpen(false);
-    setMapOpen(false);
-    setZoom(false);
-    setDialogueProgress({ text: '', done: false });
-    setInitialRolls([]);
-    setSession(createSession({ ...core.story, start: 'authors' }, undefined, registry));
-    setAuthorsMode(true);
-    setMenuOpen(false);
-  };
-
   const returnFromAuthors = () => {
-    const previous = mainSessionRef.current;
-    mainSessionRef.current = null;
-    prevItems.current = null;
-    setItemChanges([]);
-    setInventoryOpen(false);
-    setRulesOpen(false);
-    setMapOpen(false);
-    setZoom(false);
-    setAuthorsMode(false);
-    setSession(previous ?? createSession(core.story, undefined, registry));
-    setMenuOpen(true);
+    // Экран «Об авторах» открывается из BookShell (initialAuthors): выходим в меню оболочки.
+    onExit();
   };
 
   const exitAfterEnding = () => {
@@ -1090,14 +1049,17 @@ export default function CoreGameScreen({
     audio.sfx(assetUrl(core.assetBase, 'assets/sounds/sfx/cash-register.mp3', assetVersion), 0.6);
   }, [core.assetBase, itemChanges, scene.id]);
 
-  const isFishingShop = scene.id === 'shop' && core.story.id === 'rybalka';
+  const isFishingShop = scene.id === 'shop' && Boolean(core.features?.fishing);
   const fishingShopChoices = isFishingShop ? optionsWithLetters : [];
   const dialogueShop = optionsWithLetters.filter((choice) => choice.id.startsWith('shop-'));
   const dialogueOther = optionsWithLetters.filter((choice) => !choice.id.startsWith('shop-') && !isFishingShop);
   const isShopScene = scene.id === 'shop'
     || Boolean(scene.dialogue && scene.choices?.some((choice) => choice.id.startsWith('shop-')));
   const shopCompact = isShopScene && !isFishingShop && dialogueShop.length <= 3;
-  const money = session.state.player.items.money?.count ?? 0;
+  // В «Рыбалке» деньги — счётчик, в «Крови зомби» — предмет.
+  const money = isFishingShop
+    ? (session.state.player.counters.money ?? 0)
+    : (session.state.player.items.money?.count ?? 0);
   const dialogueChoices = scene.dialogue ? (
     session.state.status !== 'active' ? (
       <div className="core-dialogue-choices">
@@ -1220,6 +1182,7 @@ export default function CoreGameScreen({
         title={initialRoll.title}
         base={initialRoll.base}
         formula={initialRoll.formula}
+        max={initialRoll.max}
         onDone={(value) => {
           setSession((current) => ({
             ...current,
@@ -1239,19 +1202,6 @@ export default function CoreGameScreen({
     );
   }
 
-  if (menuOpen) {
-    return (
-      <TaphophobiaMenu
-        assetBase={core.assetBase}
-        assetVersion={assetVersion}
-        hasSave={initial.hasSave}
-        onContinue={() => setMenuOpen(false)}
-        onStartNew={startNewFromMenu}
-        onAuthors={startAuthorsFromMenu}
-      />
-    );
-  }
-
   return (
     <div
       className={`core-lamp-screen${hitFlash ? ' is-hit' : ''}${healFlash ? ' is-healed' : ''}${isCompetition ? ' is-competition' : ''}${authorsMode ? ' is-authors' : ''}`}
@@ -1267,6 +1217,11 @@ export default function CoreGameScreen({
       <div className={`core-scene-transition${sceneTransition ? ' is-active' : ''}`} aria-hidden="true" />
       {hitFlash && <div className="combat-hit-flash is-hit core-hit-flash" aria-hidden="true" />}
       {healFlash && <div className="combat-heal-flash is-hit core-hit-flash" aria-hidden="true" />}
+      {saveWarning && (
+        <div className="core-save-warning" role="status">
+          СОХРАНЕНИЕ НЕ УДАЛОСЬ · ХРАНИЛИЩЕ ПЕРЕПОЛНЕНО
+        </div>
+      )}
       <SoundtrackMusic
         soundtrack={core.story.soundtrack}
         sceneId={scene.id}
@@ -1425,6 +1380,10 @@ export default function CoreGameScreen({
               if (option) choose(option.id);
             }}
             onTextProgress={(text, done) => setDialogueProgress({ text, done })}
+            initialLine={session.state.dialogueCursor?.scene === scene.id ? session.state.dialogueCursor.line : undefined}
+            initialResolved={session.state.dialogueCursor?.scene === scene.id ? session.state.dialogueCursor.resolved : undefined}
+            onCursorChange={(cursor) => setSession((current) => dispatch(current, { type: 'dialogue.cursor', scene: scene.id, line: cursor.line, resolved: cursor.resolved }))}
+            rng={() => session.rng()}
             counters={session.state.player.counters}
             state={session.state}
             className={scene.id === 'shop' ? 'is-shop' : shopCompact ? 'is-shop-compact' : undefined}

@@ -204,6 +204,13 @@ function asNumber(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 }
 
+/** Единый дефолт шагов для режимов, чтобы view и логика не расходились. */
+function stepsFor(config: TaphophobiaConfig, mode: TaphophobiaMode): number {
+  if (mode === 'breath') return Math.max(1, asNumber(config.steps, 3));
+  if (mode === 'pick') return Math.max(1, asNumber(config.steps, 4));
+  return Math.max(1, asNumber(config.steps, 2));
+}
+
 function counter(ctx: PluginContext, id: string, fallback: number): number {
   const value = ctx.counters[id];
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
@@ -292,7 +299,7 @@ function timingAction(state: TaphophobiaState, event: PluginEvent, ctx: PluginCo
   const position = Number(event.type.slice('stop-chance:'.length));
   if (!Number.isFinite(position)) return { state, effects: [], status: 'active' };
   const hit = fishingChanceHit(timingChance(state), position);
-  const steps = Math.max(1, asNumber(state.config.steps, 3));
+  const steps = stepsFor(state.config, state.mode);
   const maxMisses = Math.max(1, asNumber(state.config.maxMisses, 3));
   if (hit) {
     state.progress += 1;
@@ -379,7 +386,7 @@ function quizActions(state: TaphophobiaState): CoreActivityAction[] {
 function buildView(state: TaphophobiaState): CoreViewModel {
   const mode = modeOf(state);
   const config = state.config;
-  const steps = Math.max(1, asNumber(config.steps, mode === 'breath' ? 3 : 2));
+  const steps = stepsFor(config, mode);
   const maxMisses = Math.max(1, asNumber(config.maxMisses, 3));
   const actions: CoreActivityAction[] = [];
   let stopChance: CoreActivityLayout['stopChance'];
@@ -603,7 +610,7 @@ function buildView(state: TaphophobiaState): CoreViewModel {
         };
       })() : {}),
       ...(mode === 'pick' ? (() => {
-        const total = Math.max(1, asNumber(config.steps, 4));
+        const total = stepsFor(config, 'pick');
         const progress = clamp(state.progress, 0, total);
         const targets = Array.isArray(state.pickTargets) && state.pickTargets.length === total
           ? state.pickTargets
@@ -641,9 +648,9 @@ function buildView(state: TaphophobiaState): CoreViewModel {
 function createState(config: TaphophobiaConfig, ctx: PluginContext): TaphophobiaState {
   const oxygen = clamp(counter(ctx, 'oxygen', 100), 0, 100);
   const panic = clamp(counter(ctx, 'panic', 15), 0, 100);
-  const charge = clamp(config.mode === 'phone' ? counter(ctx, 'charge', 5) : counter(ctx, 'charge', 5), 0, 5);
+  const charge = clamp(counter(ctx, 'charge', 5), 0, 5);
   const blood = clamp(counter(ctx, 'blood', 100), 0, 100);
-  const pickSteps = Math.max(1, asNumber(config.steps, 4));
+  const pickSteps = stepsFor(config, config.mode);
   return {
     config,
     mode: config.mode,
@@ -677,6 +684,8 @@ function createState(config: TaphophobiaConfig, ctx: PluginContext): Taphophobia
 
 function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext): PluginResult<TaphophobiaState> {
   if (state.phase !== 'active') return { state, effects: [], status: 'completed' };
+  // Работаем на копии: addLog и прочие мутации не должны менять входной state.
+  state = { ...state };
   const mode = modeOf(state);
   const config = state.config;
 
@@ -691,6 +700,9 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
         if (state.log[state.log.length - 1] !== line) addLog(state, line);
       }
       if (!config.tutorial && (state.oxygen <= 0 || state.panic >= 100)) {
+        if (config.failureWarning) {
+          return finish(state, 'failure', ctx, { target: config.failureWarning });
+        }
         return fail(state, 'Вы не справились с дыханием.', ctx);
       }
       return {
@@ -756,7 +768,7 @@ function reduce(state: TaphophobiaState, event: PluginEvent, ctx: PluginContext)
   }
 
   if (mode === 'pick') {
-    const total = Math.max(1, asNumber(config.steps, 4));
+    const total = stepsFor(config, 'pick');
     if (!Array.isArray(state.pickTargets) || state.pickTargets.length !== total) {
       state.pickTargets = Array.from({ length: total }, () => Math.round(20 + ctx.rng() * 60));
     }

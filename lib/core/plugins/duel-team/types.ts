@@ -1,4 +1,4 @@
-import type { DuelAction, DuelEffect, DuelRoundResult, DuelZone, FighterCharacter } from '../duel-arena/types';
+import type { DuelAction, DuelEffect, DuelZone, FighterCharacter } from '../duel-arena/types';
 
 export type TeamSide = 'player' | 'enemy';
 export type TeamUnit = {
@@ -9,6 +9,8 @@ export type TeamUnit = {
   hp: number;
   maxHp: number;
   effects: DuelEffect;
+  /** Постоянный лимит защит юнита (например, «алкаш» — 1). */
+  baseDefenseLimit?: number;
   alive: boolean;
 };
 

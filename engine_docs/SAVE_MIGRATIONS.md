@@ -16,6 +16,10 @@ type CoreSave = {
 
 Ключ в `localStorage`: `quest:core:<storyId>`.
 
+`events` — кольцевой буфер: `createSave` хранит только последние
+`MAX_SAVE_EVENTS = 200` событий. При переполнении `localStorage`
+(`QuotaExceededError`) `saveCoreSession` повторяет запись с `events: []`.
+
 `storyRevision` берётся из `game.yaml`:
 
 ```yaml
@@ -43,6 +47,14 @@ revision: "1"
 
 `migrateState` приводит старое/частичное состояние к текущей версии. Если
 версия состояния выше текущей, выбрасывается `E_STATE_VERSION_FUTURE`.
+
+Дополнительные поля `CoreState`, входящие в сейв (не обязательны для старых
+сохранений — восстанавливаются как `undefined`):
+
+- `runOptions` — run-параметры (`duelDifficulty` и др.), пишутся при новой игре
+  и восстанавливаются при «ПРОДОЛЖИТЬ»;
+- `dialogueCursor` — прогресс диалога сцены (`scene`/`line`/`resolved`), чтобы
+  эффекты реплик не применялись повторно после перезагрузки.
 
 ## 4. Activity
 

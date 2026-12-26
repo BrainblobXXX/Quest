@@ -24,12 +24,6 @@ function typeLabel(type?: string): string {
 
 type LibraryCategory = 'release' | 'beta' | 'alpha';
 
-const CATEGORY_LABELS: Record<LibraryCategory, string> = {
-  release: 'РЕЛИЗ',
-  beta: 'БЕТА',
-  alpha: 'АЛЬФА',
-};
-
 const CATEGORY_ORDER: LibraryCategory[] = ['release', 'beta', 'alpha'];
 
 function categoryOf(status?: string): LibraryCategory {
@@ -320,7 +314,7 @@ export default function Library({
             <div className="library-info-frame">
               <div className="library-info-cover">
                 {openCover ? (
-                  // eslint-disable-next-line @next/next/no-img-element
+                   
                   <img src={openCover} alt={`Обложка: ${openGame.title}`} draggable={false} />
                 ) : (
                   <span className="library-info-monogram" aria-hidden="true">{openGame.title.slice(0, 1)}</span>

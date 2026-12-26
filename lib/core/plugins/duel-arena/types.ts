@@ -121,6 +121,8 @@ export type DuelArenaState = {
   opponentName: string;
   successScene?: string;
   failureScene?: string;
+  /** Исходный конфиг боя — нужен для rematch/restart без потери настроек. */
+  config?: DuelArenaConfig;
 };
 
 export type DuelArenaEvent = { type: 'action'; payload?: DuelAction } | { type: 'battle-done' } | { type: 'rematch' };

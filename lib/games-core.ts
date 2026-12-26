@@ -13,6 +13,10 @@ export type LoadedCoreGame = {
   themeCssText?: string;
   /** Версия assets/ для cache-busting (?v=). */
   assetVersion: string;
+  /** Открывать внутриигровое меню при старте (если нет сейва). */
+  menuOnStart?: boolean;
+  /** Книго-специфичные фичи отображения (duelStory/fishing/…). */
+  features?: Record<string, boolean>;
 };
 
 /** Загрузить пакет нового формата. null — если game.yaml нет или это старый формат. */
@@ -73,6 +77,8 @@ export async function loadCoreGame(id: string): Promise<LoadedCoreGame | null> {
     assetBase: `${dir}/`,
     ...(theme ? { theme } : {}),
     ...(themeCssText ? { themeCssText } : {}),
+    ...(parsed.package.manifest.menuOnStart ? { menuOnStart: true } : {}),
+    ...(parsed.package.manifest.features ? { features: parsed.package.manifest.features } : {}),
     assetVersion,
   };
 }

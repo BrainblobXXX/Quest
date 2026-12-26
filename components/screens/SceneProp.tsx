@@ -20,7 +20,7 @@ function PropImage({ item, src }: { item: ScenePropItem; src: string }) {
   const style = { '--asset-src': `url(${JSON.stringify(src)})` } as CSSProperties;
   return (
     <figure className="scene-prop" aria-label={item.label ?? item.alt} style={style}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      { }
       <img src={src} alt={item.alt ?? item.label ?? ''} draggable={false} decoding="async" />
     </figure>
   );

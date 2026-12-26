@@ -34,6 +34,8 @@ export type PluginContext = {
 export type PluginEvent = {
   type: string;
   payload?: unknown;
+  /** Роль отправителя в сетевом PvP: устанавливается адаптером, а не payload. */
+  actor?: 'host' | 'guest';
 };
 
 export type PluginResult<TState = unknown> = {

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "duel-arena config",
+  "type": "object",
+  "required": ["mode"],
+  "properties": {
+    "mode": { "enum": ["bot", "pvp"] },
+    "playerCharacter": { "$ref": "#/$defs/fighter" },
+    "playerCharacterFlag": { "type": "string" },
+    "opponent": { "oneOf": [{ "$ref": "#/$defs/fighter" }, { "const": "random" }] },
+    "opponentFlag": { "type": "string" },
+    "opponentName": { "type": "string" },
+    "roster": { "type": "array", "items": { "$ref": "#/$defs/fighter" } },
+    "opponentMaxHp": { "type": "number", "minimum": 1 },
+    "opponentStartHp": { "type": "number" },
+    "opponentBaseDefenseLimit": { "type": "number" },
+    "background": { "type": "string" },
+    "introLog": { "type": "array", "items": { "type": "string" } },
+    "successScene": { "type": "string" },
+    "failureScene": { "type": "string" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "fighter": {
+      "enum": ["gopnic", "zahar", "alco", "bomz", "bimbo", "alt_girl", "normie"]
+    }
+  }
+}

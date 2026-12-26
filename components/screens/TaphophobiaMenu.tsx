@@ -136,7 +136,7 @@ function CrowActor({
       }}
     >
       {CROW_FRAMES.map((frame) => (
-        // eslint-disable-next-line @next/next/no-img-element
+         
         <img
           key={frame}
           className={`tapho-menu-crow-frame${frame === pose.frame ? ' is-active' : ''}`}
@@ -227,7 +227,7 @@ export default function TaphophobiaMenu({
           <CrowActor assetBase={assetBase} assetVersion={assetVersion} />
         </div>
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      { }
       <img
         className="tapho-menu-title"
         src={`${menuBase}title.webp${version}`}

@@ -1,6 +1,7 @@
 import type { CoreEffect, CoreItemDef, CoreState } from './types';
 import { evaluateCondition } from './conditions';
 import { rollFormula, type Rng } from '../rng';
+import { CoreStoryError } from './story';
 
 function actorIndex(state: CoreState, actor?: string): number {
   if (!actor || actor === 'player' || actor === state.player.id) return -1;
@@ -26,7 +27,7 @@ function damageScore(formula: string | undefined): number {
   if (!formula) return 0;
   const match = /^(\d+)d(\d+)([+-]\d+)?$/i.exec(formula.trim());
   if (!match) return 0;
-  return Math.max(1, Number(match[1])) * ((Math.max(2, Number(match[2])) + 1) / 2) + Number(match[3] ?? 0);
+  return Math.max(1, Number(match[1])) * ((Math.max(1, Number(match[2])) + 1) / 2) + Number(match[3] ?? 0);
 }
 
 /** Применить один эффект. Функция чистая: возвращает новое состояние. */
@@ -73,7 +74,9 @@ export function applyEffect(state: CoreState, effect: CoreEffect, items?: Readon
     case 'random_counter': {
       const min = Math.min(effect.min, effect.max);
       const max = Math.max(effect.min, effect.max);
-      const value = min + Math.floor(rng() * (max - min + 1));
+      // Защита от rng()===1: не выходим за max.
+      const sample = Math.max(0, Math.min(rng(), 1 - Number.EPSILON));
+      const value = min + Math.floor(sample * (max - min + 1));
       return withActor(state, effect.actor, (actor) => ({
         ...actor,
         counters: { ...actor.counters, [effect.id]: value },
@@ -196,6 +199,9 @@ export function applyEffect(state: CoreState, effect: CoreEffect, items?: Readon
 
     case 'status':
       return { ...state, status: effect.status };
+
+    default:
+      throw new CoreStoryError('E_EFFECT_TYPE', `unknown effect type: ${(effect as { type: string }).type}`);
   }
 }
 

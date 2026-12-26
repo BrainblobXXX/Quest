@@ -146,7 +146,7 @@ export function TaphophobiaPick({
     }
   };
 
-  const pins = pick.pins.map((pin, index) => (
+  const pins = pick.pins.map((pin) => (
     pin.state === 'active' ? { ...pin, position } : pin
   ));
   const targetCenter = pinTop(pick.target) + PIN_HEIGHT / 2;
@@ -200,7 +200,7 @@ export function TaphophobiaPick({
         <aside className="fishing-visual generic-activity-stage lockpick-stage" aria-label="Замок и отмычка">
           <div className="lockpick-stage-inner" ref={stageRef}>
             <div className="lockpick-lock">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img
                 className="lockpick-lock-img"
                 src={assetSrc(assetBase, pick.lockAsset, assetVersion)}
@@ -231,7 +231,7 @@ export function TaphophobiaPick({
                   </div>
                 );
               })}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img
                 className={`lockpick-pick${dragging ? ' is-dragging' : ''}`}
                 src={assetSrc(assetBase, pick.pickAsset, assetVersion)}

@@ -37,7 +37,7 @@ export function TaphophobiaWound({
 }) {
   const [tension, setTension] = useState(0);
   const [completing, setCompleting] = useState(false);
-  const [animationFrame, setAnimationFrame] = useState(0);
+  const [, setAnimationFrame] = useState(0);
   const completingRef = useRef(false);
   const completionValueRef = useRef(0);
   const tensionRef = useRef(0);
@@ -199,7 +199,7 @@ export function TaphophobiaWound({
         <aside className="fishing-visual generic-activity-stage wound-stage" aria-label="Перевязка ноги">
           {bandageAsset && (
             <div className="wound-bandage-frame">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img
                 className="wound-bandage-img"
                 src={assetSrc(assetBase, bandageAsset, assetVersion)}

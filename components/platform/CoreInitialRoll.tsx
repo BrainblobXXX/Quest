@@ -3,17 +3,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { DieFace } from '@/components/screens/Dice';
 import { rollDie } from '@/lib/rng';
+import { initialRollTotal } from '@/lib/initialRolls';
 import { audio } from '@/lib/audio';
 
 export function CoreInitialRoll({
   title,
   base,
   formula,
+  max,
   onDone,
 }: {
   title: string;
   base: number;
   formula: string;
+  /** Потолок счётчика (stat.max): итог броска клампится к нему. */
+  max?: number;
   onDone: (value: number, faces?: number[]) => void;
 }) {
   const count = Math.max(1, Number(/^(\d+)d/i.exec(formula)?.[1] ?? 2));
@@ -48,7 +52,8 @@ export function CoreInitialRoll({
   };
 
   const sum = rolls.reduce((total, value) => total + value, 0);
-  const total = base + sum;
+  const rawTotal = base + sum;
+  const total = initialRollTotal(base, rolls, max);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -85,6 +90,7 @@ export function CoreInitialRoll({
       {phase === 'done' && (
         <div className="stamina-roll-result">
           {rolls.join(' + ')} + {base} = <strong>{total}</strong>
+          {max !== undefined && rawTotal > total && <span className="stamina-roll-max"> (макс. {max})</span>}
           <div className="choices stamina-roll-choices">
             <button type="button" className="choice selected" onClick={() => onDone(total, rolls)}>1. ПРОДОЛЖИТЬ</button>
           </div>

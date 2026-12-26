@@ -4,6 +4,8 @@
 (`rybalka`, `zombie-blood`, `duel-fight`, `magik-battle`, `steel-rat`)
 используют общий runtime, activity-плагины и presentation registry.
 
+Детальный реестр проблем и план их устранения — [FIX_PLAN.md](FIX_PLAN.md).
+
 ## 1. Что уже сделано
 
 ### Ядро

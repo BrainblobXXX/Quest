@@ -19,10 +19,13 @@ export async function GET() {
       for (const entry of entries) {
         if (!entry.isDirectory()) continue;
         try {
-          const story = await stat(join(dir, entry.name, 'story.md'));
-          games.push({ id: entry.name, bytes: story.size });
+          const files = await Promise.all([
+            stat(join(dir, entry.name, 'game.yaml')),
+            stat(join(dir, entry.name, 'story.yaml')),
+          ]);
+          games.push({ id: entry.name, bytes: files[0].size + files[1].size });
         } catch {
-          // папка без story.md — не игра
+          // папка без game.yaml/story.yaml — не пакетная игра
         }
       }
     } catch {
