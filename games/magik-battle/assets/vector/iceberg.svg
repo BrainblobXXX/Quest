@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 140">
+  <defs>
+    <linearGradient id="iceWall" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#235ca6"/>
+      <stop offset="45%" stop-color="#6bc5e6"/>
+      <stop offset="100%" stop-color="#e8fdff"/>
+    </linearGradient>
+    <linearGradient id="iceCore" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#2f75bb"/>
+      <stop offset="100%" stop-color="#c1f6ff"/>
+    </linearGradient>
+    <radialGradient id="iceWallGlow" cx="50%" cy="74%" r="62%">
+      <stop offset="0%" stop-color="#87e3ff" stop-opacity=".46"/>
+      <stop offset="100%" stop-color="#3c9ff1" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="64" cy="129" rx="55" ry="18" fill="url(#iceWallGlow)"/>
+  <g fill="url(#iceWall)" stroke="#e7fdff" stroke-width="2" stroke-linejoin="round">
+    <path d="M16 130 23 80 38 92 43 42 61 69 68 19 82 60 98 37 101 83 115 70 112 130Z"/>
+  </g>
+  <g fill="url(#iceCore)" stroke="#c9f8ff" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M31 130 38 93 51 106 57 72 73 102 81 78 92 105 103 95 101 130Z"/>
+    <path d="M57 72 62 82 57 91 50 82Z"/>
+    <path d="M81 78 87 89 81 98 75 88Z"/>
+  </g>
+  <g fill="none" stroke="#f4ffff" stroke-width="2" stroke-linecap="round" opacity=".86">
+    <path d="M52 53 46 43M49 48 58 48M49 48 43 55"/>
+    <path d="M92 55 86 45M89 50 98 50M89 50 83 57"/>
+    <path d="M38 102 30 92M34 97 43 97M34 97 28 104"/>
+    <path d="M97 112 104 102M100 107 91 107M100 107 106 114"/>
+  </g>
+  <ellipse cx="64" cy="131" rx="42" ry="6" fill="#102b52" opacity=".55"/>
+</svg>

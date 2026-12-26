@@ -6,6 +6,24 @@ import { createBuiltinRegistry } from '../lib/core/plugins';
 import { tacticalPlugin } from '../lib/core/plugins/tactical';
 import { hexDistance, hexPath, reachableHexes } from '../lib/core/hex';
 
+test('all magik-battle spells use vector assets', () => {
+  const parsed = parsePackageYaml(
+    fs.readFileSync('games/magik-battle/game.yaml', 'utf8'),
+    fs.readFileSync('games/magik-battle/story.yaml', 'utf8'),
+  );
+  assert.equal(parsed.ok, true, parsed.errors.join('; '));
+  const spells = (parsed.package.story.scenes.training.activity?.config as {
+    spells?: { icon?: string; projectile?: string }[];
+  } | undefined)?.spells ?? [];
+  assert.ok(spells.length > 0);
+  for (const spell of spells) {
+    for (const asset of [spell.icon, spell.projectile]) {
+      assert.ok(asset && asset.endsWith('.svg'), `spell asset must be svg: ${asset}`);
+      assert.equal(fs.existsSync(`games/magik-battle/${asset}`), true, `missing ${asset}`);
+    }
+  }
+});
+
 test('magik-battle has its own mystical theme and tactical layout is present', () => {
   const parsed = parsePackageYaml(
     fs.readFileSync('games/magik-battle/game.yaml', 'utf8'),
@@ -13,7 +31,7 @@ test('magik-battle has its own mystical theme and tactical layout is present', (
   );
   assert.equal(parsed.ok, true, parsed.errors.join('; '));
   assert.equal(parsed.package.story.theme, 'magik-battle');
-  assert.equal(parsed.package.story.scenes.training.activity?.config?.width, 45);
+  assert.equal(parsed.package.story.scenes.training.activity?.config?.width, 36);
   assert.equal(parsed.package.story.scenes.training.activity?.config?.height, 8);
   assert.equal(fs.existsSync('games/magik-battle/theme.css'), true);
   const css = fs.readFileSync('games/magik-battle/theme.css', 'utf8');
@@ -150,7 +168,7 @@ test('wall spells keep their own asset', () => {
     width: 10,
     height: 10,
     start: { q: 4, r: 4 },
-    spells: [{ id: 'iceberg', title: 'ЛЕДЯНАЯ СТЕНА', range: 4, visual: 'wall' as const, projectile: 'assets/spells/iceberg.webp' }],
+    spells: [{ id: 'iceberg', title: 'ЛЕДЯНАЯ СТЕНА', range: 4, visual: 'wall' as const, projectile: 'assets/vector/iceberg.svg' }],
   };
   let state = tacticalPlugin.createState!(config, {} as never);
   state = tacticalPlugin.reduce(state, { type: 'cast-menu' }, {} as never).state;
@@ -158,7 +176,7 @@ test('wall spells keep their own asset', () => {
   state = tacticalPlugin.reduce(state, { type: 'cast:6:4' }, {} as never).state;
   state = tacticalPlugin.reduce(state, { type: 'cast-done' }, {} as never).state;
   state = tacticalPlugin.reduce(state, { type: 'spell-done' }, {} as never).state;
-  assert.equal(state.walls[0]?.asset, 'assets/spells/iceberg.webp');
+  assert.equal(state.walls[0]?.asset, 'assets/vector/iceberg.svg');
 });
 
 

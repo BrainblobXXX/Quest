@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="earthOrb" cx="36%" cy="30%" r="74%">
+      <stop offset="0%" stop-color="#e0c99a"/>
+      <stop offset="38%" stop-color="#a58b67"/>
+      <stop offset="74%" stop-color="#65513c"/>
+      <stop offset="100%" stop-color="#2d221a"/>
+    </radialGradient>
+    <radialGradient id="earthGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d6aa63" stop-opacity=".35"/>
+      <stop offset="100%" stop-color="#8a5d31" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d8c29a"/>
+      <stop offset="50%" stop-color="#8e7658"/>
+      <stop offset="100%" stop-color="#46372b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="61" fill="url(#earthGlow)"/>
+  <g fill="url(#rock)" stroke="#35291e" stroke-width="2" stroke-linejoin="round">
+    <path d="M20 36 36 19 51 33 44 52 25 55Z"/>
+    <path d="M78 19 96 27 110 46 96 60 80 51 74 35Z"/>
+    <path d="M14 68 30 58 44 71 37 91 19 87Z"/>
+    <path d="M80 66 98 56 117 68 113 88 95 92 82 82Z"/>
+    <path d="M29 99 45 86 64 95 76 111 57 116 38 111Z"/>
+    <path d="M79 102 95 91 112 100 105 113 88 116Z"/>
+  </g>
+  <circle cx="64" cy="64" r="39" fill="url(#earthOrb)" stroke="#d4bc8f" stroke-width="2"/>
+  <path d="M48 32c9 8 16 8 25 1M38 53c10 6 16 5 22-1M63 67c10 6 18 5 26-2M56 87c8-5 14-4 20 1M40 72c2 10 5 16 13 22" fill="none" stroke="#34271d" stroke-width="2.2" stroke-linecap="round" opacity=".58"/>
+  <path d="M43 48c7-13 18-20 29-20" fill="none" stroke="#f3e0b8" stroke-width="3" stroke-linecap="round" opacity=".58"/>
+</svg>

@@ -6,7 +6,7 @@ export function TacticalFloor() {
     <svg
       className="tactical-floor"
       viewBox="0 0 600 600"
-      preserveAspectRatio="xMidYMid slice"
+      preserveAspectRatio="none"
       aria-hidden="true"
     >
       <defs>

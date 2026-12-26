@@ -795,3 +795,283 @@ body[data-book-theme="magik-battle"] .control-power .power-btn:disabled {
     max-height: 90px;
   }
 }
+
+/* Укороченное поле: фигурки сохраняют нормальные пропорции и читаемый размер. */
+body[data-book-theme="magik-battle"] .tactical-unit.is-vector {
+  width: 7%;
+  min-width: 28px;
+}
+
+body[data-book-theme="magik-battle"] .tactical-enemy {
+  width: 7%;
+  min-width: 28px;
+}
+
+body[data-book-theme="magik-battle"] .tactical-corpse {
+  width: 8%;
+  min-width: 30px;
+}
+
+body[data-book-theme="magik-battle"] .tactical-wall {
+  width: 3.6%;
+  min-width: 10px;
+}
+
+body[data-book-theme="magik-battle"] .tactical-spell {
+  width: 2.5%;
+  min-width: 8px;
+}
+
+body[data-book-theme="magik-battle"] .tactical-shield {
+  width: 3.5%;
+  min-width: 11px;
+}
+
+@media (max-width: 720px) {
+  body[data-book-theme="magik-battle"] .tactical-unit.is-vector,
+  body[data-book-theme="magik-battle"] .tactical-enemy {
+    width: 7%;
+    min-width: 26px;
+  }
+}
+
+/* Фигурки не обрезаются коротким полем. */
+body[data-book-theme="magik-battle"] .tactical-panel .tactical-map {
+  overflow: visible;
+}
+
+@media (max-width: 720px) {
+  body[data-book-theme="magik-battle"] .tactical-unit.is-vector,
+  body[data-book-theme="magik-battle"] .tactical-enemy {
+    min-width: 30px;
+  }
+}
+
+/* Невысокие десктопные окна: компактная панель, чтобы поле и интерфейс
+   помещались на экране без прокрутки. */
+@media (min-width: 721px) and (max-height: 700px) {
+  body[data-book-theme="magik-battle"] .tactical-panel .combat-main {
+    padding: 7px;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .combat-status-line {
+    gap: 4px 10px;
+    font-size: 10px;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .combat-log {
+    height: auto;
+    max-height: 42px;
+    margin-top: 6px;
+    padding-top: 4px;
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-actions .choice {
+    width: 100%;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+}
+
+/* Очень низкие окна: жертвуем логом, но оставляем карту и основные действия. */
+@media (min-width: 721px) and (max-height: 520px) {
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-map {
+    max-width: min(100%, 120vh);
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .combat-log {
+    display: none;
+  }
+}
+
+/* Десктоп: тактическая арена занимает всё оставшееся место над панелью действий. */
+@media (min-width: 721px) {
+  body[data-book-theme="magik-battle"] .core-lamp-screen .scene-scroll.core-lamp-scroll:has(.tactical-panel) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  body[data-book-theme="magik-battle"] .core-lamp-scroll:has(.tactical-panel) > .scene-text {
+    flex: 0 0 auto;
+  }
+
+  body[data-book-theme="magik-battle"] .core-lamp-scroll:has(.tactical-panel) > .core-view {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+  }
+
+  body[data-book-theme="magik-battle"] .core-view:has(.tactical-panel) > .core-view-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel > .combat-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-stage {
+    flex: 1 1 0;
+    min-height: 0;
+    align-items: stretch;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-map {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    aspect-ratio: auto;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .combat-main {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+}
+
+/* Фигурки персонажей вдвое меньше, но сохраняют пропорции. */
+body[data-book-theme="magik-battle"] .tactical-unit.is-vector,
+body[data-book-theme="magik-battle"] .tactical-enemy {
+  width: 3.5%;
+  min-width: 16px;
+}
+
+body[data-book-theme="magik-battle"] .tactical-corpse {
+  width: 4%;
+  min-width: 18px;
+}
+
+@media (max-width: 720px) {
+  body[data-book-theme="magik-battle"] .tactical-unit.is-vector,
+  body[data-book-theme="magik-battle"] .tactical-enemy {
+    width: 3.5%;
+    min-width: 16px;
+  }
+}
+
+@media (min-width: 721px) {
+  body[data-book-theme="magik-battle"] .core-lamp-scroll:has(.tactical-panel) {
+    padding-bottom: 0;
+  }
+}
+
+/* Фиксированные пропорции тактического экрана: поле — 60%,
+   лог — ровно 10% интерфейса, остальное — статус и действия. */
+@media (min-width: 721px) {
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-stage {
+    flex: 0 0 54%;
+    height: 54%;
+    min-height: 0;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-map {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    aspect-ratio: auto;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .combat-main {
+    flex: 1 1 46%;
+    height: 46%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .combat-status-line {
+    flex: 0 0 auto;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .combat-log {
+    flex: 0 0 10%;
+    height: 10%;
+    min-height: 0;
+    max-height: none;
+    margin-top: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-actions {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (min-width: 721px) and (max-height: 520px) {
+  body[data-book-theme="magik-battle"] .tactical-panel .combat-status-line {
+    flex: 0 0 auto;
+    height: 22px;
+    margin: 0 0 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    font-size: 9px;
+  }
+
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-actions {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+@media (min-width: 721px) {
+  body[data-book-theme="magik-battle"] .tactical-panel .combat-status-line {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+  }
+}
+
+@media (min-width: 721px) and (max-height: 520px) {
+  body[data-book-theme="magik-battle"] .tactical-panel .combat-log {
+    display: block;
+  }
+}
+
+/* В тактической битве текст сцены не показываем — только арена и интерфейс. */
+body[data-book-theme="magik-battle"] .core-lamp-scroll:has(.tactical-panel) > .scene-text {
+  display: none;
+}
+
+/* Мобильный тактический экран: не даём полю и заднику схлопнуться в узкую полоску. */
+@media (max-width: 720px) {
+  body[data-book-theme="magik-battle"] .tactical-panel .tactical-map {
+    min-height: clamp(135px, 21.5vh, 198px);
+  }
+}
+
+/* Проджектайлы летят на уровне груди персонажа, а не пояса. */
+body[data-book-theme="magik-battle"] .tactical-panel .tactical-map {
+  container-type: inline-size;
+}

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="airOrb" cx="40%" cy="34%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="30%" stop-color="#d9f5ff"/>
+      <stop offset="68%" stop-color="#88d3eb"/>
+      <stop offset="100%" stop-color="#357aa6"/>
+    </radialGradient>
+    <radialGradient id="airGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#c7f2ff" stop-opacity=".45"/>
+      <stop offset="100%" stop-color="#66b9de" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wind" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#b9e8f7" stop-opacity=".2"/>
+      <stop offset="50%" stop-color="#f2ffff" stop-opacity=".95"/>
+      <stop offset="100%" stop-color="#76c7df" stop-opacity=".25"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="url(#airGlow)"/>
+  <circle cx="64" cy="64" r="43" fill="url(#airOrb)" stroke="#e7fcff" stroke-width="2"/>
+  <g fill="none" stroke="url(#wind)" stroke-width="5" stroke-linecap="round">
+    <path d="M25 48c11-14 25-19 37-13 9 4 8 15-1 17-7 2-12-3-9-8"/>
+    <path d="M33 85c16 12 34 15 50 6 12-7 11-22-1-24-8-2-14 4-11 11"/>
+    <path d="M91 31c-9-8-22-9-31-2"/>
+    <path d="M18 67c-3 12 1 24 12 31"/>
+    <path d="M96 98c8-5 14-12 16-22"/>
+  </g>
+  <path d="M40 57c9-11 21-17 34-16 9 1 16 4 20 10" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <g fill="#ffffff" opacity=".9">
+    <circle cx="42" cy="38" r="2"/>
+    <circle cx="84" cy="44" r="1.7"/>
+    <circle cx="96" cy="76" r="2"/>
+    <circle cx="36" cy="94" r="1.7"/>
+  </g>
+</svg>

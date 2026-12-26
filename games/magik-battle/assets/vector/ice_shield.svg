@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="iceOrb" cx="38%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="22%" stop-color="#d9fbff"/>
+      <stop offset="55%" stop-color="#63cfea"/>
+      <stop offset="100%" stop-color="#164a9a"/>
+    </radialGradient>
+    <radialGradient id="iceGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#bff5ff" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#4bb6ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="iceShard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4ffff"/>
+      <stop offset="45%" stop-color="#a6edff"/>
+      <stop offset="100%" stop-color="#348dd6"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="65" r="61" fill="url(#iceGlow)"/>
+  <g fill="url(#iceShard)" stroke="#ddfcff" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M16 49 27 22 37 48 31 62Z"/>
+    <path d="M91 45 105 18 113 48 104 63Z"/>
+    <path d="M10 75 20 53 33 74 27 90Z"/>
+    <path d="M95 74 108 51 117 74 110 91Z"/>
+    <path d="M28 103 37 78 51 100 44 117Z"/>
+    <path d="M78 101 90 77 104 99 95 116Z"/>
+  </g>
+  <circle cx="64" cy="64" r="42" fill="url(#iceOrb)" stroke="#c8f8ff" stroke-width="2"/>
+  <path d="M64 25V103M38 37 84 92M90 37 44 92" stroke="#e8ffff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+  <path d="M49 64H79M64 49V79M53 53 75 75M75 53 53 75" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity=".78"/>
+  <g fill="#ffffff" opacity=".85">
+    <circle cx="42" cy="44" r="2.4"/>
+    <circle cx="86" cy="47" r="1.8"/>
+    <circle cx="78" cy="84" r="2.2"/>
+    <circle cx="47" cy="85" r="1.6"/>
+  </g>
+  <path d="M30 34c9-11 22-17 35-18" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+</svg>

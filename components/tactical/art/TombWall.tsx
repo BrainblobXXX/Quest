@@ -6,7 +6,7 @@ export function TombWall() {
     <svg
       className="tomb-wall-svg"
       viewBox="0 0 800 200"
-      preserveAspectRatio="xMidYMid slice"
+      preserveAspectRatio="none"
       aria-hidden="true"
     >
       <defs>

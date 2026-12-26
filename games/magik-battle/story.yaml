@@ -16,16 +16,16 @@ scenes:
     title: Тактическая тренировка
     view: classic
     text: |-
-      Перед тобой поле из сорока пяти на восемь гексов. Выбери подсвеченный гекс,
+      Перед тобой поле из тридцати шести на восемь гексов. Выбери подсвеченный гекс,
       чтобы маг прошёл к нему. Каждый ход у тебя четыре шага.
     activity:
       type: tactical
       autoStart: true
       config:
-        width: 45
+        width: 36
         height: 8
         start:
-          q: 18
+          q: 14
           r: 3
         movesPerTurn: 4
         unitName: МАГ
@@ -37,7 +37,7 @@ scenes:
           hp: 5
           art: zombie
           start:
-            q: 33
+            q: 26
             r: 5
         exitScene: outro
         frames:
@@ -73,44 +73,44 @@ scenes:
           - id: iceberg
             title: ЛЕДЯНАЯ СТЕНА
             range: 4
-            icon: assets/spells/iceberg.webp
-            projectile: assets/spells/iceberg.webp
+            icon: assets/vector/iceberg.svg
+            projectile: assets/vector/iceberg.svg
             visual: wall
           - id: firewall
             title: ОГНЕННАЯ СТЕНА
             range: 4
-            icon: assets/spells/firewall.webp
-            projectile: assets/spells/firewall.webp
+            icon: assets/vector/firewall.svg
+            projectile: assets/vector/firewall.svg
             visual: wall
           - id: air_shield
             title: ВОЗДУШНЫЙ ЩИТ
             range: 0
-            icon: assets/spells/air_shield.webp
-            projectile: assets/spells/air_shield.webp
+            icon: assets/vector/air_shield.svg
+            projectile: assets/vector/air_shield.svg
             visual: shield
             target: self
             turns: 3
           - id: earth_shield
             title: ЗЕМЛЯНОЙ ЩИТ
             range: 0
-            icon: assets/spells/earth_shield.webp
-            projectile: assets/spells/earth_shield.webp
+            icon: assets/vector/earth_shield.svg
+            projectile: assets/vector/earth_shield.svg
             visual: shield
             target: self
             turns: 3
           - id: fire_shield
             title: ОГНЕННЫЙ ЩИТ
             range: 0
-            icon: assets/spells/fire_shield.webp
-            projectile: assets/spells/fire_shield.webp
+            icon: assets/vector/fire_shield.svg
+            projectile: assets/vector/fire_shield.svg
             visual: shield
             target: self
             turns: 3
           - id: ice_shield
             title: ЛЕДЯНОЙ ЩИТ
             range: 0
-            icon: assets/spells/ice_shield.webp
-            projectile: assets/spells/ice_shield.webp
+            icon: assets/vector/ice_shield.svg
+            projectile: assets/vector/ice_shield.svg
             visual: shield
             target: self
             turns: 3

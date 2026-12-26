@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 140">
+  <defs>
+    <linearGradient id="wallFlame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#8a1b0c"/>
+      <stop offset="35%" stop-color="#ec4c17"/>
+      <stop offset="72%" stop-color="#ffad32"/>
+      <stop offset="100%" stop-color="#fff19a"/>
+    </linearGradient>
+    <linearGradient id="wallInner" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#ff7d1c"/>
+      <stop offset="100%" stop-color="#fff8b3"/>
+    </linearGradient>
+    <radialGradient id="wallGlow" cx="50%" cy="75%" r="60%">
+      <stop offset="0%" stop-color="#ff9e2e" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#ff430e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="64" cy="128" rx="54" ry="20" fill="url(#wallGlow)"/>
+  <path fill="url(#wallFlame)" d="M12 132c-5-20 7-34 16-44 6-7 9-17 8-27 8 4 13 12 14 24 6-13 5-30 17-42 2 13 7 21 14 28 4-10 10-18 18-22-1 16 2 29 10 40 4-8 4-16 2-24 14 10 22 26 19 44 0 12-9 21-25 26-10 4-58 5-93 0Z"/>
+  <path fill="url(#wallInner)" d="M30 128c-2-14 5-25 12-33 4-5 6-12 5-19 6 3 9 9 10 18 5-10 4-24 14-33 1 12 6 21 12 28 3-8 8-14 14-17-1 11 2 21 8 29-3-5-2-10 1-15 9 8 14 20 11 33-4 10-18 15-41 16-17 0-36-1-46-7Z"/>
+  <path fill="#fff0a4" opacity=".8" d="M55 128c-1-12 4-22 11-29 2 8 6 13 10 19 2-6 7-11 11-14 3 9 1 18-5 25-5 5-17 5-27-1Z"/>
+  <g fill="#ffd15c">
+    <circle cx="27" cy="58" r="2.2"/>
+    <circle cx="42" cy="30" r="1.8"/>
+    <circle cx="70" cy="22" r="2.2"/>
+    <circle cx="92" cy="43" r="1.8"/>
+    <circle cx="106" cy="78" r="2"/>
+    <circle cx="17" cy="91" r="1.8"/>
+  </g>
+  <ellipse cx="64" cy="130" rx="45" ry="7" fill="#1b0b07" opacity=".55"/>
+</svg>

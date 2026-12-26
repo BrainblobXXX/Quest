@@ -18,7 +18,8 @@ const GRID_GAP = WALL_HEIGHT * 0.25;
 const HEX_TOP_PAD = WALL_HEIGHT + GRID_GAP;
 const HEX_SIDE_PAD = WALL_HEIGHT * 0.25;
 const HEX_BOTTOM_PAD = GRID_GAP;
-const SCENE_STRIP_HEIGHT = WALL_HEIGHT;
+// Задник стены тянется до верхнего края первого ряда гексов.
+const SCENE_STRIP_HEIGHT = HEX_TOP_PAD;
 const CAST_FRAME_MS = 300;
 const SPELL_FLIGHT_MS = 1400;
 /** Вертикальное визуальное сжатие поля без изменения сетки. */
@@ -299,12 +300,7 @@ export function TacticalView({
             ref={gridRef}
             tabIndex={0}
             onKeyDown={handleGridKey}
-            style={{
-              aspectRatio: `${metrics.width} / ${metrics.height}`,
-              transform: `scaleY(${FIELD_VERTICAL_SCALE})`,
-              transformOrigin: 'top center',
-              marginBottom: `-${(FIELD_VERTICAL_SCALE * 100) / (metrics.width / metrics.height)}%`,
-            }}
+            style={{ aspectRatio: `${metrics.width} / ${metrics.height * FIELD_VERTICAL_SCALE}` }}
           >
             {node.floorArt === 'tomb-floor' && <TacticalFloor />}
             {node.headerArt === 'tomb-wall' && (
@@ -329,6 +325,7 @@ export function TacticalView({
             <svg
               className="tactical-grid"
               viewBox={`0 0 ${metrics.width} ${metrics.height}`}
+              preserveAspectRatio="none"
               role="img"
               aria-label={`Гексагональная карта ${node.width} на ${node.height}`}
             >
@@ -412,11 +409,16 @@ export function TacticalView({
               </div>
             )}
 
-            {node.walls.map((wall) => (
+            {[
+              ...node.walls,
+              ...(node.phase === 'spell-flying' && activeSpell?.visual === 'wall' && activeSpell.projectile && node.castTarget
+                ? [{ q: node.castTarget.q, r: node.castTarget.r, asset: activeSpell.projectile }]
+                : []),
+            ].map((wall) => (
               <img
                 key={`wall-${wall.q}-${wall.r}`}
                 className="tactical-wall"
-                src={assetUrl(assetBase, wall.asset ?? 'assets/spells/stonewall.webp')}
+                src={assetUrl(assetBase, wall.asset ?? 'assets/vector/stonewall.svg')}
                 alt=""
                 draggable={false}
                 style={{
@@ -427,34 +429,20 @@ export function TacticalView({
               />
             ))}
 
-            {node.phase === 'spell-flying' && activeSpell?.projectile && castTarget && (
-              activeSpell.visual === 'wall' ? (
-                <img
-                  className="tactical-wall"
-                  src={assetUrl(assetBase, activeSpell.projectile)}
-                  alt=""
-                  draggable={false}
-                  style={{
-                    left: `${(castTarget.x / metrics.width) * 100}%`,
-                    top: `${(castTarget.y / metrics.height) * 100}%`,
-                    zIndex: Math.round(castTarget.y) + 10,
-                  }}
-                />
-              ) : (
-                <img
-                  className="tactical-spell"
-                  src={assetUrl(assetBase, activeSpell.projectile)}
-                  alt=""
-                  draggable={false}
-                  style={{
-                    '--spell-start-x': `${(unit.x / metrics.width) * 100}%`,
-                    '--spell-start-y': `${(unit.y / metrics.height) * 100}%`,
-                    '--spell-end-x': `${(castTarget.x / metrics.width) * 100}%`,
-                    '--spell-end-y': `${(castTarget.y / metrics.height) * 100}%`,
-                    zIndex: 10000,
-                  } as React.CSSProperties}
-                />
-              )
+            {node.phase === 'spell-flying' && activeSpell?.visual !== 'wall' && activeSpell?.projectile && castTarget && (
+              <img
+                className="tactical-spell"
+                src={assetUrl(assetBase, activeSpell.projectile)}
+                alt=""
+                draggable={false}
+                style={{
+                  '--spell-start-x': `${(unit.x / metrics.width) * 100}%`,
+                  '--spell-start-y': `calc(${(unit.y / metrics.height) * 100}% - max(1.96cqw, 9px))`,
+                  '--spell-end-x': `${(castTarget.x / metrics.width) * 100}%`,
+                  '--spell-end-y': `calc(${(castTarget.y / metrics.height) * 100}% - max(1.96cqw, 9px))`,
+                  zIndex: 10000,
+                } as React.CSSProperties}
+              />
             )}
 
             <div
