@@ -628,8 +628,14 @@ export default function CoreGameScreen({
     // Прогреваем спрайты противников до первого боя.
     const assets = new Set<string>();
     for (const scene of Object.values(core.story.scenes)) {
-      const asset = (scene.activity?.config as { enemyAsset?: string } | undefined)?.enemyAsset;
-      if (asset) assets.add(asset);
+      const config = scene.activity?.config as
+        | { enemyAsset?: string; enemy?: { sprite?: string }; playerSprite?: string }
+        | undefined;
+      if (config?.enemyAsset) assets.add(config.enemyAsset);
+      if (config?.enemy?.sprite) assets.add(config.enemy.sprite);
+      if (scene.activity?.type === 'brawl') {
+        assets.add(config?.playerSprite ?? 'assets/enemies/player/player.json');
+      }
     }
     for (const asset of assets) void preloadSprite(asset, core.assetBase);
   }, [core.assetBase, core.story.scenes]);

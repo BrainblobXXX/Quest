@@ -160,13 +160,13 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
           ) : layout.stage?.showPrimary !== false && (
             <div className="generic-stage-primary">
               {layout.stage?.frames?.length ? (
-                <SpriteView frames={layout.stage.frames} fps={layout.stage.fps ?? 10} assetBase={assetBase} loop={layout.stage.loop !== false} animate={layout.stage.animate !== false} durationMs={layout.stage.durationMs} sound={layout.stage.sound}>
+                <SpriteView key={`stage-frames-${layout.stage.animationKey ?? 'default'}`} frames={layout.stage.frames} fps={layout.stage.fps ?? 10} assetBase={assetBase} loop={layout.stage.loop !== false} animate={layout.stage.animate !== false} durationMs={layout.stage.durationMs} sound={layout.stage.sound}>
                   {layout.stopChance && (layout.stage.kind === 'bite' || layout.stage.kind === 'fight') && (
                     <FishingRing variant={layout.stage.kind === 'fight' ? 'line' : 'bobber'} />
                   )}
                 </SpriteView>
               ) : layout.stage?.asset ? (
-                <SpriteView asset={layout.stage.asset} state={layout.stage.state ?? 'passive'} fps={layout.stage.fps ?? 7} assetBase={assetBase} loop={layout.stage.loop !== false} durationMs={layout.stage.durationMs} />
+                <SpriteView key={`stage-${layout.stage.animationKey ?? 'default'}`} asset={layout.stage.asset} state={layout.stage.state ?? 'passive'} fps={layout.stage.fps ?? 7} assetBase={assetBase} loop={layout.stage.loop !== false} durationMs={layout.stage.durationMs} />
               ) : (
                 <div className="fishing-stage">
                   <div className="fishing-glyph" aria-hidden="true">{layout.stage?.glyph ?? '⌁'}</div>
@@ -181,7 +181,7 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
           )}
           {layout.stage?.secondary && (
             <div className="attrition-secondary">
-              <SpriteView asset={layout.stage.secondary.asset} frames={layout.stage.secondary.frames} state={layout.stage.secondary.state ?? 'passive'} fps={7} assetBase={assetBase} loop={layout.stage.secondary.loop !== false} />
+              <SpriteView key={`secondary-${layout.stage.secondary.animationKey ?? 'default'}`} asset={layout.stage.secondary.asset} frames={layout.stage.secondary.frames} state={layout.stage.secondary.state ?? 'passive'} fps={7} assetBase={assetBase} loop={layout.stage.secondary.loop !== false} />
               {layout.stage.secondary.label && <div className="attrition-stage-label">{layout.stage.secondary.label}{layout.stage.secondary.count !== undefined ? ` · ${layout.stage.secondary.count}` : ''}</div>}
             </div>
           )}

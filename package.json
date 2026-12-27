@@ -20,7 +20,7 @@
     "dev:apply": "tsx scripts/dev-apply.ts",
     "peer:server": "node scripts/peer-server.mjs",
     "dev:reset": "tsx scripts/dev-reset.ts",
-    "build:devtools": "NEXT_PUBLIC_DEV_MODE=1 next build",
+    "build:devtools": "NEXT_PUBLIC_DEV_MODE=1 next build && node scripts/copy-standalone.mjs",
     "assets:webp": "python3 scripts/convert-assets-webp.py --quality 82 --delete-originals"
   },
   "dependencies": {

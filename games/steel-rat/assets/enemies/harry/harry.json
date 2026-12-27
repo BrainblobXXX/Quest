@@ -1,0 +1,43 @@
+{
+  "source": "pic_v2/steelrat/fighting/harry",
+  "canvas": [
+    512,
+    512
+  ],
+  "animations": {
+    "passive": [
+      "passive_1.webp",
+      "passive_2.webp",
+      "passive_3.webp",
+      "passive_4.webp",
+      "passive_5.webp",
+      "passive_6.webp"
+    ],
+    "attack": [
+      "attack_1.webp",
+      "attack_2.webp",
+      "attack_3.webp",
+      "attack_4.webp"
+    ],
+    "death": [
+      "death_1.webp",
+      "death_2.webp",
+      "death_3.webp",
+      "death_4.webp",
+      "death_5.webp",
+      "death_6.webp",
+      "death_7.webp",
+      "death_8.webp",
+      "death_9.webp"
+    ],
+    "block": [
+      "block_1.webp",
+      "block_2.webp",
+      "block_3.webp",
+      "block_4.webp"
+    ],
+    "static": [
+      "passive_1.webp"
+    ]
+  }
+}

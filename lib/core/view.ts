@@ -19,18 +19,20 @@ export type CoreActivityStage = {
   glyph?: string;
   asset?: string;
   frames?: readonly string[];
-  state?: 'passive' | 'attack' | 'death' | 'static';
+  state?: 'passive' | 'attack' | 'death' | 'static' | 'block';
   loop?: boolean;
   hit?: boolean;
   animate?: boolean;
   durationMs?: number;
   fps?: number;
+  /** Ключ перезапуска анимации при том же state. */
+  animationKey?: string | number;
   /** Звук, который запускается вместе с началом анимации. */
   sound?: string;
   flight?: boolean;
   label?: string;
   count?: number;
-  secondary?: { asset?: string; frames?: readonly string[]; state?: 'passive' | 'attack' | 'death' | 'static'; loop?: boolean; label?: string; count?: number };
+  secondary?: { asset?: string; frames?: readonly string[]; state?: 'passive' | 'attack' | 'death' | 'static' | 'block'; loop?: boolean; animationKey?: string | number; label?: string; count?: number };
 };
 
 export type CoreActivityAction = {
@@ -247,6 +249,7 @@ export type CoreViewNode =
         target?: 'self' | 'cell';
         turns?: number;
         damage?: number;
+        element?: string;
       }[];
       selectedSpellId?: string;
       activeSpellId?: string;
@@ -262,7 +265,13 @@ export type CoreViewNode =
         maxHp: number;
         art?: string;
         facing?: 'left' | 'right';
+        attack?: number;
+        attackRange?: number;
+        element?: string;
+        resistances?: Partial<Record<string, number>>;
       };
+      heroHp?: number;
+      heroMaxHp?: number;
       corpses?: readonly { q: number; r: number }[];
       shield?: { title: string; asset?: string; turnsLeft: number };
       movesLeft: number;

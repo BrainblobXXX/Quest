@@ -56,14 +56,46 @@ type PluginManifest = {
 | `zombie-combat` | `combat` | бой; `prebattleOnly` — предбой |
 | `zombie-attrition` | `combat` | гранатный/браунинг-предбой |
 | `arcade-mini-battle` | `zombie-arcade` | аркадное выживание волнами |
-| `tactical` | `tactical` | тактическая мини-игра |
+| `tactical` | `tactical` | тактическая арена: гексы, заклинания, HP героя, атака врага, стихии/сопротивления |
 | `taphophobia` | `taphophobia` | мини-игры «Тафофобии» |
+| `brawl` | `brawl` | потасовка «Стальной крысы»: ДОСП, HP, намерения врага, оружие и предметы |
 
 Плагины `duel-competition` и `arcade-mini-battle` — составные мини-игры:
 они хранят собственную state-machine, а вложенный бой/раунды делегируют
 существующим механикам (`zombie-combat`, общим правилам рыбалки).
 
 `check`, `fishing`, `duel` возвращают обычные узлы ViewModel, а не activity-layout.
+
+### Brawl
+
+`brawl` — пошаговая «настольная потасовка» для книги «Стань стальной крысой!».
+Случайность — только монетка ДОСП; базовые удары и защита детерминированы.
+Конфиг задаёт врага (HP, намерения, особенности, спрайт), оружие героя,
+`allowItems`, `itemIds`, `grenadeOutcomes`, `winScene`/`loseScene`, опциональные
+`heroHp`, `anger`, `playerSprite`. Если `allowItems: true`, плагин читает из
+`PluginContext` `smoke_grenade`, `sleep_grenade`, `medkit` и `belt_charges` и
+расходует их через effects. Гранаты — действия игрока без броска ДОСП: исход
+`win`/`lose`/`scene`/`stun`/`fail` задаётся `grenadeOutcomes` или значениями по
+умолчанию (сонная усыпляет обычного врага, но не `traits.gasImmune`; дымовая
+срывает ход). View показывает enemy как primary и игрока как secondary;
+анимации берутся из JSON (`passive`/`attack`/`block`/`death`).
+
+### Tactical
+
+`tactical` — гексовая арена с движением, заклинаниями и пошаговым боем.
+Помимо исходных полей (`width`, `height`, `start`, `movesPerTurn`, `spells`,
+`enemy`, `exitScene`) поддерживаются:
+
+- `hero` — `hp`/`maxHp`, `hpCounter` (текущее здоровье в счётчике story),
+  `armor` или `armorCounters` по стихиям `fire/water/air/earth`;
+- `enemy.attack`, `enemy.attackRange`, `enemy.element` — ответная атака врага
+  в конце хода; урон уменьшается бронёй героя от той же стихии;
+- `enemy.resistances` — множители урона заклинаний по стихиям (`1` — полный,
+  `0.5` — половина, `0` — иммунитет);
+- `spells[].element` — стихия заклинания;
+- `spellEndsTurn` — после каста ход сразу переходит врагу (для боевых книг;
+  в тренировочной «Магической битве» по умолчанию выключено);
+- `winScene` / `loseScene` — переходы после победы/поражения.
 
 ## 4. Pre-actions
 

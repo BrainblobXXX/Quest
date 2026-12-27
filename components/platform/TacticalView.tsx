@@ -33,6 +33,13 @@ const PHASE_TEXT: Record<CoreTacticalNode['phase'], string> = {
   'spell-flying': 'ЗАКЛИНАНИЕ ЛЕТИТ К ЦЕЛИ',
 };
 
+const ELEMENT_TEXT: Record<string, string> = {
+  fire: 'ОГОНЬ',
+  water: 'ВОДА',
+  air: 'ВОЗДУХ',
+  earth: 'ЗЕМЛЯ',
+};
+
 function mapMetrics(width: number, height: number) {
   return {
     width: HEX_SIZE * 1.5 * (width - 1) + HEX_SIZE * 2 + HEX_SIDE_PAD * 2,
@@ -262,6 +269,11 @@ export function TacticalView({
           <div className="combat-status-line">
             <span>ХОД: {node.turn}</span>
             <span>ШАГИ: {node.movesLeft} / {node.movesPerTurn}</span>
+            {node.heroHp !== undefined && (
+              <span className="tactical-hero-hp">
+                HP: {node.heroHp} / {node.heroMaxHp ?? node.heroHp}
+              </span>
+            )}
             <span className={`tactical-phase${casting || node.phase === 'spell-flying' ? ' is-busy' : ''}`}>
               {PHASE_TEXT[node.phase]}
             </span>
@@ -392,7 +404,10 @@ export function TacticalView({
                   pointerEvents: 'none',
                 }}
               >
-                <span className="tactical-unit-name">{node.enemy.name} {node.enemy.hp}/{node.enemy.maxHp}</span>
+                <span className="tactical-unit-name">
+                  {node.enemy.name} {node.enemy.hp}/{node.enemy.maxHp}
+                  {node.enemy.element ? ` · ${ELEMENT_TEXT[node.enemy.element] ?? node.enemy.element}` : ''}
+                </span>
                 <span className="tactical-enemy-sprite">
                   <ZombieSvg state={enemyWalking ? 'walk' : 'idle'} />
                 </span>

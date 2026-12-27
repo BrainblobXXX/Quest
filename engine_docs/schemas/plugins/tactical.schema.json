@@ -30,24 +30,52 @@
           "visual": { "enum": ["projectile", "wall", "shield"] },
           "target": { "enum": ["self", "cell"] },
           "turns": { "type": "number" },
-          "damage": { "type": "number" }
+          "damage": { "type": "number" },
+          "element": { "$ref": "#/$defs/element" }
         },
         "additionalProperties": false
       }
     },
     "background": { "type": "string" },
     "exitScene": { "type": "string" },
+    "winScene": { "type": "string" },
+    "loseScene": { "type": "string" },
+    "spellEndsTurn": { "type": "boolean" },
     "unitName": { "type": "string" },
     "unitArt": { "type": "string" },
     "headerArt": { "type": "string" },
     "floorArt": { "type": "string" },
+    "hero": {
+      "type": "object",
+      "properties": {
+        "hp": { "type": "number", "minimum": 0 },
+        "maxHp": { "type": "number", "minimum": 1 },
+        "hpCounter": { "type": "string" },
+        "armor": { "$ref": "#/$defs/resistances" },
+        "armorCounters": {
+          "type": "object",
+          "properties": {
+            "fire": { "type": "string" },
+            "water": { "type": "string" },
+            "air": { "type": "string" },
+            "earth": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
     "enemy": {
       "type": "object",
       "properties": {
         "name": { "type": "string" },
-        "hp": { "type": "number" },
+        "hp": { "type": "number", "minimum": 1 },
         "art": { "type": "string" },
-        "start": { "$ref": "#/$defs/cell" }
+        "start": { "$ref": "#/$defs/cell" },
+        "attack": { "type": "number", "minimum": 0 },
+        "attackRange": { "type": "number", "minimum": 0 },
+        "element": { "$ref": "#/$defs/element" },
+        "resistances": { "$ref": "#/$defs/resistances" }
       },
       "additionalProperties": false
     }
@@ -60,6 +88,17 @@
       "properties": {
         "q": { "type": "number" },
         "r": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "element": { "enum": ["fire", "water", "air", "earth"] },
+    "resistances": {
+      "type": "object",
+      "properties": {
+        "fire": { "type": "number", "minimum": 0, "maximum": 1 },
+        "water": { "type": "number", "minimum": 0, "maximum": 1 },
+        "air": { "type": "number", "minimum": 0, "maximum": 1 },
+        "earth": { "type": "number", "minimum": 0, "maximum": 1 }
       },
       "additionalProperties": false
     }

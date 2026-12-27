@@ -50,8 +50,8 @@ cover: assets/cover.webp
 
 - растровые изображения — WebP;
 - аудио — MP3;
-- остались три векторных SVG: `zombie-blood/assets/items/gold_locket.svg`,
-  `magik-battle/assets/vector/fireball.svg`, `magik-battle/assets/vector/stonewall.svg`;
+- векторные SVG используются для иконок/эффектов заклинаний и отдельных предметов
+  (например, `magik-battle/assets/vector/fireball.svg`);
 - исходные PNG/JPG вне пакетов игр не считаются runtime-ассетами.
 
 ## 4. Предметы

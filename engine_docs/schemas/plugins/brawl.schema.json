@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "brawl config",
+  "type": "object",
+  "required": ["enemy", "weapon", "winScene", "loseScene"],
+  "properties": {
+    "enemy": {
+      "type": "object",
+      "required": ["id", "name", "hp", "intents"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "hp": { "type": "integer", "minimum": 1 },
+        "sprite": { "type": "string" },
+        "intents": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "title"],
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "kind": { "enum": ["attack", "grab", "stun"] },
+              "damage": { "type": "number", "minimum": 0 },
+              "coins": { "type": "integer", "minimum": 1 },
+              "need": { "type": "integer", "minimum": 1 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "traits": {
+          "type": "object",
+          "properties": {
+            "armor": { "type": "number", "minimum": 0 },
+            "gasImmune": { "type": "boolean" },
+            "counterOnDodge": { "type": "number", "minimum": 0 },
+            "dodgePenalty": { "type": "number", "minimum": 0 },
+            "rage": {
+              "type": "object",
+              "required": ["threshold", "damageBonus"],
+              "properties": {
+                "threshold": { "type": "number", "minimum": 0 },
+                "damageBonus": { "type": "number", "minimum": 0 }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "weapon": {
+      "type": "object",
+      "required": ["id", "title", "damage", "defense"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "damage": { "type": "number", "minimum": 0 },
+        "defense": { "type": "number", "minimum": 0 },
+        "icon": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "allowItems": { "type": "boolean" },
+    "playerSprite": { "type": "string" },
+    "itemIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["smoke_grenade", "sleep_grenade", "invisible_belt", "medkit"] }
+    },
+    "grenadeOutcomes": {
+      "type": "object",
+      "properties": {
+        "smoke_grenade": { "$ref": "#/$defs/grenadeOutcome" },
+        "sleep_grenade": { "$ref": "#/$defs/grenadeOutcome" }
+      },
+      "additionalProperties": false
+    },
+    "background": { "type": "string" },
+    "winScene": { "type": "string" },
+    "loseScene": { "type": "string" },
+    "heroHp": { "type": "number", "minimum": 1 },
+    "heroMaxHp": { "type": "number", "minimum": 1 },
+    "anger": { "type": "number", "minimum": 0 },
+    "maxAnger": { "type": "number", "minimum": 0 }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "grenadeOutcome": {
+      "type": "object",
+      "required": ["result"],
+      "properties": {
+        "result": { "enum": ["win", "lose", "fail", "stun", "scene"] },
+        "scene": { "type": "string" },
+        "message": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

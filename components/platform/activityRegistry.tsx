@@ -39,6 +39,8 @@ const renderers: Record<string, (props: RendererProps) => React.ReactNode> = {
       : null,
   generic: ({ node, onAction, assetBase, assetVersion }) =>
     node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} assetVersion={assetVersion} /> : null,
+  brawl: ({ node, onAction, assetBase, assetVersion }) =>
+    node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} assetVersion={assetVersion} /> : null,
   tactical: ({ node, onAction, assetBase }) =>
     node.type === 'tactical' ? <TacticalView node={node} onAction={onAction} assetBase={assetBase} /> : null,
 };

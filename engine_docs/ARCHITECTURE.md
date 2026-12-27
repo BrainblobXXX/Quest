@@ -147,8 +147,9 @@ completed → story scene / goto
 | `zombie-combat` | бой и режим `prebattleOnly` |
 | `zombie-attrition` | гранатный/браунинг-предбой между сценами |
 | `arcade-mini-battle` | аркадное выживание волнами «Крови зомби» |
-| `tactical` | тактическая мини-игра |
+| `tactical` | тактическая арена: гексы, движение, заклинания, HP/атака врага, стихии |
 | `taphophobia` | мини-игры «Тафофобии» (дыхание, телефон, огонь, замки, рулетка и др.) |
+| `brawl` | настольная потасовка «Стальной крысы»: ДОСП, HP, намерения врага, предметы |
 
 `preActions` позволяют выполнить activity перед основной:
 
@@ -169,7 +170,8 @@ zombie-combat (prebattleOnly) → zombie-combat
 
 - `combat` → `CombatView`;
 - `fishing` → `GenericActivityView`;
-- `generic` → `GenericActivityView` (резервный профиль, сейчас нет активного производителя);
+- `generic` → `GenericActivityView` (резервный профиль);
+- `brawl` → `GenericActivityView` (потасовка «Стальной крысы»);
 - `rybalka-competition` → `RybalkaCompetitionView` (core-соревнование);
 - `zombie-arcade` → `ArcadeMiniBattleView` (core-аркада).
 
@@ -206,7 +208,7 @@ Standalone-мини-игры (рыболовное соревнование, а�
 - `games/rybalka` — 8 сцен, рыбалка, лавка, диалоги, соревнование, сеть;
 - `games/zombie-blood` — 414 сцен, бой, предбои, двери, диалоги, смерть,
   аркада `arcade-mini-battle`;
-- `games/steel-rat` — 353 сцены, сюжетная книга (минимальное меню);
+- `games/steel-rat` — 357 сцен, сюжетная книга (минимальное меню), activity `brawl`;
 - `games/taphophobia` — 378 сцен, хоррор с мини-играми (минимальное меню);
 - `games/magik-battle` — 3 сцены, **замороженная демка** тактики.
 

@@ -7,7 +7,7 @@
 - формат пакета: `game/1` + `story/1`;
 - runtime: `lib/core`;
 - UI: `/` — ламповый story mode;
-- пакеты: `games/rybalka`, `games/zombie-blood`, `games/duel-fight`, `games/magik-battle`, `games/steel-rat` (alpha);
+- пакеты: `games/rybalka`, `games/zombie-blood`, `games/duel-fight`, `games/magik-battle`, `games/steel-rat`, `games/taphophobia`;
 - новые core-механики: `duel-competition` (соревнования) и `arcade-mini-battle` (аркадная мини-битва);
 - тесты: `npx tsx --test test/*.test.ts`;
 - проверка пакета: `npm run core:validate -- <game-id>` или
@@ -36,7 +36,7 @@
 - [../games/zombie-blood](../games/zombie-blood) — «Кровь зомби», 414 сцен, `zombie-combat`, `zombie-attrition`, диалоги и двери; аркада — activity `arcade-mini-battle`.
 - [../games/duel-fight](../games/duel-fight) — «Файтинг на районе», `duel-arena` / `duel-team`.
 - [../games/magik-battle](../games/magik-battle) — «Магическая битва», тактическая мини-игра (замороженная демка).
-- [../games/steel-rat](../games/steel-rat) — «Стань стальной крысой!», 353 сцены, диалоги, броски, 5 концовок.
+- [../games/steel-rat](../games/steel-rat) — «Стань стальной крысой!», 357 сцен, диалоги, броски, 6 концовок; мини-игра «Драка» — activity `brawl`.
 - [../games/taphophobia](../games/taphophobia) — «Тафофобия», 378 сцен, хоррор с мини-играми `taphophobia`.
 
 ## Удалённые dev-страницы

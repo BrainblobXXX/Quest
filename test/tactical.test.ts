@@ -242,3 +242,114 @@ test('tactical rejection and end turn', () => {
   assert.equal(ended.state.turn, 2);
   assert.equal(ended.state.movesLeft, 1);
 });
+
+test('enemy attacks hero HP and armor reduces elemental damage', () => {
+  const ctx = { counters: { health: 70, armor_fire: 2 } } as never;
+  const config = {
+    width: 8,
+    height: 6,
+    start: { q: 2, r: 2 },
+    movesPerTurn: 3,
+    spells: [{ id: 'fireball', title: 'ОГНЕННЫЙ ШАР', range: 5, damage: 3, element: 'fire' as const }],
+    hero: { hp: 100, maxHp: 100, hpCounter: 'health', armorCounters: { fire: 'armor_fire' } },
+    enemy: { name: 'ОГНЕННЫЙ БЕС', hp: 10, start: { q: 3, r: 2 }, attack: 6, attackRange: 2, element: 'fire' as const },
+  };
+  let state = tacticalPlugin.createState!(config, ctx);
+  assert.equal(state.heroHp, 70);
+  assert.equal(state.heroMaxHp, 100);
+  const result = tacticalPlugin.reduce(state, { type: 'end-turn' }, ctx);
+  assert.equal(result.state.heroHp, 66);
+  assert.ok(result.effects.some((effect) => effect.type === 'set_counter' && effect.id === 'health' && effect.value === 66));
+  const view = tacticalPlugin.view?.(result.state);
+  if (view?.body[0]?.type === 'tactical') {
+    assert.equal(view.body[0].heroHp, 66);
+    assert.equal(view.body[0].enemy?.element, 'fire');
+  }
+});
+
+test('elemental resistance halves or blocks spell damage', () => {
+  const config = {
+    width: 8,
+    height: 6,
+    start: { q: 2, r: 2 },
+    movesPerTurn: 3,
+    spells: [
+      { id: 'water', title: 'ЛЕДЯНАЯ СТРЕЛА', range: 5, damage: 5, element: 'water' as const },
+      { id: 'air', title: 'ВОЗДУШНЫЙ КУЛАК', range: 5, damage: 5, element: 'air' as const },
+    ],
+    enemy: { name: 'ГОЛЕМ', hp: 10, start: { q: 4, r: 2 }, resistances: { water: 0.5, air: 0 } },
+  };
+  let state = tacticalPlugin.createState!(config, {} as never);
+  state = tacticalPlugin.reduce(state, { type: 'cast-menu' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'select-spell:water' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'cast:4:2' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'cast-done' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'spell-done' }, {} as never).state;
+  assert.equal(state.enemy?.hp, 8);
+  assert.ok(state.log.some((line) => line.includes('половина урона')));
+  state = tacticalPlugin.reduce(state, { type: 'cast-menu' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'select-spell:air' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'cast:4:2' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'cast-done' }, {} as never).state;
+  state = tacticalPlugin.reduce(state, { type: 'spell-done' }, {} as never).state;
+  assert.equal(state.enemy?.hp, 8);
+  assert.ok(state.log.some((line) => line.includes('иммунитет')));
+});
+
+test('spellEndsTurn lets the enemy answer after a cast', () => {
+  const ctx = { counters: { health: 100 } } as never;
+  const config = {
+    width: 8,
+    height: 6,
+    start: { q: 2, r: 2 },
+    movesPerTurn: 3,
+    spellEndsTurn: true,
+    spells: [{ id: 'fireball', title: 'ОГНЕННЫЙ ШАР', range: 5, damage: 3, element: 'fire' as const }],
+    hero: { hp: 100, maxHp: 100, hpCounter: 'health' },
+    enemy: { name: 'БЕС', hp: 10, start: { q: 4, r: 2 }, attack: 4, attackRange: 5, element: 'fire' as const },
+  };
+  let state = tacticalPlugin.createState!(config, ctx);
+  state = tacticalPlugin.reduce(state, { type: 'cast-menu' }, ctx).state;
+  state = tacticalPlugin.reduce(state, { type: 'select-spell:fireball' }, ctx).state;
+  state = tacticalPlugin.reduce(state, { type: 'cast:4:2' }, ctx).state;
+  state = tacticalPlugin.reduce(state, { type: 'cast-done' }, ctx).state;
+  const result = tacticalPlugin.reduce(state, { type: 'spell-done' }, ctx);
+  assert.equal(result.state.turn, 2);
+  assert.equal(result.state.enemy?.hp, 7);
+  assert.equal(result.state.heroHp, 96);
+});
+
+test('win and lose scenes complete the activity and follow the story', () => {
+  const ctx = { counters: { health: 5 } } as never;
+  const loseConfig = {
+    width: 8,
+    height: 6,
+    start: { q: 2, r: 2 },
+    hero: { hp: 5, maxHp: 100, hpCounter: 'health' },
+    enemy: { name: 'БОСС', hp: 10, start: { q: 3, r: 2 }, attack: 10, attackRange: 2, element: 'earth' as const },
+    loseScene: 'defeat',
+  };
+  const loseState = tacticalPlugin.createState!(loseConfig, ctx);
+  const lost = tacticalPlugin.reduce(loseState, { type: 'end-turn' }, ctx);
+  assert.equal(lost.status, 'completed');
+  assert.equal(lost.state.finished, true);
+  assert.ok(lost.effects.some((effect) => effect.type === 'goto' && effect.scene === 'defeat'));
+
+  const winConfig = {
+    width: 8,
+    height: 6,
+    start: { q: 2, r: 2 },
+    spells: [{ id: 'fireball', title: 'ОГНЕННЫЙ ШАР', range: 5, damage: 5, element: 'fire' as const }],
+    hero: { hp: 100, maxHp: 100, hpCounter: 'health' },
+    enemy: { name: 'БОСС', hp: 3, start: { q: 4, r: 2 }, attack: 10, attackRange: 2, element: 'fire' as const },
+    winScene: 'reward',
+  };
+  let state = tacticalPlugin.createState!(winConfig, ctx);
+  state = tacticalPlugin.reduce(state, { type: 'cast-menu' }, ctx).state;
+  state = tacticalPlugin.reduce(state, { type: 'select-spell:fireball' }, ctx).state;
+  state = tacticalPlugin.reduce(state, { type: 'cast:4:2' }, ctx).state;
+  state = tacticalPlugin.reduce(state, { type: 'cast-done' }, ctx).state;
+  const won = tacticalPlugin.reduce(state, { type: 'spell-done' }, ctx);
+  assert.equal(won.status, 'completed');
+  assert.ok(won.effects.some((effect) => effect.type === 'goto' && effect.scene === 'reward'));
+});

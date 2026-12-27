@@ -23,6 +23,11 @@ npm run dev:tools
 
 Без флагов кнопки нет, а `/api/dev/*` отвечает 404.
 
+`NEXT_PUBLIC_DEV_MODE` вшивается в клиентский бандл на этапе сборки, поэтому
+одного `DEV_MODE=1 NEXT_PUBLIC_DEV_MODE=1` при `npm start` недостаточно:
+нужна сборка `npm run build:devtools` (она также копирует `static`, `public`
+и `games/` в standalone, так что после неё работает и обычный `npm start`).
+
 ## Что можно делать
 
 - открыть кнопкой `DEV` в правом верхнем углу;

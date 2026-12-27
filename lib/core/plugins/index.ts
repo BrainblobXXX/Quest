@@ -10,6 +10,7 @@ import { zombieCombatPlugin } from './zombieCombat';
 import { zombieAttritionPlugin } from './zombieAttrition';
 import { tacticalPlugin } from './tactical';
 import { taphophobiaPlugin } from './taphophobia';
+import { brawlPlugin } from './brawl';
 
 export * from './check';
 export * from './fishing';
@@ -23,8 +24,9 @@ export * from './zombieCombat';
 export * from './zombieAttrition';
 export * from './tactical';
 export * from './taphophobia';
+export * from './brawl';
 
-export const builtinPlugins = [checkPlugin, fishingPlugin, duelPlugin, duelArenaPlugin, duelTeamPlugin, duelCompetitionPlugin, arcadeMiniBattlePlugin, rybalkaFishingPlugin, zombieCombatPlugin, zombieAttritionPlugin, tacticalPlugin, taphophobiaPlugin];
+export const builtinPlugins = [checkPlugin, fishingPlugin, duelPlugin, duelArenaPlugin, duelTeamPlugin, duelCompetitionPlugin, arcadeMiniBattlePlugin, rybalkaFishingPlugin, zombieCombatPlugin, zombieAttritionPlugin, tacticalPlugin, taphophobiaPlugin, brawlPlugin];
 
 import { createPluginRegistry } from '../plugin-registry';
 import type { PluginRegistry } from '../plugin-registry';
