@@ -95,30 +95,34 @@ test('Betsy and the thug brawl scenes are wired into the story', () => {
     assert.equal(scene.choices?.find((choice) => choice.letter === 'Б')?.to, 'brawl_betsy');
   }
   type BrawlConfigShape = {
-    enemy?: { id?: string };
+    party?: string[];
+    enemies?: string[];
     winScene?: string;
     allowItems?: boolean;
-    itemIds?: string[];
-    grenadeOutcomes?: Record<string, { result?: string; scene?: string }>;
+    availableItems?: string[];
+    outcomes?: Record<string, { result?: string; scene?: string }>;
   };
   const thug = scenes.brawl_thug.activity;
   assert.equal(thug?.type, 'brawl');
   if (!thug) return;
   const thugConfig = thug.config as BrawlConfigShape;
-  assert.equal(thugConfig.enemy?.id, 'grunt');
+  assert.deepEqual(thugConfig.party, ['player', 'betsy']);
+  assert.deepEqual(thugConfig.enemies, ['arbutnot']);
   assert.equal(thugConfig.winScene, '94');
   assert.equal(thugConfig.allowItems, true);
-  assert.deepEqual(thugConfig.itemIds, ['smoke_grenade', 'sleep_grenade']);
-  assert.equal(thugConfig.grenadeOutcomes?.smoke_grenade?.result, 'fail');
-  assert.equal(thugConfig.grenadeOutcomes?.sleep_grenade?.result, 'fail');
+  assert.deepEqual(thugConfig.availableItems, ['smoke', 'sleep']);
+  assert.equal(thugConfig.outcomes?.smoke?.result, 'fail');
+  assert.equal(thugConfig.outcomes?.sleep?.result, 'fail');
   const betsy = scenes.brawl_betsy.activity;
   assert.equal(betsy?.type, 'brawl');
   if (!betsy) return;
   const betsyConfig = betsy.config as BrawlConfigShape;
-  assert.equal(betsyConfig.enemy?.id, 'betsy');
+  assert.deepEqual(betsyConfig.party, ['player', 'arbutnot']);
+  assert.deepEqual(betsyConfig.enemies, ['betsy']);
   assert.equal(betsyConfig.winScene, '65');
   assert.equal(betsyConfig.allowItems, true);
-  assert.equal(betsyConfig.grenadeOutcomes?.smoke_grenade?.result, 'fail');
+  assert.equal(betsyConfig.outcomes?.smoke?.result, 'fail');
+  assert.equal(betsyConfig.outcomes?.sleep?.result, 'fail');
   assert.equal(scenes.brawl_loss.ending, 'lost');
 });
 
@@ -135,18 +139,89 @@ test('tavern brawl replaces the story sleep-grenade check', () => {
   assert.equal(tavern?.type, 'brawl');
   if (!tavern) return;
   const config = tavern.config as {
-    enemy?: { id?: string };
+    enemies?: string[];
     winScene?: string;
     allowItems?: boolean;
-    grenadeOutcomes?: Record<string, { result?: string }>;
+    outcomes?: Record<string, { result?: string }>;
   };
-  assert.equal(config.enemy?.id, 'tavern-thugs');
+  assert.deepEqual(config.enemies, ['tavern-thugs']);
   assert.equal(config.winScene, '170');
   assert.equal(config.allowItems, true);
-  assert.equal(config.grenadeOutcomes?.smoke_grenade?.result, 'fail');
-  assert.equal(config.grenadeOutcomes?.sleep_grenade?.result, 'win');
+  assert.equal(config.outcomes?.smoke?.result, 'fail');
+  assert.equal(config.outcomes?.sleep?.result, 'win');
   assert.ok(!(scenes['170'].onEnter ?? []).some((effect) => effect.type === 'goto'));
   assert.ok(!(scenes['170'].onEnter ?? []).some((effect) => effect.type === 'add_item' && effect.id === 'sleep_grenade'));
+});
+
+test('arena scenes 58 and 144 are brawls with original outcomes', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const scenes = parsed.package.story.scenes;
+  type ArenaConfig = {
+    enemies?: string[];
+    allowItems?: boolean;
+    winScene?: string;
+    loseScene?: string;
+  };
+  const expected = [
+    { id: '58', win: '160', lose: '283' },
+    { id: '144', win: '60', lose: '282' },
+  ];
+  for (const item of expected) {
+    const scene = scenes[item.id];
+    assert.equal(scene.choices, undefined, item.id);
+    assert.equal(scene.activity?.type, 'brawl', item.id);
+    const config = scene.activity?.config as ArenaConfig | undefined;
+    assert.ok(config, item.id);
+    assert.deepEqual(config.enemies, ['arena-brute'], item.id);
+    assert.equal(config.allowItems, false, item.id);
+    assert.equal(config.winScene, item.win, item.id);
+    assert.equal(config.loseScene, item.lose, item.id);
+    assert.ok(!scene.text.includes('[А]'), item.id);
+    assert.ok(!scene.text.includes('[Б]'), item.id);
+  }
+  assert.equal(scenes['100'].next, '58');
+  assert.equal(scenes['173'].next, '144');
+  for (const id of ['60', '160']) {
+    assert.ok(
+      (scenes[id].onEnter ?? []).some((effect) => effect.type === 'add_counter' && effect.id === 'arena_wins'),
+      id,
+    );
+  }
+});
+
+test('lion and wolf arena scenes are brawls with arena_wins on victory', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const scenes = parsed.package.story.scenes;
+  const expected = [
+    { id: '24', enemy: 'lion', win: '303' },
+    { id: '318', enemy: 'wolf', win: '305' },
+  ];
+  for (const item of expected) {
+    const scene = scenes[item.id];
+    assert.equal(scene.choices, undefined, item.id);
+    assert.equal(scene.activity?.type, 'brawl', item.id);
+    const config = scene.activity?.config as {
+      enemies?: string[];
+      allowItems?: boolean;
+      winScene?: string;
+      loseScene?: string;
+    } | undefined;
+    assert.ok(config, item.id);
+    assert.deepEqual(config.enemies, [item.enemy], item.id);
+    assert.equal(config.allowItems, false, item.id);
+    assert.equal(config.winScene, item.win, item.id);
+    assert.equal(config.loseScene, 'brawl_loss', item.id);
+    assert.ok(!scene.text.includes('[А]'), item.id);
+    assert.ok(!scene.text.includes('[Б]'), item.id);
+  }
+  for (const id of ['303', '305']) {
+    assert.ok(
+      (scenes[id].onEnter ?? []).some((effect) => effect.type === 'add_counter' && effect.id === 'arena_wins'),
+      id,
+    );
+  }
 });
 
 test('Betsy brawl starts and accepts a session action', () => {
@@ -162,7 +237,43 @@ test('Betsy brawl starts and accepts a session action', () => {
   assert.ok(plugin?.view);
   assert.ok(state);
   assert.ok(plugin.view(state));
-  session = dispatch(session, { type: 'activity.event', event: { type: 'hit' } });
+  const runtimeConfig = (state as {
+    config?: {
+      finishDelayMs?: number;
+      idleFps?: number;
+      actionFps?: number;
+      actionDelayMs?: number;
+      animationFps?: number;
+      items?: unknown[];
+      characters?: Record<string, { sprite?: string }>;
+    };
+  }).config;
+  assert.equal(runtimeConfig?.finishDelayMs, 1750);
+  assert.equal(runtimeConfig?.idleFps, 1.5);
+  assert.equal(runtimeConfig?.actionFps, 1.5);
+  assert.equal(runtimeConfig?.actionDelayMs, 2900);
+  assert.equal(runtimeConfig?.animationFps, 8);
+  assert.equal(runtimeConfig?.characters?.player?.sprite, 'assets/enemies/player/player.json');
+  assert.ok(Array.isArray(runtimeConfig?.items));
+  const brawlState = state as {
+    participants?: Array<{ id: string; side: string; name?: string; abilities?: string[] }>;
+  };
+  assert.deepEqual(
+    brawlState.participants?.filter((item) => item.side === 'party').map((item) => item.name),
+    ['Новобранец', 'Бетси'],
+  );
+  assert.deepEqual(
+    brawlState.participants?.filter((item) => item.side === 'enemies').map((item) => item.name),
+    ['Арбутнот'],
+  );
+  const actor = brawlState.participants?.find((item) => item.side === 'party');
+  const target = brawlState.participants?.find((item) => item.side === 'enemies');
+  if (actor?.abilities?.[0] && target) {
+    session = dispatch(session, {
+      type: 'activity.event',
+      event: { type: `ability|${actor.abilities[0]}|${target.id}` },
+    });
+  }
   assert.equal(session.state.activity?.pluginId, 'brawl');
 });
 
@@ -251,7 +362,7 @@ test('no cast member has visually identical portraits on different paths', () =>
 
 test('fighting animation packs contain webp frames for every state', () => {
   const dir = path.join(root, 'assets', 'enemies');
-  const ids = ['player', 'betsy', 'guard', 'harry', 'robot', 'sly', 'grunt', 'bruiser', 'arbutnot'];
+  const ids = ['player', 'betsy', 'guard', 'harry', 'robot', 'sly', 'grunt', 'bruiser', 'arbutnot', 'giant', 'lion', 'wolf'];
   for (const id of ids) {
     const manifest = JSON.parse(fs.readFileSync(path.join(dir, id, `${id}.json`), 'utf8')) as {
       canvas?: number[];
@@ -259,6 +370,7 @@ test('fighting animation packs contain webp frames for every state', () => {
     };
     assert.deepEqual(manifest.canvas, [512, 512], id);
     assert.ok(manifest.animations, id);
+    assert.equal(manifest.animations.passive?.length, 5, `${id}: idle frame count`);
     for (const state of ['passive', 'attack', 'death', 'block', 'static']) {
       const frames = manifest.animations?.[state] ?? [];
       assert.ok(frames.length > 0, `${id}: missing ${state}`);
@@ -267,6 +379,53 @@ test('fighting animation packs contain webp frames for every state', () => {
         assert.ok(fs.existsSync(path.join(dir, id, frame)), `${id}:${state}:${frame}`);
       }
     }
+  }
+});
+
+test('brawl sprites keep relative scale and mirror player attack_3', () => {
+  const dir = path.join(root, 'assets', 'enemies');
+  const read = (id: string) => JSON.parse(fs.readFileSync(path.join(dir, id, `${id}.json`), 'utf8')) as {
+    idleHeight?: number;
+    hflipped?: string[];
+  };
+  const player = read('player');
+  const guard = read('guard');
+  const robot = read('robot');
+  assert.deepEqual(player.hflipped, ['attack_3.webp']);
+  assert.ok(player.idleHeight);
+  assert.ok(guard.idleHeight);
+  const betsy = read('betsy');
+  assert.ok(player.idleHeight! < betsy.idleHeight!);
+  assert.ok(player.idleHeight! >= betsy.idleHeight! * 0.9);
+  assert.ok(player.idleHeight! < guard.idleHeight! * 0.9);
+  assert.ok(player.idleHeight! < robot.idleHeight! * 0.96);
+  for (const id of ['guard', 'robot', 'sly', 'arbutnot']) {
+    assert.ok(player.idleHeight! < read(id).idleHeight!, id);
+  }
+  const harry = read('harry');
+  assert.ok(Math.abs(player.idleHeight! - harry.idleHeight!) <= 12);
+});
+
+test('new brawl characters giant, lion and wolf use their animation packs', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  type BrawlCharacter = { name?: string; hp?: number; sprite?: string; abilities?: string[] };
+  const brawl = parsed.package.story.plugins?.brawl as {
+    characters?: Record<string, BrawlCharacter>;
+    abilities?: Record<string, unknown>;
+  } | undefined;
+  const characters = brawl?.characters;
+  assert.ok(characters);
+  const expected = [['giant', 'Гигант'], ['lion', 'Лев'], ['wolf', 'Волк']] as const;
+  for (const [id, name] of expected) {
+    const entry: BrawlCharacter | undefined = characters[id];
+    assert.ok(entry, id);
+    assert.equal(entry.name, name);
+    assert.equal(entry.hp, 3);
+    assert.equal(entry.sprite, `assets/enemies/${id}/${id}.json`);
+    assert.equal(entry.abilities?.length, 2);
+    for (const ability of entry.abilities ?? []) assert.ok(brawl?.abilities?.[ability], `${id}:${ability}`);
+    assert.ok(entry.sprite && fs.existsSync(path.join(root, entry.sprite)));
   }
 });
 

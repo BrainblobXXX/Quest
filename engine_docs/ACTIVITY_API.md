@@ -13,6 +13,8 @@ Activity — механика, которая временно забирает 
 ```ts
 type MechanicPlugin<TState, TConfig> = {
   manifest: PluginManifest;
+  /** JSON Schema конфига; plugin-schemas подхватывает по manifest.id. */
+  configSchema?: Record<string, unknown>;
   validate?: (config: TConfig) => string[];
   createState?: (config: TConfig, ctx: PluginContext) => TState;
   reduce: (
@@ -40,7 +42,12 @@ type PluginManifest = {
 };
 ```
 
-`presentation` — id UI-профиля. Ядро его не интерпретирует.
+`presentation` — id UI-профиля. Ядро его не интерпретирует. Если для presentation
+нет явного renderer'а, activity-узел рисует `GenericActivityView`, поэтому новый
+плагин с обычным activity-layout не требует правок в `activityRegistry.tsx`.
+Схему конфига можно отдать в `plugin.configSchema`; отдельная запись в
+`plugin-schemas.ts` тогда не нужна (плагин всё равно добавляется в
+`builtinPlugins`).
 
 ## 3. Встроенные механики
 
@@ -58,7 +65,7 @@ type PluginManifest = {
 | `arcade-mini-battle` | `zombie-arcade` | аркадное выживание волнами |
 | `tactical` | `tactical` | тактическая арена: гексы, заклинания, HP героя, атака врага, стихии/сопротивления |
 | `taphophobia` | `taphophobia` | мини-игры «Тафофобии» |
-| `brawl` | `brawl` | потасовка «Стальной крысы»: ДОСП, HP, намерения врага, оружие и предметы |
+| `brawl` | `brawl` (fallback → `generic`) | пошаговая потасовка: настраиваемые проверки, HP, намерения врага, оружие и предметы |
 
 Плагины `duel-competition` и `arcade-mini-battle` — составные мини-игры:
 они хранят собственную state-machine, а вложенный бой/раунды делегируют
@@ -68,16 +75,35 @@ type PluginManifest = {
 
 ### Brawl
 
-`brawl` — пошаговая «настольная потасовка» для книги «Стань стальной крысой!».
-Случайность — только монетка ДОСП; базовые удары и защита детерминированы.
-Конфиг задаёт врага (HP, намерения, особенности, спрайт), оружие героя,
-`allowItems`, `itemIds`, `grenadeOutcomes`, `winScene`/`loseScene`, опциональные
-`heroHp`, `anger`, `playerSprite`. Если `allowItems: true`, плагин читает из
-`PluginContext` `smoke_grenade`, `sleep_grenade`, `medkit` и `belt_charges` и
-расходует их через effects. Гранаты — действия игрока без броска ДОСП: исход
-`win`/`lose`/`scene`/`stun`/`fail` задаётся `grenadeOutcomes` или значениями по
-умолчанию (сонная усыпляет обычного врага, но не `traits.gasImmune`; дымовая
-срывает ход). View показывает enemy как primary и игрока как secondary;
+`brawl` — пошаговая потасовка отрядов 1–3 на 1–3. У каждого бойца 3 HP,
+две способности и до четырёх дебаффов (`bleed`, `stun`, `weak`, `vulnerable`).
+Порядок хода в начале раунда: меньший HP раньше, равенство решает монетка;
+порядок фиксируется на раунд. Атака проверяется тремя монетами (орлов не меньше
+решек — удар проходит). Предметы есть только у игрока: один бесплатный предмет
+за ход, не заканчивающий ход. Враги выбирают способность монеткой и бьют
+живого противника с минимальным HP.
+
+Общий конфиг `plugins.brawl` в `game.yaml`:
+
+- `characters` — `name`, `hp`, `sprite`, `abilities` (ровно две ссылки);
+- `abilities` — `title`, `damage`, `debuff`;
+- `debuffs` — названия статусов;
+- `items` — роли предметов: `id`, `itemId` и/или `counterId`, `title`,
+  `shortTitle`, `kind` (`smoke`/`sleep`/`belt`/`heal`), `heal`, `useText`;
+- `text` — локализованные подписи и шаблоны сообщений;
+- `idleFps` / `actionFps` / `animationFps` — частота idle, attack/block и death;
+- `actionDelayMs` — пауза после атаки/блока перед следующим ходом;
+- `finishDelayMs` — пауза перед переходом после победы/поражения.
+
+Сцена задаёт `party` (по умолчанию `['player']`), `enemies` (1–3 id),
+`allowItems`, `availableItems`, `outcomes`, `winScene`, `loseScene`.
+События activity: `ability|<abilityId>|<participantId>`, `item|<role>`,
+`item|<role>|<participantId>` и `finish` (после паузы).
+
+При победе/поражении плагин оставляет death-анимацию активной и через
+`finishDelayMs` (в «Стальной крысе» 1750 мс = 1.25 с анимации + 0.5 с после)
+автоматически завершает activity переходом `goto`. View показывает
+участников, их HP и дебаффы, текущий ход, лог и доступные способности/предметы;
 анимации берутся из JSON (`passive`/`attack`/`block`/`death`).
 
 ### Tactical

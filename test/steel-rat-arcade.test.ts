@@ -37,6 +37,10 @@ test('Steel Rat has a single-player arcade mode with a brawl selector', () => {
   if (!mode || !('select' in mode) || !mode.select) return;
   assert.equal(mode.select.title, 'ВЫБЕРИ БОЙ');
   assert.equal(mode.select.roster.length, STEEL_RAT_ARCADE_ROSTER.length);
+  assert.equal(
+    mode.select.roster.find((item) => item.value === 'brawl_thug')?.portrait,
+    'enemies/arbutnot/passive_1.webp',
+  );
   const story = core().story;
   const brawlScenes = Object.values(story.scenes)
     .filter((scene) => scene.activity?.type === 'brawl')
@@ -92,9 +96,49 @@ test('arcade tavern fight can be won with the seeded sleep grenade', () => {
   session = dispatch(session, { type: 'activity.start' });
   assert.equal(session.state.activity?.pluginId, 'brawl');
   assert.equal(session.state.player.items.sleep_grenade?.count, 1);
-  session = dispatch(session, { type: 'activity.event', event: { type: 'item:sleep' } });
-  assert.equal(session.state.scene, 'arcade_win');
+  // Если первым ходил противник, сначала проигрывает его анимация и auto-continue.
+  for (let guard = 0; guard < 10; guard += 1) {
+    const activity = session.state.activity?.state as { pause?: string } | undefined;
+    if (activity?.pause !== 'action') break;
+    session = dispatch(session, { type: 'activity.event', event: { type: 'continue' } });
+  }
+  session = dispatch(session, { type: 'activity.event', event: { type: 'item|sleep' } });
+  assert.equal(session.state.scene, 'brawl_tavern');
+  assert.equal(session.state.activity?.status, 'active');
   assert.equal(session.state.player.items.sleep_grenade?.count ?? 0, 0);
+  session = dispatch(session, { type: 'activity.event', event: { type: 'finish' } });
+  assert.equal(session.state.scene, 'arcade_win');
+});
+
+test('arcade can start arena fights', () => {
+  for (const sceneId of ['58', '144'] as const) {
+    const arcade = buildSteelRatArcadeCore(core(), sceneId);
+    assert.equal(arcade.story.start, sceneId);
+    const config = arcade.story.scenes[sceneId].activity?.config as
+      | { enemies?: string[]; winScene?: string; loseScene?: string }
+      | undefined;
+    assert.deepEqual(config?.enemies, ['arena-brute']);
+    assert.equal(config?.winScene, 'arcade_win');
+    assert.equal(config?.loseScene, 'arcade_lose');
+    const session = dispatch(
+      createSession(arcade.story, 1, createBuiltinRegistry()),
+      { type: 'activity.start' },
+    );
+    assert.equal(session.state.activity?.pluginId, 'brawl');
+  }
+});
+
+test('arcade can start lion and wolf arena fights', () => {
+  for (const [sceneId, enemy] of [['24', 'lion'], ['318', 'wolf']] as const) {
+    const arcade = buildSteelRatArcadeCore(core(), sceneId);
+    assert.equal(arcade.story.start, sceneId);
+    const config = arcade.story.scenes[sceneId].activity?.config as
+      | { enemies?: string[]; winScene?: string; loseScene?: string }
+      | undefined;
+    assert.deepEqual(config?.enemies, [enemy]);
+    assert.equal(config?.winScene, 'arcade_win');
+    assert.equal(config?.loseScene, 'arcade_lose');
+  }
 });
 
 test('Steel Rat adapter disables saves only for arcade', () => {

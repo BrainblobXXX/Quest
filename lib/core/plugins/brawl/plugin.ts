@@ -1,0 +1,208 @@
+import brawlSchema from '../../../../engine_docs/schemas/plugins/brawl.schema.json';
+import type { MechanicPlugin } from '../../plugin';
+import type { BrawlConfig, BrawlState } from './types';
+import { createInitialState, reduceBrawl } from './reduce';
+import { buildViewModel } from './view';
+
+const ITEM_KINDS = ['smoke', 'sleep', 'belt', 'heal'];
+const OUTCOME_RESULTS = ['win', 'lose', 'fail', 'stun', 'scene'];
+const DEBUFFS = ['bleed', 'stun', 'weak', 'vulnerable'];
+
+export const brawlPlugin: MechanicPlugin<BrawlState, BrawlConfig> = {
+  manifest: {
+    id: 'brawl',
+    version: '3.0.0',
+    stateVersion: 3,
+    apiVersion: '0.1',
+    kind: 'mechanic',
+    presentation: 'brawl',
+    capabilities: ['assets', 'audio'],
+  },
+
+  configSchema: brawlSchema,
+
+  validate(config) {
+    const errors: string[] = [];
+    if (!config || typeof config !== 'object') return ['config must be an object'];
+
+    if (!Array.isArray(config.enemies) || config.enemies.length === 0) {
+      errors.push('enemies must contain at least one character');
+    } else if (config.enemies.length > 3) {
+      errors.push('enemies must contain at most three characters');
+    }
+    if (config.party !== undefined) {
+      if (!Array.isArray(config.party) || config.party.length === 0) {
+        errors.push('party must contain at least one character');
+      } else if (config.party.length > 3) {
+        errors.push('party must contain at most three characters');
+      }
+    }
+    if (!config.winScene) errors.push('winScene is required');
+    if (!config.loseScene) errors.push('loseScene is required');
+
+    if (config.debuffs !== undefined) {
+      if (!config.debuffs || typeof config.debuffs !== 'object') {
+        errors.push('debuffs must be an object');
+      } else {
+        for (const [id, debuff] of Object.entries(config.debuffs)) {
+          if (!debuff || typeof debuff !== 'object') errors.push(`debuffs.${id} must be an object`);
+          else if (debuff.title !== undefined && typeof debuff.title !== 'string') {
+            errors.push(`debuffs.${id}.title must be a string`);
+          }
+        }
+      }
+    }
+
+    if (config.abilities !== undefined) {
+      if (!config.abilities || typeof config.abilities !== 'object') {
+        errors.push('abilities must be an object');
+      } else {
+        for (const [id, ability] of Object.entries(config.abilities)) {
+          if (!ability || typeof ability !== 'object') {
+            errors.push(`abilities.${id} must be an object`);
+            continue;
+          }
+          if (!ability.title) errors.push(`abilities.${id}.title is required`);
+          if (!Number.isFinite(ability.damage) || ability.damage < 1) {
+            errors.push(`abilities.${id}.damage must be >= 1`);
+          }
+          if (!DEBUFFS.includes(ability.debuff)) errors.push(`abilities.${id}.debuff is invalid`);
+        }
+      }
+    }
+
+    if (config.characters !== undefined) {
+      if (!config.characters || typeof config.characters !== 'object') {
+        errors.push('characters must be an object');
+      } else {
+        for (const [id, character] of Object.entries(config.characters)) {
+          if (!character || typeof character !== 'object') {
+            errors.push(`characters.${id} must be an object`);
+            continue;
+          }
+          if (!character.name) errors.push(`characters.${id}.name is required`);
+          if (!Number.isFinite(character.hp) || character.hp < 1) errors.push(`characters.${id}.hp must be >= 1`);
+          if (!Array.isArray(character.abilities) || character.abilities.length !== 2) {
+            errors.push(`characters.${id}.abilities must contain exactly two abilities`);
+          } else if (config.abilities) {
+            for (const abilityId of character.abilities) {
+              if (!config.abilities[abilityId]) errors.push(`characters.${id} references unknown ability ${abilityId}`);
+            }
+          }
+          if (character.sprite !== undefined && typeof character.sprite !== 'string') {
+            errors.push(`characters.${id}.sprite must be a string`);
+          }
+        }
+      }
+    }
+
+    const characterIds = new Set(Object.keys(config.characters ?? {}));
+    for (const id of [...(config.party ?? []), ...(config.enemies ?? [])]) {
+      if (typeof id !== 'string' || !id) {
+        errors.push('participant id must be a string');
+        continue;
+      }
+      if (characterIds.size > 0 && !characterIds.has(id)) errors.push(`unknown character: ${id}`);
+    }
+
+    if (config.items !== undefined) {
+      if (!Array.isArray(config.items)) {
+        errors.push('items must be an array');
+      } else {
+        const ids = new Set<string>();
+        for (const [index, item] of config.items.entries()) {
+          if (!item.id) errors.push(`items[${index}].id is required`);
+          if (!item.title) errors.push(`items[${index}].title is required`);
+          if (!ITEM_KINDS.includes(item.kind)) errors.push(`items[${index}].kind is invalid`);
+          if (!item.itemId && !item.counterId) errors.push(`items[${index}] requires itemId or counterId`);
+          if (item.id && ids.has(item.id)) errors.push(`items[${index}].id is duplicated`);
+          if (item.id) ids.add(item.id);
+        }
+      }
+    }
+
+    if (config.availableItems !== undefined) {
+      if (!Array.isArray(config.availableItems)) {
+        errors.push('availableItems must be an array');
+      } else {
+        const known = new Set((config.items ?? []).map((item) => item.id));
+        for (const id of config.availableItems) {
+          if (known.size > 0 && !known.has(id)) errors.push(`unknown available item: ${String(id)}`);
+        }
+      }
+    }
+
+    if (config.outcomes !== undefined) {
+      if (!config.outcomes || typeof config.outcomes !== 'object') {
+        errors.push('outcomes must be an object');
+      } else {
+        for (const [id, outcome] of Object.entries(config.outcomes)) {
+          if (!outcome || typeof outcome !== 'object') {
+            errors.push(`outcomes.${id} must be an object`);
+            continue;
+          }
+          if (!OUTCOME_RESULTS.includes(outcome.result)) errors.push(`outcomes.${id}.result is invalid`);
+          if (outcome.result === 'scene' && !outcome.scene) {
+            errors.push(`outcomes.${id}.scene is required for result "scene"`);
+          }
+        }
+      }
+    }
+
+    if (config.text !== undefined) {
+      if (!config.text || typeof config.text !== 'object') {
+        errors.push('text must be an object');
+      } else {
+        for (const [key, value] of Object.entries(config.text)) {
+          if (typeof value !== 'string') errors.push(`text.${key} must be a string`);
+        }
+      }
+    }
+
+    if (config.finishDelayMs !== undefined && (!Number.isFinite(config.finishDelayMs) || config.finishDelayMs < 0)) {
+      errors.push('finishDelayMs must be >= 0');
+    }
+    for (const key of ['idleFps', 'actionFps', 'animationFps'] as const) {
+      if (config[key] !== undefined && (!Number.isFinite(config[key]) || config[key] < 1)) {
+        errors.push(`${key} must be >= 1`);
+      }
+    }
+    if (config.actionDelayMs !== undefined && (!Number.isFinite(config.actionDelayMs) || config.actionDelayMs < 0)) {
+      errors.push('actionDelayMs must be >= 0');
+    }
+    return errors;
+  },
+
+  createState(config, ctx) {
+    return createInitialState(config, ctx);
+  },
+
+  view(state) {
+    return buildViewModel(state);
+  },
+
+  reduce(state, event, ctx) {
+    return reduceBrawl(state, event, ctx);
+  },
+
+  migrate(state): BrawlState {
+    const old = state as Partial<BrawlState> & { config?: BrawlConfig };
+    if (old.participants) return state as BrawlState;
+    // Старые активные бои (до v3) не имеют отрядов и способностей. Завершаем
+    // такой бой поражением, чтобы игрок вернулся в сюжет, а не получил ошибку.
+    const config = old.config;
+    return {
+      config: config ?? ({} as BrawlConfig),
+      round: 1,
+      participants: [],
+      order: [],
+      turnIndex: 0,
+      turnStarted: false,
+      itemUsed: false,
+      items: {},
+      log: [],
+      actionSeq: 0,
+      finish: { result: 'lose', ...(config?.loseScene ? { scene: config.loseScene } : {}) },
+    } as BrawlState;
+  },
+};

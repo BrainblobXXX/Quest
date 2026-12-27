@@ -10245,3 +10245,39 @@ body.library-preview-open .control-panel::after {
     order: 3;
   }
 }
+
+/* Brawl: отряд 1–3 слева (игрок) и 1–3 справа (противники). */
+.brawl-team-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.brawl-team-side {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+.brawl-team-fighter {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.brawl-team-stage .core-sprite {
+  width: 100%;
+  margin: 0;
+}
+.brawl-team-stage .core-sprite img {
+  width: auto;
+  max-width: 100%;
+  max-height: 175px;
+  object-fit: contain;
+}

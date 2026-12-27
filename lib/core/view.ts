@@ -9,6 +9,17 @@ export type CoreActivityStatusItem = {
   tone?: 'normal' | 'muted' | 'danger' | 'success';
 };
 
+export type CoreActivityStageSprite = {
+  asset?: string;
+  frames?: readonly string[];
+  state?: 'passive' | 'attack' | 'death' | 'static' | 'block';
+  loop?: boolean;
+  fps?: number;
+  animationKey?: string | number;
+  label?: string;
+  mirror?: boolean;
+};
+
 export type CoreActivityStage = {
   /** Показывать ли основную сцену/анимацию. */
   showPrimary?: boolean;
@@ -32,7 +43,11 @@ export type CoreActivityStage = {
   flight?: boolean;
   label?: string;
   count?: number;
-  secondary?: { asset?: string; frames?: readonly string[]; state?: 'passive' | 'attack' | 'death' | 'static' | 'block'; loop?: boolean; animationKey?: string | number; label?: string; count?: number };
+  /** Отразить спрайт по горизонтали (например, противника справа лицом к центру). */
+  mirror?: boolean;
+  secondary?: { asset?: string; frames?: readonly string[]; state?: 'passive' | 'attack' | 'death' | 'static' | 'block'; loop?: boolean; fps?: number; animationKey?: string | number; label?: string; count?: number; mirror?: boolean };
+  /** Отрядные бойцы: слева party, справа enemies. */
+  team?: { party?: readonly CoreActivityStageSprite[]; enemies?: readonly CoreActivityStageSprite[] };
 };
 
 export type CoreActivityAction = {

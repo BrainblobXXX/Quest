@@ -10,7 +10,7 @@ import arcadeMiniBattleSchema from '../../engine_docs/schemas/plugins/arcade-min
 import rybalkaSchema from '../../engine_docs/schemas/plugins/rybalka-fishing.schema.json';
 import zombieCombatSchema from '../../engine_docs/schemas/plugins/zombie-combat.schema.json';
 import zombieAttritionSchema from '../../engine_docs/schemas/plugins/zombie-attrition.schema.json';
-import brawlSchema from '../../engine_docs/schemas/plugins/brawl.schema.json';
+import { builtinPlugins } from './plugins';
 import { validateSchema } from './schema';
 
 const schemas: Record<string, Record<string, unknown>> = {
@@ -26,8 +26,13 @@ const schemas: Record<string, Record<string, unknown>> = {
   'rybalka-fishing': rybalkaSchema,
   'zombie-combat': zombieCombatSchema,
   'zombie-attrition': zombieAttritionSchema,
-  brawl: brawlSchema,
 };
+
+// Плагин может принести свою JSON Schema сам (configSchema) — тогда
+// центральный реестр схем править не нужно.
+for (const plugin of builtinPlugins) {
+  if (plugin.configSchema) schemas[plugin.manifest.id] = plugin.configSchema;
+}
 
 export function validatePluginConfig(pluginId: string, config: unknown): string[] {
   const schema = schemas[pluginId];

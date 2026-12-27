@@ -10,8 +10,7 @@
       "passive_2.webp",
       "passive_3.webp",
       "passive_4.webp",
-      "passive_5.webp",
-      "passive_6.webp"
+      "passive_5.webp"
     ],
     "attack": [
       "attack_1.webp",
@@ -39,5 +38,7 @@
     "static": [
       "passive_1.webp"
     ]
-  }
+  },
+  "idleHeight": 343,
+  "scale": 0.7155
 }

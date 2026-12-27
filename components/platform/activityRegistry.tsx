@@ -39,8 +39,6 @@ const renderers: Record<string, (props: RendererProps) => React.ReactNode> = {
       : null,
   generic: ({ node, onAction, assetBase, assetVersion }) =>
     node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} assetVersion={assetVersion} /> : null,
-  brawl: ({ node, onAction, assetBase, assetVersion }) =>
-    node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} assetVersion={assetVersion} /> : null,
   tactical: ({ node, onAction, assetBase }) =>
     node.type === 'tactical' ? <TacticalView node={node} onAction={onAction} assetBase={assetBase} /> : null,
 };
@@ -50,5 +48,11 @@ export const activityPresentationIds = Object.keys(renderers);
 export function ActivityPresentation({ node, onAction, assetBase, assetVersion, onExit }: RendererProps) {
   const key = node.type === 'activity' ? node.presentation : node.type === 'combat' || node.type === 'tactical' ? node.type : undefined;
   const renderer = key ? renderers[key] : undefined;
-  return renderer ? <>{renderer({ node, onAction, assetBase, assetVersion, onExit })}</> : null;
+  if (renderer) return <>{renderer({ node, onAction, assetBase, assetVersion, onExit })}</>;
+  // Activity-плагину не обязательно регистрировать свой renderer:
+  // неизвестный presentation получает общий GenericActivityView.
+  if (node.type === 'activity') {
+    return <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} assetVersion={assetVersion} />;
+  }
+  return null;
 }

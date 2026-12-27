@@ -48,6 +48,7 @@ export function SpriteView({
   durationMs,
   animate = true,
   sound,
+  mirror = false,
   children,
 }: {
   asset?: string;
@@ -60,6 +61,7 @@ export function SpriteView({
   durationMs?: number;
   animate?: boolean;
   sound?: string;
+  mirror?: boolean;
   children?: ReactNode;
 }) {
   const [frames, setFrames] = useState<string[]>([]);
@@ -157,7 +159,7 @@ export function SpriteView({
   if (!frames.length) return <div className="core-sprite-loading">ЗАГРУЗКА…</div>;
   return (
     <figure className="core-sprite" aria-label={label} data-state={loadedKey}>
-      <img src={frames[frame]} alt="" draggable={false} />
+      <img src={frames[frame]} alt="" draggable={false} style={mirror ? { transform: 'scaleX(-1)' } : undefined} />
       {children}
       {label && <figcaption>{label}</figcaption>}
     </figure>

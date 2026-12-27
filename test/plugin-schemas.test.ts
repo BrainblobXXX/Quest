@@ -27,3 +27,32 @@ test('plugin schema: taphophobia validates config', () => {
   assert.ok(validatePluginConfig('taphophobia', { mode: 'nope', success: 'ok' }).length > 0);
   assert.ok(validatePluginConfig('taphophobia', { mode: 'coffin' }).length > 0);
 });
+
+test('plugin schema: brawl is registered from plugin.configSchema', () => {
+  const valid = {
+    party: ['player'],
+    enemies: ['enemy'],
+    abilities: {
+      punch: { title: 'Punch', damage: 1, debuff: 'weak' },
+      kick: { title: 'Kick', damage: 2, debuff: 'stun' },
+    },
+    characters: {
+      player: { name: 'Player', hp: 3, sprite: 'player.json', abilities: ['punch', 'kick'] },
+      enemy: { name: 'Enemy', hp: 3, abilities: ['punch', 'kick'] },
+    },
+    debuffs: { weak: { title: 'Weak' }, stun: { title: 'Stun' } },
+    winScene: 'win',
+    loseScene: 'lose',
+    items: [{ id: 'gas', itemId: 'canister', title: 'Gas', kind: 'smoke' }],
+    availableItems: ['gas'],
+    outcomes: { gas: { result: 'stun' } },
+    text: { title: 'CLASH' },
+    finishDelayMs: 1750,
+    idleFps: 4,
+    animationFps: 8,
+  };
+  assert.deepEqual(validatePluginConfig('brawl', valid), []);
+  assert.ok(validatePluginConfig('brawl', { ...valid, finishDelayMs: -1 }).length > 0);
+  assert.ok(validatePluginConfig('brawl', { ...valid, enemies: [] }).length > 0);
+  assert.ok(validatePluginConfig('brawl', { ...valid, items: [{ id: 'x', title: 'X', kind: 'nope' }] }).length > 0);
+});

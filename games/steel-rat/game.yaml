@@ -21,5 +21,254 @@ plugins:
     - assets/sounds/music/steelrat-calm.mp3
     - assets/sounds/music/steelrat-danger.mp3
     - assets/sounds/music/steelrat-tense.mp3
+  brawl:
+    finishDelayMs: 1750
+    idleFps: 1.5
+    actionFps: 1.5
+    actionDelayMs: 2900
+    animationFps: 8
+    debuffs:
+      bleed:
+        title: Кровотечение
+      stun:
+        title: Оглушение
+      weak:
+        title: Слабость
+      vulnerable:
+        title: Уязвимость
+    abilities:
+      punch:
+        title: Кулак
+        damage: 1
+        debuff: weak
+      sneak:
+        title: Подлый удар
+        damage: 1
+        debuff: bleed
+      swing:
+        title: Замах
+        damage: 2
+        debuff: weak
+      grab:
+        title: Захват
+        damage: 1
+        debuff: stun
+      fast:
+        title: Быстрый удар
+        damage: 1
+        debuff: bleed
+      karate:
+        title: Каратэ
+        damage: 1
+        debuff: stun
+      heavy:
+        title: Тяжёлый удар
+        damage: 2
+        debuff: weak
+      grab_bruiser:
+        title: Захват
+        damage: 1
+        debuff: vulnerable
+      club:
+        title: Дубина
+        damage: 2
+        debuff: weak
+      dagger:
+        title: Кинжал
+        damage: 1
+        debuff: bleed
+      bear_swing:
+        title: Медвежий замах
+        damage: 2
+        debuff: weak
+      bite:
+        title: Укус
+        damage: 1
+        debuff: bleed
+      mech_punch:
+        title: Механический удар
+        damage: 1
+        debuff: weak
+      shock:
+        title: Электрошок
+        damage: 1
+        debuff: stun
+      sly_club:
+        title: Удар дубиной
+        damage: 2
+        debuff: weak
+      knife:
+        title: Нож
+        damage: 1
+        debuff: bleed
+      hero_swing:
+        title: Богатырский замах
+        damage: 2
+        debuff: weak
+      fist:
+        title: Кулак
+        damage: 1
+        debuff: vulnerable
+      giant_club:
+        title: Дубина
+        damage: 2
+        debuff: weak
+      giant_grab:
+        title: Захват
+        damage: 1
+        debuff: vulnerable
+      lion_bite:
+        title: Укус
+        damage: 2
+        debuff: bleed
+      lion_claw:
+        title: Удар лапой
+        damage: 1
+        debuff: stun
+      wolf_bite:
+        title: Укус
+        damage: 1
+        debuff: bleed
+      wolf_pounce:
+        title: Прыжок
+        damage: 2
+        debuff: weak
+    characters:
+      player:
+        name: Новобранец
+        hp: 3
+        sprite: assets/enemies/player/player.json
+        abilities: [punch, sneak]
+      grunt:
+        name: Громила
+        hp: 3
+        sprite: assets/enemies/grunt/grunt.json
+        abilities: [swing, grab]
+      betsy:
+        name: Бетси
+        hp: 3
+        sprite: assets/enemies/betsy/betsy.json
+        abilities: [fast, karate]
+      bruiser:
+        name: Верзила
+        hp: 3
+        sprite: assets/enemies/bruiser/bruiser.json
+        abilities: [heavy, grab_bruiser]
+      guard:
+        name: Стражник
+        hp: 3
+        sprite: assets/enemies/guard/guard.json
+        abilities: [club, dagger]
+      harry:
+        name: Волосатый Гарри
+        hp: 3
+        sprite: assets/enemies/harry/harry.json
+        abilities: [bear_swing, bite]
+      robot:
+        name: Робот-стражник
+        hp: 3
+        sprite: assets/enemies/robot/robot.json
+        abilities: [mech_punch, shock]
+      sly:
+        name: Слюй
+        hp: 3
+        sprite: assets/enemies/sly/sly.json
+        abilities: [sly_club, knife]
+      arbutnot:
+        name: Арбутнот
+        hp: 3
+        sprite: assets/enemies/arbutnot/arbutnot.json
+        abilities: [hero_swing, fist]
+      arena-brute:
+        name: Верзила
+        hp: 3
+        sprite: assets/enemies/grunt/grunt.json
+        abilities: [swing, grab]
+      tavern-thugs:
+        name: Громилы
+        hp: 3
+        sprite: assets/enemies/bruiser/bruiser.json
+        abilities: [heavy, grab_bruiser]
+      giant:
+        name: Гигант
+        hp: 3
+        sprite: assets/enemies/giant/giant.json
+        abilities: [giant_club, giant_grab]
+      lion:
+        name: Лев
+        hp: 3
+        sprite: assets/enemies/lion/lion.json
+        abilities: [lion_bite, lion_claw]
+      wolf:
+        name: Волк
+        hp: 3
+        sprite: assets/enemies/wolf/wolf.json
+        abilities: [wolf_bite, wolf_pounce]
+    items:
+    - id: smoke
+      itemId: smoke_grenade
+      title: Дымовая граната
+      shortTitle: ДЫМОВАЯ
+      kind: smoke
+      useText: "Ты бросаешь дымовую гранату."
+    - id: sleep
+      itemId: sleep_grenade
+      title: Сонная граната
+      shortTitle: СОННАЯ
+      kind: sleep
+      useText: "Ты бросаешь сонную гранату."
+    - id: belt
+      itemId: invisible_belt
+      counterId: belt_charges
+      title: Пояс-невидимка
+      shortTitle: ПОЯС
+      kind: belt
+      useText: "Ты активируешь пояс-невидимку."
+    - id: medkit
+      itemId: medkit
+      title: Аптечка
+      shortTitle: АПТЕЧКА
+      kind: heal
+      heal: 1
+    text:
+      title: "ДРАКА"
+      round: "РАУНД"
+      hp: "СИЛЫ"
+      turn: "ХОД"
+      order: "ПОРЯДОК"
+      headsWord: "орёл"
+      tailsWord: "решка"
+      successWord: "удар проходит"
+      failureWord: "цель блокирует"
+      checkLog: "{actor} → {target}: {faces} ({heads}/{coins} {headsWord}) — {result}."
+      orderLog: "Порядок хода: {order}."
+      turnStart: "Ход: {actor}."
+      abilityUse: "{actor} применяет «{ability}» против {target}."
+      hitLog: "{target}: −{damage} HP."
+      debuffLog: "{target}: {debuff}."
+      blockLog: "{target} блокирует удар."
+      vulnerableLog: "Уязвимость: {target} не может заблокировать удар."
+      weakNote: "Слабость: урон снижен до {damage}."
+      bleedLog: "{actor} теряет 1 HP от кровотечения."
+      stunSkipLog: "{actor} оглушён и пропускает ход."
+      defeatLog: "{actor} повержен."
+      finishWin: "Победа!"
+      finishLose: "Поражение..."
+      finishScene: "Бой окончен."
+      itemUse: "{actor} использует {item}."
+      itemTarget: "Цель: {target}."
+      itemStunDefault: "{target} оглушён."
+      itemWinDefault: "Предмет решает исход боя."
+      itemLoseDefault: "Предмет оборачивается против тебя..."
+      itemSceneDefault: "Ты используешь предмет и уходишь из боя."
+      itemFailDefault: "Предмет не даёт эффекта."
+      itemSleepWin: "Противник засыпает."
+      itemHealLog: "{actor} восстанавливает {healed} HP."
+      itemBeltLog: "Следующий удар по тебе будет заблокирован."
+      invisibleTitle: "Невидимость"
+      chanceLabel: "{label}: {chance}"
+      abilityAction: "{ability} ({damage})"
+      abilityTarget: "{ability} → {target}"
+      itemAction: "{item} ×{count}"
 annotation: 'Джим ди Гриз снова в деле: аферы, побеги, чужие планеты и стальные нервы. Интерактивная история по
   мотивам Гарри Гаррисона, где один неверный шаг может стоить свободы.'

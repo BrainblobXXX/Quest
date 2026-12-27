@@ -12,7 +12,7 @@ export const STEEL_RAT_ARCADE_ROSTER: BookSelect['roster'] = [
   {
     value: 'brawl_thug',
     label: 'ПОМОЧЬ БЕТСИ',
-    portrait: 'enemies/grunt/passive_1.webp',
+    portrait: 'enemies/arbutnot/passive_1.webp',
   },
   {
     value: 'brawl_betsy',
@@ -23,6 +23,26 @@ export const STEEL_RAT_ARCADE_ROSTER: BookSelect['roster'] = [
     value: 'brawl_tavern',
     label: 'ДРАКА В ТАВЕРНЕ',
     portrait: 'enemies/bruiser/passive_1.webp',
+  },
+  {
+    value: '58',
+    label: 'АРЕНА · СЕТЬ И ТРЕЗУБЕЦ',
+    portrait: 'enemies/grunt/passive_1.webp',
+  },
+  {
+    value: '144',
+    label: 'АРЕНА · ЩИТ И МЕЧ',
+    portrait: 'enemies/grunt/passive_1.webp',
+  },
+  {
+    value: '24',
+    label: 'АРЕНА · ЛЕВ',
+    portrait: 'enemies/lion/passive_1.webp',
+  },
+  {
+    value: '318',
+    label: 'АРЕНА · ВОЛК',
+    portrait: 'enemies/wolf/passive_1.webp',
   },
 ];
 
@@ -68,6 +88,13 @@ export function buildSteelRatArcadeCore(core: LoadedCoreGame, selection?: string
     text: 'Аркадный бой проигран. Попробуй ещё раз или выбери другой бой.',
     ending: 'lost',
   };
+  const brawlItems = (core.story.plugins?.brawl as { items?: readonly { itemId?: string; kind?: string }[] } | undefined)?.items ?? [];
+  const starterItems: Record<string, number> = { ...(core.story.initial?.items ?? {}) };
+  for (const item of brawlItems) {
+    if (item.itemId && item.kind !== 'belt') {
+      starterItems[item.itemId] = Math.max(starterItems[item.itemId] ?? 0, 1);
+    }
+  }
   const story: CoreStory = {
     ...core.story,
     id: ARCADE_STORY_ID,
@@ -81,12 +108,7 @@ export function buildSteelRatArcadeCore(core: LoadedCoreGame, selection?: string
     map: undefined,
     initial: {
       ...core.story.initial,
-      items: {
-        ...(core.story.initial?.items ?? {}),
-        smoke_grenade: 1,
-        sleep_grenade: 1,
-        medkit: 1,
-      },
+      items: starterItems,
     },
   };
   return { ...core, story };

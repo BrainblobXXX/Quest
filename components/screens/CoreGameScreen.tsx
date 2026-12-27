@@ -597,7 +597,13 @@ export default function CoreGameScreen({
     if (authorsMode) return;
     const ref = scene.activity;
     if (!ref?.autoStart || session.state.activity) return;
-    setSession((current) => dispatch(current, { type: 'activity.start' }));
+    // В dev StrictMode эффект может сработать дважды до коммита состояния.
+    // Проверяем activity и внутри updater'а, чтобы старт был идемпотентным.
+    setSession((current) => (
+      current.state.activity
+        ? current
+        : dispatch(current, { type: 'activity.start' })
+    ));
   }, [scene.id, scene.activity, session.state.activity, authorsMode]);
   useEffect(() => {
     if (authorsMode) return;

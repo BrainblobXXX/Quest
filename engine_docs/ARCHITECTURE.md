@@ -149,7 +149,7 @@ completed → story scene / goto
 | `arcade-mini-battle` | аркадное выживание волнами «Крови зомби» |
 | `tactical` | тактическая арена: гексы, движение, заклинания, HP/атака врага, стихии |
 | `taphophobia` | мини-игры «Тафофобии» (дыхание, телефон, огонь, замки, рулетка и др.) |
-| `brawl` | настольная потасовка «Стальной крысы»: ДОСП, HP, намерения врага, предметы |
+| `brawl` | пошаговая потасовка отрядов 1–3: способности, дебаффы, предметы |
 
 `preActions` позволяют выполнить activity перед основной:
 
@@ -158,6 +158,9 @@ zombie-combat (prebattleOnly) → zombie-combat
 ```
 
 Очередь хранится в `activityQueue` и сохраняется.
+
+JSON Schema конфига плагин может экспортировать сам (`plugin.configSchema`):
+`plugin-schemas.ts` собирает такие схемы из `builtinPlugins` автоматически.
 
 Подробнее: [ACTIVITY_API.md](ACTIVITY_API.md).
 
@@ -171,7 +174,10 @@ zombie-combat (prebattleOnly) → zombie-combat
 - `combat` → `CombatView`;
 - `fishing` → `GenericActivityView`;
 - `generic` → `GenericActivityView` (резервный профиль);
-- `brawl` → `GenericActivityView` (потасовка «Стальной крысы»);
+
+Любой activity-плагин с `presentation: 'brawl'` и другим незарегистрированным
+presentation автоматически получает `GenericActivityView`; отдельная запись в
+`activityRegistry.tsx` для него не нужна.
 - `rybalka-competition` → `RybalkaCompetitionView` (core-соревнование);
 - `zombie-arcade` → `ArcadeMiniBattleView` (core-аркада).
 
@@ -208,7 +214,7 @@ Standalone-мини-игры (рыболовное соревнование, а�
 - `games/rybalka` — 8 сцен, рыбалка, лавка, диалоги, соревнование, сеть;
 - `games/zombie-blood` — 414 сцен, бой, предбои, двери, диалоги, смерть,
   аркада `arcade-mini-battle`;
-- `games/steel-rat` — 357 сцен, сюжетная книга (минимальное меню), activity `brawl`;
+- `games/steel-rat` — 357 сцен, сюжетная книга с аркадой, activity `brawl`;
 - `games/taphophobia` — 378 сцен, хоррор с мини-играми (минимальное меню);
 - `games/magik-battle` — 3 сцены, **замороженная демка** тактики.
 

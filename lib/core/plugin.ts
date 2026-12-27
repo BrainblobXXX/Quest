@@ -47,6 +47,8 @@ export type PluginResult<TState = unknown> = {
 
 export type MechanicPlugin<TState = unknown, TConfig = unknown> = {
   manifest: PluginManifest;
+  /** JSON Schema конфига; регистрируется автоматически по manifest.id. */
+  configSchema?: Record<string, unknown>;
   validate?: (config: TConfig) => string[];
   createState?: (config: TConfig, ctx: PluginContext) => TState;
   reduce: (state: TState, event: PluginEvent, ctx: PluginContext) => PluginResult<TState>;

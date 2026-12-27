@@ -157,6 +157,25 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
               assetBase={assetBase}
               onAction={onAction}
             />
+          ) : layout.stage?.team && ((layout.stage.team.party?.length ?? 0) + (layout.stage.team.enemies?.length ?? 0) > 0) ? (
+            <div className="brawl-team-stage">
+              <div className="brawl-team-side is-party">
+                {(layout.stage.team.party ?? []).map((actor, index) => (
+                  <div className="brawl-team-fighter" key={`party-${actor.label ?? index}-${actor.animationKey ?? 'a'}`}>
+                    <SpriteView asset={actor.asset} frames={actor.frames} state={actor.state ?? 'passive'} fps={actor.fps ?? 7} assetBase={assetBase} loop={actor.loop !== false} mirror={actor.mirror === true} />
+                    {actor.label && <div className="attrition-stage-label">{actor.label}</div>}
+                  </div>
+                ))}
+              </div>
+              <div className="brawl-team-side is-enemies">
+                {(layout.stage.team.enemies ?? []).map((actor, index) => (
+                  <div className="brawl-team-fighter" key={`enemy-${actor.label ?? index}-${actor.animationKey ?? 'a'}`}>
+                    <SpriteView asset={actor.asset} frames={actor.frames} state={actor.state ?? 'passive'} fps={actor.fps ?? 7} assetBase={assetBase} loop={actor.loop !== false} mirror={actor.mirror === true} />
+                    {actor.label && <div className="attrition-stage-label">{actor.label}</div>}
+                  </div>
+                ))}
+              </div>
+            </div>
           ) : layout.stage?.showPrimary !== false && (
             <div className="generic-stage-primary">
               {layout.stage?.frames?.length ? (
@@ -166,7 +185,7 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
                   )}
                 </SpriteView>
               ) : layout.stage?.asset ? (
-                <SpriteView key={`stage-${layout.stage.animationKey ?? 'default'}`} asset={layout.stage.asset} state={layout.stage.state ?? 'passive'} fps={layout.stage.fps ?? 7} assetBase={assetBase} loop={layout.stage.loop !== false} durationMs={layout.stage.durationMs} />
+                <SpriteView key={`stage-${layout.stage.animationKey ?? 'default'}`} asset={layout.stage.asset} state={layout.stage.state ?? 'passive'} fps={layout.stage.fps ?? 7} assetBase={assetBase} loop={layout.stage.loop !== false} durationMs={layout.stage.durationMs} mirror={layout.stage.mirror === true} />
               ) : (
                 <div className="fishing-stage">
                   <div className="fishing-glyph" aria-hidden="true">{layout.stage?.glyph ?? '⌁'}</div>
@@ -179,9 +198,9 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
               )}
             </div>
           )}
-          {layout.stage?.secondary && (
+          {!layout.stage?.team && layout.stage?.secondary && (
             <div className="attrition-secondary">
-              <SpriteView key={`secondary-${layout.stage.secondary.animationKey ?? 'default'}`} asset={layout.stage.secondary.asset} frames={layout.stage.secondary.frames} state={layout.stage.secondary.state ?? 'passive'} fps={7} assetBase={assetBase} loop={layout.stage.secondary.loop !== false} />
+              <SpriteView key={`secondary-${layout.stage.secondary.animationKey ?? 'default'}`} asset={layout.stage.secondary.asset} frames={layout.stage.secondary.frames} state={layout.stage.secondary.state ?? 'passive'} fps={layout.stage.secondary.fps ?? 7} assetBase={assetBase} loop={layout.stage.secondary.loop !== false} mirror={layout.stage.secondary.mirror === true} />
               {layout.stage.secondary.label && <div className="attrition-stage-label">{layout.stage.secondary.label}{layout.stage.secondary.count !== undefined ? ` · ${layout.stage.secondary.count}` : ''}</div>}
             </div>
           )}

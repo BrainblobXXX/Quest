@@ -2,94 +2,112 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "brawl config",
   "type": "object",
-  "required": ["enemy", "weapon", "winScene", "loseScene"],
+  "required": ["enemies", "winScene", "loseScene"],
   "properties": {
-    "enemy": {
+    "party": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": { "type": "string" }
+    },
+    "enemies": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": { "type": "string" }
+    },
+    "characters": {
       "type": "object",
-      "required": ["id", "name", "hp", "intents"],
+      "additionalProperties": { "$ref": "#/$defs/character" }
+    },
+    "abilities": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/ability" }
+    },
+    "debuffs": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/debuff" }
+    },
+    "allowItems": { "type": "boolean" },
+    "availableItems": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/item" }
+    },
+    "outcomes": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/outcome" }
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "idleFps": { "type": "number", "minimum": 1 },
+    "actionFps": { "type": "number", "minimum": 1 },
+    "actionDelayMs": { "type": "number", "minimum": 0 },
+    "animationFps": { "type": "number", "minimum": 1 },
+    "finishDelayMs": { "type": "number", "minimum": 0 },
+    "background": { "type": "string" },
+    "winScene": { "type": "string" },
+    "loseScene": { "type": "string" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "character": {
+      "type": "object",
+      "required": ["name", "hp", "abilities"],
       "properties": {
-        "id": { "type": "string" },
         "name": { "type": "string" },
-        "hp": { "type": "integer", "minimum": 1 },
+        "hp": { "type": "number", "minimum": 1 },
         "sprite": { "type": "string" },
-        "intents": {
+        "abilities": {
           "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "required": ["id", "title"],
-            "properties": {
-              "id": { "type": "string" },
-              "title": { "type": "string" },
-              "kind": { "enum": ["attack", "grab", "stun"] },
-              "damage": { "type": "number", "minimum": 0 },
-              "coins": { "type": "integer", "minimum": 1 },
-              "need": { "type": "integer", "minimum": 1 }
-            },
-            "additionalProperties": false
-          }
-        },
-        "traits": {
-          "type": "object",
-          "properties": {
-            "armor": { "type": "number", "minimum": 0 },
-            "gasImmune": { "type": "boolean" },
-            "counterOnDodge": { "type": "number", "minimum": 0 },
-            "dodgePenalty": { "type": "number", "minimum": 0 },
-            "rage": {
-              "type": "object",
-              "required": ["threshold", "damageBonus"],
-              "properties": {
-                "threshold": { "type": "number", "minimum": 0 },
-                "damageBonus": { "type": "number", "minimum": 0 }
-              },
-              "additionalProperties": false
-            }
-          },
-          "additionalProperties": false
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "string" }
         }
       },
       "additionalProperties": false
     },
-    "weapon": {
+    "ability": {
       "type": "object",
-      "required": ["id", "title", "damage", "defense"],
+      "required": ["title", "damage", "debuff"],
+      "properties": {
+        "title": { "type": "string" },
+        "damage": { "type": "number", "minimum": 1 },
+        "debuff": { "enum": ["bleed", "stun", "weak", "vulnerable"] },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "debuff": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "item": {
+      "type": "object",
+      "required": ["id", "title", "kind"],
       "properties": {
         "id": { "type": "string" },
+        "itemId": { "type": "string" },
         "title": { "type": "string" },
-        "damage": { "type": "number", "minimum": 0 },
-        "defense": { "type": "number", "minimum": 0 },
-        "icon": { "type": "string" }
+        "shortTitle": { "type": "string" },
+        "kind": { "enum": ["smoke", "sleep", "belt", "heal"] },
+        "icon": { "type": "string" },
+        "counterId": { "type": "string" },
+        "useText": { "type": "string" },
+        "heal": { "type": "number", "minimum": 0 }
       },
       "additionalProperties": false
     },
-    "allowItems": { "type": "boolean" },
-    "playerSprite": { "type": "string" },
-    "itemIds": {
-      "type": "array",
-      "minItems": 1,
-      "uniqueItems": true,
-      "items": { "enum": ["smoke_grenade", "sleep_grenade", "invisible_belt", "medkit"] }
-    },
-    "grenadeOutcomes": {
-      "type": "object",
-      "properties": {
-        "smoke_grenade": { "$ref": "#/$defs/grenadeOutcome" },
-        "sleep_grenade": { "$ref": "#/$defs/grenadeOutcome" }
-      },
-      "additionalProperties": false
-    },
-    "background": { "type": "string" },
-    "winScene": { "type": "string" },
-    "loseScene": { "type": "string" },
-    "heroHp": { "type": "number", "minimum": 1 },
-    "heroMaxHp": { "type": "number", "minimum": 1 },
-    "anger": { "type": "number", "minimum": 0 },
-    "maxAnger": { "type": "number", "minimum": 0 }
-  },
-  "additionalProperties": false,
-  "$defs": {
-    "grenadeOutcome": {
+    "outcome": {
       "type": "object",
       "required": ["result"],
       "properties": {

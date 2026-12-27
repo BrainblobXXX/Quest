@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Готовит анимации бойцов «Стальной крысы» из pic_v2/steelrat/fighting.
 
-Кадры исходников плотно обрезаны по персонажу и имеют разный размер, поэтому
-для каждой группы используется один общий масштаб, общий низ (пол) и
-центрирование по силуэту. На выходе — WebP-кадры 512×512 и JSON для SpriteView.
+Исходные кадры плотно обрезаны по персонажу и имеют разный размер. Для всех
+бойцов используется один общий масштаб (чтобы сохранить их относительные
+размеры), общий низ (пол) и центрирование по силуэту. Отдельные кадры, которые
+смотрят в противоположную сторону, зеркалятся явным списком HFLIP_FRAMES.
+На выходе — WebP-кадры 512×512 и JSON для SpriteView.
 """
 from __future__ import annotations
 
@@ -21,7 +23,8 @@ OUT_ROOT = ROOT / 'games/steel-rat/assets/enemies'
 CANVAS = 512
 BASELINE = 496
 MARGIN = 12
-TARGET_IDLE_HEIGHT = 420
+# Максимальная idle-высота (у самого высокого бойца) на общем масштабе.
+TARGET_MAX_IDLE_HEIGHT = 420
 ALPHA_THRESHOLD = 16
 
 # Исходные папки → id персонажей в пакете.
@@ -38,7 +41,22 @@ CHARACTERS = [
     ('ambal', 'bruiser'),
     # «Арбулонг» — это Арбутнот.
     ('arbulong', 'arbutnot'),
+    ('giant', 'giant'),
+    ('lion', 'lion'),
+    ('wolf', 'wolf'),
 ]
+
+# Кадры, которые в исходниках смотрят влево, хотя остальные бойцы — вправо.
+# player/sprite_9 — это attack_3: зеркалим его к остальным атакам.
+HFLIP_FRAMES: set[tuple[str, int]] = {
+    ('player', 9),
+}
+
+# Индивидуальные поправки к общему масштабу. Новобранец в исходниках заметно
+# меньше Бетси; визуально он должен быть примерно её роста (чуть ниже).
+CHARACTER_SCALE_MULTIPLIERS: dict[str, float] = {
+    'player': 1.16,
+}
 
 
 def frame_number(path: Path) -> int:
@@ -49,6 +67,13 @@ def clean_frame(source: str, number: int, image: Image.Image) -> Image.Image:
     """Убирает известный артефакт: в harry/sprite_19 два тела рядом."""
     if source == 'harry' and number == 19:
         return image.crop((0, 0, image.width // 2, image.height))
+    return image
+
+
+def apply_orientation(source: str, number: int, image: Image.Image) -> Image.Image:
+    """Зеркалит только те исходные кадры, которые выбиваются из направления."""
+    if (source, number) in HFLIP_FRAMES:
+        return image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     return image
 
 
@@ -70,14 +95,16 @@ def states_for(source: str) -> dict[str, list[int]]:
         death = [n for n in all_frames if 11 <= n <= 20]
         block = [n for n in all_frames if 21 <= n <= 25]
     return {
-        'passive': [n for n in all_frames if 1 <= n <= 6],
+        # 6-й кадр — переход в атаку: он заметно меньше idle-серии и не должен
+        # попадать в зацикленную passive-анимацию.
+        'passive': [n for n in all_frames if 1 <= n <= 5],
         'attack': [n for n in all_frames if 7 <= n <= 10],
         'death': death,
         'block': block,
     }
 
 
-def build_character(source: str, target_id: str) -> None:
+def load_frames(source: str) -> tuple[dict[int, Image.Image], dict[int, tuple[int, int, int, int]]]:
     source_dir = SRC / source
     paths = sorted(source_dir.glob('sprite_*.png'), key=frame_number)
     if not paths:
@@ -89,28 +116,46 @@ def build_character(source: str, target_id: str) -> None:
         number = frame_number(path)
         image = Image.open(path).convert('RGBA')
         image = clean_frame(source, number, image)
+        image = apply_orientation(source, number, image)
         box = content_box(image)
         if box is None:
             raise SystemExit(f'empty frame: {path}')
         frames[number] = image
         boxes[number] = box
+    return frames, boxes
 
-    state_numbers = states_for(source)
-    all_numbers = sorted(frames)
-    idle_numbers = state_numbers['passive']
-    idle_heights = [boxes[n][3] - boxes[n][1] for n in idle_numbers]
-    max_width = max(box[2] - box[0] for box in boxes.values())
-    max_height = max(box[3] - box[1] for box in boxes.values())
 
-    scale = min(
-        TARGET_IDLE_HEIGHT / max(1.0, median(idle_heights)),
+def compute_global_scale() -> float:
+    """Единый масштаб для всех бойцов: сохраняет размеры относительно друг друга."""
+    max_width = 0
+    max_height = 0
+    max_idle_height = 0.0
+    for source, _ in CHARACTERS:
+        _, boxes = load_frames(source)
+        state_numbers = states_for(source)
+        idle_heights = [boxes[n][3] - boxes[n][1] for n in state_numbers['passive']]
+        max_idle_height = max(max_idle_height, median(idle_heights))
+        max_width = max(max_width, max(box[2] - box[0] for box in boxes.values()))
+        max_height = max(max_height, max(box[3] - box[1] for box in boxes.values()))
+    return min(
+        TARGET_MAX_IDLE_HEIGHT / max(1.0, max_idle_height),
         (CANVAS - 2 * MARGIN) / max(1, max_width),
         (BASELINE - MARGIN) / max(1, max_height),
     )
 
+
+def build_character(source: str, target_id: str, scale: float) -> None:
+    scale *= CHARACTER_SCALE_MULTIPLIERS.get(source, 1.0)
+    frames, boxes = load_frames(source)
+    state_numbers = states_for(source)
+    all_numbers = sorted(frames)
+    idle_heights = [boxes[n][3] - boxes[n][1] for n in state_numbers['passive']]
+    idle_height = round(median(idle_heights) * scale)
+
     out_dir = OUT_ROOT / target_id
     out_dir.mkdir(parents=True, exist_ok=True)
     animations: dict[str, list[str]] = {}
+    hflipped: list[str] = []
     for state, numbers in state_numbers.items():
         files: list[str] = []
         for index, number in enumerate(numbers, 1):
@@ -127,19 +172,34 @@ def build_character(source: str, target_id: str) -> None:
             canvas = Image.new('RGBA', (CANVAS, CANVAS), (0, 0, 0, 0))
             x = round(CANVAS / 2 - (left + right) / 2)
             y = BASELINE - bottom
+            if x + left < MARGIN or x + right > CANVAS - MARGIN or y + top < MARGIN or y + bottom > BASELINE:
+                raise SystemExit(
+                    f'{source}/{state}_{index}: frame clipped at common scale '
+                    f'({x + left},{y + top},{x + right},{y + bottom})',
+                )
             canvas.alpha_composite(image, (x, y))
             filename = f'{state}_{index}.webp'
             canvas.save(out_dir / filename, 'WEBP', quality=84, method=4, alpha_quality=100)
             files.append(filename)
+            if (source, number) in HFLIP_FRAMES:
+                hflipped.append(filename)
         animations[state] = files
 
     # Статичный кадр для портретов/превью и для состояния static.
     animations['static'] = [animations['passive'][0]]
 
+    expected = {name for files in animations.values() for name in files}
+    for stale in out_dir.glob('*.webp'):
+        if stale.name not in expected:
+            stale.unlink()
+
     manifest = {
         'source': f'pic_v2/steelrat/fighting/{source}',
         'canvas': [CANVAS, CANVAS],
         'animations': animations,
+        'idleHeight': idle_height,
+        'scale': round(scale, 4),
+        **({'hflipped': hflipped} if hflipped else {}),
     }
     (out_dir / f'{target_id}.json').write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + '\n',
@@ -147,14 +207,17 @@ def build_character(source: str, target_id: str) -> None:
     )
     print(
         f'{source:9} -> {target_id:8} frames={len(all_numbers):2} '
-        f'scale={scale:.3f} height={round(median(idle_heights) * scale)}px '
+        f'scale={scale:.3f} idleHeight={idle_height}px '
         f'states={",".join(f"{k}:{len(v)}" for k, v in animations.items() if k != "static")}'
+        f'{" hflip=" + ",".join(hflipped) if hflipped else ""}',
     )
 
 
 def main() -> None:
+    scale = compute_global_scale()
+    print(f'global scale={scale:.4f}')
     for source, target_id in CHARACTERS:
-        build_character(source, target_id)
+        build_character(source, target_id, scale)
 
 
 if __name__ == '__main__':
