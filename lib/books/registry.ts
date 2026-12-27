@@ -1,4 +1,5 @@
 import { FIGHTER_CHARACTERS, FIGHTER_LABELS, FIGHTER_PORTRAITS } from '@/lib/duel/config';
+import { steelRatArcadeSelect } from './steelRat';
 import type { BookConfig } from './types';
 
 const STORY_HEROINES = ['alt_girl', 'bimbo', 'normie'] as const;
@@ -83,7 +84,17 @@ export const BOOKS: Record<string, BookConfig> = {
     title: 'СТАЛЬНАЯ КРЫСА',
     kicker: 'СТАЛЬНАЯ КРЫСА',
     singleLabel: 'ОДИНОЧНАЯ ИГРА',
-    singleModes: [{ id: 'story', label: 'НАЧАТЬ ИСТОРИЮ', kind: 'story' }],
+    singleModes: [
+      { id: 'story', label: 'НАЧАТЬ ИСТОРИЮ', kind: 'story' },
+      {
+        id: 'arcade',
+        label: 'АРКАДА',
+        kind: 'arcade',
+        storyId: 'steel-rat-arcade',
+        startScene: 'brawl_thug',
+        select: steelRatArcadeSelect,
+      },
+    ],
     network: { present: false },
     options: [],
   },

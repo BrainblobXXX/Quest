@@ -262,7 +262,10 @@ export function BookShell({
       startSelection(selectMode.modeId, value);
     };
     return (
-      <div className="duel-screen duel-select" style={{ backgroundImage: `url(${contentBase}${config.menuBackground}?v=${encodeURIComponent(core.assetVersion)})` }}>
+      <div
+        className="duel-screen duel-select"
+        style={config.menuBackground ? { backgroundImage: `url(${contentBase}${config.menuBackground}?v=${encodeURIComponent(core.assetVersion)})` } : undefined}
+      >
         <header className="duel-header">
           <div>
             <div className="duel-kicker">{config.kicker}</div>
