@@ -19,9 +19,9 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
   const brawlMode = node.presentation === 'brawl';
   const [selectedBrawlTarget, setSelectedBrawlTarget] = useState<string | null>(null);
   const [brawlComicBursts, setBrawlComicBursts] = useState<
-    Record<string, { id: number; text: string; kind: BrawlComicKind }>
+    Record<string, { id: number; text: string; kind: BrawlComicKind; sound?: string }>
   >({});
-  const previousBrawlVisualsRef = useRef<Map<string, string>>(new Map());
+  const previousBrawlVisualsRef = useRef<Map<string, { visual: string; actionState?: string }>>(new Map());
   const brawlComicTimersRef = useRef<Map<string, number>>(new Map());
   const brawlComicIdRef = useRef(0);
 
@@ -33,8 +33,14 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
     if (!brawlMode) return;
     const team = layout.stage?.team;
     if (!team) return;
-    const nextVisuals = new Map<string, string>();
-    const entries: Array<{ key: string; visual: string; seed: string }> = [];
+    const nextVisuals = new Map<string, { visual: string; actionState?: string }>();
+    const entries: Array<{
+      key: string;
+      visual: string;
+      seed: string;
+      actionState?: string;
+      actionSound?: string;
+    }> = [];
     const sides = [
       ['party', team.party ?? []],
       ['enemies', team.enemies ?? []],
@@ -43,19 +49,22 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
       actors.forEach((actor, index) => {
         const key = `${side}:${index}:${actor.label ?? ''}`;
         const visual = actor.state ?? 'passive';
-        nextVisuals.set(key, visual);
+        const actionState = actor.actionState;
+        nextVisuals.set(key, { visual, actionState });
         entries.push({
           key,
           visual,
-          seed: `${key}:${visual}:${actor.animationKey ?? ''}`,
+          seed: `${key}:${visual}:${actor.animationKey ?? ''}:${actionState ?? ''}`,
+          actionState,
+          actionSound: actor.actionSound,
         });
       });
     }
     const previous = previousBrawlVisualsRef.current;
-    const bursts: Array<{ key: string; id: number; text: string; kind: BrawlComicKind }> = [];
+    const bursts: Array<{ key: string; id: number; text: string; kind: BrawlComicKind; sound?: string }> = [];
     let targetReaction = false;
     for (const entry of entries) {
-      const previousVisual = previous.get(entry.key);
+      const previousVisual = previous.get(entry.key)?.visual;
       if (!previousVisual || previousVisual === entry.visual) continue;
       if (entry.visual === 'block' || entry.visual === 'hurt') {
         targetReaction = true;
@@ -80,21 +89,34 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
       // Удар завершился — показываем звук атаки вместе с реакцией цели.
       for (const entry of entries) {
         if (entry.visual !== 'attack') continue;
-        const previousVisual = previous.get(entry.key);
+        const previousVisual = previous.get(entry.key)?.visual;
         if (previousVisual !== 'attack') continue;
         bursts.push({
           key: entry.key,
           id: brawlComicIdRef.current += 1,
-          text: brawlComicWord('attack', entry.seed),
+          text: brawlComicWord('attack', entry.seed, entry.actionSound),
           kind: 'attack',
+          sound: entry.actionSound,
         });
       }
+    }
+    for (const entry of entries) {
+      if (!entry.actionState || entry.visual !== 'passive') continue;
+      const previousAction = previous.get(entry.key)?.actionState;
+      if (previousAction === entry.actionState) continue;
+      bursts.push({
+        key: entry.key,
+        id: brawlComicIdRef.current += 1,
+        text: brawlComicWord('attack', entry.seed, entry.actionSound ?? entry.actionState),
+        kind: 'attack',
+        sound: entry.actionSound ?? entry.actionState,
+      });
     }
     previousBrawlVisualsRef.current = nextVisuals;
     if (bursts.length === 0) return;
     setBrawlComicBursts((current) => {
       const next = { ...current };
-      for (const burst of bursts) next[burst.key] = { id: burst.id, text: burst.text, kind: burst.kind };
+      for (const burst of bursts) next[burst.key] = { id: burst.id, text: burst.text, kind: burst.kind, sound: burst.sound };
       return next;
     });
     for (const burst of bursts) {
@@ -319,7 +341,8 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
                     data-shortcut={action.shortcut}
                     onClick={() => onAction(action.action ?? action.id)}
                   >
-                    {action.shortcut ? `${action.shortcut}. ` : ''}{action.label}
+                    <span className="choice-main">{action.shortcut ? `${action.shortcut}. ` : ''}{action.label}</span>
+                    {action.detail && <span className="choice-detail">{action.detail}</span>}
                   </button>
                 ))}
               </div>
@@ -354,8 +377,8 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
                   const burst = brawlComicBursts[actorKey];
                   return (
                     <div className="brawl-team-fighter" data-visual={actor.state} key={`party-${actor.label ?? index}-${actor.animationKey ?? 'a'}`}>
-                      <SpriteView asset={actor.asset} frames={actor.frames} state={actor.state ?? 'passive'} fps={actor.fps ?? 7} assetBase={assetBase} assetVersion={assetVersion} loop={actor.loop !== false} mirror={actor.mirror === true} crossfadeMs={actor.crossfadeMs ?? 0} desync={actor.desync === true} desyncKey={actorKey} loopPauseMs={actor.loopPauseMs ?? 0} />
-                      {burst && <BrawlComicBurst key={burst.id} kind={burst.kind} text={burst.text} />}
+                      <SpriteView asset={actor.actionAsset ?? actor.asset} frames={actor.frames} state={actor.actionState ?? actor.state ?? 'passive'} fps={actor.actionFps ?? actor.fps ?? 7} assetBase={assetBase} assetVersion={assetVersion} loop={actor.actionState ? false : actor.loop !== false} mirror={actor.mirror === true} crossfadeMs={actor.crossfadeMs ?? 0} desync={actor.desync === true} desyncKey={actorKey} loopPauseMs={actor.loopPauseMs ?? 0} />
+                      {burst && <BrawlComicBurst key={burst.id} kind={burst.kind} text={burst.text} sound={burst.sound} />}
                       {actor.label && <div className="attrition-stage-label">{actor.label}</div>}
                       {actor.hp !== undefined && actor.maxHp !== undefined && (
                         <div className="brawl-team-hp" aria-label={`Жизни: ${actor.hp} из ${actor.maxHp}`}>
@@ -372,8 +395,8 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
                   const burst = brawlComicBursts[actorKey];
                   return (
                     <div className="brawl-team-fighter" data-visual={actor.state} key={`enemy-${actor.label ?? index}-${actor.animationKey ?? 'a'}`}>
-                      <SpriteView asset={actor.asset} frames={actor.frames} state={actor.state ?? 'passive'} fps={actor.fps ?? 7} assetBase={assetBase} assetVersion={assetVersion} loop={actor.loop !== false} mirror={actor.mirror === true} crossfadeMs={actor.crossfadeMs ?? 0} desync={actor.desync === true} desyncKey={actorKey} loopPauseMs={actor.loopPauseMs ?? 0} />
-                      {burst && <BrawlComicBurst key={burst.id} kind={burst.kind} text={burst.text} />}
+                      <SpriteView asset={actor.actionAsset ?? actor.asset} frames={actor.frames} state={actor.actionState ?? actor.state ?? 'passive'} fps={actor.actionFps ?? actor.fps ?? 7} assetBase={assetBase} assetVersion={assetVersion} loop={actor.actionState ? false : actor.loop !== false} mirror={actor.mirror === true} crossfadeMs={actor.crossfadeMs ?? 0} desync={actor.desync === true} desyncKey={actorKey} loopPauseMs={actor.loopPauseMs ?? 0} />
+                      {burst && <BrawlComicBurst key={burst.id} kind={burst.kind} text={burst.text} sound={burst.sound} />}
                       {actor.label && <div className="attrition-stage-label">{actor.label}</div>}
                       {actor.hp !== undefined && actor.maxHp !== undefined && (
                         <div className="brawl-team-hp" aria-label={`Жизни: ${actor.hp} из ${actor.maxHp}`}>

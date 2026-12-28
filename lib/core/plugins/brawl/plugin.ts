@@ -66,7 +66,8 @@ export const brawlPlugin: MechanicPlugin<BrawlState, BrawlConfig> = {
           if (!Number.isFinite(ability.damage) || ability.damage < 1) {
             errors.push(`abilities.${id}.damage must be >= 1`);
           }
-          if (!DEBUFFS.includes(ability.debuff)) errors.push(`abilities.${id}.debuff is invalid`);
+          if (ability.debuff !== undefined && !DEBUFFS.includes(ability.debuff)) errors.push(`abilities.${id}.debuff is invalid`);
+          if (ability.area !== undefined && typeof ability.area !== 'boolean') errors.push(`abilities.${id}.area must be boolean`);
           const coins = ability.coins ?? 3;
           const need = ability.need ?? Math.min(2, coins);
           if (!Number.isInteger(coins) || coins < 1) errors.push(`abilities.${id}.coins must be a positive integer`);
@@ -143,6 +144,23 @@ export const brawlPlugin: MechanicPlugin<BrawlState, BrawlConfig> = {
       }
     }
 
+    if (config.equipmentAbilities !== undefined) {
+      if (!config.equipmentAbilities || typeof config.equipmentAbilities !== 'object' || Array.isArray(config.equipmentAbilities)) {
+        errors.push('equipmentAbilities must be an object');
+      } else {
+        for (const [itemId, ids] of Object.entries(config.equipmentAbilities)) {
+          if (!Array.isArray(ids) || ids.some((id) => typeof id !== 'string')) {
+            errors.push(`equipmentAbilities.${itemId} must be an array of ability ids`);
+          }
+        }
+      }
+    }
+    if (config.actionPack !== undefined && typeof config.actionPack !== 'string') {
+      errors.push('actionPack must be a string');
+    }
+    if (config.itemDelayMs !== undefined && (!Number.isFinite(config.itemDelayMs) || config.itemDelayMs < 0)) {
+      errors.push('itemDelayMs must be >= 0');
+    }
     if (config.outcomes !== undefined) {
       if (!config.outcomes || typeof config.outcomes !== 'object') {
         errors.push('outcomes must be an object');

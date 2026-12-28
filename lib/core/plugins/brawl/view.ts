@@ -3,6 +3,8 @@ import type { CoreActivityAction, CoreActivityLayout, CoreViewModel, CoreViewNod
 import {
   abilityById,
   availableItemIds,
+  coinChance,
+  debuffTitle,
   itemDefinitions,
   itemNeedsTarget,
   itemShortTitle,
@@ -30,6 +32,44 @@ function buildActions(state: BrawlState): CoreActivityAction[] {
   for (const abilityId of actor.abilities) {
     const ability = abilityById(state.config, abilityId);
     if (!ability) continue;
+    const area = ability.area === true;
+    const coins = ability.coins ?? 3;
+    const need = ability.need ?? Math.min(2, coins);
+    const chance = area ? 50 : percent(coinChance(coins, need));
+    const detail = area
+      ? formatText(
+          text,
+          ability.debuff ? 'abilityDetailAreaDebuff' : 'abilityDetailArea',
+          {
+            damage: ability.damage,
+            ...(ability.debuff ? { debuff: debuffTitle(state.config, ability.debuff) } : {}),
+          },
+        )
+      : formatText(
+          text,
+          ability.debuff ? 'abilityDetailDebuff' : 'abilityDetail',
+          {
+            damage: ability.damage,
+            chance,
+            ...(ability.debuff ? { debuff: debuffTitle(state.config, ability.debuff) } : {}),
+          },
+        );
+    if (area) {
+      actions.push({
+        id: `ability-${abilityId}-all`,
+        label: formatText(text, 'abilityActionArea', { ability: ability.title, damage: ability.damage }),
+        action: `ability|${abilityId}`,
+        tone: 'primary',
+        detail,
+        ...(targets.length > 1
+          ? {
+              targetId: '__all__',
+              targetName: formatText(text, 'allTargets'),
+            }
+          : {}),
+      });
+      continue;
+    }
     for (const target of targets) {
       actions.push({
         id: `ability-${abilityId}-${target.id}`,
@@ -38,6 +78,7 @@ function buildActions(state: BrawlState): CoreActivityAction[] {
           : formatText(text, 'abilityTarget', { ability: ability.title, damage: ability.damage, target: target.name }),
         action: `ability|${abilityId}|${target.id}`,
         tone: 'primary',
+        detail,
         targetId: target.id,
         targetName: target.name,
         targetHp: target.hp,
@@ -123,6 +164,29 @@ function buildLayout(state: BrawlState): CoreActivityLayout {
           : attackFps
   );
 
+  const actionFields = (participant: BrawlState['participants'][number] | undefined) => {
+    const actionPack = state.config.actionPack;
+    if (!participant || !actionPack) return {};
+    if (state.pause === 'item' && state.itemAnimation?.actorId === participant.id) {
+      return {
+        actionAsset: actionPack,
+        actionState: state.itemAnimation.animation,
+        actionSound: state.itemAnimation.animation,
+        actionFps: attackFps,
+      };
+    }
+    const pending = state.pending;
+    if (pending && pending.actorId === participant.id && pending.animation && participant.visual === 'attack') {
+      return {
+        actionAsset: actionPack,
+        actionState: pending.animation,
+        actionSound: pending.sound ?? pending.animation,
+        actionFps: attackFps,
+      };
+    }
+    return {};
+  };
+
   const status: CoreActivityLayout['status'] = [
     { label: text.round, value: state.round },
     {
@@ -190,6 +254,7 @@ function buildLayout(state: BrawlState): CoreActivityLayout {
           crossfadeMs: crossfadeFor(participant.visual),
           desync: participant.visual === 'passive',
           loopPauseMs: participant.visual === 'passive' ? 700 : 0,
+          ...actionFields(participant),
         })),
         enemies: state.participants.filter((participant) => participant.side === 'enemies').map((participant) => ({
           asset: participant.sprite,
@@ -204,6 +269,7 @@ function buildLayout(state: BrawlState): CoreActivityLayout {
           crossfadeMs: crossfadeFor(participant.visual),
           desync: participant.visual === 'passive',
           loopPauseMs: participant.visual === 'passive' ? 700 : 0,
+          ...actionFields(participant),
         })),
       },
     },
@@ -249,6 +315,12 @@ export function buildViewModel(state: BrawlState): CoreViewModel {
       type: 'auto',
       action: 'finish',
       delayMs: Math.max(0, state.config.finishDelayMs ?? 0),
+    });
+  } else if (state.pause === 'item') {
+    body.push({
+      type: 'auto',
+      action: 'item:done',
+      delayMs: Math.max(0, state.config.itemDelayMs ?? 2000),
     });
   } else if (state.pause === 'roll') {
     body.push({

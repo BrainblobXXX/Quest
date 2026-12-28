@@ -40,6 +40,14 @@ export const DEFAULT_TEXT: Record<string, string> = {
   chanceLabel: '{label}: {chance}%',
   abilityAction: '{ability} ({damage})',
   abilityTarget: '{ability} → {target}',
+  abilityDetail: 'Damage {damage} · chance {chance}',
+  abilityDetailDebuff: 'Damage {damage} · chance {chance} · {debuff}',
+  abilityActionArea: '{ability} ({damage}) — all enemies',
+  abilityDetailArea: 'Damage {damage} · 50% chance each',
+  abilityDetailAreaDebuff: 'Damage {damage} · 50% chance each · {debuff}',
+  allTargets: 'All enemies',
+  areaCheckLabel: '{actor} → all enemies',
+  areaCheckLog: '{actor} → all enemies: {faces}.',
   itemAction: '{item} ×{count}',
 };
 

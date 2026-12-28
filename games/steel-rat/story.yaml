@@ -4596,7 +4596,7 @@ scenes:
     text: |-
       Просыпаешься ты от сильнейшего удара в скулу. Прокатившись по земле, ты встряхиваешь головой и поднимаешь глаза. Перед тобой — Волосатый Гарри Убийца Каннибалов! Ты поспешно вскакиваешь на ноги, бежишь, но он хватает тебя и рычит: — Тебе конец! Давай сюда золото, или я сожру тебя живьем! Не дожидаясь ответной реплики, он впивается в твое предплечье острыми, как иглы, зубами, ты дергаешься, но убежать не в силах. Тебе в самом деле конец? Узнаешь.
     view: dialogue
-    next: '156'
+    next: brawl_harry
     dialogue:
       background: assets/dialogue/backgrounds/forest-crossroads.webp
       cast:
@@ -7968,6 +7968,31 @@ scenes:
             result: fail
             message: "Сонный газ не действует на механизм робота."
         winScene: '316'
+        loseScene: brawl_loss
+  brawl_harry:
+    id: brawl_harry
+    title: Драка — Волосатый Гарри
+    text: ""
+    activity:
+      type: brawl
+      autoStart: true
+      config:
+        party:
+          - player
+        enemies:
+          - harry
+        allowItems: true
+        availableItems:
+          - smoke
+          - sleep
+        outcomes:
+          smoke:
+            result: fail
+            message: "Гарри с рёвом развеивает дым и идёт напролом."
+          sleep:
+            result: fail
+            message: "Гарри выбивает сонную гранату из твоих рук."
+        winScene: '156'
         loseScene: brawl_loss
   brawl_loss:
     id: brawl_loss

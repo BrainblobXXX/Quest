@@ -1,5 +1,6 @@
 import type {
   BrawlAbilityDef,
+  BrawlItemDef,
   BrawlParticipant,
   BrawlState,
   BrawlStatuses,
@@ -104,57 +105,14 @@ function checkBattleEnd(state: BrawlState): BrawlState {
   return state;
 }
 
-function beginAbility(
+function resolveAttackOutcome(
   state: BrawlState,
-  actorId: string,
-  abilityId: string,
-  targetId: string,
-  ctx: PluginContext | undefined,
-): BrawlState {
-  const actor = participantById(state, actorId);
-  const target = participantById(state, targetId);
-  const ability: BrawlAbilityDef | undefined = abilityById(state.config, abilityId);
-  if (!actor || !target || !ability || actor.hp <= 0 || target.hp <= 0) return state;
-
-  const text = getText(state.config);
-  const log = [...state.log, formatText(text, 'abilityUse', {
-    actor: actor.name,
-    ability: ability.title,
-    target: target.name,
-  })];
-  const weak = Boolean(actor.statuses.weak);
-  const damage = weak ? Math.max(1, ability.damage - 1) : ability.damage;
-  if (weak) log.push(formatText(text, 'weakNote', { actor: actor.name, damage }));
-
-  let hit = false;
-  let check: BrawlState['lastCheck'];
-
-  if (target.statuses.invisible) {
-    log.push(formatText(text, 'blockLog', { target: target.name }));
-  } else if (target.statuses.vulnerable) {
-    log.push(formatText(text, 'vulnerableLog', { target: target.name }));
-    hit = true;
-  } else {
-    const coins = ability.coins ?? 3;
-    const need = ability.need ?? Math.min(2, coins);
-    const rolled = rollCoins(ctx, text, coins);
-    const label = `${actor.name} → ${target.name}`;
-    check = makeCheck(label, rolled.heads, coins, need, rolled.faces);
-    log.push(formatText(text, 'checkLog', {
-      actor: actor.name,
-      target: target.name,
-      faces: rolled.faces.join(' + '),
-      heads: rolled.heads,
-      coins,
-      headsWord: formatText(text, 'headsWord'),
-      result: check.success ? formatText(text, 'successWord') : formatText(text, 'failureWord'),
-    }));
-    hit = check.success;
-    if (!hit) {
-      log.push(formatText(text, 'blockLog', { target: target.name }));
-    }
-  }
-
+  text: Record<string, string>,
+  ability: BrawlAbilityDef,
+  target: BrawlParticipant,
+  damage: number,
+  hit: boolean,
+): { targetHp: number; targetStatuses: BrawlStatuses; targetVisual: BrawlVisual; afterLog: string[] } {
   const targetHp = hit ? Math.max(0, target.hp - damage) : target.hp;
   let targetStatuses = { ...target.statuses };
   const afterLog: string[] = [];
@@ -168,7 +126,7 @@ function beginAbility(
       afterLog.push(formatText(text, 'defeatLog', { actor: target.name }));
       targetVisualAfter = 'death';
       targetStatuses = {};
-    } else {
+    } else if (ability.debuff) {
       targetStatuses = patchStatuses(targetStatuses, { [ability.debuff]: true });
       afterLog.push(formatText(text, 'debuffLog', {
         target: target.name,
@@ -179,6 +137,116 @@ function beginAbility(
     targetStatuses = patchStatuses(targetStatuses, { invisible: false });
   }
 
+  return { targetHp, targetStatuses, targetVisual: targetVisualAfter, afterLog };
+}
+
+function beginAbility(
+  state: BrawlState,
+  actorId: string,
+  abilityId: string,
+  targetId: string | undefined,
+  ctx: PluginContext | undefined,
+): BrawlState {
+  const actor = participantById(state, actorId);
+  const ability: BrawlAbilityDef | undefined = abilityById(state.config, abilityId);
+  if (!actor || !ability || actor.hp <= 0) return state;
+
+  const area = ability.area === true;
+  const singleTarget = area ? undefined : participantById(state, targetId);
+  const targets = area
+    ? livingParticipants(state, actor.side === 'party' ? 'enemies' : 'party')
+    : singleTarget && singleTarget.hp > 0 ? [singleTarget] : [];
+  if (targets.length === 0) return state;
+
+  const text = getText(state.config);
+  const targetLabel = area ? formatText(text, 'allTargets') : targets[0].name;
+  const log = [...state.log, formatText(text, 'abilityUse', {
+    actor: actor.name,
+    ability: ability.title,
+    target: targetLabel,
+  })];
+  const weak = Boolean(actor.statuses.weak);
+  const damage = weak ? Math.max(1, ability.damage - 1) : ability.damage;
+  if (weak) log.push(formatText(text, 'weakNote', { actor: actor.name, damage }));
+
+  let singleHit = false;
+  let check: BrawlState['lastCheck'];
+  if (area) {
+    const rolled = rollCoins(ctx, text, targets.length);
+    const pairs = targets.map((target, index) => `${target.name}: ${rolled.faces[index]}`).join(', ');
+    log.push(formatText(text, 'areaCheckLog', { actor: actor.name, faces: pairs }));
+    for (const target of targets) {
+      if (target.statuses.vulnerable) {
+        log.push(formatText(text, 'vulnerableLog', { target: target.name }));
+      }
+    }
+    const made = makeCheck(
+      formatText(text, 'areaCheckLabel', { actor: actor.name }),
+      rolled.heads,
+      targets.length,
+      1,
+      rolled.faces,
+    );
+    check = {
+      ...made,
+      success: rolled.heads > 0,
+      chance: 0.5,
+    };
+  } else {
+    const target = targets[0];
+    if (target.statuses.invisible) {
+      log.push(formatText(text, 'blockLog', { target: target.name }));
+    } else if (target.statuses.vulnerable) {
+      log.push(formatText(text, 'vulnerableLog', { target: target.name }));
+      singleHit = true;
+    } else {
+      const coins = ability.coins ?? 3;
+      const need = ability.need ?? Math.min(2, coins);
+      const rolled = rollCoins(ctx, text, coins);
+      const label = `${actor.name} → ${target.name}`;
+      const made = makeCheck(label, rolled.heads, coins, need, rolled.faces);
+      check = made;
+      log.push(formatText(text, 'checkLog', {
+        actor: actor.name,
+        target: target.name,
+        faces: rolled.faces.join(' + '),
+        heads: rolled.heads,
+        coins,
+        headsWord: formatText(text, 'headsWord'),
+        result: made.success ? formatText(text, 'successWord') : formatText(text, 'failureWord'),
+      }));
+      singleHit = made.success;
+      if (!singleHit) {
+        log.push(formatText(text, 'blockLog', { target: target.name }));
+      }
+    }
+  }
+
+  const headsWord = formatText(text, 'headsWord');
+  const results = targets.map((target, index) => {
+    let hit = singleHit;
+    if (area) {
+      if (target.statuses.invisible) hit = false;
+      else if (target.statuses.vulnerable) hit = true;
+      else hit = check?.faces[index] === headsWord;
+    }
+    const outcome = resolveAttackOutcome(state, text, ability, target, damage, hit);
+    const afterLog = [...outcome.afterLog];
+    if (area && !hit) {
+      afterLog.unshift(formatText(text, 'blockLog', { target: target.name }));
+    }
+    return {
+      targetId: target.id,
+      damage,
+      hit,
+      targetHp: outcome.targetHp,
+      targetStatuses: outcome.targetStatuses,
+      targetVisual: outcome.targetVisual,
+      afterLog,
+    };
+  });
+  const primary = results[0];
+
   const actorStatuses = actor.statuses.weak
     ? patchStatuses(actor.statuses, { weak: false })
     : actor.statuses;
@@ -186,13 +254,14 @@ function beginAbility(
   // Сначала (если был бросок) все остаются в idle и крутятся монеты.
   // После roll:done начинается удар, а реакция цели — только на impact.
   const pause: 'roll' | 'attack' = check ? 'roll' : 'attack';
+  const targetedIds = new Set(targets.map((target) => target.id));
   const next: BrawlState = {
     ...state,
     participants: state.participants.map((participant) => {
       if (participant.id === actor.id) {
         return { ...participant, visual: pause === 'roll' ? 'passive' : 'attack' };
       }
-      if (participant.id === target.id) {
+      if (targetedIds.has(participant.id)) {
         return { ...participant, visual: 'passive' };
       }
       return participant.visual === 'death' ? participant : { ...participant, visual: 'passive' };
@@ -201,18 +270,21 @@ function beginAbility(
     actionSeq: state.actionSeq + 1,
     lastCheck: check,
     lastActorId: actor.id,
-    lastTargetId: target.id,
+    lastTargetId: primary.targetId,
     pending: {
       actorId: actor.id,
-      targetId: target.id,
+      targetId: primary.targetId,
       abilityId,
       damage,
-      hit,
-      targetHp,
-      targetStatuses,
-      targetVisual: targetVisualAfter,
+      hit: primary.hit,
+      ...(ability.animation ? { animation: ability.animation } : {}),
+      ...(ability.sound ? { sound: ability.sound } : {}),
+      targetHp: primary.targetHp,
+      targetStatuses: primary.targetStatuses,
+      targetVisual: primary.targetVisual,
+      ...(area ? { targets: results } : {}),
       actorStatuses,
-      afterLog,
+      afterLog: results.flatMap((result) => result.afterLog),
     },
     pause,
   };
@@ -223,23 +295,36 @@ function beginAbility(
 function commitAbility(state: BrawlState): BrawlState {
   const pending = state.pending;
   if (!pending) return { ...state, pause: undefined };
+  const results = pending.targets ?? [{
+    targetId: pending.targetId,
+    damage: pending.damage,
+    hit: pending.hit,
+    targetHp: pending.targetHp,
+    targetStatuses: pending.targetStatuses,
+    targetVisual: pending.targetVisual,
+    afterLog: pending.afterLog,
+  }];
+  const byTargetId = new Map(results.map((result) => [result.targetId, result]));
   let next = state;
-  next = updateParticipant(next, pending.targetId, {
-    hp: pending.targetHp,
-    statuses: pending.targetStatuses,
-    visual: pending.targetVisual,
-  });
   next = updateParticipant(next, pending.actorId, {
     statuses: pending.actorStatuses,
     visual: 'passive',
   });
   next = {
     ...next,
-    participants: next.participants.map((participant) => (
-      participant.id === pending.actorId || participant.id === pending.targetId
-        ? participant
-        : participant.visual === 'death' ? participant : { ...participant, visual: 'passive' as const }
-    )),
+    participants: next.participants.map((participant) => {
+      if (participant.id === pending.actorId) return participant;
+      const result = byTargetId.get(participant.id);
+      if (result) {
+        return {
+          ...participant,
+          hp: result.targetHp,
+          statuses: result.targetStatuses,
+          visual: result.targetVisual,
+        };
+      }
+      return participant.visual === 'death' ? participant : { ...participant, visual: 'passive' as const };
+    }),
     log: [...next.log, ...pending.afterLog],
     pending: undefined,
     pause: undefined,
@@ -351,6 +436,19 @@ export function createInitialState(config: BrawlState['config'], ctx: PluginCont
   return advanceToPlayable(state, ctx);
 }
 
+function withItemAnimation(
+  next: BrawlState,
+  actorId: string,
+  item: BrawlItemDef,
+): BrawlState {
+  if (!item.animation || next.finish || next.done || !next.config.actionPack) return next;
+  return {
+    ...next,
+    pause: 'item',
+    itemAnimation: { actorId, animation: item.animation },
+  };
+}
+
 function resolveItem(
   state: BrawlState,
   itemId: string,
@@ -434,7 +532,7 @@ function resolveItem(
       next = finishBattle(next, 'scene', outcome.scene);
     }
     next = checkBattleEnd(next);
-    return { state: next, effects };
+    return { state: withItemAnimation(next, actor.id, item), effects };
   }
 
   if (item.kind === 'belt') {
@@ -456,7 +554,7 @@ function resolveItem(
       lastCheck: next.lastCheck,
     };
     next = checkBattleEnd(next);
-    return { state: next, effects };
+    return { state: withItemAnimation(next, actor.id, item), effects };
   }
 
   if (item.kind === 'heal') {
@@ -473,11 +571,11 @@ function resolveItem(
       lastCheck: next.lastCheck,
     };
     next = checkBattleEnd(next);
-    return { state: next, effects };
+    return { state: withItemAnimation(next, actor.id, item), effects };
   }
 
   next = { ...next, log };
-  return { state: next, effects };
+  return { state: withItemAnimation(next, actor.id, item), effects };
 }
 
 export function reduceBrawl(
@@ -512,6 +610,15 @@ export function reduceBrawl(
     };
   }
 
+  if (state.pause === 'item') {
+    if (event.type !== 'item:done') return { state, effects: [], status: 'active' };
+    return {
+      state: { ...state, pause: undefined, itemAnimation: undefined },
+      effects: [],
+      status: 'active',
+    };
+  }
+
   if (state.pause === 'roll') {
     if (event.type !== 'roll:done') return { state, effects: [], status: 'active' };
     const pending = state.pending;
@@ -534,12 +641,15 @@ export function reduceBrawl(
     if (event.type !== 'impact') return { state, effects: [], status: 'active' };
     const pending = state.pending;
     if (!pending) return { state: { ...state, pause: 'action' }, effects: [], status: 'active' };
+    const results = pending.targets ?? [{ targetId: pending.targetId, hit: pending.hit }];
+    const byTargetId = new Map(results.map((result) => [result.targetId, result]));
     return {
       state: {
         ...state,
         participants: state.participants.map((participant) => {
-          if (participant.id === pending.targetId) {
-            return { ...participant, visual: pending.hit ? 'hurt' : 'block' };
+          const result = byTargetId.get(participant.id);
+          if (result) {
+            return { ...participant, visual: result.hit ? 'hurt' : 'block' };
           }
           return participant.visual === 'death' ? participant : participant;
         }),
@@ -590,11 +700,19 @@ export function reduceBrawl(
   if (kind === 'ability' && actor.hp > 0) {
     const abilityId = parts[1];
     const targetId = parts[2];
-    const target = participantById(state, targetId);
-    if (!abilityId || !actor.abilities.includes(abilityId) || !target || target.side !== 'enemies' || target.hp <= 0) {
+    const ability = abilityId ? abilityById(state.config, abilityId) : undefined;
+    if (!abilityId || !ability || !actor.abilities.includes(abilityId)) {
       return { state, effects: [], status: 'active' };
     }
-    next = beginAbility(state, actor.id, abilityId, target.id, ctx);
+    if (ability.area) {
+      next = beginAbility(state, actor.id, abilityId, undefined, ctx);
+    } else {
+      const target = participantById(state, targetId);
+      if (!target || target.side !== 'enemies' || target.hp <= 0) {
+        return { state, effects: [], status: 'active' };
+      }
+      next = beginAbility(state, actor.id, abilityId, target.id, ctx);
+    }
   } else if (kind === 'item') {
     const itemId = parts[1];
     const targetId = parts[2];

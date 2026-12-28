@@ -75,21 +75,30 @@ type PluginManifest = {
 
 ### Brawl
 
-`brawl` — пошаговая потасовка отрядов 1–4 на 1–4. У каждого бойца 3 HP,
-две способности и до четырёх дебаффов (`bleed`, `stun`, `weak`, `vulnerable`).
-Порядок хода в начале раунда: меньший HP раньше, равенство решает монетка;
-порядок фиксируется на раунд. Атака проверяется тремя монетами (орлов не меньше
-решек — удар проходит). Предметы есть только у игрока: один бесплатный предмет
-за ход, не заканчивающий ход. Враги выбирают способность монеткой и бьют
-живого противника с минимальным HP.
+`brawl` — пошаговая потасовка отрядов 1–4 на 1–4. HP задаётся в `characters`;
+у бойца две способности и до четырёх дебаффов (`bleed`, `stun`, `weak`,
+`vulnerable`); `debuff` у способности необязателен. Порядок хода в начале раунда:
+меньший HP раньше, равенство решает монетка; порядок фиксируется на раунд.
+Атака проверяется монетами `coins` / `need` способности; по умолчанию 3 монеты /
+2 орла. Предметы есть только у игрока: один бесплатный предмет за ход, не
+заканчивающий ход. Враги выбирают способность монеткой и бьют живого
+противника с минимальным HP. Оружие из инвентаря через `equipmentAbilities`
+добавляет игроку приёмы; при наличии кольчуги и шлема выбирается вариант
+`player_armour`. Анимация предмета (`animation`) может ставить паузу `item` с
+событием `item:done`.
 
 Общий конфиг `plugins.brawl` в `game.yaml`:
 
 - `characters` — `name`, `hp`, `sprite`, `abilities` (ровно две ссылки);
-- `abilities` — `title`, `damage`, `debuff`;
+- `abilities` — `title`, `damage`, необязательные `debuff`, `coins`, `need`,
+  `animation`, `sound`, `area` (один бросок по монете на каждого противника);
 - `debuffs` — названия статусов;
 - `items` — роли предметов: `id`, `itemId` и/или `counterId`, `title`,
-  `shortTitle`, `kind` (`smoke`/`sleep`/`belt`/`heal`), `heal`, `useText`;
+  `shortTitle`, `kind` (`smoke`/`sleep`/`belt`/`heal`), `heal`, `useText`,
+  `fullHeal`, `keepInventory`, `chargesPerBattle`, `animation`;
+- `equipmentAbilities` — предмет инвентаря → дополнительные способности игрока;
+- `actionPack` — JSON-пакет анимаций оружия/предметов;
+- `itemDelayMs` — пауза на анимацию использования предмета;
 - `text` — локализованные подписи и шаблоны сообщений;
 - `idleFps` / `actionFps` / `reactionFps` / `animationFps` — частота idle, attack, block/hurt и death;
 - `actionDelayMs` — пауза после атаки/блока перед следующим ходом;
@@ -98,7 +107,8 @@ type PluginManifest = {
 Сцена задаёт `party` (по умолчанию `['player']`), `enemies` (1–4 id),
 `allowItems`, `availableItems`, `outcomes`, `winScene`, `loseScene`.
 События activity: `ability|<abilityId>|<participantId>`, `item|<role>`,
-`item|<role>|<participantId>` и `finish` (после паузы).
+`item|<role>|<participantId>`, `item:done` (после паузы анимации предмета) и
+`finish` (после паузы).
 
 При победе/поражении плагин оставляет death-анимацию активной и через
 `finishDelayMs` (в «Стальной крысе» 1000 мс = 0.48 с анимации + 0.52 с после)

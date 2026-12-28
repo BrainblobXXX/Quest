@@ -22,6 +22,11 @@ export type CoreActivityStageSprite = {
   crossfadeMs?: number;
   desync?: boolean;
   loopPauseMs?: number;
+  /** Временная анимация действия из actionPack (оружие/предмет). */
+  actionAsset?: string;
+  actionState?: string;
+  actionSound?: string;
+  actionFps?: number;
   mirror?: boolean;
 };
 

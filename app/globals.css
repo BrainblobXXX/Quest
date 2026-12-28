@@ -10458,7 +10458,7 @@ body.library-preview-open .control-panel::after {
   z-index: 20;
   width: clamp(81px, 8.25vw, 117px);
   pointer-events: none;
-  filter: drop-shadow(0 5px 0 rgba(0, 0, 0, .55));
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .72));
   animation: brawl-comic-float 900ms cubic-bezier(.18, .8, .3, 1) forwards;
 }
 .brawl-comic-burst svg {
@@ -10466,10 +10466,90 @@ body.library-preview-open .control-panel::after {
   width: 100%;
   height: auto;
   overflow: visible;
+  shape-rendering: crispEdges;
 }
 @keyframes brawl-comic-float {
   0% { opacity: 0; transform: translate(-50%, 10px) scale(.55) rotate(-6deg); }
   16% { opacity: 1; transform: translate(-50%, 0) scale(1.08) rotate(-5deg); }
   55% { opacity: 1; transform: translate(-50%, -24px) scale(1.02) rotate(-4deg); }
   100% { opacity: 0; transform: translate(-50%, -78px) scale(.94) rotate(-3deg); }
+}
+
+/* Brawl: имена и HP бойцов должны читаться ярче и крупнее. */
+.brawl-team-fighter .attrition-stage-label {
+  color: #f7d996;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  line-height: 1.2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 8px rgba(240, 178, 63, .18);
+}
+.brawl-team-fighter .brawl-team-hp {
+  color: #ffb0a3;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 7px rgba(255, 80, 60, .22);
+}
+@media (max-width: 560px) {
+  .brawl-team-fighter .attrition-stage-label {
+    font-size: 11px;
+  }
+  .brawl-team-fighter .brawl-team-hp {
+    font-size: 10px;
+  }
+  .brawl-team-stage[data-enemies="4"] .attrition-stage-label {
+    font-size: 9px;
+  }
+  .brawl-team-stage[data-enemies="4"] .brawl-team-hp {
+    font-size: 9px;
+  }
+}
+
+/* Подписи и HP не участвуют в расчёте высоты бойца: длинное имя
+   не должно поднимать или опускать спрайт относительно соседей. */
+.brawl-team-fighter {
+  padding-bottom: 52px;
+}
+.brawl-team-fighter .attrition-stage-label {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  width: 100%;
+  transform: translateX(-50%);
+}
+.brawl-team-fighter .brawl-team-hp {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+@media (max-width: 560px) {
+  .brawl-team-fighter {
+    padding-bottom: 48px;
+  }
+  .brawl-team-fighter .attrition-stage-label {
+    bottom: 18px;
+  }
+  .brawl-team-fighter .brawl-team-hp {
+    bottom: 2px;
+  }
+}
+
+/* Brawl: описание приёма — урон, вероятность и дебафф. */
+.combat-choices .choice .choice-main {
+  display: block;
+}
+.combat-choices .choice .choice-detail {
+  display: block;
+  margin-top: 2px;
+  color: #c9b88a;
+  font-size: 11px;
+  line-height: 1.25;
+  letter-spacing: .2px;
+  text-shadow: none;
+  opacity: .92;
+}
+.combat-choices .choice:disabled .choice-detail {
+  color: #8b7a55;
 }

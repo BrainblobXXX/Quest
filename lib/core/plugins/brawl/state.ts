@@ -7,7 +7,7 @@ import type {
   BrawlStatuses,
 } from './types';
 import type { PluginContext } from '../../plugin';
-import { characterById, coinChance } from './config';
+import { abilityById, characterById, coinChance } from './config';
 import { formatText, resolveText } from './text';
 
 export function coinFlip(ctx: PluginContext | undefined): boolean {
@@ -73,22 +73,40 @@ export function buildOrder(participants: readonly BrawlParticipant[], ctx: Plugi
   return order;
 }
 
-export function createParticipants(config: BrawlConfig, _ctx: PluginContext | undefined): BrawlParticipant[] {
+export function createParticipants(config: BrawlConfig, ctx: PluginContext | undefined): BrawlParticipant[] {
   const partyIds = config.party ?? ['player'];
   const sides: Array<{ side: BrawlSide; ids: readonly string[] }> = [
     { side: 'party', ids: partyIds },
     { side: 'enemies', ids: config.enemies },
   ];
+  const hasArmor = (ctx?.items?.chainmail?.count ?? 0) > 0 && (ctx?.items?.helmet?.count ?? 0) > 0;
+  const resolveCharacterId = (side: BrawlSide, characterId: string): string => {
+    if (side !== 'party') return characterId;
+    if (characterId === 'player' || characterId === 'player_armour') {
+      return hasArmor ? 'player_armour' : 'player';
+    }
+    return characterId;
+  };
   const participants: BrawlParticipant[] = [];
   for (const { side, ids } of sides) {
+    const resolvedIds = ids.map((id) => resolveCharacterId(side, id));
     const occurrences = new Map<string, number>();
-    ids.forEach((characterId, index) => {
+    resolvedIds.forEach((characterId, index) => {
       const character = characterById(config, characterId);
       if (!character) throw new Error(`E_BRAWL_CHARACTER:${characterId}`);
       const occurrence = (occurrences.get(characterId) ?? 0) + 1;
       occurrences.set(characterId, occurrence);
-      const sameSideCount = ids.filter((id) => id === characterId).length;
+      const sameSideCount = resolvedIds.filter((id) => id === characterId).length;
       const name = sameSideCount > 1 ? `${character.name} ${occurrence}` : character.name;
+      const equipmentAbilities = side === 'party' && isPlayerCharacterId(characterId)
+        ? Object.entries(config.equipmentAbilities ?? {}).flatMap(([itemId, abilityIds]) => (
+          (ctx?.items?.[itemId]?.count ?? 0) > 0 ? abilityIds : []
+        ))
+        : [];
+      const abilities = Array.from(new Set([
+        ...character.abilities,
+        ...equipmentAbilities.filter((abilityId) => Boolean(abilityById(config, abilityId))),
+      ]));
       participants.push({
         id: `${side}:${index}:${characterId}`,
         characterId,
@@ -97,7 +115,7 @@ export function createParticipants(config: BrawlConfig, _ctx: PluginContext | un
         hp: character.hp,
         maxHp: character.hp,
         sprite: character.sprite,
-        abilities: character.abilities,
+        abilities,
         statuses: {},
         visual: 'passive',
       });

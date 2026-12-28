@@ -1,0 +1,74 @@
+{
+  "source": "pic_v2/steelrat/weapons",
+  "canvas": [
+    512,
+    512
+  ],
+  "scale": 0.8729,
+  "animations": {
+    "grenade": [
+      "grenade_1.webp",
+      "grenade_2.webp",
+      "grenade_3.webp",
+      "grenade_4.webp"
+    ],
+    "mace": [
+      "mace_1.webp",
+      "mace_2.webp",
+      "mace_3.webp",
+      "mace_4.webp"
+    ],
+    "sword": [
+      "sword_1.webp",
+      "sword_2.webp",
+      "sword_3.webp",
+      "sword_4.webp",
+      "sword_5.webp"
+    ],
+    "knife": [
+      "knife_1.webp",
+      "knife_2.webp",
+      "knife_3.webp",
+      "knife_4.webp"
+    ],
+    "staff": [
+      "staff_1.webp",
+      "staff_2.webp",
+      "staff_3.webp",
+      "staff_4.webp"
+    ]
+  },
+  "frameHeights": {
+    "grenade": [
+      325,
+      322,
+      326,
+      325
+    ],
+    "mace": [
+      374,
+      323,
+      316,
+      289
+    ],
+    "sword": [
+      374,
+      361,
+      380,
+      343,
+      331
+    ],
+    "knife": [
+      348,
+      341,
+      324,
+      308
+    ],
+    "staff": [
+      329,
+      323,
+      313,
+      323
+    ]
+  }
+}

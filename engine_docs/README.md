@@ -27,6 +27,7 @@
 - [PERSPECTIVES.md](PERSPECTIVES.md) — перспективные направления (исследование, не текущий этап).
 - [SANDBOX.md](SANDBOX.md) — runtime Worker-sandbox без UI-страниц.
 - [DOOR_ILLUSTRATION_TRANSITIONS.md](DOOR_ILLUSTRATION_TRANSITIONS.md) — карта дверных сцен.
+- [COMIC_SOUND_LIBRARY.md](COMIC_SOUND_LIBRARY.md) — библиотека комиксных звукоподражаний для плашек и эффектов.
 - [schemas/](schemas/) — JSON Schema пакета.
 - [schemas/README.md](schemas/README.md) — как проверять схемы.
 
@@ -36,7 +37,7 @@
 - [../games/zombie-blood](../games/zombie-blood) — «Кровь зомби», 414 сцен, `zombie-combat`, `zombie-attrition`, диалоги и двери; аркада — activity `arcade-mini-battle`.
 - [../games/duel-fight](../games/duel-fight) — «Файтинг на районе», `duel-arena` / `duel-team`.
 - [../games/magik-battle](../games/magik-battle) — «Магическая битва», тактическая мини-игра (замороженная демка).
-- [../games/steel-rat](../games/steel-rat) — «Стань стальной крысой!», 357 сцен, диалоги, броски, 6 концовок; мини-игра «Драка» — activity `brawl`.
+- [../games/steel-rat](../games/steel-rat) — «Стань стальной крысой!», 361 сцена, диалоги, броски, 6 концовок; мини-игра «Драка» — activity `brawl`.
 - [../games/taphophobia](../games/taphophobia) — «Тафофобия», 378 сцен, хоррор с мини-играми `taphophobia`.
 
 ## Удалённые dev-страницы

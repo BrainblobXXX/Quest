@@ -81,6 +81,10 @@ test('arcade core starts at the selected brawl and isolates its endings', () => 
     smoke_grenade: 1,
     sleep_grenade: 1,
     medkit: 1,
+    sword: 1,
+    morning_star: 1,
+    knife: 1,
+    staff: 1,
   });
 
   // Исходный сюжет и его боевые сцены не должны мутироваться.
@@ -142,9 +146,70 @@ test('arcade tavern sleep grenade is consumed and stuns one enemy', () => {
   assert.equal(session.state.scene, 'brawl_tavern');
   assert.equal(session.state.activity?.status, 'active');
   assert.equal(session.state.player.items.sleep_grenade?.count ?? 0, 0);
-  const after = session.state.activity?.state as typeof activity | undefined;
+  const after = session.state.activity?.state as (typeof activity & {
+    pause?: string;
+    finish?: unknown;
+  }) | undefined;
   assert.equal(after?.participants?.find((participant) => participant.id === target.id)?.statuses?.stun, true);
-  assert.equal((after as { finish?: unknown } | undefined)?.finish, undefined);
+  assert.equal(after?.finish, undefined);
+  assert.equal(after?.pause, 'item');
+  const view = registry.get('brawl')?.view?.(session.state.activity?.state);
+  const node = view?.body[0];
+  assert.equal(node?.type, 'activity');
+  if (node?.type === 'activity') {
+    assert.equal(node.layout.stage?.team?.party?.[0]?.actionState, 'grenade');
+    assert.ok(view?.body.some((item) => item.type === 'auto' && item.action === 'item:done'));
+  }
+  session = dispatch(session, { type: 'activity.event', event: { type: 'item:done' } });
+  assert.equal((session.state.activity?.state as { pause?: string } | undefined)?.pause, undefined);
+});
+
+test('arcade player armor and weapon moves are derived from inventory', () => {
+  const registry = createBuiltinRegistry();
+  const start = (sceneId: string) => {
+    const arcade = buildSteelRatArcadeCore(core(), sceneId);
+    return dispatch(createSession(arcade.story, 1, registry), { type: 'activity.start' });
+  };
+  const tavern = start('brawl_tavern');
+  const tavernState = tavern.state.activity?.state as {
+    participants?: Array<{ side: string; characterId: string; hp: number; abilities: string[] }>;
+  };
+  const baseHero = tavernState.participants?.find((participant) => participant.side === 'party');
+  assert.equal(baseHero?.characterId, 'player');
+  assert.equal(baseHero?.hp, 4);
+  assert.ok(baseHero?.abilities.includes('punch'));
+  assert.ok(baseHero?.abilities.includes('sword_slash'));
+  assert.ok(baseHero?.abilities.includes('mace_smash'));
+  assert.ok(baseHero?.abilities.includes('knife_stab'));
+  assert.ok(baseHero?.abilities.includes('staff_strike'));
+
+  const guard = start('brawl_guard');
+  const guardState = guard.state.activity?.state as typeof tavernState;
+  const armoredHero = guardState.participants?.find((participant) => participant.side === 'party');
+  assert.equal(armoredHero?.characterId, 'player_armour');
+  assert.equal(armoredHero?.hp, 7);
+  assert.ok(armoredHero?.abilities.includes('sword_slash'));
+});
+
+test('arcade can start the Harry brawl', () => {
+  const arcade = buildSteelRatArcadeCore(core(), 'brawl_harry');
+  assert.equal(arcade.story.start, 'brawl_harry');
+  const config = arcade.story.scenes.brawl_harry.activity?.config as
+    | { enemies?: string[]; winScene?: string; loseScene?: string; allowItems?: boolean }
+    | undefined;
+  assert.deepEqual(config?.enemies, ['harry']);
+  assert.equal(config?.winScene, 'arcade_win');
+  assert.equal(config?.loseScene, 'arcade_lose');
+  assert.equal(config?.allowItems, true);
+  const session = dispatch(
+    createSession(arcade.story, 1, createBuiltinRegistry()),
+    { type: 'activity.start' },
+  );
+  assert.equal(session.state.activity?.pluginId, 'brawl');
+  const state = session.state.activity?.state as {
+    participants?: Array<{ side: string; characterId: string }>;
+  } | undefined;
+  assert.equal(state?.participants?.find((participant) => participant.side === 'enemies')?.characterId, 'harry');
 });
 
 test('arcade can start arena fights', () => {

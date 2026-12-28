@@ -104,6 +104,38 @@ function rollToAction(state: BrawlState, ctx: PluginContext): BrawlState {
   return current;
 }
 
+test('area ability rolls one coin per enemy and resolves each target independently', () => {
+  const config = makeConfig({
+    party: ['player'],
+    enemies: ['enemyA', 'enemyB'],
+    abilities: {
+      sweep: { title: 'Sweep', damage: 2, debuff: 'weak', area: true },
+      enemyHit: { title: 'Enemy Hit', damage: 1, debuff: 'weak' },
+    },
+    characters: {
+      player: { name: 'Player', hp: 1, sprite: 'player.json', abilities: ['sweep'] },
+      enemyA: { name: 'Enemy A', hp: 3, sprite: 'enemy.json', abilities: ['enemyHit'] },
+      enemyB: { name: 'Enemy B', hp: 4, sprite: 'enemy.json', abilities: ['enemyHit'] },
+    },
+  });
+  const ctx = makeContext(seqRng([0.1, 0.9]));
+  let state = create(config, ctx);
+  assert.equal(state.order[state.turnIndex], 'party:0:player');
+  state = brawlPlugin.reduce(state, { type: 'ability|sweep' }, ctx).state;
+  assert.equal(state.pause, 'roll');
+  assert.equal(state.pending?.targets?.length, 2);
+  assert.equal(state.lastCheck?.coins, 2);
+  assert.equal(state.lastCheck?.faces.length, 2);
+  assert.deepEqual(state.pending?.targets?.map((target) => target.hit), [true, false]);
+  assert.ok(state.log.some((line) => line.includes('all enemies')));
+  state = rollToAction(state, ctx);
+  state = brawlPlugin.reduce(state, { type: 'continue' }, ctx).state;
+  assert.equal(state.participants.find((item) => item.id === 'enemies:0:enemyA')?.hp, 1);
+  assert.equal(state.participants.find((item) => item.id === 'enemies:1:enemyB')?.hp, 4);
+  assert.equal(state.participants.find((item) => item.id === 'enemies:0:enemyA')?.statuses.weak, true);
+  assert.equal(state.participants.find((item) => item.id === 'enemies:1:enemyB')?.statuses.weak, undefined);
+});
+
 test('brawl starts with party, enemies, 3 HP each and ability actions', () => {
   const state = create(makeConfig(), makeContext(() => 0.1));
   assert.equal(participant(state, 'party').hp, 3);

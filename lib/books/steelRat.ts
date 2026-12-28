@@ -31,6 +31,11 @@ export const STEEL_RAT_ARCADE_ROSTER: BookSelect['roster'] = [
     portrait: 'enemies/sly/passive_1.webp',
   },
   {
+    value: 'brawl_harry',
+    label: 'ВОЛОСАТЫЙ ГАРРИ',
+    portrait: 'enemies/harry/passive_1.webp',
+  },
+  {
     value: 'brawl_guard',
     label: 'СТРАЖНИК',
     portrait: 'enemies/guard/passive_1.webp',
@@ -85,6 +90,7 @@ export function buildSteelRatArcadeCore(core: LoadedCoreGame, selection?: string
   const originalConfig = (scene.activity.config ?? {}) as Record<string, unknown> & {
     availableItems?: readonly string[];
     allowItems?: boolean;
+    party?: readonly string[];
     outcomes?: Record<string, unknown>;
   };
   // В аркаде аптечка и гранаты доступны всегда: они лежат в инвентаре.
@@ -135,6 +141,16 @@ export function buildSteelRatArcadeCore(core: LoadedCoreGame, selection?: string
   for (const item of brawlItems) {
     if (item.itemId && item.kind !== 'belt') {
       starterItems[item.itemId] = Math.max(starterItems[item.itemId] ?? 0, 1);
+    }
+  }
+  // Аркада — песочница: оружие доступно во всех боях, а доспехи — там,
+  // где сцена изначально рассчитана на игрока в броне (стражник/робот).
+  for (const itemId of ['sword', 'morning_star', 'knife', 'staff']) {
+    starterItems[itemId] = Math.max(starterItems[itemId] ?? 0, 1);
+  }
+  if (originalConfig.party?.includes('player_armour')) {
+    for (const itemId of ['chainmail', 'helmet']) {
+      starterItems[itemId] = Math.max(starterItems[itemId] ?? 0, 1);
     }
   }
   const story: CoreStory = {

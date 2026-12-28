@@ -223,6 +223,8 @@ export default function CoreGameScreen({
   const hitFlashTimerRef = useRef<number | null>(null);
   const healFlashTimerRef = useRef<number | null>(null);
   const prevBrawlHpRef = useRef<number | null>(null);
+  const prevBrawlVisualRef = useRef<string | null>(null);
+  const brawlHurtSeenRef = useRef(false);
   const brawlFlashKeyRef = useRef<string>('');
   const [initial] = useState(() => {
     if (initialAuthors) {
@@ -744,34 +746,57 @@ export default function CoreGameScreen({
   }, [displayedCounters.stamina, scene.id, scene.dialogue, storyTyping]);
 
   const brawlActivity = session.state.activity;
-  const brawlPlayerHp = (() => {
+  const brawlPlayer = (() => {
     if (!brawlActivity || brawlActivity.pluginId !== 'brawl') return undefined;
     const state = brawlActivity.state as {
-      participants?: Array<{ side?: string; characterId?: string; hp?: number }>;
+      participants?: Array<{ side?: string; characterId?: string; hp?: number; visual?: string }>;
     } | undefined;
     return state?.participants?.find(
       (participant) => participant.side === 'party'
         && (participant.characterId === 'player' || participant.characterId === 'player_armour'),
-    )?.hp;
+    );
   })();
+  const brawlPlayerHp = brawlPlayer?.hp;
+  const brawlPlayerVisual = brawlPlayer?.visual;
   const brawlFlashKey = `${scene.id}:${brawlActivity?.pluginId ?? ''}`;
 
   useEffect(() => {
     if (brawlFlashKey !== brawlFlashKeyRef.current) {
       brawlFlashKeyRef.current = brawlFlashKey;
       prevBrawlHpRef.current = brawlPlayerHp ?? null;
+      prevBrawlVisualRef.current = brawlPlayerVisual ?? null;
+      brawlHurtSeenRef.current = false;
       return;
     }
     if (brawlPlayerHp === undefined) {
       prevBrawlHpRef.current = null;
+      prevBrawlVisualRef.current = null;
+      brawlHurtSeenRef.current = false;
       return;
     }
-    const previous = prevBrawlHpRef.current;
+    const previousHp = prevBrawlHpRef.current;
+    const previousVisual = prevBrawlVisualRef.current;
     prevBrawlHpRef.current = brawlPlayerHp;
-    if (previous === null || previous === brawlPlayerHp) return;
-    if (brawlPlayerHp < previous) triggerHitFlash();
-    else triggerHealFlash();
-  }, [brawlFlashKey, brawlPlayerHp]);
+    prevBrawlVisualRef.current = brawlPlayerVisual ?? null;
+
+    // Урон-глитч запускается в момент появления hurt-плашки (impact),
+    // а не позже, когда HP уже списан после фазы action.
+    if (brawlPlayerVisual === 'hurt' && previousVisual !== 'hurt') {
+      triggerHitFlash();
+      brawlHurtSeenRef.current = true;
+    }
+    if (previousHp === null || previousHp === brawlPlayerHp) return;
+    if (brawlPlayerHp < previousHp) {
+      if (brawlHurtSeenRef.current) {
+        brawlHurtSeenRef.current = false;
+      } else {
+        triggerHitFlash();
+      }
+    } else {
+      brawlHurtSeenRef.current = false;
+      triggerHealFlash();
+    }
+  }, [brawlFlashKey, brawlPlayerHp, brawlPlayerVisual]);
 
   const onEnterStaminaDelta = (scene.onEnter ?? []).reduce((sum, effect) =>
     effect.type === 'add_counter' && effect.id === 'stamina' && !effect.if ? sum + effect.delta : sum, 0);

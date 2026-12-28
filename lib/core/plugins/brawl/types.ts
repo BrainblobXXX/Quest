@@ -9,11 +9,18 @@ export type BrawlStatuses = Partial<Record<BrawlDebuffId | 'invisible', boolean>
 export type BrawlAbilityDef = {
   title: string;
   damage: number;
-  debuff: BrawlDebuffId;
+  /** Дебафф после попадания. Если не задан — приём без дебаффа. */
+  debuff?: BrawlDebuffId;
   /** Сколько монет бросается на проверку попадания. По умолчанию 3. */
   coins?: number;
   /** Сколько орлов нужно для попадания. По умолчанию 2 (для 3 монет). */
   need?: number;
+  /** Ключ анимации из actionPack (например, sword/knife/mace/staff). */
+  animation?: string;
+  /** Ключ звука атаки для комиксной плашки. */
+  sound?: string;
+  /** Удар по площади: бросается по одной монете на каждого противника. */
+  area?: boolean;
   description?: string;
 };
 
@@ -40,6 +47,8 @@ export type BrawlItemDef = {
   icon?: string;
   counterId?: string;
   useText?: string;
+  /** Ключ анимации использования предмета из actionPack (например, grenade). */
+  animation?: string;
   heal?: number;
   /** Полностью восстанавливает HP вместо фиксированного лечения. */
   fullHeal?: boolean;
@@ -66,6 +75,12 @@ export type BrawlConfig = {
   allowItems?: boolean;
   availableItems?: readonly string[];
   items?: readonly BrawlItemDef[];
+  /** Предметы инвентаря, открывающие дополнительные приёмы игрока. */
+  equipmentAbilities?: Record<string, readonly string[]>;
+  /** JSON-пакет с анимациями использования предметов/оружия. */
+  actionPack?: string;
+  /** Пауза на анимацию использования предмета, мс. */
+  itemDelayMs?: number;
   outcomes?: Record<string, BrawlOutcome>;
   text?: Record<string, string>;
   /** Частота idle-анимации (passive), кадров в секунду. По умолчанию 1.5. */
@@ -118,6 +133,17 @@ export type BrawlFinish = {
   scene?: string;
 };
 
+/** Результат атаки по одной цели. */
+export type BrawlPendingTarget = {
+  targetId: string;
+  damage: number;
+  hit: boolean;
+  targetHp: number;
+  targetStatuses: BrawlStatuses;
+  targetVisual: BrawlVisual;
+  afterLog: string[];
+};
+
 /** Результат атаки, который применяется после проигрывания анимации. */
 export type BrawlPendingAction = {
   actorId: string;
@@ -125,9 +151,13 @@ export type BrawlPendingAction = {
   abilityId: string;
   damage: number;
   hit: boolean;
+  animation?: string;
+  sound?: string;
   targetHp: number;
   targetStatuses: BrawlStatuses;
   targetVisual: BrawlVisual;
+  /** Для удара по площади — результаты по всем целям. */
+  targets?: readonly BrawlPendingTarget[];
   actorStatuses: BrawlStatuses;
   afterLog: string[];
 };
@@ -148,10 +178,12 @@ export type BrawlState = {
   lastCheck?: BrawlCheck;
   lastActorId?: string;
   lastTargetId?: string;
-  /** roll — монеты, attack — удар, action — реакция цели. */
-  pause?: 'roll' | 'attack' | 'action';
+  /** roll — монеты, attack — удар, action — реакция цели, item — анимация предмета. */
+  pause?: 'roll' | 'attack' | 'action' | 'item';
   /** Атака, чей результат ещё не применён (применяется после анимации). */
   pending?: BrawlPendingAction;
+  /** Временная анимация использования предмета (граната и т.п.). */
+  itemAnimation?: { actorId: string; animation: string };
   finish?: BrawlFinish;
   done?: 'win' | 'lose' | 'scene';
   exitScene?: string;

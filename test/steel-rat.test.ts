@@ -20,7 +20,7 @@ test('steel-rat is a playable beta package', () => {
   assert.match(fs.readFileSync(path.join(root, 'theme.css'), 'utf8'), /data-book-theme="steel-rat"/);
   assert.match(gameText, /^status: beta$/m);
   assert.ok(parsed.package.story.scenes[parsed.package.manifest.entry]);
-  assert.equal(Object.keys(parsed.package.story.scenes).length, 360);
+  assert.equal(Object.keys(parsed.package.story.scenes).length, 361);
   assert.ok(parsed.package.story.scenes.prolog.dialogue);
   assert.equal(parsed.package.story.scenes['30'].view, 'dialogue');
   assert.equal(parsed.package.story.scenes['30'].dialogue?.lines.length, 10);
@@ -84,7 +84,7 @@ test('SteelRat declares its win and loss endings', () => {
   assert.equal(parsed.package.story.scenes['349_missing_grenade'].next, '349');
 });
 
-test('armored player has double HP and uses the armour sprite in guard/robot fights', () => {
+test('armored player has 7 HP and uses the armour sprite in guard/robot fights', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   type CharacterConfig = { name?: string; hp?: number; sprite?: string; abilities?: string[] };
@@ -93,14 +93,75 @@ test('armored player has double HP and uses the armour sprite in guard/robot fig
   const armored = brawl?.characters?.player_armour;
   assert.ok(base);
   assert.ok(armored);
-  assert.equal(armored?.hp, 6);
-  assert.equal(armored?.hp, (base?.hp ?? 0) * 2);
+  assert.equal(armored?.hp, 7);
+  assert.equal(base?.hp, 4);
   assert.equal(armored?.sprite, 'assets/enemies/player_armour/player_armour.json');
   assert.deepEqual(armored?.abilities, base?.abilities);
   for (const id of ['brawl_guard', 'brawl_robot']) {
     const activity = parsed.package.story.scenes[id].activity;
     const config = activity?.config as { party?: string[] } | undefined;
     assert.deepEqual(config?.party, ['player_armour']);
+  }
+});
+
+test('package balance: HP tiers, no-debuff large enemies and weapon techniques', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  type Ability = { debuff?: string; coins?: number; need?: number; animation?: string; sound?: string; area?: boolean };
+  const brawl = parsed.package.story.plugins?.brawl as {
+    characters?: Record<string, { hp?: number }>;
+    abilities?: Record<string, Ability>;
+    equipmentAbilities?: Record<string, string[]>;
+    actionPack?: string;
+    items?: Array<{ id?: string; animation?: string }>;
+  } | undefined;
+  const characters = brawl?.characters ?? {};
+  assert.equal(characters.player?.hp, 4);
+  assert.equal(characters.player_armour?.hp, 7);
+  for (const [id, hp] of [
+    ['betsy', 5],
+    ['sly', 5],
+    ['guard', 6],
+    ['wolf', 6],
+    ['tavern-thugs', 7],
+    ['bruiser', 7],
+    ['arbutnot', 7],
+    ['giant', 7],
+    ['grunt', 8],
+    ['arena-brute', 8],
+    ['harry', 8],
+    ['robot', 8],
+    ['lion', 9],
+  ] as const) {
+    assert.equal(characters[id]?.hp, hp, id);
+  }
+  for (const id of ['heavy', 'grab_bruiser', 'swing', 'grab', 'hero_swing', 'fist', 'bear_swing', 'bite']) {
+    assert.equal(brawl?.abilities?.[id]?.debuff, undefined, id);
+    assert.equal(brawl?.abilities?.[id]?.coins, 3, id);
+    assert.equal(brawl?.abilities?.[id]?.need, 2, id);
+  }
+  for (const [id, animation, sound] of [
+    ['sword_slash', 'sword', 'sword'],
+    ['knife_stab', 'knife', 'knife'],
+    ['mace_smash', 'mace', 'mace'],
+    ['staff_strike', 'staff', 'staff'],
+  ] as const) {
+    assert.equal(brawl?.abilities?.[id]?.animation, animation, id);
+    assert.equal(brawl?.abilities?.[id]?.sound, sound, id);
+  }
+  assert.equal(brawl?.abilities?.staff_strike?.area, true);
+  assert.equal(brawl?.abilities?.staff_strike?.coins, undefined);
+  assert.equal(brawl?.abilities?.staff_strike?.need, undefined);
+  assert.deepEqual(brawl?.equipmentAbilities, {
+    sword: ['sword_slash'],
+    morning_star: ['mace_smash'],
+    knife: ['knife_stab'],
+    staff: ['staff_strike'],
+  });
+  assert.equal(brawl?.actionPack, 'assets/player/actions/actions.json');
+  assert.ok(brawl?.actionPack && fs.existsSync(path.join(root, brawl.actionPack)));
+  for (const id of ['smoke', 'sleep']) {
+    assert.equal(brawl?.items?.find((item) => item.id === id)?.animation, 'grenade', id);
   }
 });
 
@@ -189,6 +250,33 @@ test('slaver Sly can be fought in the story and is present in the arcade roster'
   assert.equal(config.winScene, '22');
   assert.equal(config.loseScene, 'brawl_loss');
   assert.equal(config.allowItems, true);
+  assert.equal(config.outcomes?.smoke?.result, 'fail');
+  assert.equal(config.outcomes?.sleep?.result, 'fail');
+});
+
+test('Wolodaty Harry can be fought in the story and is present in the arcade roster', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const scenes = parsed.package.story.scenes;
+  assert.equal(scenes['179'].next, 'brawl_harry');
+  const harry = scenes.brawl_harry.activity;
+  assert.equal(harry?.type, 'brawl');
+  if (!harry) return;
+  const config = harry.config as {
+    party?: string[];
+    enemies?: string[];
+    winScene?: string;
+    loseScene?: string;
+    allowItems?: boolean;
+    availableItems?: string[];
+    outcomes?: Record<string, { result?: string }>;
+  };
+  assert.deepEqual(config.party, ['player']);
+  assert.deepEqual(config.enemies, ['harry']);
+  assert.equal(config.winScene, '156');
+  assert.equal(config.loseScene, 'brawl_loss');
+  assert.equal(config.allowItems, true);
+  assert.deepEqual(config.availableItems, ['smoke', 'sleep']);
   assert.equal(config.outcomes?.smoke?.result, 'fail');
   assert.equal(config.outcomes?.sleep?.result, 'fail');
 });
@@ -474,6 +562,35 @@ test('fighting animation packs contain webp frames for every state', () => {
   }
 });
 
+test('player item-use animations are packaged as webp with five actions', () => {
+  const dir = path.join(root, 'assets', 'player', 'actions');
+  const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'actions.json'), 'utf8')) as {
+    canvas?: number[];
+    animations?: Record<string, string[]>;
+    frameHeights?: Record<string, number[]>;
+  };
+  assert.deepEqual(manifest.canvas, [512, 512]);
+  assert.deepEqual(Object.keys(manifest.animations ?? {}).sort(), ['grenade', 'knife', 'mace', 'staff', 'sword']);
+  assert.equal(manifest.animations?.grenade.length, 4);
+  assert.equal(manifest.animations?.mace.length, 4);
+  assert.equal(manifest.animations?.sword.length, 5);
+  assert.equal(manifest.animations?.knife.length, 4);
+  assert.equal(manifest.animations?.staff.length, 4);
+  for (const [action, files] of Object.entries(manifest.animations ?? {})) {
+    for (const file of files) {
+      assert.match(file, /\.webp$/, `${action}: ${file}`);
+      assert.ok(fs.existsSync(path.join(dir, file)), `${action}: ${file}`);
+    }
+  }
+  for (const action of ['staff', 'grenade']) {
+    const heights = manifest.frameHeights?.[action] ?? [];
+    assert.ok(heights.length >= 4, action);
+    const previous = heights.slice(0, -1);
+    const average = previous.reduce((sum, height) => sum + height, 0) / previous.length;
+    assert.ok(heights[heights.length - 1] >= average * 0.85, `${action}: last frame too small`);
+  }
+});
+
 test('brawl sprites keep relative scale and mirror player attack_3', () => {
   const dir = path.join(root, 'assets', 'enemies');
   const read = (id: string) => JSON.parse(fs.readFileSync(path.join(dir, id, `${id}.json`), 'utf8')) as {
@@ -490,13 +607,19 @@ test('brawl sprites keep relative scale and mirror player attack_3', () => {
   assert.ok(sly.hflipped?.includes('passive_1.webp'));
   assert.ok(sly.hflipped?.includes('attack_1.webp'));
   const bruiser = read('bruiser');
+  const arbutnot = read('arbutnot');
   const grunt = read('grunt');
+  const harry = read('harry');
+  const robot = read('robot');
   const lion = read('lion');
   const wolf = read('wolf');
   assert.ok(player.idleHeight! < betsy.idleHeight!);
   assert.ok(player.idleHeight! >= betsy.idleHeight! * 0.97);
-  assert.ok(bruiser.idleHeight! > player.idleHeight! * 1.2);
+  assert.ok(bruiser.idleHeight! >= arbutnot.idleHeight! * 1.04);
+  assert.ok(bruiser.idleHeight! <= arbutnot.idleHeight! * 1.06);
   assert.ok(grunt.idleHeight! >= player.idleHeight! * 1.18);
+  assert.equal(harry.idleHeight, grunt.idleHeight);
+  assert.equal(robot.idleHeight, arbutnot.idleHeight);
   assert.ok(lion.idleHeight! >= player.idleHeight! * 1.18);
   assert.ok(wolf.idleHeight! >= 275);
   assert.ok(player.idleHeight! < guard.idleHeight! * 0.9);
@@ -515,12 +638,12 @@ test('new brawl characters giant, lion and wolf use their animation packs', () =
   } | undefined;
   const characters = brawl?.characters;
   assert.ok(characters);
-  const expected = [['giant', 'Гигант'], ['lion', 'Лев'], ['wolf', 'Волк']] as const;
-  for (const [id, name] of expected) {
+  const expected = [['giant', 'Гигант', 7], ['lion', 'Лев', 9], ['wolf', 'Волк', 6]] as const;
+  for (const [id, name, hp] of expected) {
     const entry: BrawlCharacter | undefined = characters[id];
     assert.ok(entry, id);
     assert.equal(entry.name, name);
-    assert.equal(entry.hp, 3);
+    assert.equal(entry.hp, hp);
     assert.equal(entry.sprite, `assets/enemies/${id}/${id}.json`);
     assert.equal(entry.abilities?.length, 2);
     for (const ability of entry.abilities ?? []) assert.ok(brawl?.abilities?.[ability], `${id}:${ability}`);

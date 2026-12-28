@@ -35,6 +35,17 @@ plugins:
     impactRatio: 0.7
     actionDelayMs: 2600
     animationFps: 10.4
+    actionPack: assets/player/actions/actions.json
+    itemDelayMs: 2100
+    equipmentAbilities:
+      sword:
+      - sword_slash
+      morning_star:
+      - mace_smash
+      knife:
+      - knife_stab
+      staff:
+      - staff_strike
     debuffs:
       bleed:
         title: Кровотечение
@@ -60,67 +71,91 @@ plugins:
       swing:
         title: Замах
         damage: 2
-        debuff: weak
+        coins: 3
+        need: 2
       grab:
         title: Захват
         damage: 1
-        debuff: stun
+        coins: 3
+        need: 2
       fast:
         title: Быстрый удар
         damage: 1
         debuff: bleed
+        coins: 2
+        need: 1
       karate:
         title: Каратэ
         damage: 1
         debuff: stun
+        coins: 3
+        need: 1
       heavy:
         title: Тяжёлый удар
         damage: 2
-        debuff: weak
+        coins: 3
+        need: 2
       grab_bruiser:
         title: Захват
         damage: 1
-        debuff: vulnerable
+        coins: 3
+        need: 2
       club:
         title: Дубина
         damage: 2
         debuff: weak
+        coins: 3
+        need: 1
       dagger:
         title: Кинжал
         damage: 1
         debuff: bleed
+        coins: 2
+        need: 1
       bear_swing:
         title: Медвежий замах
         damage: 2
-        debuff: weak
+        coins: 3
+        need: 2
       bite:
         title: Укус
         damage: 1
-        debuff: bleed
+        coins: 3
+        need: 2
       mech_punch:
         title: Механический удар
         damage: 1
         debuff: weak
+        coins: 3
+        need: 1
       shock:
         title: Электрошок
         damage: 1
         debuff: stun
+        coins: 2
+        need: 1
       sly_club:
         title: Удар дубиной
         damage: 2
         debuff: weak
+        coins: 3
+        need: 1
       knife:
         title: Нож
         damage: 1
         debuff: bleed
+        coins: 2
+        need: 1
       hero_swing:
         title: Богатырский замах
         damage: 2
-        debuff: weak
+        coins: 3
+        need: 2
       fist:
         title: Кулак
         damage: 1
-        debuff: vulnerable
+        coins: 3
+        need: 2
       tavern_fist:
         title: Пьяный замах
         damage: 1
@@ -136,101 +171,140 @@ plugins:
       giant_club:
         title: Дубина
         damage: 2
-        debuff: weak
+        coins: 3
+        need: 2
       giant_grab:
         title: Захват
         damage: 1
-        debuff: vulnerable
+        coins: 3
+        need: 2
       lion_bite:
         title: Укус
         damage: 2
-        debuff: bleed
+        coins: 3
+        need: 2
       lion_claw:
         title: Удар лапой
         damage: 1
-        debuff: stun
+        coins: 3
+        need: 2
       wolf_bite:
         title: Укус
         damage: 1
         debuff: bleed
+        coins: 2
+        need: 1
       wolf_pounce:
         title: Прыжок
         damage: 2
         debuff: weak
+        coins: 3
+        need: 1
+      sword_slash:
+        title: Удар мечом
+        damage: 2
+        debuff: bleed
+        coins: 3
+        need: 1
+        animation: sword
+        sound: sword
+      knife_stab:
+        title: Удар ножом
+        damage: 2
+        debuff: bleed
+        coins: 2
+        need: 1
+        animation: knife
+        sound: knife
+      mace_smash:
+        title: Удар палицей
+        damage: 2
+        debuff: stun
+        coins: 3
+        need: 2
+        animation: mace
+        sound: mace
+      staff_strike:
+        title: Удар посохом
+        damage: 2
+        debuff: vulnerable
+        animation: staff
+        sound: staff
+        area: true
     characters:
       player:
         name: Новобранец
-        hp: 3
+        hp: 4
         sprite: assets/enemies/player/player.json
         abilities: [punch, sneak]
       player_armour:
         name: Новобранец в броне
-        hp: 6
+        hp: 7
         sprite: assets/enemies/player_armour/player_armour.json
         abilities: [punch, sneak]
       grunt:
         name: Громила
-        hp: 3
+        hp: 8
         sprite: assets/enemies/grunt/grunt.json
         abilities: [swing, grab]
       betsy:
         name: Бетси
-        hp: 3
+        hp: 5
         sprite: assets/enemies/betsy/betsy.json
         abilities: [fast, karate]
       bruiser:
         name: Верзила
-        hp: 3
+        hp: 7
         sprite: assets/enemies/bruiser/bruiser.json
         abilities: [heavy, grab_bruiser]
       guard:
         name: Стражник
-        hp: 3
+        hp: 6
         sprite: assets/enemies/guard/guard.json
         abilities: [club, dagger]
       harry:
         name: Волосатый Гарри
-        hp: 3
+        hp: 8
         sprite: assets/enemies/harry/harry.json
         abilities: [bear_swing, bite]
       robot:
         name: Робот-стражник
-        hp: 3
+        hp: 8
         sprite: assets/enemies/robot/robot.json
         abilities: [mech_punch, shock]
       sly:
         name: Слюй
-        hp: 3
+        hp: 5
         sprite: assets/enemies/sly/sly.json
         abilities: [sly_club, knife]
       arbutnot:
         name: Арбутнот
-        hp: 3
+        hp: 7
         sprite: assets/enemies/arbutnot/arbutnot.json
         abilities: [hero_swing, fist]
       arena-brute:
         name: Верзила
-        hp: 3
+        hp: 8
         sprite: assets/enemies/grunt/grunt.json
         abilities: [swing, grab]
       tavern-thugs:
         name: Громила
-        hp: 1
+        hp: 7
         sprite: assets/enemies/bruiser/bruiser.json
         abilities: [tavern_fist, tavern_swing]
       giant:
         name: Гигант
-        hp: 3
+        hp: 7
         sprite: assets/enemies/giant/giant.json
         abilities: [giant_club, giant_grab]
       lion:
         name: Лев
-        hp: 3
+        hp: 9
         sprite: assets/enemies/lion/lion.json
         abilities: [lion_bite, lion_claw]
       wolf:
         name: Волк
-        hp: 3
+        hp: 6
         sprite: assets/enemies/wolf/wolf.json
         abilities: [wolf_bite, wolf_pounce]
     items:
@@ -239,12 +313,14 @@ plugins:
       title: Дымовая граната
       shortTitle: ДЫМОВАЯ
       kind: smoke
+      animation: grenade
       useText: "Ты бросаешь дымовую гранату."
     - id: sleep
       itemId: sleep_grenade
       title: Сонная граната
       shortTitle: СОННАЯ
       kind: sleep
+      animation: grenade
       useText: "Ты бросаешь сонную гранату."
     - id: belt
       itemId: invisible_belt
@@ -300,6 +376,14 @@ plugins:
       chanceLabel: "{label}: {chance}"
       abilityAction: "{ability} ({damage})"
       abilityTarget: "{ability} → {target}"
+      abilityDetail: "Урон {damage} · вероятность {chance}"
+      abilityDetailDebuff: "Урон {damage} · вероятность {chance} · {debuff}"
+      abilityActionArea: "{ability} ({damage}) — по всем"
+      abilityDetailArea: "Урон {damage} · вероятность 50% каждому"
+      abilityDetailAreaDebuff: "Урон {damage} · вероятность 50% каждому · {debuff}"
+      allTargets: "Все противники"
+      areaCheckLabel: "{actor} → все противники"
+      areaCheckLog: "Бросок по всем противникам: {faces}."
       itemAction: "{item} ×{count}"
 annotation: 'Джим ди Гриз снова в деле: аферы, побеги, чужие планеты и стальные нервы. Интерактивная история по
   мотивам Гарри Гаррисона, где один неверный шаг может стоить свободы.'

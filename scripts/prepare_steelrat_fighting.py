@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from statistics import median
 
@@ -19,6 +20,15 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 SRC = Path('/home/vlad/DeepSeekHome2/pic_v2/steelrat/fighting')
 OUT_ROOT = ROOT / 'games/steel-rat/assets/enemies'
+WEAPON_SRC = Path('/home/vlad/DeepSeekHome2/pic_v2/steelrat/weapons')
+WEAPON_OUT_ROOT = ROOT / 'games/steel-rat/assets/player/actions'
+WEAPON_SETS = [
+    ('gr', 'grenade'),
+    ('mace', 'mace'),
+    ('sword', 'sword'),
+    ('kn', 'knife'),
+    ('stick', 'staff'),
+]
 
 CANVAS = 512
 BASELINE = 496
@@ -66,14 +76,18 @@ HFLIP_CHARACTERS: set[str] = {
 CHARACTER_SCALE_MULTIPLIERS: dict[str, float] = {
     'player': 1.22,
     'player_armour': 1.22,
-    # Амбал / «Громилы» в таверне должны быть заметно крупнее Новобранца.
-    'ambal': 1.6,
+    # Амбал / «Громилы» в таверне — всего на 5% выше Арбутнота.
+    'ambal': 1.4272,
     # Орангутан-«Верзила» на арене — примерно на 20% выше Новобранца.
     'orang': 1.46,
     # Лев на арене — тоже примерно на 20% выше Новобранца.
     'lion': 1.4,
     # Волк чуть крупнее исходного варианта (+5%).
     'wolf': 1.05,
+    # Волосатый Гарри — размером с бойца с арены (grunt / arena-brute).
+    'harry': 1.2954,
+    # Робот-стражник — размером с Арбутнота.
+    'robot': 1.0728,
 }
 
 
@@ -237,11 +251,100 @@ def build_character(source: str, target_id: str, scale: float) -> None:
     )
 
 
+def weapon_frame_number(path: Path) -> int:
+    match = re.search(r'(\d+)$', path.stem)
+    if not match:
+        raise SystemExit(f'cannot read weapon frame number: {path}')
+    return int(match.group(1))
+
+
+def build_weapon_actions(scale: float) -> None:
+    """Анимации использования предметов/оружия в руках обычного игрока."""
+    WEAPON_OUT_ROOT.mkdir(parents=True, exist_ok=True)
+    animations: dict[str, list[str]] = {}
+    frame_heights: dict[str, list[int]] = {}
+    total_frames = 0
+    for prefix, name in WEAPON_SETS:
+        paths = sorted(WEAPON_SRC.glob(f'{prefix}*.png'), key=weapon_frame_number)
+        if not paths:
+            raise SystemExit(f'no weapon frames: {prefix}')
+        source_images = [Image.open(path).convert('RGBA') for path in paths]
+        heights = []
+        for image in source_images:
+            box = content_box(image)
+            heights.append(0 if box is None else box[3] - box[1])
+        median_height = median(heights)
+        reference_height = median([height for height in heights if height >= median_height * 0.65])
+        files: list[str] = []
+        output_heights: list[int] = []
+        for index, (path, image) in enumerate(zip(paths, source_images), 1):
+            box = content_box(image)
+            if box is None:
+                raise SystemExit(f'empty weapon frame: {path}')
+            frame_height = box[3] - box[1]
+            # В исходниках последние кадры посоха и гранаты нарисованы заметно
+            # меньшего размера. Подтягиваем их к масштабу остальных кадров серии.
+            if frame_height < reference_height * 0.65:
+                factor = reference_height / frame_height
+                image = image.resize(
+                    (max(1, round(image.width * factor)), max(1, round(image.height * factor))),
+                    Image.Resampling.LANCZOS,
+                )
+            if abs(scale - 1.0) > 0.001:
+                image = image.resize(
+                    (max(1, round(image.width * scale)), max(1, round(image.height * scale))),
+                    Image.Resampling.LANCZOS,
+                )
+            box = content_box(image)
+            if box is None:
+                raise SystemExit(f'empty weapon frame: {path}')
+            left, top, right, bottom = box
+            canvas = Image.new('RGBA', (CANVAS, CANVAS), (0, 0, 0, 0))
+            x = round(CANVAS / 2 - (left + right) / 2)
+            y = BASELINE - bottom
+            if x + left < MARGIN or x + right > CANVAS - MARGIN or y + top < MARGIN or y + bottom > BASELINE:
+                raise SystemExit(
+                    f'{path.name}: frame clipped at player scale '
+                    f'({x + left},{y + top},{x + right},{y + bottom})',
+                )
+            canvas.alpha_composite(image, (x, y))
+            output_box = content_box(canvas)
+            output_heights.append(0 if output_box is None else output_box[3] - output_box[1])
+            filename = f'{name}_{index}.webp'
+            canvas.save(WEAPON_OUT_ROOT / filename, 'WEBP', quality=84, method=4, alpha_quality=100)
+            files.append(filename)
+            total_frames += 1
+        animations[name] = files
+        frame_heights[name] = output_heights
+
+    expected = {name for files in animations.values() for name in files}
+    for stale in WEAPON_OUT_ROOT.glob('*.webp'):
+        if stale.name not in expected:
+            stale.unlink()
+    manifest = {
+        'source': 'pic_v2/steelrat/weapons',
+        'canvas': [CANVAS, CANVAS],
+        'scale': round(scale, 4),
+        'animations': animations,
+        'frameHeights': frame_heights,
+    }
+    (WEAPON_OUT_ROOT / 'actions.json').write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + '\n',
+        encoding='utf-8',
+    )
+    print(
+        f'weapons  -> actions   frames={total_frames:2} '
+        f'scale={scale:.3f} '
+        f'animations={",".join(f"{name}:{len(files)}" for name, files in animations.items())}'
+    )
+
+
 def main() -> None:
     scale = compute_global_scale()
     print(f'global scale={scale:.4f}')
     for source, target_id in CHARACTERS:
         build_character(source, target_id, scale)
+    build_weapon_actions(scale * CHARACTER_SCALE_MULTIPLIERS['player'])
 
 
 if __name__ == '__main__':

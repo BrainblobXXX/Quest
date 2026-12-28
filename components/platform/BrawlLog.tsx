@@ -123,7 +123,7 @@ export function BrawlLog({
           formula={dice.formula}
           label={dice.label}
           sound={sound}
-          soundVolume={0.595}
+          soundVolume={0.5355}
           sequential={dice.faces.length > 1}
           rollDurationMs={420}
           hideAfterMs={CORE_TIMING.resultHold}
