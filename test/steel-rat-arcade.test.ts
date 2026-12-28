@@ -189,11 +189,40 @@ test('arcade can start guard and robot brawls', () => {
     assert.ok(config?.availableItems?.includes('medkit'));
     assert.equal(config?.outcomes?.smoke?.result, 'stun');
     assert.equal(config?.outcomes?.sleep?.result, 'stun');
-    const session = dispatch(
-      createSession(arcade.story, 1, createBuiltinRegistry()),
+    const registry = createBuiltinRegistry();
+    let session = dispatch(
+      createSession(arcade.story, 1, registry),
       { type: 'activity.start' },
     );
     assert.equal(session.state.activity?.pluginId, 'brawl');
+    // Стражник/робот ходят первыми (3 HP против 6 HP), затем управление
+    // переходит игроку — у player_armour должен быть доступен выбор действий.
+    for (let guard = 0; guard < 20; guard += 1) {
+      const activity = session.state.activity?.state as { pause?: string } | undefined;
+      if (activity?.pause === 'roll') {
+        session = dispatch(session, { type: 'activity.event', event: { type: 'roll:done' } });
+        continue;
+      }
+      if (activity?.pause === 'attack') {
+        session = dispatch(session, { type: 'activity.event', event: { type: 'impact' } });
+        continue;
+      }
+      if (activity?.pause === 'action') {
+        session = dispatch(session, { type: 'activity.event', event: { type: 'continue' } });
+        continue;
+      }
+      break;
+    }
+    const state = session.state.activity?.state as
+      | { order?: string[]; turnIndex?: number }
+      | undefined;
+    assert.ok(state?.order?.[state.turnIndex ?? 0]?.startsWith('party:'));
+    const view = registry.get('brawl')?.view?.(session.state.activity?.state);
+    const node = view?.body[0];
+    assert.equal(node?.type, 'activity');
+    if (node?.type === 'activity') {
+      assert.ok(node.layout.actions.some((action) => action.action?.startsWith('ability|')));
+    }
   }
 });
 

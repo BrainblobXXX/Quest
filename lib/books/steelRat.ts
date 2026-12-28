@@ -180,4 +180,8 @@ export const steelRatBookAdapter: BookAdapter = {
   subscribeOptions(): () => void {
     return () => {};
   },
+
+  menuMusic(core: LoadedCoreGame): string {
+    return `${core.assetBase}assets/sounds/music/steelrat-intro.mp3`;
+  },
 };

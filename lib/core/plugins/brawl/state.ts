@@ -47,8 +47,12 @@ export function currentParticipant(state: BrawlState): BrawlParticipant | undefi
 }
 
 /** Игрок управляет только персонажем player; союзники ходят под управлением бота. */
+export function isPlayerCharacterId(characterId: string): boolean {
+  return characterId === 'player' || characterId === 'player_armour';
+}
+
 export function isPlayerControlled(participant: BrawlParticipant): boolean {
-  return participant.side === 'party' && participant.characterId === 'player';
+  return participant.side === 'party' && isPlayerCharacterId(participant.characterId);
 }
 
 export function livingParticipants(state: BrawlState, side?: BrawlSide): BrawlParticipant[] {

@@ -10446,3 +10446,30 @@ body.library-preview-open .control-panel::after {
   border-color: #6d7a68;
   color: #fff3d0;
 }
+
+/* Brawl: комиксные всплывающие окошки над бойцами. */
+.brawl-team-fighter {
+  position: relative;
+}
+.brawl-comic-burst {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  z-index: 20;
+  width: clamp(81px, 8.25vw, 117px);
+  pointer-events: none;
+  filter: drop-shadow(0 5px 0 rgba(0, 0, 0, .55));
+  animation: brawl-comic-float 900ms cubic-bezier(.18, .8, .3, 1) forwards;
+}
+.brawl-comic-burst svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+@keyframes brawl-comic-float {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(.55) rotate(-6deg); }
+  16% { opacity: 1; transform: translate(-50%, 0) scale(1.08) rotate(-5deg); }
+  55% { opacity: 1; transform: translate(-50%, -24px) scale(1.02) rotate(-4deg); }
+  100% { opacity: 0; transform: translate(-50%, -78px) scale(.94) rotate(-3deg); }
+}

@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CoreActivityNode } from '@/lib/core';
 import { SpriteView } from './SpriteView';
 import { BrawlLog } from './BrawlLog';
+import { BrawlComicBurst, brawlComicWord, type BrawlComicKind } from './BrawlComicBurst';
 import { DiceView } from './DiceView';
 import { FishingChanceProvider, FishingRing, StopChanceBar } from './StopChanceBar';
 import { TaphophobiaBreathRing } from './TaphophobiaBreathRing';
@@ -15,13 +16,108 @@ import { TaphophobiaPick } from './TaphophobiaPick';
 
 export function GenericActivityView({ node, onAction, assetBase, assetVersion }: { node: CoreActivityNode; onAction: (action: string) => void; assetBase: string; assetVersion?: string }) {
   const { layout } = node;
+  const brawlMode = node.presentation === 'brawl';
   const [selectedBrawlTarget, setSelectedBrawlTarget] = useState<string | null>(null);
+  const [brawlComicBursts, setBrawlComicBursts] = useState<
+    Record<string, { id: number; text: string; kind: BrawlComicKind }>
+  >({});
+  const previousBrawlVisualsRef = useRef<Map<string, string>>(new Map());
+  const brawlComicTimersRef = useRef<Map<string, number>>(new Map());
+  const brawlComicIdRef = useRef(0);
 
   useEffect(() => {
     setSelectedBrawlTarget(null);
   }, [node]);
 
-  const brawlMode = node.presentation === 'brawl';
+  useEffect(() => {
+    if (!brawlMode) return;
+    const team = layout.stage?.team;
+    if (!team) return;
+    const nextVisuals = new Map<string, string>();
+    const entries: Array<{ key: string; visual: string; seed: string }> = [];
+    const sides = [
+      ['party', team.party ?? []],
+      ['enemies', team.enemies ?? []],
+    ] as const;
+    for (const [side, actors] of sides) {
+      actors.forEach((actor, index) => {
+        const key = `${side}:${index}:${actor.label ?? ''}`;
+        const visual = actor.state ?? 'passive';
+        nextVisuals.set(key, visual);
+        entries.push({
+          key,
+          visual,
+          seed: `${key}:${visual}:${actor.animationKey ?? ''}`,
+        });
+      });
+    }
+    const previous = previousBrawlVisualsRef.current;
+    const bursts: Array<{ key: string; id: number; text: string; kind: BrawlComicKind }> = [];
+    let targetReaction = false;
+    for (const entry of entries) {
+      const previousVisual = previous.get(entry.key);
+      if (!previousVisual || previousVisual === entry.visual) continue;
+      if (entry.visual === 'block' || entry.visual === 'hurt') {
+        targetReaction = true;
+        bursts.push({
+          key: entry.key,
+          id: brawlComicIdRef.current += 1,
+          text: brawlComicWord(entry.visual, entry.seed),
+          kind: entry.visual,
+        });
+      } else if (entry.visual === 'death') {
+        bursts.push({
+          key: entry.key,
+          id: brawlComicIdRef.current += 1,
+          text: brawlComicWord(entry.visual, entry.seed),
+          kind: entry.visual,
+        });
+      }
+      // 'attack' намеренно не показываем в начале удара: окно атаки
+      // появляется ниже, когда цель уже получила block/hurt (impact).
+    }
+    if (targetReaction) {
+      // Удар завершился — показываем звук атаки вместе с реакцией цели.
+      for (const entry of entries) {
+        if (entry.visual !== 'attack') continue;
+        const previousVisual = previous.get(entry.key);
+        if (previousVisual !== 'attack') continue;
+        bursts.push({
+          key: entry.key,
+          id: brawlComicIdRef.current += 1,
+          text: brawlComicWord('attack', entry.seed),
+          kind: 'attack',
+        });
+      }
+    }
+    previousBrawlVisualsRef.current = nextVisuals;
+    if (bursts.length === 0) return;
+    setBrawlComicBursts((current) => {
+      const next = { ...current };
+      for (const burst of bursts) next[burst.key] = { id: burst.id, text: burst.text, kind: burst.kind };
+      return next;
+    });
+    for (const burst of bursts) {
+      const oldTimer = brawlComicTimersRef.current.get(burst.key);
+      if (oldTimer !== undefined) window.clearTimeout(oldTimer);
+      const timer = window.setTimeout(() => {
+        brawlComicTimersRef.current.delete(burst.key);
+        setBrawlComicBursts((current) => {
+          if (current[burst.key]?.id !== burst.id) return current;
+          const next = { ...current };
+          delete next[burst.key];
+          return next;
+        });
+      }, 900);
+      brawlComicTimersRef.current.set(burst.key, timer);
+    }
+  }, [brawlMode, layout.stage?.team]);
+
+  useEffect(() => () => {
+    for (const timer of brawlComicTimersRef.current.values()) window.clearTimeout(timer);
+    brawlComicTimersRef.current.clear();
+  }, []);
+
   const brawlTargets = (() => {
     if (!brawlMode) return [];
     const byId = new Map<string, { id: string; name: string; hp?: number; maxHp?: number }>();
@@ -253,30 +349,40 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
           ) : layout.stage?.team && ((layout.stage.team.party?.length ?? 0) + (layout.stage.team.enemies?.length ?? 0) > 0) ? (
             <div className="brawl-team-stage" data-enemies={(layout.stage.team.enemies ?? []).length}>
               <div className="brawl-team-side is-party" data-count={(layout.stage.team.party ?? []).length}>
-                {(layout.stage.team.party ?? []).map((actor, index) => (
-                  <div className="brawl-team-fighter" data-visual={actor.state} key={`party-${actor.label ?? index}-${actor.animationKey ?? 'a'}`}>
-                    <SpriteView asset={actor.asset} frames={actor.frames} state={actor.state ?? 'passive'} fps={actor.fps ?? 7} assetBase={assetBase} assetVersion={assetVersion} loop={actor.loop !== false} mirror={actor.mirror === true} crossfadeMs={actor.crossfadeMs ?? 0} desync={actor.desync === true} desyncKey={`party:${index}:${actor.label ?? ''}`} loopPauseMs={actor.loopPauseMs ?? 0} />
-                    {actor.label && <div className="attrition-stage-label">{actor.label}</div>}
-                    {actor.hp !== undefined && actor.maxHp !== undefined && (
-                      <div className="brawl-team-hp" aria-label={`Жизни: ${actor.hp} из ${actor.maxHp}`}>
-                        ♥ {actor.hp}/{actor.maxHp}
-                      </div>
-                    )}
-                  </div>
-                ))}
+                {(layout.stage.team.party ?? []).map((actor, index) => {
+                  const actorKey = `party:${index}:${actor.label ?? ''}`;
+                  const burst = brawlComicBursts[actorKey];
+                  return (
+                    <div className="brawl-team-fighter" data-visual={actor.state} key={`party-${actor.label ?? index}-${actor.animationKey ?? 'a'}`}>
+                      <SpriteView asset={actor.asset} frames={actor.frames} state={actor.state ?? 'passive'} fps={actor.fps ?? 7} assetBase={assetBase} assetVersion={assetVersion} loop={actor.loop !== false} mirror={actor.mirror === true} crossfadeMs={actor.crossfadeMs ?? 0} desync={actor.desync === true} desyncKey={actorKey} loopPauseMs={actor.loopPauseMs ?? 0} />
+                      {burst && <BrawlComicBurst key={burst.id} kind={burst.kind} text={burst.text} />}
+                      {actor.label && <div className="attrition-stage-label">{actor.label}</div>}
+                      {actor.hp !== undefined && actor.maxHp !== undefined && (
+                        <div className="brawl-team-hp" aria-label={`Жизни: ${actor.hp} из ${actor.maxHp}`}>
+                          ♥ {actor.hp}/{actor.maxHp}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
               <div className="brawl-team-side is-enemies" data-count={(layout.stage.team.enemies ?? []).length}>
-                {(layout.stage.team.enemies ?? []).map((actor, index) => (
-                  <div className="brawl-team-fighter" data-visual={actor.state} key={`enemy-${actor.label ?? index}-${actor.animationKey ?? 'a'}`}>
-                    <SpriteView asset={actor.asset} frames={actor.frames} state={actor.state ?? 'passive'} fps={actor.fps ?? 7} assetBase={assetBase} assetVersion={assetVersion} loop={actor.loop !== false} mirror={actor.mirror === true} crossfadeMs={actor.crossfadeMs ?? 0} desync={actor.desync === true} desyncKey={`enemy:${index}:${actor.label ?? ''}`} loopPauseMs={actor.loopPauseMs ?? 0} />
-                    {actor.label && <div className="attrition-stage-label">{actor.label}</div>}
-                    {actor.hp !== undefined && actor.maxHp !== undefined && (
-                      <div className="brawl-team-hp" aria-label={`Жизни: ${actor.hp} из ${actor.maxHp}`}>
-                        ♥ {actor.hp}/{actor.maxHp}
-                      </div>
-                    )}
-                  </div>
-                ))}
+                {(layout.stage.team.enemies ?? []).map((actor, index) => {
+                  const actorKey = `enemies:${index}:${actor.label ?? ''}`;
+                  const burst = brawlComicBursts[actorKey];
+                  return (
+                    <div className="brawl-team-fighter" data-visual={actor.state} key={`enemy-${actor.label ?? index}-${actor.animationKey ?? 'a'}`}>
+                      <SpriteView asset={actor.asset} frames={actor.frames} state={actor.state ?? 'passive'} fps={actor.fps ?? 7} assetBase={assetBase} assetVersion={assetVersion} loop={actor.loop !== false} mirror={actor.mirror === true} crossfadeMs={actor.crossfadeMs ?? 0} desync={actor.desync === true} desyncKey={actorKey} loopPauseMs={actor.loopPauseMs ?? 0} />
+                      {burst && <BrawlComicBurst key={burst.id} kind={burst.kind} text={burst.text} />}
+                      {actor.label && <div className="attrition-stage-label">{actor.label}</div>}
+                      {actor.hp !== undefined && actor.maxHp !== undefined && (
+                        <div className="brawl-team-hp" aria-label={`Жизни: ${actor.hp} из ${actor.maxHp}`}>
+                          ♥ {actor.hp}/{actor.maxHp}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           ) : layout.stage?.showPrimary !== false && (

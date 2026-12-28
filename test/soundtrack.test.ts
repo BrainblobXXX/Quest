@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import fs, { readFileSync } from 'node:fs';
 import { parsePackageYaml } from '../lib/core/package';
 import { selectSoundtrack } from '../lib/core/soundtrack';
 
@@ -30,4 +30,10 @@ test('soundtrack zones: bar, battle and story select their own tracks', () => {
 
   const steel = load('steel-rat');
   assert.equal(selectSoundtrack(steel.story.soundtrack, 'prolog').tracks?.length, 3);
+  assert.equal(
+    selectSoundtrack(steel.story.soundtrack, 'brawl_tavern', ['brawl']).src,
+    'assets/sounds/music/steelrat-spy-funk.mp3',
+  );
+  assert.ok(fs.existsSync('games/steel-rat/assets/sounds/music/steelrat-intro.mp3'));
+  assert.ok(fs.existsSync('games/steel-rat/assets/sounds/music/steelrat-spy-funk.mp3'));
 });

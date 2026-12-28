@@ -1,7 +1,12 @@
 # soundtrack.md
 
-Планируемая музыка. В runtime пока **не подключена**: `story.yaml` без `music`.
-Старые 4 трека SteelRat удалены.
+Музыка подключена в runtime через `plugins.soundtrack`:
+
+- меню — `assets/sounds/music/steelrat-intro.mp3` (loop);
+- бой (`brawl`) — `assets/sounds/music/steelrat-spy-funk.mp3`;
+- обычные сцены — плейлист `steelrat-calm / steelrat-danger / steelrat-tense`.
+
+Таблица ниже — историческая палитра настроений.
 
 ## Палитра
 

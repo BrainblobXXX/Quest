@@ -12,6 +12,7 @@ import {
   currentParticipant,
   getText,
   isPlayerControlled,
+  isPlayerCharacterId,
   livingParticipants,
   participantById,
   statusTitles,
@@ -216,7 +217,7 @@ function buildLayout(state: BrawlState): CoreActivityLayout {
             label: state.lastCheck.label,
             actor: lastActor?.side === 'enemies'
               ? 'enemy' as const
-              : lastActor?.characterId === 'player'
+              : lastActor && isPlayerCharacterId(lastActor.characterId)
                 ? 'player' as const
                 : 'ally' as const,
             name: lastActor?.name,

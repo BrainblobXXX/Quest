@@ -750,7 +750,8 @@ export default function CoreGameScreen({
       participants?: Array<{ side?: string; characterId?: string; hp?: number }>;
     } | undefined;
     return state?.participants?.find(
-      (participant) => participant.side === 'party' && participant.characterId === 'player',
+      (participant) => participant.side === 'party'
+        && (participant.characterId === 'player' || participant.characterId === 'player_armour'),
     )?.hp;
   })();
   const brawlFlashKey = `${scene.id}:${brawlActivity?.pluginId ?? ''}`;
