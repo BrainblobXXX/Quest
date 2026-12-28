@@ -12,11 +12,16 @@ export type CoreActivityStatusItem = {
 export type CoreActivityStageSprite = {
   asset?: string;
   frames?: readonly string[];
-  state?: 'passive' | 'attack' | 'death' | 'static' | 'block';
+  state?: 'passive' | 'attack' | 'hurt' | 'death' | 'static' | 'block';
   loop?: boolean;
   fps?: number;
   animationKey?: string | number;
   label?: string;
+  hp?: number;
+  maxHp?: number;
+  crossfadeMs?: number;
+  desync?: boolean;
+  loopPauseMs?: number;
   mirror?: boolean;
 };
 
@@ -30,7 +35,7 @@ export type CoreActivityStage = {
   glyph?: string;
   asset?: string;
   frames?: readonly string[];
-  state?: 'passive' | 'attack' | 'death' | 'static' | 'block';
+  state?: 'passive' | 'attack' | 'hurt' | 'death' | 'static' | 'block';
   loop?: boolean;
   hit?: boolean;
   animate?: boolean;
@@ -45,7 +50,13 @@ export type CoreActivityStage = {
   count?: number;
   /** Отразить спрайт по горизонтали (например, противника справа лицом к центру). */
   mirror?: boolean;
-  secondary?: { asset?: string; frames?: readonly string[]; state?: 'passive' | 'attack' | 'death' | 'static' | 'block'; loop?: boolean; fps?: number; animationKey?: string | number; label?: string; count?: number; mirror?: boolean };
+  /** Длительность crossfade между кадрами, мс. */
+  crossfadeMs?: number;
+  /** Разнести фазу одинаковых loop-анимаций между экземплярами. */
+  desync?: boolean;
+  /** Пауза перед следующим проходом loop-анимации, мс. */
+  loopPauseMs?: number;
+  secondary?: { asset?: string; frames?: readonly string[]; state?: 'passive' | 'attack' | 'hurt' | 'death' | 'static' | 'block'; loop?: boolean; fps?: number; animationKey?: string | number; label?: string; count?: number; mirror?: boolean; crossfadeMs?: number };
   /** Отрядные бойцы: слева party, справа enemies. */
   team?: { party?: readonly CoreActivityStageSprite[]; enemies?: readonly CoreActivityStageSprite[] };
 };
@@ -59,6 +70,11 @@ export type CoreActivityAction = {
   icon?: string;
   /** Дополнительная строка под подписью (например, номер контакта). */
   detail?: string;
+  /** Куда направлено действие (для двухэтапного выбора цели в brawl). */
+  targetId?: string;
+  targetName?: string;
+  targetHp?: number;
+  targetMaxHp?: number;
   disabled?: boolean;
 };
 
@@ -71,6 +87,8 @@ export type CoreActivityLayout = {
     formula?: string;
     label?: string;
     actor?: 'player' | 'enemy' | 'ally';
+    /** Имя бойца для карточки броска (союзник/противник). */
+    name?: string;
   };
   stage?: CoreActivityStage;
   actions: readonly CoreActivityAction[];

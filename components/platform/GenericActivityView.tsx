@@ -1,7 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import type { CoreActivityNode } from '@/lib/core';
 import { SpriteView } from './SpriteView';
+import { BrawlLog } from './BrawlLog';
 import { DiceView } from './DiceView';
 import { FishingChanceProvider, FishingRing, StopChanceBar } from './StopChanceBar';
 import { TaphophobiaBreathRing } from './TaphophobiaBreathRing';
@@ -13,6 +15,48 @@ import { TaphophobiaPick } from './TaphophobiaPick';
 
 export function GenericActivityView({ node, onAction, assetBase, assetVersion }: { node: CoreActivityNode; onAction: (action: string) => void; assetBase: string; assetVersion?: string }) {
   const { layout } = node;
+  const [selectedBrawlTarget, setSelectedBrawlTarget] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelectedBrawlTarget(null);
+  }, [node]);
+
+  const brawlMode = node.presentation === 'brawl';
+  const brawlTargets = (() => {
+    if (!brawlMode) return [];
+    const byId = new Map<string, { id: string; name: string; hp?: number; maxHp?: number }>();
+    for (const action of layout.actions) {
+      if (!action.targetId || byId.has(action.targetId)) continue;
+      byId.set(action.targetId, {
+        id: action.targetId,
+        name: action.targetName ?? action.targetId,
+        hp: action.targetHp,
+        maxHp: action.targetMaxHp,
+      });
+    }
+    return [...byId.values()];
+  })();
+  const autoBrawlTarget = brawlTargets.length <= 1 ? brawlTargets[0]?.id ?? null : null;
+  const activeBrawlTarget = brawlTargets.length > 1 && selectedBrawlTarget && brawlTargets.some((target) => target.id === selectedBrawlTarget)
+    ? selectedBrawlTarget
+    : autoBrawlTarget;
+  const brawlTargetStage = brawlMode && brawlTargets.length > 1 && activeBrawlTarget === null;
+  const brawlSelectedTarget = activeBrawlTarget
+    ? brawlTargets.find((target) => target.id === activeBrawlTarget) ?? null
+    : null;
+  const displayedActions = brawlMode
+    ? brawlTargetStage
+      ? []
+      : layout.actions
+          .filter((action) => !activeBrawlTarget || !action.targetId || action.targetId === activeBrawlTarget)
+          .map((action, index) => {
+            const targetSuffix = action.targetName ? ` → ${action.targetName}` : '';
+            const label = targetSuffix && action.label.endsWith(targetSuffix)
+              ? action.label.slice(0, -targetSuffix.length)
+              : action.label;
+            return { ...action, label, shortcut: String.fromCharCode(65 + index) };
+          })
+    : layout.actions;
   const breathMode = node.presentation === 'taphophobia' && layout.stage?.kind === 'breath' && Boolean(layout.stopChance);
   const phoneMode = node.presentation === 'taphophobia' && layout.stage?.kind === 'phone' && Boolean(layout.phone);
   const nailsMode = node.presentation === 'taphophobia' && layout.stage?.kind === 'nails' && Boolean(layout.nails);
@@ -95,23 +139,34 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
               </span>
             ))}
           </div>
-          <div className="combat-log" aria-live="polite">
-            {layout.log.slice(-12).map((line, index, lines) => (
-              <div key={`${line}-${index}`} className={index === lines.length - 1 ? 'combat-log-last' : ''}>
-                &gt; {line}
-              </div>
-            ))}
-            {layout.dice && (
-              <DiceView
-                actor={layout.dice.actor ?? 'player'}
-                faces={layout.dice.faces}
-                total={layout.dice.total}
-                formula={layout.dice.formula}
-                label={layout.dice.label}
-              />
-            )}
-          </div>
-          {layout.chance && (
+          {node.presentation === 'brawl' ? (
+            <BrawlLog
+              log={layout.log}
+              dice={layout.dice}
+              actionKey={layout.stage?.animationKey}
+              assetBase={assetBase}
+              assetVersion={assetVersion}
+            />
+          ) : (
+            <div className="combat-log" aria-live="polite">
+              {layout.log.slice(-12).map((line, index, lines) => (
+                <div key={`${line}-${index}`} className={index === lines.length - 1 ? 'combat-log-last' : ''}>
+                  &gt; {line}
+                </div>
+              ))}
+              {layout.dice && (
+                <DiceView
+                  actor={layout.dice.actor ?? 'player'}
+                  name={layout.dice.name}
+                  faces={layout.dice.faces}
+                  total={layout.dice.total}
+                  formula={layout.dice.formula}
+                  label={layout.dice.label}
+                />
+              )}
+            </div>
+          )}
+          {layout.chance && !(node.presentation === 'brawl' && layout.dice) && (
             <div className="generic-activity-chance">
               {layout.chance.label} · {Math.round(layout.chance.chance * 100)}%
               {layout.chance.result && ` · ${layout.chance.result === 'success' ? 'УСПЕХ' : 'ПРОВАЛ'}`}
@@ -120,21 +175,59 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
           {layout.stopChance && !breathMode && (
             <StopChanceBar ringMode={layout.stage?.kind === 'bite' || layout.stage?.kind === 'fight'} />
           )}
-          {!phoneMode && (
-          <div className="choices combat-choices">
-            {layout.actions.map((action) => (
-              <button
-                key={action.id}
-                type="button"
-                className="choice"
-                disabled={action.disabled}
-                data-shortcut={action.shortcut}
-                onClick={() => onAction(action.action ?? action.id)}
-              >
-                {action.shortcut ? `${action.shortcut}. ` : ''}{action.label}
-              </button>
-            ))}
-          </div>
+          {!phoneMode && brawlTargetStage && (
+            <div className="brawl-target-stage">
+              <div className="brawl-target-hint">1. Кого атакуем?</div>
+              <div className="choices combat-choices">
+                {brawlTargets.map((target, index) => {
+                  const shortcut = String.fromCharCode(65 + index);
+                  const hp = target.hp !== undefined && target.maxHp !== undefined
+                    ? ` · ♥ ${target.hp}/${target.maxHp}`
+                    : '';
+                  return (
+                    <button
+                      key={target.id}
+                      type="button"
+                      className="choice"
+                      data-shortcut={shortcut}
+                      onClick={() => setSelectedBrawlTarget(target.id)}
+                    >
+                      {shortcut}. {target.name}{hp}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {!phoneMode && !brawlTargetStage && (
+            <>
+              {brawlMode && brawlTargets.length > 1 && brawlSelectedTarget && (
+                <div className="brawl-target-bar">
+                  <button
+                    type="button"
+                    className="brawl-target-back"
+                    onClick={() => setSelectedBrawlTarget(null)}
+                  >
+                    ← Другая цель
+                  </button>
+                  <span>2. Действие · цель: {brawlSelectedTarget.name}</span>
+                </div>
+              )}
+              <div className="choices combat-choices">
+                {displayedActions.map((action) => (
+                  <button
+                    key={action.id}
+                    type="button"
+                    className="choice"
+                    disabled={action.disabled}
+                    data-shortcut={action.shortcut}
+                    onClick={() => onAction(action.action ?? action.id)}
+                  >
+                    {action.shortcut ? `${action.shortcut}. ` : ''}{action.label}
+                  </button>
+                ))}
+              </div>
+            </>
           )}
         </div>
         <aside className={`fishing-visual generic-activity-stage stage-${layout.stage?.kind ?? 'idle'}`}>
@@ -158,20 +251,30 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
               onAction={onAction}
             />
           ) : layout.stage?.team && ((layout.stage.team.party?.length ?? 0) + (layout.stage.team.enemies?.length ?? 0) > 0) ? (
-            <div className="brawl-team-stage">
-              <div className="brawl-team-side is-party">
+            <div className="brawl-team-stage" data-enemies={(layout.stage.team.enemies ?? []).length}>
+              <div className="brawl-team-side is-party" data-count={(layout.stage.team.party ?? []).length}>
                 {(layout.stage.team.party ?? []).map((actor, index) => (
-                  <div className="brawl-team-fighter" key={`party-${actor.label ?? index}-${actor.animationKey ?? 'a'}`}>
-                    <SpriteView asset={actor.asset} frames={actor.frames} state={actor.state ?? 'passive'} fps={actor.fps ?? 7} assetBase={assetBase} loop={actor.loop !== false} mirror={actor.mirror === true} />
+                  <div className="brawl-team-fighter" data-visual={actor.state} key={`party-${actor.label ?? index}-${actor.animationKey ?? 'a'}`}>
+                    <SpriteView asset={actor.asset} frames={actor.frames} state={actor.state ?? 'passive'} fps={actor.fps ?? 7} assetBase={assetBase} assetVersion={assetVersion} loop={actor.loop !== false} mirror={actor.mirror === true} crossfadeMs={actor.crossfadeMs ?? 0} desync={actor.desync === true} desyncKey={`party:${index}:${actor.label ?? ''}`} loopPauseMs={actor.loopPauseMs ?? 0} />
                     {actor.label && <div className="attrition-stage-label">{actor.label}</div>}
+                    {actor.hp !== undefined && actor.maxHp !== undefined && (
+                      <div className="brawl-team-hp" aria-label={`Жизни: ${actor.hp} из ${actor.maxHp}`}>
+                        ♥ {actor.hp}/{actor.maxHp}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
-              <div className="brawl-team-side is-enemies">
+              <div className="brawl-team-side is-enemies" data-count={(layout.stage.team.enemies ?? []).length}>
                 {(layout.stage.team.enemies ?? []).map((actor, index) => (
-                  <div className="brawl-team-fighter" key={`enemy-${actor.label ?? index}-${actor.animationKey ?? 'a'}`}>
-                    <SpriteView asset={actor.asset} frames={actor.frames} state={actor.state ?? 'passive'} fps={actor.fps ?? 7} assetBase={assetBase} loop={actor.loop !== false} mirror={actor.mirror === true} />
+                  <div className="brawl-team-fighter" data-visual={actor.state} key={`enemy-${actor.label ?? index}-${actor.animationKey ?? 'a'}`}>
+                    <SpriteView asset={actor.asset} frames={actor.frames} state={actor.state ?? 'passive'} fps={actor.fps ?? 7} assetBase={assetBase} assetVersion={assetVersion} loop={actor.loop !== false} mirror={actor.mirror === true} crossfadeMs={actor.crossfadeMs ?? 0} desync={actor.desync === true} desyncKey={`enemy:${index}:${actor.label ?? ''}`} loopPauseMs={actor.loopPauseMs ?? 0} />
                     {actor.label && <div className="attrition-stage-label">{actor.label}</div>}
+                    {actor.hp !== undefined && actor.maxHp !== undefined && (
+                      <div className="brawl-team-hp" aria-label={`Жизни: ${actor.hp} из ${actor.maxHp}`}>
+                        ♥ {actor.hp}/{actor.maxHp}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -179,13 +282,13 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
           ) : layout.stage?.showPrimary !== false && (
             <div className="generic-stage-primary">
               {layout.stage?.frames?.length ? (
-                <SpriteView key={`stage-frames-${layout.stage.animationKey ?? 'default'}`} frames={layout.stage.frames} fps={layout.stage.fps ?? 10} assetBase={assetBase} loop={layout.stage.loop !== false} animate={layout.stage.animate !== false} durationMs={layout.stage.durationMs} sound={layout.stage.sound}>
+                <SpriteView key={`stage-frames-${layout.stage.animationKey ?? 'default'}`} frames={layout.stage.frames} fps={layout.stage.fps ?? 10} assetBase={assetBase} assetVersion={assetVersion} loop={layout.stage.loop !== false} animate={layout.stage.animate !== false} durationMs={layout.stage.durationMs} sound={layout.stage.sound} crossfadeMs={layout.stage.crossfadeMs ?? 0}>
                   {layout.stopChance && (layout.stage.kind === 'bite' || layout.stage.kind === 'fight') && (
                     <FishingRing variant={layout.stage.kind === 'fight' ? 'line' : 'bobber'} />
                   )}
                 </SpriteView>
               ) : layout.stage?.asset ? (
-                <SpriteView key={`stage-${layout.stage.animationKey ?? 'default'}`} asset={layout.stage.asset} state={layout.stage.state ?? 'passive'} fps={layout.stage.fps ?? 7} assetBase={assetBase} loop={layout.stage.loop !== false} durationMs={layout.stage.durationMs} mirror={layout.stage.mirror === true} />
+                <SpriteView key={`stage-${layout.stage.animationKey ?? 'default'}`} asset={layout.stage.asset} state={layout.stage.state ?? 'passive'} fps={layout.stage.fps ?? 7} assetBase={assetBase} assetVersion={assetVersion} loop={layout.stage.loop !== false} durationMs={layout.stage.durationMs} mirror={layout.stage.mirror === true} crossfadeMs={layout.stage.crossfadeMs ?? 0} />
               ) : (
                 <div className="fishing-stage">
                   <div className="fishing-glyph" aria-hidden="true">{layout.stage?.glyph ?? '⌁'}</div>
@@ -200,7 +303,7 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
           )}
           {!layout.stage?.team && layout.stage?.secondary && (
             <div className="attrition-secondary">
-              <SpriteView key={`secondary-${layout.stage.secondary.animationKey ?? 'default'}`} asset={layout.stage.secondary.asset} frames={layout.stage.secondary.frames} state={layout.stage.secondary.state ?? 'passive'} fps={layout.stage.secondary.fps ?? 7} assetBase={assetBase} loop={layout.stage.secondary.loop !== false} mirror={layout.stage.secondary.mirror === true} />
+              <SpriteView key={`secondary-${layout.stage.secondary.animationKey ?? 'default'}`} asset={layout.stage.secondary.asset} frames={layout.stage.secondary.frames} state={layout.stage.secondary.state ?? 'passive'} fps={layout.stage.secondary.fps ?? 7} assetBase={assetBase} assetVersion={assetVersion} loop={layout.stage.secondary.loop !== false} mirror={layout.stage.secondary.mirror === true} crossfadeMs={layout.stage.secondary.crossfadeMs ?? 0} />
               {layout.stage.secondary.label && <div className="attrition-stage-label">{layout.stage.secondary.label}{layout.stage.secondary.count !== undefined ? ` · ${layout.stage.secondary.count}` : ''}</div>}
             </div>
           )}

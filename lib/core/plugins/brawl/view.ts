@@ -11,6 +11,7 @@ import {
 import {
   currentParticipant,
   getText,
+  isPlayerControlled,
   livingParticipants,
   participantById,
   statusTitles,
@@ -20,7 +21,7 @@ import { formatText } from './text';
 function buildActions(state: BrawlState): CoreActivityAction[] {
   if (state.finish || state.done || state.pause) return [];
   const actor = currentParticipant(state);
-  if (!actor || actor.side !== 'party' || actor.hp <= 0) return [];
+  if (!actor || !isPlayerControlled(actor) || actor.hp <= 0) return [];
   const text = getText(state.config);
   const targets = livingParticipants(state, 'enemies');
   const actions: CoreActivityAction[] = [];
@@ -36,6 +37,10 @@ function buildActions(state: BrawlState): CoreActivityAction[] {
           : formatText(text, 'abilityTarget', { ability: ability.title, damage: ability.damage, target: target.name }),
         action: `ability|${abilityId}|${target.id}`,
         tone: 'primary',
+        targetId: target.id,
+        targetName: target.name,
+        targetHp: target.hp,
+        targetMaxHp: target.maxHp,
       });
     }
   }
@@ -44,21 +49,31 @@ function buildActions(state: BrawlState): CoreActivityAction[] {
     const allowed = new Set(availableItemIds(state.config));
     for (const item of itemDefinitions(state.config)) {
       const count = state.items[item.id] ?? 0;
-      if (count <= 0 || !allowed.has(item.id)) continue;
+      const charges = item.chargesPerBattle !== undefined
+        ? (state.itemCharges?.[item.id] ?? item.chargesPerBattle)
+        : count;
+      const availableCount = Math.min(count, charges);
+      if (availableCount <= 0 || !allowed.has(item.id)) continue;
+      if (item.kind === 'heal' && actor.hp >= actor.maxHp) continue;
+      const countForLabel = availableCount;
       const needsTarget = itemNeedsTarget(state.config, item);
       if (needsTarget) {
         for (const target of targets) {
           actions.push({
             id: `item-${item.id}-${target.id}`,
-            label: `${formatText(text, 'itemAction', { item: itemShortTitle(item), count })}${targets.length > 1 ? ` → ${target.name}` : ''}`,
+            label: `${formatText(text, 'itemAction', { item: itemShortTitle(item), count: countForLabel })}${targets.length > 1 ? ` → ${target.name}` : ''}`,
             action: `item|${item.id}|${target.id}`,
             tone: 'secondary',
+            targetId: target.id,
+            targetName: target.name,
+            targetHp: target.hp,
+            targetMaxHp: target.maxHp,
           });
         }
       } else {
         actions.push({
           id: `item-${item.id}`,
-          label: formatText(text, 'itemAction', { item: itemShortTitle(item), count }),
+          label: formatText(text, 'itemAction', { item: itemShortTitle(item), count: countForLabel }),
           action: `item|${item.id}`,
           tone: 'secondary',
         });
@@ -92,9 +107,19 @@ function buildLayout(state: BrawlState): CoreActivityLayout {
       : enemies[0] ?? state.participants.find((participant) => participant.side === 'enemies');
   const idleFps = state.config.idleFps ?? 1.5;
   const attackFps = state.config.actionFps ?? 1.5;
+  const reactionFps = state.config.reactionFps ?? attackFps;
   const deathFps = state.config.animationFps ?? 8;
+  const crossfadeFor = (visual: BrawlState['participants'][number]['visual']) => (
+    visual === 'passive' ? 140 : visual === 'attack' ? 60 : visual === 'death' ? 40 : 70
+  );
   const fpsFor = (visual: BrawlState['participants'][number]['visual']) => (
-    visual === 'passive' ? idleFps : visual === 'death' ? deathFps : attackFps
+    visual === 'passive'
+      ? idleFps
+      : visual === 'death'
+        ? deathFps
+        : visual === 'block' || visual === 'hurt'
+          ? reactionFps
+          : attackFps
   );
 
   const status: CoreActivityLayout['status'] = [
@@ -131,8 +156,9 @@ function buildLayout(state: BrawlState): CoreActivityLayout {
       state: primary?.visual ?? 'passive',
       loop: (primary?.visual ?? 'passive') === 'passive',
       fps: fpsFor(primary?.visual ?? 'passive'),
-      animationKey: state.actionSeq,
+      animationKey: primary && primary.hp <= 0 ? `dead-${primary.id}` : state.actionSeq,
       mirror: false,
+      crossfadeMs: crossfadeFor(primary?.visual ?? 'passive'),
       glyph: '⚔',
       label: primary?.name,
       ...(secondary?.sprite
@@ -142,8 +168,9 @@ function buildLayout(state: BrawlState): CoreActivityLayout {
               state: secondary.visual,
               loop: secondary.visual === 'passive',
               fps: fpsFor(secondary.visual),
-              animationKey: state.actionSeq,
+              animationKey: secondary.hp <= 0 ? `dead-${secondary.id}` : state.actionSeq,
               mirror: true,
+              crossfadeMs: crossfadeFor(secondary.visual),
               label: secondary.name,
             },
           }
@@ -154,22 +181,48 @@ function buildLayout(state: BrawlState): CoreActivityLayout {
           state: participant.visual,
           loop: participant.visual === 'passive',
           fps: fpsFor(participant.visual),
-          animationKey: state.actionSeq,
+          animationKey: participant.hp <= 0 ? `dead-${participant.id}` : state.actionSeq,
           label: participant.name,
+          hp: Math.max(0, participant.hp),
+          maxHp: participant.maxHp,
           mirror: false,
+          crossfadeMs: crossfadeFor(participant.visual),
+          desync: participant.visual === 'passive',
+          loopPauseMs: participant.visual === 'passive' ? 700 : 0,
         })),
         enemies: state.participants.filter((participant) => participant.side === 'enemies').map((participant) => ({
           asset: participant.sprite,
           state: participant.visual,
           loop: participant.visual === 'passive',
           fps: fpsFor(participant.visual),
-          animationKey: state.actionSeq,
+          animationKey: participant.hp <= 0 ? `dead-${participant.id}` : state.actionSeq,
           label: participant.name,
+          hp: Math.max(0, participant.hp),
+          maxHp: participant.maxHp,
           mirror: true,
+          crossfadeMs: crossfadeFor(participant.visual),
+          desync: participant.visual === 'passive',
+          loopPauseMs: participant.visual === 'passive' ? 700 : 0,
         })),
       },
     },
     actions: buildActions(state),
+    ...(state.pause === 'roll' && state.lastCheck && state.lastCheck.faces.length > 0
+      ? {
+          dice: {
+            faces: state.lastCheck.faces.map((face) => (face === text.headsWord ? 1 : 2)),
+            total: state.lastCheck.heads,
+            formula: `${state.lastCheck.coins}d2`,
+            label: state.lastCheck.label,
+            actor: lastActor?.side === 'enemies'
+              ? 'enemy' as const
+              : lastActor?.characterId === 'player'
+                ? 'player' as const
+                : 'ally' as const,
+            name: lastActor?.name,
+          },
+        }
+      : {}),
     ...(state.lastCheck
       ? {
           chance: {
@@ -188,17 +241,31 @@ function buildLayout(state: BrawlState): CoreActivityLayout {
 export function buildViewModel(state: BrawlState): CoreViewModel {
   const text = getText(state.config);
   const body: CoreViewNode[] = [{ type: 'activity', presentation: 'brawl', layout: buildLayout(state) }];
+  const actionDelayMs = Math.max(0, state.config.actionDelayMs ?? 2600);
+  const impactDelayMs = Math.round(actionDelayMs * Math.min(1, Math.max(0, state.config.impactRatio ?? 0.7)));
   if (state.finish) {
     body.push({
       type: 'auto',
       action: 'finish',
       delayMs: Math.max(0, state.config.finishDelayMs ?? 0),
     });
+  } else if (state.pause === 'roll') {
+    body.push({
+      type: 'auto',
+      action: 'roll:done',
+      delayMs: Math.max(0, state.config.rollDelayMs ?? 2000),
+    });
+  } else if (state.pause === 'attack') {
+    body.push({
+      type: 'auto',
+      action: 'impact',
+      delayMs: impactDelayMs,
+    });
   } else if (state.pause === 'action') {
     body.push({
       type: 'auto',
       action: 'continue',
-      delayMs: Math.max(0, state.config.actionDelayMs ?? 2900),
+      delayMs: actionDelayMs,
     });
   }
   return {

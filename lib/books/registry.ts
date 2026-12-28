@@ -97,6 +97,10 @@ export const BOOKS: Record<string, BookConfig> = {
     ],
     network: { present: false },
     options: [],
+    logo: 'game/steelrat-logo.webp',
+    menuBackground: 'game/steelrat-menu-bg.webp',
+    menuBackgroundPosition: 'center center',
+    menuClassName: 'steelrat-menu',
   },
 
   taphophobia: {

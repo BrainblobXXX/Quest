@@ -7,7 +7,7 @@ import type {
   BrawlStatuses,
 } from './types';
 import type { PluginContext } from '../../plugin';
-import { characterById } from './config';
+import { characterById, coinChance } from './config';
 import { formatText, resolveText } from './text';
 
 export function coinFlip(ctx: PluginContext | undefined): boolean {
@@ -44,6 +44,11 @@ export function participantById(state: BrawlState, id: string | undefined): Braw
 
 export function currentParticipant(state: BrawlState): BrawlParticipant | undefined {
   return participantById(state, state.order[state.turnIndex]);
+}
+
+/** Игрок управляет только персонажем player; союзники ходят под управлением бота. */
+export function isPlayerControlled(participant: BrawlParticipant): boolean {
+  return participant.side === 'party' && participant.characterId === 'player';
 }
 
 export function livingParticipants(state: BrawlState, side?: BrawlSide): BrawlParticipant[] {
@@ -97,7 +102,7 @@ export function createParticipants(config: BrawlConfig, _ctx: PluginContext | un
   return participants;
 }
 
-export function rollCoins(ctx: PluginContext | undefined, text: Record<string, string>): {
+export function rollCoins(ctx: PluginContext | undefined, text: Record<string, string>, coins = 3): {
   faces: string[];
   heads: number;
 } {
@@ -105,7 +110,7 @@ export function rollCoins(ctx: PluginContext | undefined, text: Record<string, s
   const tailsWord = formatText(text, 'tailsWord');
   const faces: string[] = [];
   let heads = 0;
-  for (let i = 0; i < 3; i += 1) {
+  for (let i = 0; i < coins; i += 1) {
     if (coinFlip(ctx)) {
       faces.push(headsWord);
       heads += 1;
@@ -116,14 +121,15 @@ export function rollCoins(ctx: PluginContext | undefined, text: Record<string, s
   return { faces, heads };
 }
 
-export function makeCheck(label: string, heads: number): BrawlCheck {
+export function makeCheck(label: string, heads: number, coins = 3, need = 2, faces: readonly string[] = []): BrawlCheck {
   return {
     label,
-    coins: 3,
+    coins,
     heads,
-    need: 2,
-    success: heads >= 2,
-    chance: 0.5,
+    need,
+    faces,
+    success: heads >= need,
+    chance: coinChance(coins, need),
   };
 }
 

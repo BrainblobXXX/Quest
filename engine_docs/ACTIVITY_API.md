@@ -75,7 +75,7 @@ type PluginManifest = {
 
 ### Brawl
 
-`brawl` — пошаговая потасовка отрядов 1–3 на 1–3. У каждого бойца 3 HP,
+`brawl` — пошаговая потасовка отрядов 1–4 на 1–4. У каждого бойца 3 HP,
 две способности и до четырёх дебаффов (`bleed`, `stun`, `weak`, `vulnerable`).
 Порядок хода в начале раунда: меньший HP раньше, равенство решает монетка;
 порядок фиксируется на раунд. Атака проверяется тремя монетами (орлов не меньше
@@ -91,17 +91,17 @@ type PluginManifest = {
 - `items` — роли предметов: `id`, `itemId` и/или `counterId`, `title`,
   `shortTitle`, `kind` (`smoke`/`sleep`/`belt`/`heal`), `heal`, `useText`;
 - `text` — локализованные подписи и шаблоны сообщений;
-- `idleFps` / `actionFps` / `animationFps` — частота idle, attack/block и death;
+- `idleFps` / `actionFps` / `reactionFps` / `animationFps` — частота idle, attack, block/hurt и death;
 - `actionDelayMs` — пауза после атаки/блока перед следующим ходом;
 - `finishDelayMs` — пауза перед переходом после победы/поражения.
 
-Сцена задаёт `party` (по умолчанию `['player']`), `enemies` (1–3 id),
+Сцена задаёт `party` (по умолчанию `['player']`), `enemies` (1–4 id),
 `allowItems`, `availableItems`, `outcomes`, `winScene`, `loseScene`.
 События activity: `ability|<abilityId>|<participantId>`, `item|<role>`,
 `item|<role>|<participantId>` и `finish` (после паузы).
 
 При победе/поражении плагин оставляет death-анимацию активной и через
-`finishDelayMs` (в «Стальной крысе» 1750 мс = 1.25 с анимации + 0.5 с после)
+`finishDelayMs` (в «Стальной крысе» 1000 мс = 0.48 с анимации + 0.52 с после)
 автоматически завершает activity переходом `goto`. View показывает
 участников, их HP и дебаффы, текущий ход, лог и доступные способности/предметы;
 анимации берутся из JSON (`passive`/`attack`/`block`/`death`).

@@ -326,9 +326,10 @@ export function BookShell({
         core={prepared.game}
         onExit={gameOnExit}
         onRestart={isStandalone ? undefined : restartGame}
-        saveProgress={prepared.saveProgress}
-        resume={start.resume}
+        saveProgress={mode?.kind === 'arcade' ? false : prepared.saveProgress}
+        resume={mode?.kind === 'arcade' ? false : start.resume}
         runOptions={prepared.runOptions}
+        endingExitLabel={mode?.kind === 'arcade' ? 'В МЕНЮ' : undefined}
       />
     );
   }
@@ -378,7 +379,7 @@ export function BookShell({
           <h1>{title}</h1>
         </div>
       </header>
-      <div className="duel-menu-body" style={config.menuBackground ? { backgroundImage: `url(${contentBase}${config.menuBackground}?v=${encodeURIComponent(core.assetVersion)})`, backgroundSize: 'cover', backgroundPosition: 'center top' } : undefined}>
+      <div className="duel-menu-body" style={config.menuBackground ? { backgroundImage: `url(${contentBase}${config.menuBackground}?v=${encodeURIComponent(core.assetVersion)})`, backgroundSize: 'cover', backgroundPosition: config.menuBackgroundPosition ?? 'center top' } : undefined}>
         {config.logo && <img className="duel-logo" src={`${contentBase}${config.logo}?v=${encodeURIComponent(core.assetVersion)}`} alt={config.title} />}
         <div className="duel-menu-options">
           {items.map((label, optionIndex) => (

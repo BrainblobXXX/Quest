@@ -44,6 +44,8 @@ export type BookConfig = {
   logo?: string;
   /** Фон меню (относительно `${assetBase}assets/`). */
   menuBackground?: string;
+  /** CSS background-position для фона меню (по умолчанию `center top`). */
+  menuBackgroundPosition?: string;
   /** Дополнительный CSS-класс контейнера меню (например `rybalka-menu`). */
   menuClassName?: string;
   /** Сцена «Об авторах» (если у книги есть отдельный экран авторов). */

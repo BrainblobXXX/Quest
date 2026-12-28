@@ -18,17 +18,19 @@
       "attack_3.webp",
       "attack_4.webp"
     ],
+    "hurt": [
+      "hurt_1.webp",
+      "hurt_2.webp",
+      "hurt_3.webp",
+      "hurt_4.webp",
+      "hurt_5.webp"
+    ],
     "death": [
       "death_1.webp",
       "death_2.webp",
       "death_3.webp",
       "death_4.webp",
-      "death_5.webp",
-      "death_6.webp",
-      "death_7.webp",
-      "death_8.webp",
-      "death_9.webp",
-      "death_10.webp"
+      "death_5.webp"
     ],
     "block": [
       "block_1.webp",

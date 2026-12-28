@@ -11,8 +11,8 @@ const DEBUFFS = ['bleed', 'stun', 'weak', 'vulnerable'];
 export const brawlPlugin: MechanicPlugin<BrawlState, BrawlConfig> = {
   manifest: {
     id: 'brawl',
-    version: '3.0.0',
-    stateVersion: 3,
+    version: '3.1.0',
+    stateVersion: 4,
     apiVersion: '0.1',
     kind: 'mechanic',
     presentation: 'brawl',
@@ -27,14 +27,14 @@ export const brawlPlugin: MechanicPlugin<BrawlState, BrawlConfig> = {
 
     if (!Array.isArray(config.enemies) || config.enemies.length === 0) {
       errors.push('enemies must contain at least one character');
-    } else if (config.enemies.length > 3) {
-      errors.push('enemies must contain at most three characters');
+    } else if (config.enemies.length > 4) {
+      errors.push('enemies must contain at most four characters');
     }
     if (config.party !== undefined) {
       if (!Array.isArray(config.party) || config.party.length === 0) {
         errors.push('party must contain at least one character');
-      } else if (config.party.length > 3) {
-        errors.push('party must contain at most three characters');
+      } else if (config.party.length > 4) {
+        errors.push('party must contain at most four characters');
       }
     }
     if (!config.winScene) errors.push('winScene is required');
@@ -67,6 +67,11 @@ export const brawlPlugin: MechanicPlugin<BrawlState, BrawlConfig> = {
             errors.push(`abilities.${id}.damage must be >= 1`);
           }
           if (!DEBUFFS.includes(ability.debuff)) errors.push(`abilities.${id}.debuff is invalid`);
+          const coins = ability.coins ?? 3;
+          const need = ability.need ?? Math.min(2, coins);
+          if (!Number.isInteger(coins) || coins < 1) errors.push(`abilities.${id}.coins must be a positive integer`);
+          if (!Number.isInteger(need) || need < 1) errors.push(`abilities.${id}.need must be a positive integer`);
+          if (need > coins) errors.push(`abilities.${id}.need cannot exceed coins`);
         }
       }
     }
@@ -115,6 +120,12 @@ export const brawlPlugin: MechanicPlugin<BrawlState, BrawlConfig> = {
           if (!item.title) errors.push(`items[${index}].title is required`);
           if (!ITEM_KINDS.includes(item.kind)) errors.push(`items[${index}].kind is invalid`);
           if (!item.itemId && !item.counterId) errors.push(`items[${index}] requires itemId or counterId`);
+          if (item.keepInventory && item.chargesPerBattle === undefined) {
+            errors.push(`items[${index}].keepInventory requires chargesPerBattle`);
+          }
+          if (item.chargesPerBattle !== undefined && (!Number.isInteger(item.chargesPerBattle) || item.chargesPerBattle < 1)) {
+            errors.push(`items[${index}].chargesPerBattle must be a positive integer`);
+          }
           if (item.id && ids.has(item.id)) errors.push(`items[${index}].id is duplicated`);
           if (item.id) ids.add(item.id);
         }
@@ -162,13 +173,20 @@ export const brawlPlugin: MechanicPlugin<BrawlState, BrawlConfig> = {
     if (config.finishDelayMs !== undefined && (!Number.isFinite(config.finishDelayMs) || config.finishDelayMs < 0)) {
       errors.push('finishDelayMs must be >= 0');
     }
-    for (const key of ['idleFps', 'actionFps', 'animationFps'] as const) {
+    for (const key of ['idleFps', 'actionFps', 'reactionFps', 'animationFps'] as const) {
       if (config[key] !== undefined && (!Number.isFinite(config[key]) || config[key] < 1)) {
         errors.push(`${key} must be >= 1`);
       }
     }
-    if (config.actionDelayMs !== undefined && (!Number.isFinite(config.actionDelayMs) || config.actionDelayMs < 0)) {
-      errors.push('actionDelayMs must be >= 0');
+    for (const key of ['actionDelayMs', 'rollDelayMs'] as const) {
+      if (config[key] !== undefined && (!Number.isFinite(config[key]) || config[key] < 0)) {
+        errors.push(`${key} must be >= 0`);
+      }
+    }
+    if (config.impactRatio !== undefined && (
+      !Number.isFinite(config.impactRatio) || config.impactRatio < 0 || config.impactRatio > 1
+    )) {
+      errors.push('impactRatio must be between 0 and 1');
     }
     return errors;
   },
@@ -187,7 +205,29 @@ export const brawlPlugin: MechanicPlugin<BrawlState, BrawlConfig> = {
 
   migrate(state): BrawlState {
     const old = state as Partial<BrawlState> & { config?: BrawlConfig };
-    if (old.participants) return state as BrawlState;
+    if (old.participants) {
+      const config = old.config;
+      if (!config) return state as BrawlState;
+      // Активные бои, начатые до v4, могли сохранить старую аптечку
+      // (heal: 1 и расход из инвентаря). Обновляем определение предмета,
+      // чтобы старые сохранения тоже лечили полностью и не теряли аптечку.
+      const items = config.items?.map((item) => (
+        item.id === 'medkit'
+          ? { ...item, fullHeal: true, keepInventory: true, chargesPerBattle: 1 }
+          : item
+      ));
+      const current = state as BrawlState;
+      const itemCharges = { ...(current.itemCharges ?? {}) };
+      for (const item of items ?? []) {
+        if (item.chargesPerBattle === undefined || itemCharges[item.id] !== undefined) continue;
+        itemCharges[item.id] = Math.min(item.chargesPerBattle, current.items?.[item.id] ?? 0);
+      }
+      return {
+        ...current,
+        ...(items ? { config: { ...config, items } } : {}),
+        itemCharges,
+      };
+    }
     // Старые активные бои (до v3) не имеют отрядов и способностей. Завершаем
     // такой бой поражением, чтобы игрок вернулся в сюжет, а не получил ошибку.
     const config = old.config;

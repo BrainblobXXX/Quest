@@ -48,6 +48,20 @@ export function readInventory(config: BrawlConfig, ctx: PluginContext | undefine
   return inventory;
 }
 
+export function readItemCharges(
+  config: BrawlConfig,
+  ctx: PluginContext | undefined,
+  inventory: BrawlInventory,
+): BrawlInventory {
+  const charges: BrawlInventory = {};
+  for (const item of itemDefinitions(config)) {
+    if (item.chargesPerBattle === undefined) continue;
+    const available = config.allowItems === true ? Math.max(0, Math.floor(inventory[item.id] ?? 0)) : 0;
+    charges[item.id] = Math.min(available, Math.max(0, Math.floor(item.chargesPerBattle)));
+  }
+  return charges;
+}
+
 export function consumeItem(
   item: BrawlItemDef,
   items: BrawlInventory,

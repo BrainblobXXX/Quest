@@ -107,7 +107,7 @@ function CoreNode({
         </button>
       );
     case 'sprite':
-      return <SpriteView asset={node.asset} frames={node.frames} state={node.state} label={node.label} fps={node.fps} assetBase={assetBase} />;
+      return <SpriteView asset={node.asset} frames={node.frames} state={node.state} label={node.label} fps={node.fps} assetBase={assetBase} assetVersion={assetVersion} />;
     case 'auto':
       return <AutoAction action={node.action} delayMs={node.delayMs} onAction={onAction} />;
     case 'activity':

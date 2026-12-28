@@ -5294,7 +5294,7 @@ scenes:
     view: dialogue
     onEnter:
       - type: goto
-        scene: "349"
+        scene: brawl_sly
         if:
           not:
             item:
@@ -7883,6 +7883,9 @@ scenes:
       config:
         enemies:
           - tavern-thugs
+          - tavern-thugs
+          - tavern-thugs
+          - tavern-thugs
         allowItems: true
         outcomes:
           smoke:
@@ -7892,6 +7895,79 @@ scenes:
             result: win
             message: "Сонная граната срабатывает: все четверо громил валятся на пол."
         winScene: '170'
+        loseScene: brawl_loss
+  brawl_sly:
+    id: brawl_sly
+    title: Драка — работорговец Слюй
+    text: ""
+    activity:
+      type: brawl
+      autoStart: true
+      config:
+        enemies:
+          - sly
+        allowItems: true
+        availableItems:
+          - smoke
+          - sleep
+        outcomes:
+          smoke:
+            result: fail
+            message: "Слюй с рёвом разбивает дымовую гранату дубиной — дым только злит его."
+          sleep:
+            result: fail
+            message: "Слюй выбивает сонную гранату из твоих рук, и она катится в пыль."
+        winScene: '22'
+        loseScene: brawl_loss
+  brawl_guard:
+    id: brawl_guard
+    title: Драка — стражник
+    text: ""
+    activity:
+      type: brawl
+      autoStart: true
+      config:
+        party:
+          - player_armour
+        enemies:
+          - guard
+        allowItems: true
+        availableItems:
+          - smoke
+          - sleep
+        outcomes:
+          smoke:
+            result: fail
+            message: "Стражник уклоняется от дымовой гранаты."
+          sleep:
+            result: fail
+            message: "Стражник сбивает сонную гранату дубиной."
+        winScene: '51'
+        loseScene: brawl_loss
+  brawl_robot:
+    id: brawl_robot
+    title: Драка — робот-стражник
+    text: ""
+    activity:
+      type: brawl
+      autoStart: true
+      config:
+        party:
+          - player_armour
+        enemies:
+          - robot
+        allowItems: true
+        availableItems:
+          - smoke
+          - sleep
+        outcomes:
+          smoke:
+            result: fail
+            message: "Робот проходит сквозь дым, не сбиваясь с шага."
+          sleep:
+            result: fail
+            message: "Сонный газ не действует на механизм робота."
+        winScene: '316'
         loseScene: brawl_loss
   brawl_loss:
     id: brawl_loss

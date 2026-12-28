@@ -15,6 +15,7 @@ import {
   itemById,
   itemNeedsTarget,
   readInventory,
+  readItemCharges,
   resolveItemOutcome,
 } from './config';
 import {
@@ -23,6 +24,7 @@ import {
   createParticipants,
   currentParticipant,
   getText,
+  isPlayerControlled,
   livingParticipants,
   makeCheck,
   participantById,
@@ -126,31 +128,30 @@ function beginAbility(
 
   let hit = false;
   let check: BrawlState['lastCheck'];
-  let targetVisual: BrawlVisual = target.visual;
 
   if (target.statuses.invisible) {
     log.push(formatText(text, 'blockLog', { target: target.name }));
-    targetVisual = 'block';
   } else if (target.statuses.vulnerable) {
     log.push(formatText(text, 'vulnerableLog', { target: target.name }));
     hit = true;
   } else {
-    const rolled = rollCoins(ctx, text);
+    const coins = ability.coins ?? 3;
+    const need = ability.need ?? Math.min(2, coins);
+    const rolled = rollCoins(ctx, text, coins);
     const label = `${actor.name} → ${target.name}`;
-    check = makeCheck(label, rolled.heads);
+    check = makeCheck(label, rolled.heads, coins, need, rolled.faces);
     log.push(formatText(text, 'checkLog', {
       actor: actor.name,
       target: target.name,
       faces: rolled.faces.join(' + '),
       heads: rolled.heads,
-      coins: 3,
+      coins,
       headsWord: formatText(text, 'headsWord'),
       result: check.success ? formatText(text, 'successWord') : formatText(text, 'failureWord'),
     }));
     hit = check.success;
     if (!hit) {
       log.push(formatText(text, 'blockLog', { target: target.name }));
-      targetVisual = 'block';
     }
   }
 
@@ -182,14 +183,22 @@ function beginAbility(
     ? patchStatuses(actor.statuses, { weak: false })
     : actor.statuses;
 
-  let next = state;
-  // Пока проигрывается анимация, HP и статусы не меняются: только позы.
-  next = updateParticipant(next, target.id, { visual: targetVisual });
-  next = updateParticipant(next, actor.id, { visual: 'attack' });
-  next = {
-    ...next,
+  // Сначала (если был бросок) все остаются в idle и крутятся монеты.
+  // После roll:done начинается удар, а реакция цели — только на impact.
+  const pause: 'roll' | 'attack' = check ? 'roll' : 'attack';
+  const next: BrawlState = {
+    ...state,
+    participants: state.participants.map((participant) => {
+      if (participant.id === actor.id) {
+        return { ...participant, visual: pause === 'roll' ? 'passive' : 'attack' };
+      }
+      if (participant.id === target.id) {
+        return { ...participant, visual: 'passive' };
+      }
+      return participant.visual === 'death' ? participant : { ...participant, visual: 'passive' };
+    }),
     log,
-    actionSeq: next.actionSeq + 1,
+    actionSeq: state.actionSeq + 1,
     lastCheck: check,
     lastActorId: actor.id,
     lastTargetId: target.id,
@@ -205,7 +214,7 @@ function beginAbility(
       actorStatuses,
       afterLog,
     },
-    pause: 'action',
+    pause,
   };
   return next;
 }
@@ -247,10 +256,11 @@ function pickLowestHp(participants: readonly BrawlParticipant[], ctx: PluginCont
 
 function beginAiTurn(state: BrawlState, ctx: PluginContext | undefined): BrawlState {
   const actor = currentParticipant(state);
-  if (!actor || actor.side !== 'enemies' || actor.hp <= 0) return state;
+  if (!actor || isPlayerControlled(actor) || actor.hp <= 0) return state;
   const abilityId = actor.abilities[coinIndex(ctx, actor.abilities.length)];
   if (!abilityId) return state;
-  const target = pickLowestHp(livingParticipants(state, 'party'), ctx);
+  const targetSide = actor.side === 'enemies' ? 'party' : 'enemies';
+  const target = pickLowestHp(livingParticipants(state, targetSide), ctx);
   if (!target) return checkBattleEnd(state);
   return beginAbility(state, actor.id, abilityId, target.id, ctx);
 }
@@ -313,7 +323,7 @@ function advanceToPlayable(state: BrawlState, ctx: PluginContext | undefined): B
       next = nextTurn(next);
       continue;
     }
-    if (actor.side === 'enemies') {
+    if (!isPlayerControlled(actor)) {
       next = beginAiTurn(next, ctx);
       break;
     }
@@ -323,6 +333,7 @@ function advanceToPlayable(state: BrawlState, ctx: PluginContext | undefined): B
 }
 
 export function createInitialState(config: BrawlState['config'], ctx: PluginContext | undefined): BrawlState {
+  const items = readInventory(config, ctx);
   let state: BrawlState = {
     config,
     round: 0,
@@ -331,7 +342,8 @@ export function createInitialState(config: BrawlState['config'], ctx: PluginCont
     turnIndex: 0,
     turnStarted: false,
     itemUsed: false,
-    items: readInventory(config, ctx),
+    items,
+    itemCharges: readItemCharges(config, ctx, items),
     log: [],
     actionSeq: 0,
   };
@@ -359,6 +371,12 @@ function resolveItem(
   ) {
     return { state, effects: [] };
   }
+  const remainingCharges = item.chargesPerBattle !== undefined
+    ? (state.itemCharges?.[itemId] ?? item.chargesPerBattle)
+    : undefined;
+  if (remainingCharges !== undefined && remainingCharges <= 0) {
+    return { state, effects: [] };
+  }
 
   const text = getText(state.config);
   const target = participantById(state, targetId);
@@ -370,8 +388,19 @@ function resolveItem(
     return { state, effects: [] };
   }
 
-  const consumed = consumeItem(item, state.items);
-  let next = { ...state, items: consumed.items, itemUsed: true, actionSeq: state.actionSeq + 1 };
+  const consumed = item.keepInventory
+    ? { items: state.items, effects: [] as CoreEffect[] }
+    : consumeItem(item, state.items);
+  const itemCharges = remainingCharges === undefined
+    ? state.itemCharges
+    : { ...(state.itemCharges ?? {}), [itemId]: remainingCharges - 1 };
+  let next: BrawlState = {
+    ...state,
+    items: consumed.items,
+    ...(itemCharges ? { itemCharges } : {}),
+    itemUsed: true,
+    actionSeq: state.actionSeq + 1,
+  };
   const effects = [...consumed.effects];
   const log = [...next.log, item.useText ?? formatText(text, 'itemUse', {
     actor: actor.name,
@@ -431,8 +460,11 @@ function resolveItem(
   }
 
   if (item.kind === 'heal') {
-    const healed = Math.min(item.heal ?? 1, actor.maxHp - actor.hp);
-    const hp = Math.min(actor.maxHp, actor.hp + (item.heal ?? 1));
+    const healAmount = item.fullHeal
+      ? actor.maxHp - actor.hp
+      : Math.min(item.heal ?? 1, actor.maxHp - actor.hp);
+    const healed = Math.max(0, healAmount);
+    const hp = Math.min(actor.maxHp, actor.hp + healed);
     next = updateParticipant(next, actor.id, { hp, visual: 'passive' });
     next = {
       ...next,
@@ -480,6 +512,44 @@ export function reduceBrawl(
     };
   }
 
+  if (state.pause === 'roll') {
+    if (event.type !== 'roll:done') return { state, effects: [], status: 'active' };
+    const pending = state.pending;
+    if (!pending) return { state: { ...state, pause: 'action' }, effects: [], status: 'active' };
+    return {
+      state: {
+        ...state,
+        participants: state.participants.map((participant) => {
+          if (participant.id === pending.actorId) return { ...participant, visual: 'attack' };
+          return participant.visual === 'death' ? participant : { ...participant, visual: 'passive' };
+        }),
+        pause: 'attack',
+      },
+      effects: [],
+      status: 'active',
+    };
+  }
+
+  if (state.pause === 'attack') {
+    if (event.type !== 'impact') return { state, effects: [], status: 'active' };
+    const pending = state.pending;
+    if (!pending) return { state: { ...state, pause: 'action' }, effects: [], status: 'active' };
+    return {
+      state: {
+        ...state,
+        participants: state.participants.map((participant) => {
+          if (participant.id === pending.targetId) {
+            return { ...participant, visual: pending.hit ? 'hurt' : 'block' };
+          }
+          return participant.visual === 'death' ? participant : participant;
+        }),
+        pause: 'action',
+      },
+      effects: [],
+      status: 'active',
+    };
+  }
+
   if (state.pause === 'action') {
     if (event.type !== 'continue') return { state, effects: [], status: 'active' };
     let next = state.pending ? commitAbility(state) : { ...state, pause: undefined };
@@ -510,7 +580,7 @@ export function reduceBrawl(
   }
 
   const actor = currentParticipant(state);
-  if (!actor || actor.side !== 'party') return { state, effects: [], status: 'active' };
+  if (!actor || !isPlayerControlled(actor)) return { state, effects: [], status: 'active' };
 
   const parts = event.type.split('|');
   const kind = parts[0];

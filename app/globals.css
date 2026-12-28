@@ -5851,15 +5851,13 @@ body {
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  border: 2px solid rgba(125, 255, 92, 0.92);
+  border: 1px solid rgba(125, 255, 92, 0.72);
   border-radius: 50%;
   backface-visibility: hidden;
   background: #0d2208;
   box-shadow:
-    inset 0 0 0 1px rgba(170, 255, 140, 0.5),
-    inset 0 0 10px rgba(125, 255, 92, 0.3),
-    0 0 12px rgba(125, 255, 92, 0.65),
-    0 0 22px rgba(125, 255, 92, 0.28);
+    inset 0 0 8px rgba(125, 255, 92, 0.22),
+    0 0 8px rgba(125, 255, 92, 0.22);
   color: #d7ffc4;
   font-size: 13px;
   font-weight: 800;
@@ -10250,25 +10248,26 @@ body.library-preview-open .control-panel::after {
 .brawl-team-stage {
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: center;
+  gap: clamp(28px, 9vw, 132px);
   width: 100%;
   min-width: 0;
 }
 .brawl-team-side {
   display: flex;
-  flex: 1 1 0;
+  flex: 0 1 auto;
   align-items: flex-end;
   justify-content: center;
-  gap: 4px;
+  gap: 0;
   min-width: 0;
 }
 .brawl-team-fighter {
   display: flex;
-  flex: 1 1 0;
+  flex: 0 1 auto;
   flex-direction: column;
   align-items: center;
   gap: 2px;
+  width: clamp(94px, 9.5vw, 130px);
   min-width: 0;
 }
 .brawl-team-stage .core-sprite {
@@ -10276,8 +10275,174 @@ body.library-preview-open .control-panel::after {
   margin: 0;
 }
 .brawl-team-stage .core-sprite img {
-  width: auto;
+  width: 100%;
+  height: clamp(126px, 16vw, 175px);
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+/* Меню «Стальной крысы»: крупный логотип на фоне замка и арены. */
+.duel-menu.steelrat-menu .duel-logo {
+  width: min(78%, 544px);
+  max-height: 256px;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .85));
+}
+.duel-menu.steelrat-menu .duel-hint {
+  color: #e2c98b;
+  text-shadow: 0 1px 3px #000;
+}
+@media (max-width: 760px) {
+  .duel-menu.steelrat-menu .duel-logo {
+    width: min(92%, 416px);
+    max-height: 192px;
+  }
+}
+
+/* Подписи карточек выбора боя не должны наезжать друг на друга. */
+.duel-card span {
+  display: block;
   max-width: 100%;
-  max-height: 175px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.25;
+}
+
+/* Brawl: постепенный вывод строк лога и курсор печати. */
+.brawl-log {
+  position: relative;
+}
+.brawl-log-typing {
+  color: #ffd27a;
+}
+.brawl-log-caret {
+  display: inline-block;
+  margin-left: 2px;
+  color: #ffd27a;
+  animation: brawl-log-caret-blink 500ms steps(2, end) infinite;
+}
+@keyframes brawl-log-caret-blink {
+  50% { opacity: 0; }
+}
+
+/* Монеты в карточке броска окрашиваются в цвет стороны боя. */
+.combat-roll-card .core-coin-side {
+  border-color: color-mix(in srgb, var(--roll-color) 62%, transparent);
+  background: color-mix(in srgb, var(--roll-color) 8%, #0d1318);
+  color: var(--roll-color);
+  box-shadow: inset 0 0 8px color-mix(in srgb, var(--roll-color) 18%, transparent);
+}
+
+
+/* Brawl: жизни под именем каждого бойца. */
+.brawl-team-hp {
+  color: #ff8078;
+  font-size: 9px;
+  line-height: 1.2;
+  letter-spacing: .5px;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .9);
+}
+.brawl-team-hp[aria-label] {
+  opacity: .95;
+}
+
+/* Crossfade между кадрами спрайта. */
+.core-sprite-frame-stack {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+.core-sprite-frame-stack .core-sprite-frame {
+  display: block;
+}
+.core-sprite-frame-stack .core-sprite-frame.is-previous {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  animation: core-sprite-fade-out linear both;
+}
+.core-sprite-frame-stack .core-sprite-frame.is-current {
+  position: relative;
+  z-index: 1;
+}
+.core-sprite-frame-stack .core-sprite-frame.is-current.is-crossfading {
+  animation: core-sprite-fade-in linear both;
+}
+@keyframes core-sprite-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes core-sprite-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.brawl-team-stage .core-sprite-frame-stack {
+  width: 100%;
+}
+
+/* В brawl кадры кадрируются через cover; предыдущий слой должен
+   масштабироваться так же, иначе при crossfade силуэт визуально сжимается. */
+.brawl-team-stage .core-sprite-frame-stack .core-sprite-frame.is-previous {
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+/* Четверо противников в таверне: на узких экранах уменьшаем всю сцену,
+   чтобы группа помещалась без горизонтального переполнения. */
+@media (max-width: 560px) {
+  .brawl-team-stage[data-enemies="4"] {
+    gap: clamp(14px, 4vw, 32px);
+  }
+  .brawl-team-stage[data-enemies="4"] .brawl-team-fighter {
+    width: clamp(48px, 15vw, 78px);
+  }
+  .brawl-team-stage[data-enemies="4"] .core-sprite img {
+    height: clamp(84px, 24vw, 126px);
+  }
+}
+
+@media (max-width: 560px) {
+  .brawl-team-stage[data-enemies="4"] .attrition-stage-label {
+    font-size: 8px;
+    letter-spacing: 0;
+    line-height: 1.15;
+  }
+}
+
+/* Brawl: двухэтапный выбор — сначала цель, затем действие. */
+.brawl-target-hint {
+  margin: 0 0 4px;
+  color: #e2c98b;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.brawl-target-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 4px;
+  color: #c9a24a;
+  font-size: 11px;
+  letter-spacing: .5px;
+}
+.brawl-target-back {
+  border: 1px solid #3b473f;
+  background: rgba(10, 18, 16, .7);
+  color: #d8c79d;
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: .5px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.brawl-target-back:hover {
+  border-color: #6d7a68;
+  color: #fff3d0;
 }

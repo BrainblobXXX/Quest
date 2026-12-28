@@ -54,7 +54,16 @@ function makeConfig(overrides: Partial<BrawlConfig> = {}): BrawlConfig {
       { id: 'smoke', itemId: 'smoke_grenade', title: 'Smoke', shortTitle: 'SMOKE', kind: 'smoke' },
       { id: 'sleep', itemId: 'sleep_grenade', title: 'Sleep', shortTitle: 'SLEEP', kind: 'sleep' },
       { id: 'belt', itemId: 'invisible_belt', counterId: 'belt_charges', title: 'Belt', shortTitle: 'BELT', kind: 'belt' },
-      { id: 'medkit', itemId: 'medkit', title: 'Medkit', shortTitle: 'MEDKIT', kind: 'heal', heal: 1 },
+      {
+        id: 'medkit',
+        itemId: 'medkit',
+        title: 'Medkit',
+        shortTitle: 'MEDKIT',
+        kind: 'heal',
+        fullHeal: true,
+        keepInventory: true,
+        chargesPerBattle: 1,
+      },
     ],
     allowItems: false,
     finishDelayMs: 0,
@@ -84,6 +93,17 @@ function withStatus(state: BrawlState, side: 'party' | 'enemies', status: 'weak'
   };
 }
 
+function rollToAction(state: BrawlState, ctx: PluginContext): BrawlState {
+  let current = state;
+  if (current.pause === 'roll') {
+    current = brawlPlugin.reduce(current, { type: 'roll:done' }, ctx).state;
+  }
+  assert.equal(current.pause, 'attack');
+  current = brawlPlugin.reduce(current, { type: 'impact' }, ctx).state;
+  assert.equal(current.pause, 'action');
+  return current;
+}
+
 test('brawl starts with party, enemies, 3 HP each and ability actions', () => {
   const state = create(makeConfig(), makeContext(() => 0.1));
   assert.equal(participant(state, 'party').hp, 3);
@@ -106,6 +126,13 @@ test('brawl starts with party, enemies, 3 HP each and ability actions', () => {
   assert.equal(node.layout.stage?.team?.party?.length, 1);
   assert.equal(node.layout.stage?.team?.enemies?.length, 1);
   assert.equal(node.layout.stage?.team?.enemies?.[0]?.mirror, true);
+  assert.equal(node.layout.stage?.team?.party?.[0]?.hp, 3);
+  assert.equal(node.layout.stage?.team?.party?.[0]?.maxHp, 3);
+  assert.equal(node.layout.stage?.team?.enemies?.[0]?.hp, 3);
+  assert.equal(node.layout.stage?.crossfadeMs, 140);
+  assert.equal(node.layout.stage?.team?.party?.[0]?.crossfadeMs, 140);
+  assert.equal(node.layout.stage?.team?.party?.[0]?.desync, true);
+  assert.equal(node.layout.stage?.team?.party?.[0]?.loopPauseMs, 700);
 });
 
 test('lower HP acts first and order is fixed for the round', () => {
@@ -121,18 +148,74 @@ test('lower HP acts first and order is fixed for the round', () => {
   assert.equal(state.round, 1);
 });
 
+test('ability can override coin count and required heads', () => {
+  const config = makeConfig({
+    abilities: {
+      face: { title: 'Face', damage: 1, debuff: 'weak', coins: 3, need: 1 },
+      groin: { title: 'Groin', damage: 1, debuff: 'bleed', coins: 2, need: 1 },
+      enemyHit: { title: 'Enemy Hit', damage: 1, debuff: 'weak' },
+      enemyStun: { title: 'Enemy Stun', damage: 1, debuff: 'stun' },
+    },
+    characters: {
+      player: { name: 'Player', hp: 3, sprite: 'player.json', abilities: ['face', 'groin'] },
+      enemy: { name: 'Enemy', hp: 3, sprite: 'enemy.json', abilities: ['enemyHit', 'enemyStun'] },
+    },
+  });
+
+  // Order: player first; three coins: one head — face hit with need=1.
+  const faceCtx = makeContext(seqRng([0.1, 0.1, 0.9, 0.9]));
+  const faceState = create(config, faceCtx);
+  const faceEnemy = participant(faceState, 'enemies');
+  const faceResult = brawlPlugin.reduce(faceState, { type: `ability|face|${faceEnemy.id}` }, faceCtx);
+  assert.equal(faceResult.state.pause, 'roll');
+  assert.equal(faceResult.state.lastCheck?.coins, 3);
+  assert.equal(faceResult.state.lastCheck?.need, 1);
+  assert.equal(faceResult.state.lastCheck?.heads, 1);
+  assert.equal(faceResult.state.lastCheck?.success, true);
+  assert.equal(faceResult.state.lastCheck?.chance, 0.875);
+  assert.equal(faceResult.state.lastCheck?.faces.length, 3);
+  const faceView = brawlPlugin.view?.(faceResult.state);
+  const faceNode = faceView?.body[0];
+  assert.equal(faceNode?.type, 'activity');
+  if (faceNode?.type !== 'activity') return;
+  assert.equal(faceNode.layout.dice?.formula, '3d2');
+  assert.equal(faceNode.layout.dice?.faces.length, 3);
+  assert.equal(faceNode.layout.dice?.total, 1);
+
+  // Two coins: one head — groin hit with need=1.
+  const groinCtx = makeContext(seqRng([0.1, 0.9, 0.1]));
+  const groinState = create(config, groinCtx);
+  const groinEnemy = participant(groinState, 'enemies');
+  const groinResult = brawlPlugin.reduce(groinState, { type: `ability|groin|${groinEnemy.id}` }, groinCtx);
+  assert.equal(groinResult.state.pause, 'roll');
+  assert.equal(groinResult.state.lastCheck?.coins, 2);
+  assert.equal(groinResult.state.lastCheck?.need, 1);
+  assert.equal(groinResult.state.lastCheck?.heads, 1);
+  assert.equal(groinResult.state.lastCheck?.success, true);
+  assert.equal(groinResult.state.lastCheck?.chance, 0.75);
+  assert.equal(groinResult.state.lastCheck?.faces.length, 2);
+});
+
 test('hit check is 3 coins and hit applies damage and debuff', () => {
   const ctx = makeContext(seqRng([0.1, 0.1, 0.1, 0.1]));
   const state = create(makeConfig(), ctx);
   const enemy = participant(state, 'enemies');
   const result = brawlPlugin.reduce(state, { type: `ability|punch|${enemy.id}` }, ctx);
-  assert.equal(result.state.pause, 'action');
+  assert.equal(result.state.pause, 'roll');
   assert.equal(participant(result.state, 'enemies').hp, 3);
   assert.ok(result.state.log.some((line) => line.includes('3/3 heads')));
-  const continued = brawlPlugin.reduce(result.state, { type: 'continue' }, ctx);
+  const rolled = rollToAction(result.state, ctx);
+  assert.equal(participant(rolled, 'enemies').visual, 'hurt');
+  const continued = brawlPlugin.reduce(rolled, { type: 'continue' }, ctx);
   const after = participant(continued.state, 'enemies');
   assert.equal(after.hp, 2);
   assert.ok(continued.state.log.some((line) => line.includes('Weak')));
+  const afterView = brawlPlugin.view?.(continued.state);
+  const afterNode = afterView?.body[0];
+  assert.equal(afterNode?.type, 'activity');
+  if (afterNode?.type === 'activity') {
+    assert.equal(afterNode.layout.stage?.team?.enemies?.[0]?.hp, 2);
+  }
 });
 
 test('blocked attack does not deal damage or apply a debuff', () => {
@@ -140,9 +223,11 @@ test('blocked attack does not deal damage or apply a debuff', () => {
   const state = create(makeConfig(), ctx);
   const enemy = participant(state, 'enemies');
   const result = brawlPlugin.reduce(state, { type: `ability|punch|${enemy.id}` }, ctx);
-  assert.equal(result.state.pause, 'action');
+  assert.equal(result.state.pause, 'roll');
   assert.equal(result.state.lastCheck?.heads, 0);
-  const continued = brawlPlugin.reduce(result.state, { type: 'continue' }, ctx);
+  const rolled = rollToAction(result.state, ctx);
+  assert.equal(participant(rolled, 'enemies').visual, 'block');
+  const continued = brawlPlugin.reduce(rolled, { type: 'continue' }, ctx);
   const after = participant(continued.state, 'enemies');
   assert.equal(after.hp, 3);
   assert.equal(after.statuses.weak, undefined);
@@ -153,9 +238,27 @@ test('attack and block are paused and play at actionFps', () => {
   const state = create(makeConfig({ idleFps: 1.5, actionFps: 2, actionDelayMs: 2500 }), ctx);
   const enemy = participant(state, 'enemies');
   const result = brawlPlugin.reduce(state, { type: `ability|punch|${enemy.id}` }, ctx);
-  assert.equal(result.state.pause, 'action');
-  assert.equal(participant(result.state, 'enemies').visual, 'block');
-  const view = brawlPlugin.view?.(result.state);
+  assert.equal(result.state.pause, 'roll');
+  assert.equal(participant(result.state, 'enemies').visual, 'passive');
+  const rollView = brawlPlugin.view?.(result.state);
+  assert.ok(rollView);
+  const rollNode = rollView.body[0];
+  assert.equal(rollNode.type, 'activity');
+  if (rollNode.type !== 'activity') return;
+  assert.equal(rollNode.layout.dice?.formula, '3d2');
+  assert.equal(rollNode.layout.actions.length, 0);
+  assert.ok(rollView.body.some((item) => item.type === 'auto' && item.action === 'roll:done' && item.delayMs === 2000));
+
+  const attackState = brawlPlugin.reduce(result.state, { type: 'roll:done' }, ctx).state;
+  assert.equal(attackState.pause, 'attack');
+  assert.equal(participant(attackState, 'enemies').visual, 'passive');
+  const attackView = brawlPlugin.view?.(attackState);
+  assert.ok(attackView?.body.some((item) => item.type === 'auto' && item.action === 'impact' && item.delayMs === 1750));
+
+  const impacted = brawlPlugin.reduce(attackState, { type: 'impact' }, ctx).state;
+  assert.equal(impacted.pause, 'action');
+  assert.equal(participant(impacted, 'enemies').visual, 'block');
+  const view = brawlPlugin.view?.(impacted);
   assert.ok(view);
   const node = view.body[0];
   assert.equal(node.type, 'activity');
@@ -176,13 +279,25 @@ test('lethal attack shows animation first and applies death/finish after continu
   }), ctx);
   const enemy = participant(state, 'enemies');
   const result = brawlPlugin.reduce(state, { type: `ability|heavy|${enemy.id}` }, ctx);
-  assert.equal(result.state.pause, 'action');
+  assert.equal(result.state.pause, 'roll');
   assert.equal(result.state.finish, undefined);
   assert.equal(participant(result.state, 'enemies').hp, 2);
-  const continued = brawlPlugin.reduce(result.state, { type: 'continue' }, ctx);
+  const rolled = rollToAction(result.state, ctx);
+  const continued = brawlPlugin.reduce(rolled, { type: 'continue' }, ctx);
   assert.equal(participant(continued.state, 'enemies').hp, 0);
   assert.equal(participant(continued.state, 'enemies').visual, 'death');
   assert.equal(continued.state.finish?.result, 'win');
+  const deadView = brawlPlugin.view?.(continued.state);
+  const deadNode = deadView?.body[0];
+  assert.equal(deadNode?.type, 'activity');
+  if (deadNode?.type !== 'activity') return;
+  const deadAnimationKey = deadNode.layout.stage?.team?.enemies?.[0]?.animationKey;
+  const nextActionState = { ...continued.state, actionSeq: continued.state.actionSeq + 1 };
+  const nextView = brawlPlugin.view?.(nextActionState);
+  const nextNode = nextView?.body[0];
+  assert.equal(nextNode?.type, 'activity');
+  if (nextNode?.type !== 'activity') return;
+  assert.equal(nextNode.layout.stage?.team?.enemies?.[0]?.animationKey, deadAnimationKey);
 });
 
 test('weak reduces the next attack damage', () => {
@@ -196,7 +311,8 @@ test('weak reduces the next attack damage', () => {
     ctx,
   );
   assert.equal(participant(result.state, 'enemies').hp, 3);
-  const continued = brawlPlugin.reduce(result.state, { type: 'continue' }, ctx);
+  const rolled = rollToAction(result.state, ctx);
+  const continued = brawlPlugin.reduce(rolled, { type: 'continue' }, ctx);
   assert.equal(participant(continued.state, 'enemies').hp, 2);
   assert.equal(participant(continued.state, 'party').statuses.weak, false);
 });
@@ -211,9 +327,11 @@ test('stun skips the target turn and is then removed', () => {
   }), ctx);
   const enemy = participant(state, 'enemies');
   const result = brawlPlugin.reduce(state, { type: `ability|stun|${enemy.id}` }, ctx);
-  assert.equal(result.state.pause, 'action');
+  assert.equal(result.state.pause, 'roll');
   assert.equal(participant(result.state, 'enemies').statuses.stun, undefined);
-  const continued = brawlPlugin.reduce(result.state, { type: 'continue' }, ctx);
+  const rolled = rollToAction(result.state, ctx);
+  assert.equal(participant(rolled, 'enemies').visual, 'hurt');
+  const continued = brawlPlugin.reduce(rolled, { type: 'continue' }, ctx);
   const after = participant(continued.state, 'enemies');
   assert.equal(after.hp, 2);
   assert.equal(after.statuses.stun, false);
@@ -231,8 +349,9 @@ test('bleed deals 1 damage at the start of the target turn', () => {
   }), ctx);
   const enemy = participant(state, 'enemies');
   const result = brawlPlugin.reduce(state, { type: `ability|bleed|${enemy.id}` }, ctx);
-  assert.equal(result.state.pause, 'action');
-  const continued = brawlPlugin.reduce(result.state, { type: 'continue' }, ctx);
+  assert.equal(result.state.pause, 'roll');
+  const rolled = rollToAction(result.state, ctx);
+  const continued = brawlPlugin.reduce(rolled, { type: 'continue' }, ctx);
   const after = participant(continued.state, 'enemies');
   assert.equal(after.hp, 1);
   assert.equal(after.statuses.bleed, false);
@@ -244,7 +363,9 @@ test('vulnerable skips the block check and is consumed', () => {
   const enemy = participant(state, 'enemies');
   const ctx = makeContext(() => 0.9);
   const result = brawlPlugin.reduce(state, { type: `ability|punch|${enemy.id}` }, ctx);
-  const continued = brawlPlugin.reduce(result.state, { type: 'continue' }, ctx);
+  assert.equal(result.state.pause, 'attack');
+  const action = rollToAction(result.state, ctx);
+  const continued = brawlPlugin.reduce(action, { type: 'continue' }, ctx);
   const after = participant(continued.state, 'enemies');
   assert.equal(after.hp, 2);
   assert.equal(after.statuses.vulnerable, false);
@@ -277,8 +398,8 @@ test('item is a free action once per turn; smoke stuns and is consumed', () => {
   assert.equal(second.effects.length, 0);
 });
 
-test('medkit heals 1 HP and consumes the item', () => {
-  const ctx = makeContext(() => 0.1, { items: { medkit: { count: 1 } } });
+test('medkit fully heals, stays in inventory and has one charge per battle', () => {
+  const ctx = makeContext(() => 0.1, { items: { medkit: { count: 2 } } });
   let state = create(makeConfig({ allowItems: true }), ctx);
   state = {
     ...state,
@@ -287,8 +408,24 @@ test('medkit heals 1 HP and consumes the item', () => {
     )),
   };
   const result = brawlPlugin.reduce(state, { type: 'item|medkit' }, ctx);
-  assert.equal(participant(result.state, 'party').hp, 2);
-  assert.equal(result.state.items.medkit, 0);
+  assert.equal(participant(result.state, 'party').hp, 3);
+  assert.equal(result.state.items.medkit, 2);
+  assert.equal(result.state.itemCharges?.medkit, 0);
+  assert.equal(result.effects.length, 0);
+
+  const nextTurn = {
+    ...result.state,
+    itemUsed: false,
+    participants: result.state.participants.map((item) => (
+      item.side === 'party' ? { ...item, hp: 1 } : item
+    )),
+  };
+  const view = brawlPlugin.view?.(nextTurn);
+  const node = view?.body[0];
+  assert.equal(node?.type, 'activity');
+  if (node?.type === 'activity') {
+    assert.ok(!node.layout.actions.some((action) => action.action?.startsWith('item|medkit')));
+  }
 });
 
 test('belt clears debuffs and blocks the next hit', () => {
@@ -307,10 +444,12 @@ test('belt clears debuffs and blocks the next hit', () => {
   assert.equal(participant(belt.state, 'party').statuses.invisible, true);
   assert.equal(participant(belt.state, 'party').statuses.weak, false);
   const attacked = brawlPlugin.reduce(belt.state, { type: `ability|punch|${enemy.id}` }, ctx);
-  assert.equal(attacked.state.pause, 'action');
-  const committed = brawlPlugin.reduce(attacked.state, { type: 'continue' }, ctx);
-  assert.equal(committed.state.pause, 'action');
-  const continued = brawlPlugin.reduce(committed.state, { type: 'continue' }, ctx);
+  assert.equal(attacked.state.pause, 'roll');
+  const rolled = rollToAction(attacked.state, ctx);
+  const committed = brawlPlugin.reduce(rolled, { type: 'continue' }, ctx);
+  assert.equal(committed.state.pause, 'attack');
+  const enemyAction = rollToAction(committed.state, ctx);
+  const continued = brawlPlugin.reduce(enemyAction, { type: 'continue' }, ctx);
   assert.equal(participant(continued.state, 'party').hp, 3);
   assert.equal(participant(continued.state, 'party').statuses.invisible, false);
   assert.ok(continued.state.log.some((line) => line.toLowerCase().includes('blocks')));
@@ -343,6 +482,30 @@ test('custom fail outcome consumes item without applying its effect', () => {
   assert.ok(result.state.log.some((line) => line.includes('No effect.')));
 });
 
+test('ally party members act by bot, not by player input', () => {
+  const config = makeConfig({
+    party: ['player', 'ally'],
+    enemies: ['enemy'],
+    characters: {
+      player: { name: 'Player', hp: 3, sprite: 'player.json', abilities: ['punch', 'heavy'] },
+      ally: { name: 'Ally', hp: 1, sprite: 'ally.json', abilities: ['punch', 'heavy'] },
+      enemy: { name: 'Enemy', hp: 3, sprite: 'enemy.json', abilities: ['enemyHit', 'enemyStun'] },
+    },
+  });
+  const state = create(config, makeContext(() => 0.1));
+  // Ally has the lowest HP, so its bot turn starts immediately.
+  assert.equal(state.pending?.actorId, 'party:1:ally');
+  assert.equal(state.pause, 'roll');
+  const view = brawlPlugin.view?.(state);
+  const node = view?.body[0];
+  assert.equal(node?.type, 'activity');
+  if (node?.type !== 'activity') return;
+  assert.equal(node.layout.actions.length, 0);
+  assert.ok(node.layout.dice);
+  assert.ok(state.log.some((line) => line.includes('Ally uses')));
+  assert.ok(state.log.some((line) => line.includes('Enemy')));
+});
+
 test('AI picks one of its abilities by coin and targets the lowest HP party member', () => {
   const config = makeConfig({
     party: ['player', 'ally'],
@@ -361,21 +524,53 @@ test('AI picks one of its abilities by coin and targets the lowest HP party memb
   assert.ok(ally);
   assert.equal(ally.hp, 2);
   assert.equal(player.hp, 3);
-  const continued = brawlPlugin.reduce(state, { type: 'continue' }, ctx);
+  const rolled = rollToAction(state, ctx);
+  const continued = brawlPlugin.reduce(rolled, { type: 'continue' }, ctx);
   assert.equal(continued.state.participants.find((item) => item.characterId === 'ally')?.hp, 1);
   assert.equal(participant(continued.state, 'party').hp, 3);
 });
 
-test('participants up to 3 on each side get unique instances', () => {
+test('participants up to 4 on each side get unique instances', () => {
   const state = create(makeConfig({
-    party: ['player', 'player'],
-    enemies: ['enemy', 'enemy', 'enemy'],
+    party: ['player', 'player', 'player', 'player'],
+    enemies: ['enemy', 'enemy', 'enemy', 'enemy'],
   }), makeContext(() => 0.9));
-  assert.equal(state.participants.length, 5);
-  assert.equal(new Set(state.participants.map((item) => item.id)).size, 5);
-  assert.equal(state.order.length, 5);
+  assert.equal(state.participants.length, 8);
+  assert.equal(new Set(state.participants.map((item) => item.id)).size, 8);
+  assert.equal(state.order.length, 8);
   assert.equal(state.participants.filter((item) => item.name === 'Player 1').length, 1);
-  assert.equal(state.participants.filter((item) => item.name === 'Enemy 3').length, 1);
+  assert.equal(state.participants.filter((item) => item.name === 'Enemy 4').length, 1);
+});
+
+test('legacy tavern medkit config migrates to reusable full heal', () => {
+  const oldConfig = makeConfig({
+    allowItems: true,
+    items: [
+      {
+        id: 'medkit',
+        itemId: 'medkit',
+        title: 'Medkit',
+        shortTitle: 'MEDKIT',
+        kind: 'heal',
+        heal: 1,
+      },
+    ],
+  });
+  const ctx = makeContext(() => 0.1, { items: { medkit: { count: 1 } } });
+  const state = create(oldConfig, ctx);
+  const migrated = brawlPlugin.migrate?.(
+    { ...state, participants: state.participants.map((item) => item.side === 'party' ? { ...item, hp: 1 } : item) },
+    '3',
+  ) as BrawlState;
+  const medkit = migrated.config.items?.find((item) => item.id === 'medkit');
+  assert.equal(medkit?.fullHeal, true);
+  assert.equal(medkit?.keepInventory, true);
+  assert.equal(medkit?.chargesPerBattle, 1);
+  assert.equal(migrated.itemCharges?.medkit, 1);
+  const used = brawlPlugin.reduce(migrated, { type: 'item|medkit' }, ctx);
+  assert.equal(participant(used.state, 'party').hp, 3);
+  assert.equal(used.state.items.medkit, 1);
+  assert.equal(used.state.itemCharges?.medkit, 0);
 });
 
 test('legacy active fight migrates to a safe pending loss', () => {

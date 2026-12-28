@@ -22,11 +22,14 @@ plugins:
     - assets/sounds/music/steelrat-danger.mp3
     - assets/sounds/music/steelrat-tense.mp3
   brawl:
-    finishDelayMs: 1750
+    finishDelayMs: 1000
     idleFps: 1.5
-    actionFps: 1.5
-    actionDelayMs: 2900
-    animationFps: 8
+    actionFps: 1.95
+    reactionFps: 2.145
+    rollDelayMs: 2000
+    impactRatio: 0.7
+    actionDelayMs: 2600
+    animationFps: 10.4
     debuffs:
       bleed:
         title: Кровотечение
@@ -38,13 +41,17 @@ plugins:
         title: Уязвимость
     abilities:
       punch:
-        title: Кулак
+        title: Удар в лицо
         damage: 1
         debuff: weak
+        coins: 3
+        need: 1
       sneak:
-        title: Подлый удар
+        title: Удар в пах
         damage: 1
         debuff: bleed
+        coins: 2
+        need: 1
       swing:
         title: Замах
         damage: 2
@@ -109,6 +116,18 @@ plugins:
         title: Кулак
         damage: 1
         debuff: vulnerable
+      tavern_fist:
+        title: Пьяный замах
+        damage: 1
+        debuff: weak
+        coins: 3
+        need: 3
+      tavern_swing:
+        title: Шатающийся удар
+        damage: 1
+        debuff: weak
+        coins: 3
+        need: 3
       giant_club:
         title: Дубина
         damage: 2
@@ -138,6 +157,11 @@ plugins:
         name: Новобранец
         hp: 3
         sprite: assets/enemies/player/player.json
+        abilities: [punch, sneak]
+      player_armour:
+        name: Новобранец в броне
+        hp: 6
+        sprite: assets/enemies/player_armour/player_armour.json
         abilities: [punch, sneak]
       grunt:
         name: Громила
@@ -185,10 +209,10 @@ plugins:
         sprite: assets/enemies/grunt/grunt.json
         abilities: [swing, grab]
       tavern-thugs:
-        name: Громилы
-        hp: 3
+        name: Громила
+        hp: 1
         sprite: assets/enemies/bruiser/bruiser.json
-        abilities: [heavy, grab_bruiser]
+        abilities: [tavern_fist, tavern_swing]
       giant:
         name: Гигант
         hp: 3
@@ -229,7 +253,9 @@ plugins:
       title: Аптечка
       shortTitle: АПТЕЧКА
       kind: heal
-      heal: 1
+      fullHeal: true
+      keepInventory: true
+      chargesPerBattle: 1
     text:
       title: "ДРАКА"
       round: "РАУНД"

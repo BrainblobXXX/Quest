@@ -173,6 +173,7 @@ export default function CoreGameScreen({
   runOptions,
   resume = true,
   initialAuthors = false,
+  endingExitLabel = 'В БИБЛИОТЕКУ',
 }: {
   core: LoadedCoreGame;
   onExit: () => void;
@@ -185,6 +186,8 @@ export default function CoreGameScreen({
   runOptions?: Record<string, string>;
   /** Открыть экран «Об авторах» (запуск из BookShell). */
   initialAuthors?: boolean;
+  /** Подпись кнопки выхода после финала (аркада возвращает в меню выборов). */
+  endingExitLabel?: string;
 }) {
   const assetVersion = core.assetVersion ?? core.story.revision ?? core.id;
   const bookTheme = core.theme ?? core.story.theme ?? core.id;
@@ -218,6 +221,9 @@ export default function CoreGameScreen({
   const sceneEntryPendingRef = useRef(false);
   const damageFlashKeyRef = useRef<string | null>(null);
   const hitFlashTimerRef = useRef<number | null>(null);
+  const healFlashTimerRef = useRef<number | null>(null);
+  const prevBrawlHpRef = useRef<number | null>(null);
+  const brawlFlashKeyRef = useRef<string>('');
   const [initial] = useState(() => {
     if (initialAuthors) {
       const next = createSession(core.story, undefined, registry);
@@ -525,6 +531,15 @@ export default function CoreGameScreen({
     }, 700);
   };
 
+  const triggerHealFlash = () => {
+    setHealFlash(true);
+    if (healFlashTimerRef.current !== null) window.clearTimeout(healFlashTimerRef.current);
+    healFlashTimerRef.current = window.setTimeout(() => {
+      healFlashTimerRef.current = null;
+      setHealFlash(false);
+    }, 700);
+  };
+
   useEffect(() => {
     if (!storyTyping) return;
     const frame = window.requestAnimationFrame(() => {
@@ -721,13 +736,41 @@ export default function CoreGameScreen({
       return;
     }
     if (prevStamina.current !== null && stamina > prevStamina.current) {
-      setHealFlash(true);
-      const timer = window.setTimeout(() => setHealFlash(false), 700);
+      triggerHealFlash();
       prevStamina.current = stamina;
-      return () => window.clearTimeout(timer);
+      return;
     }
     prevStamina.current = stamina;
   }, [displayedCounters.stamina, scene.id, scene.dialogue, storyTyping]);
+
+  const brawlActivity = session.state.activity;
+  const brawlPlayerHp = (() => {
+    if (!brawlActivity || brawlActivity.pluginId !== 'brawl') return undefined;
+    const state = brawlActivity.state as {
+      participants?: Array<{ side?: string; characterId?: string; hp?: number }>;
+    } | undefined;
+    return state?.participants?.find(
+      (participant) => participant.side === 'party' && participant.characterId === 'player',
+    )?.hp;
+  })();
+  const brawlFlashKey = `${scene.id}:${brawlActivity?.pluginId ?? ''}`;
+
+  useEffect(() => {
+    if (brawlFlashKey !== brawlFlashKeyRef.current) {
+      brawlFlashKeyRef.current = brawlFlashKey;
+      prevBrawlHpRef.current = brawlPlayerHp ?? null;
+      return;
+    }
+    if (brawlPlayerHp === undefined) {
+      prevBrawlHpRef.current = null;
+      return;
+    }
+    const previous = prevBrawlHpRef.current;
+    prevBrawlHpRef.current = brawlPlayerHp;
+    if (previous === null || previous === brawlPlayerHp) return;
+    if (brawlPlayerHp < previous) triggerHitFlash();
+    else triggerHealFlash();
+  }, [brawlFlashKey, brawlPlayerHp]);
 
   const onEnterStaminaDelta = (scene.onEnter ?? []).reduce((sum, effect) =>
     effect.type === 'add_counter' && effect.id === 'stamina' && !effect.if ? sum + effect.delta : sum, 0);
@@ -1080,7 +1123,7 @@ export default function CoreGameScreen({
             <span className="choice-number">1.</span> НАЧАТЬ ЗАНОВО
           </button>
           <button type="button" className="choice" onClick={exitAfterEnding}>
-            <span className="choice-number">2.</span> В БИБЛИОТЕКУ
+            <span className="choice-number">2.</span> {endingExitLabel}
           </button>
         </div>
       </div>
@@ -1371,7 +1414,7 @@ export default function CoreGameScreen({
               <p>Ты прошла этот вечер до конца.</p>
               <div className="duel-result-actions">
                 <button type="button" className="duel-button is-green" onClick={() => restartGame()}>НАЧАТЬ ЗАНОВО</button>
-                <button type="button" className="duel-button is-ghost" onClick={exitAfterEnding}>В БИБЛИОТЕКУ</button>
+                <button type="button" className="duel-button is-ghost" onClick={exitAfterEnding}>{endingExitLabel}</button>
               </div>
             </div>
           </div>,
@@ -1563,7 +1606,7 @@ export default function CoreGameScreen({
               <span className="choice-number">1.</span> НАЧАТЬ ЗАНОВО
             </button>
             <button type="button" className="choice" onClick={exitAfterEnding}>
-              <span className="choice-number">2.</span> В БИБЛИОТЕКУ
+              <span className="choice-number">2.</span> {endingExitLabel}
             </button>
           </div>
         ))}

@@ -30,6 +30,7 @@ ALPHA_THRESHOLD = 16
 # Исходные папки → id персонажей в пакете.
 CHARACTERS = [
     ('player', 'player'),
+    ('player_armour', 'player_armour'),
     ('betsy', 'betsy'),
     ('guard', 'guard'),
     ('harry', 'harry'),
@@ -50,12 +51,29 @@ CHARACTERS = [
 # player/sprite_9 — это attack_3: зеркалим его к остальным атакам.
 HFLIP_FRAMES: set[tuple[str, int]] = {
     ('player', 9),
+    ('player_armour', 9),
+}
+
+# Целиком развёрнутые персонажи: исходники Бетси смотрят влево, а для
+# левой и правой стороны сцены базовое направление должно быть вправо.
+HFLIP_CHARACTERS: set[str] = {
+    'betsy',
+    'sly',
 }
 
 # Индивидуальные поправки к общему масштабу. Новобранец в исходниках заметно
 # меньше Бетси; визуально он должен быть примерно её роста (чуть ниже).
 CHARACTER_SCALE_MULTIPLIERS: dict[str, float] = {
-    'player': 1.16,
+    'player': 1.22,
+    'player_armour': 1.22,
+    # Амбал / «Громилы» в таверне должны быть заметно крупнее Новобранца.
+    'ambal': 1.6,
+    # Орангутан-«Верзила» на арене — примерно на 20% выше Новобранца.
+    'orang': 1.46,
+    # Лев на арене — тоже примерно на 20% выше Новобранца.
+    'lion': 1.4,
+    # Волк чуть крупнее исходного варианта (+5%).
+    'wolf': 1.05,
 }
 
 
@@ -71,8 +89,8 @@ def clean_frame(source: str, number: int, image: Image.Image) -> Image.Image:
 
 
 def apply_orientation(source: str, number: int, image: Image.Image) -> Image.Image:
-    """Зеркалит только те исходные кадры, которые выбиваются из направления."""
-    if (source, number) in HFLIP_FRAMES:
+    """Зеркалит кадры, которые выбиваются из базового направления (вправо)."""
+    if source in HFLIP_CHARACTERS or (source, number) in HFLIP_FRAMES:
         return image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     return image
 
@@ -87,18 +105,24 @@ def content_box(image: Image.Image) -> tuple[int, int, int, int] | None:
 
 def states_for(source: str) -> dict[str, list[int]]:
     all_frames = sorted(frame_number(path) for path in (SRC / source).glob('sprite_*.png'))
+    # 11–15 — реакция на повреждение (hurt), 16+ — уже падение (death).
+    # У Гарри смерть заканчивается на 19-м кадре, у волка — на 18-м.
+    hurt = [n for n in all_frames if 11 <= n <= 15]
     if source == 'harry':
-        # У Гарри смерть заканчивается на 19-м кадре, а 20-й уже начало блока.
-        death = [n for n in all_frames if 11 <= n <= 19]
+        death = [n for n in all_frames if 16 <= n <= 19]
         block = [n for n in all_frames if 20 <= n <= 25]
+    elif source == 'wolf':
+        death = [n for n in all_frames if 16 <= n <= 18]
+        block = [n for n in all_frames if 19 <= n <= 25]
     else:
-        death = [n for n in all_frames if 11 <= n <= 20]
+        death = [n for n in all_frames if 16 <= n <= 20]
         block = [n for n in all_frames if 21 <= n <= 25]
     return {
         # 6-й кадр — переход в атаку: он заметно меньше idle-серии и не должен
         # попадать в зацикленную passive-анимацию.
         'passive': [n for n in all_frames if 1 <= n <= 5],
         'attack': [n for n in all_frames if 7 <= n <= 10],
+        'hurt': hurt,
         'death': death,
         'block': block,
     }
@@ -181,7 +205,7 @@ def build_character(source: str, target_id: str, scale: float) -> None:
             filename = f'{state}_{index}.webp'
             canvas.save(out_dir / filename, 'WEBP', quality=84, method=4, alpha_quality=100)
             files.append(filename)
-            if (source, number) in HFLIP_FRAMES:
+            if source in HFLIP_CHARACTERS or (source, number) in HFLIP_FRAMES:
                 hflipped.append(filename)
         animations[state] = files
 

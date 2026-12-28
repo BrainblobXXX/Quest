@@ -7,13 +7,13 @@
     "party": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 3,
+      "maxItems": 4,
       "items": { "type": "string" }
     },
     "enemies": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 3,
+      "maxItems": 4,
       "items": { "type": "string" }
     },
     "characters": {
@@ -47,7 +47,10 @@
     },
     "idleFps": { "type": "number", "minimum": 1 },
     "actionFps": { "type": "number", "minimum": 1 },
+    "reactionFps": { "type": "number", "minimum": 1 },
     "actionDelayMs": { "type": "number", "minimum": 0 },
+    "rollDelayMs": { "type": "number", "minimum": 0 },
+    "impactRatio": { "type": "number", "minimum": 0, "maximum": 1 },
     "animationFps": { "type": "number", "minimum": 1 },
     "finishDelayMs": { "type": "number", "minimum": 0 },
     "background": { "type": "string" },
@@ -79,6 +82,8 @@
         "title": { "type": "string" },
         "damage": { "type": "number", "minimum": 1 },
         "debuff": { "enum": ["bleed", "stun", "weak", "vulnerable"] },
+        "coins": { "type": "integer", "minimum": 1 },
+        "need": { "type": "integer", "minimum": 1 },
         "description": { "type": "string" }
       },
       "additionalProperties": false
@@ -103,7 +108,10 @@
         "icon": { "type": "string" },
         "counterId": { "type": "string" },
         "useText": { "type": "string" },
-        "heal": { "type": "number", "minimum": 0 }
+        "heal": { "type": "number", "minimum": 0 },
+        "fullHeal": { "type": "boolean" },
+        "keepInventory": { "type": "boolean" },
+        "chargesPerBattle": { "type": "integer", "minimum": 1 }
       },
       "additionalProperties": false
     },

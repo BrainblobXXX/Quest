@@ -1,6 +1,7 @@
 import type { CoreScene, CoreStory } from '@/lib/core';
 import type { LoadedCoreGame } from '@/lib/games-core';
 import type { BookAdapter, PreparedGame } from './adapter';
+import { clearCoreSession } from '@/lib/coreStorage';
 import type { BookOptionDef, BookSelect } from './types';
 
 const ARCADE_STORY_ID = 'steel-rat-arcade';
@@ -23,6 +24,21 @@ export const STEEL_RAT_ARCADE_ROSTER: BookSelect['roster'] = [
     value: 'brawl_tavern',
     label: 'ДРАКА В ТАВЕРНЕ',
     portrait: 'enemies/bruiser/passive_1.webp',
+  },
+  {
+    value: 'brawl_sly',
+    label: 'РАБОТОРГОВЕЦ СЛЮЙ',
+    portrait: 'enemies/sly/passive_1.webp',
+  },
+  {
+    value: 'brawl_guard',
+    label: 'СТРАЖНИК',
+    portrait: 'enemies/guard/passive_1.webp',
+  },
+  {
+    value: 'brawl_robot',
+    label: 'РОБОТ-СТРАЖНИК',
+    portrait: 'enemies/robot/passive_1.webp',
   },
   {
     value: '58',
@@ -66,10 +82,36 @@ export function buildSteelRatArcadeCore(core: LoadedCoreGame, selection?: string
     throw new Error(`E_ARCADE_SCENE_INVALID:${selectedSceneId}`);
   }
 
+  const originalConfig = (scene.activity.config ?? {}) as Record<string, unknown> & {
+    availableItems?: readonly string[];
+    allowItems?: boolean;
+    outcomes?: Record<string, unknown>;
+  };
+  // В аркаде аптечка и гранаты доступны всегда: они лежат в инвентаре.
+  // Гранаты здесь — расходуемые оглушающие предметы, а не сюжетный пропуск боя.
+  const arcadeItems = ['smoke', 'sleep', 'medkit'];
+  const availableItems = originalConfig.availableItems
+    ? Array.from(new Set([...originalConfig.availableItems, ...arcadeItems]))
+    : originalConfig.allowItems === true
+      ? undefined
+      : arcadeItems;
   const activity = {
     ...scene.activity,
     config: {
-      ...(scene.activity.config ?? {}),
+      ...originalConfig,
+      allowItems: true,
+      ...(availableItems ? { availableItems } : {}),
+      outcomes: {
+        ...(originalConfig.outcomes ?? {}),
+        smoke: {
+          result: 'stun',
+          message: 'Дымовая граната оглушает противника.',
+        },
+        sleep: {
+          result: 'stun',
+          message: 'Сонная граната оглушает противника.',
+        },
+      },
       winScene: ARCADE_WIN_SCENE,
       loseScene: ARCADE_LOSE_SCENE,
     },
@@ -117,6 +159,9 @@ export function buildSteelRatArcadeCore(core: LoadedCoreGame, selection?: string
 export const steelRatBookAdapter: BookAdapter = {
   prepareGame(core, modeId, _resume, selection): PreparedGame {
     if (modeId === 'arcade') {
+      // Аркада не должна ни читать, ни писать сохранение. Заодно убираем
+      // старый сейв, если он остался от предыдущей версии.
+      clearCoreSession(ARCADE_STORY_ID);
       return { game: buildSteelRatArcadeCore(core, selection), saveProgress: false };
     }
     return { game: core, saveProgress: true };

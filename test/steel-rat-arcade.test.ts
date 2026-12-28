@@ -60,10 +60,20 @@ test('arcade core starts at the selected brawl and isolates its endings', () => 
   assert.deepEqual(Object.keys(arcade.story.scenes).sort(), ['arcade_lose', 'arcade_win', 'brawl_tavern']);
   assert.equal(arcade.story.scenes.brawl_tavern.activity?.type, 'brawl');
   const config = arcade.story.scenes.brawl_tavern.activity?.config as
-    | { winScene?: string; loseScene?: string }
+    | {
+      winScene?: string;
+      loseScene?: string;
+      allowItems?: boolean;
+      availableItems?: string[];
+      outcomes?: Record<string, { result?: string; message?: string }>;
+    }
     | undefined;
   assert.equal(config?.winScene, 'arcade_win');
   assert.equal(config?.loseScene, 'arcade_lose');
+  assert.equal(config?.allowItems, true);
+  assert.equal(config?.outcomes?.smoke?.result, 'stun');
+  assert.equal(config?.outcomes?.sleep?.result, 'stun');
+  assert.doesNotMatch(`${config?.outcomes?.smoke?.message ?? ''} ${config?.outcomes?.sleep?.message ?? ''}`, /выбивает|рук|скован/i);
   assert.equal(arcade.story.scenes.arcade_win.ending, 'won');
   assert.equal(arcade.story.scenes.arcade_lose.ending, 'lost');
   assert.equal(arcade.story.map, undefined);
@@ -87,27 +97,54 @@ test('arcade selection falls back to the first brawl', () => {
   const arcade = buildSteelRatArcadeCore(core(), 'missing-scene');
   assert.equal(arcade.story.start, 'brawl_thug');
   assert.ok(arcade.story.scenes.brawl_thug.activity);
+  const config = arcade.story.scenes.brawl_thug.activity?.config as
+    | { allowItems?: boolean; availableItems?: string[] }
+    | undefined;
+  assert.equal(config?.allowItems, true);
+  assert.ok(config?.availableItems?.includes('medkit'));
 });
 
-test('arcade tavern fight can be won with the seeded sleep grenade', () => {
+test('arcade tavern sleep grenade is consumed and stuns one enemy', () => {
   const arcade = buildSteelRatArcadeCore(core(), 'brawl_tavern');
   const registry = createBuiltinRegistry();
   let session = createSession(arcade.story, 1, registry);
   session = dispatch(session, { type: 'activity.start' });
   assert.equal(session.state.activity?.pluginId, 'brawl');
   assert.equal(session.state.player.items.sleep_grenade?.count, 1);
-  // Если первым ходил противник, сначала проигрывает его анимация и auto-continue.
-  for (let guard = 0; guard < 10; guard += 1) {
-    const activity = session.state.activity?.state as { pause?: string } | undefined;
-    if (activity?.pause !== 'action') break;
-    session = dispatch(session, { type: 'activity.event', event: { type: 'continue' } });
+  // Если первыми ходили противники, проигрываем их анимации и auto-continue.
+  for (let guard = 0; guard < 80; guard += 1) {
+    const activity = session.state.activity?.state as { pause?: string; finish?: unknown } | undefined;
+    if (activity?.finish) break;
+    if (activity?.pause === 'roll') {
+      session = dispatch(session, { type: 'activity.event', event: { type: 'roll:done' } });
+      continue;
+    }
+    if (activity?.pause === 'attack') {
+      session = dispatch(session, { type: 'activity.event', event: { type: 'impact' } });
+      continue;
+    }
+    if (activity?.pause === 'action') {
+      session = dispatch(session, { type: 'activity.event', event: { type: 'continue' } });
+      continue;
+    }
+    break;
   }
-  session = dispatch(session, { type: 'activity.event', event: { type: 'item|sleep' } });
+  const activity = session.state.activity?.state as {
+    order?: string[];
+    turnIndex?: number;
+    participants?: Array<{ id: string; side: string; hp: number; statuses?: { stun?: boolean } }>;
+  };
+  const currentId = activity.order?.[activity.turnIndex ?? 0];
+  assert.ok(currentId?.startsWith('party:'), 'ожидался ход игрока');
+  const target = activity.participants?.find((participant) => participant.side === 'enemies' && participant.hp > 0);
+  assert.ok(target);
+  session = dispatch(session, { type: 'activity.event', event: { type: `item|sleep|${target.id}` } });
   assert.equal(session.state.scene, 'brawl_tavern');
   assert.equal(session.state.activity?.status, 'active');
   assert.equal(session.state.player.items.sleep_grenade?.count ?? 0, 0);
-  session = dispatch(session, { type: 'activity.event', event: { type: 'finish' } });
-  assert.equal(session.state.scene, 'arcade_win');
+  const after = session.state.activity?.state as typeof activity | undefined;
+  assert.equal(after?.participants?.find((participant) => participant.id === target.id)?.statuses?.stun, true);
+  assert.equal((after as { finish?: unknown } | undefined)?.finish, undefined);
 });
 
 test('arcade can start arena fights', () => {
@@ -115,11 +152,43 @@ test('arcade can start arena fights', () => {
     const arcade = buildSteelRatArcadeCore(core(), sceneId);
     assert.equal(arcade.story.start, sceneId);
     const config = arcade.story.scenes[sceneId].activity?.config as
-      | { enemies?: string[]; winScene?: string; loseScene?: string }
+      | { enemies?: string[]; winScene?: string; loseScene?: string; allowItems?: boolean; availableItems?: string[] }
       | undefined;
     assert.deepEqual(config?.enemies, ['arena-brute']);
     assert.equal(config?.winScene, 'arcade_win');
     assert.equal(config?.loseScene, 'arcade_lose');
+    assert.equal(config?.allowItems, true);
+    assert.ok(config?.availableItems?.includes('medkit'));
+    const session = dispatch(
+      createSession(arcade.story, 1, createBuiltinRegistry()),
+      { type: 'activity.start' },
+    );
+    assert.equal(session.state.activity?.pluginId, 'brawl');
+  }
+});
+
+test('arcade can start guard and robot brawls', () => {
+  for (const [sceneId, enemy] of [['brawl_guard', 'guard'], ['brawl_robot', 'robot']] as const) {
+    const arcade = buildSteelRatArcadeCore(core(), sceneId);
+    assert.equal(arcade.story.start, sceneId);
+    const config = arcade.story.scenes[sceneId].activity?.config as
+      | {
+        enemies?: string[];
+        winScene?: string;
+        loseScene?: string;
+        allowItems?: boolean;
+        availableItems?: string[];
+        outcomes?: Record<string, { result?: string }>;
+      }
+      | undefined;
+    assert.deepEqual(config?.enemies, [enemy]);
+    assert.deepEqual((config as { party?: string[] } | undefined)?.party, ['player_armour']);
+    assert.equal(config?.winScene, 'arcade_win');
+    assert.equal(config?.loseScene, 'arcade_lose');
+    assert.equal(config?.allowItems, true);
+    assert.ok(config?.availableItems?.includes('medkit'));
+    assert.equal(config?.outcomes?.smoke?.result, 'stun');
+    assert.equal(config?.outcomes?.sleep?.result, 'stun');
     const session = dispatch(
       createSession(arcade.story, 1, createBuiltinRegistry()),
       { type: 'activity.start' },
