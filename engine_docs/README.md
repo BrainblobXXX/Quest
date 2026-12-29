@@ -20,6 +20,7 @@
 - [PRESENTATION.md](PRESENTATION.md) — presentation-профили и UI-реестр.
 - [SAVE_MIGRATIONS.md](SAVE_MIGRATIONS.md) — сохранения и версии.
 - [ASSETS.md](ASSETS.md) — правила путей и форматов ассетов.
+- [SKILLS.md](SKILLS.md) — проектные скиллы движка и их использование (нарезка спрайт-листов и др.).
 - [STORY_UI.md](STORY_UI.md) — typewriter, появление ассетов, эффекты и диалоги.
 - [BOOKSHELL_PLAN.md](BOOKSHELL_PLAN.md) — data-driven оболочка книг (BookShell).
 - [PLATFORM_PLAN.md](PLATFORM_PLAN.md) — текущее состояние и backlog.

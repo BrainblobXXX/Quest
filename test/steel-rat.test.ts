@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import test from 'node:test';
-import { advance, createBuiltinRegistry, createSession, dispatch } from '../lib/core';
+import { advance, createBuiltinRegistry, createSession, dispatch, enterScene } from '../lib/core';
 import { parsePackageYaml } from '../lib/core/package';
 
 const root = path.join(process.cwd(), 'games', 'steel-rat');
@@ -99,7 +99,7 @@ test('every story scene except service rules is reachable and every ending is re
   for (const ending of endings) assert.ok(reachable.has(ending), ending);
 });
 
-test('labyrinth map contains all 37 rooms, all transitions and four new backgrounds', () => {
+test('labyrinth map contains all 37 rooms, all transitions and thirty-one backgrounds', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   const story = parsed.package.story;
@@ -125,9 +125,12 @@ test('labyrinth map contains all 37 rooms, all transitions and four new backgrou
   }
   const mapped = new Set((map.connections ?? []).map((edge) => `${edge.from}>${edge.to}`));
   assert.deepEqual([...mapped].sort(), [...actual].sort());
-  for (const id of ['96', '105', '47', '66']) {
+  for (const id of ['96', '105', '47', '66', '123', '227', '253', '244', '295', '234', '202', '203', '208', '210', '211', '212', '217', '220', '226', '238', '241', '259', '261', '264', '281', '293', '294', '296', '297', '300', '341']) {
     assert.equal(story.scenes[id].image, `assets/dialogue/backgrounds/labyrinth-${id}.webp`, id);
     assert.ok(fs.existsSync(path.join(root, story.scenes[id].image ?? '')), id);
+  }
+  for (const id of ['222', '228', '235', '240', '247', '269']) {
+    assert.equal(story.scenes[id].image, undefined, id);
   }
 });
 
@@ -257,13 +260,25 @@ test('package medkit fully heals, stays in inventory and has one charge per batt
   assert.equal(medkit?.chargesPerBattle, 1);
 });
 
+test('the second choice in chapter 94 starts the Arbutnot fight before chapter 65', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const scene = parsed.package.story.scenes['94'];
+  assert.equal(scene.choices?.find((choice) => choice.letter === 'А')?.to, 'brawl_betsy');
+  assert.equal(scene.choices?.find((choice) => choice.letter === 'Б')?.to, '7');
+  const brawl = parsed.package.story.scenes.brawl_betsy.activity;
+  assert.equal(brawl?.type, 'brawl');
+  if (!brawl) return;
+  assert.equal((brawl.config as { winScene?: string }).winScene, '65');
+});
+
 test('Betsy and the thug brawl scenes are wired into the story', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   const scenes = parsed.package.story.scenes;
   for (const id of ['106', '189']) {
     const scene = scenes[id];
-    assert.equal(scene.onEnter, undefined);
+    assert.ok(scene.onEnter?.some((effect) => effect.type === 'add_item'));
     assert.equal(scene.choices?.find((choice) => choice.letter === 'А')?.to, 'brawl_thug');
     assert.equal(scene.choices?.find((choice) => choice.letter === 'Б')?.to, 'brawl_betsy');
   }
@@ -284,8 +299,8 @@ test('Betsy and the thug brawl scenes are wired into the story', () => {
   assert.equal(thugConfig.winScene, '94');
   assert.equal(thugConfig.allowItems, true);
   assert.deepEqual(thugConfig.availableItems, ['smoke', 'sleep']);
-  assert.equal(thugConfig.outcomes?.smoke?.result, 'fail');
-  assert.equal(thugConfig.outcomes?.sleep?.result, 'fail');
+  assert.equal(thugConfig.outcomes?.smoke?.result, 'win');
+  assert.equal(thugConfig.outcomes?.sleep?.result, 'win');
   const betsy = scenes.brawl_betsy.activity;
   assert.equal(betsy?.type, 'brawl');
   if (!betsy) return;
@@ -294,8 +309,8 @@ test('Betsy and the thug brawl scenes are wired into the story', () => {
   assert.deepEqual(betsyConfig.enemies, ['betsy']);
   assert.equal(betsyConfig.winScene, '65');
   assert.equal(betsyConfig.allowItems, true);
-  assert.equal(betsyConfig.outcomes?.smoke?.result, 'fail');
-  assert.equal(betsyConfig.outcomes?.sleep?.result, 'fail');
+  assert.equal(betsyConfig.outcomes?.smoke?.result, 'win');
+  assert.equal(betsyConfig.outcomes?.sleep?.result, 'win');
   assert.equal(scenes.brawl_loss.ending, 'lost');
 });
 
@@ -468,6 +483,62 @@ test('lion and wolf arena scenes are brawls with arena_wins on victory', () => {
   assert.equal(scenes['318'].activity, undefined);
   assert.deepEqual(scenes['24'].choices?.map((choice) => choice.to), ['332', '302']);
   assert.deepEqual(scenes['318'].choices?.map((choice) => choice.to), ['152', '183']);
+});
+
+test('Betsy encounter spends the grenades described in the scene', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const story = parsed.package.story;
+  const registry = createBuiltinRegistry();
+  const base = createSession(story, 1, registry).state;
+  const withGrenades = {
+    ...base,
+    player: {
+      ...base.player,
+      items: { smoke_grenade: { count: 1 }, sleep_grenade: { count: 1 } },
+    },
+  };
+  const smokeScene = enterScene(story, withGrenades, '106', Math.random);
+  assert.equal(smokeScene.scene, '106');
+  assert.equal(smokeScene.player.items.smoke_grenade?.count ?? 0, 0);
+  assert.equal(smokeScene.player.items.sleep_grenade?.count, 1);
+  const sleepScene = enterScene(story, withGrenades, '189', Math.random);
+  assert.equal(sleepScene.scene, '189');
+  assert.equal(sleepScene.player.items.smoke_grenade?.count ?? 0, 0);
+  assert.equal(sleepScene.player.items.sleep_grenade?.count ?? 0, 0);
+  const cellScene = enterScene(story, withGrenades, '175', Math.random);
+  assert.equal(cellScene.scene, '175');
+  assert.equal(cellScene.player.items.sleep_grenade?.count ?? 0, 0);
+  assert.equal(cellScene.player.items.smoke_grenade?.count, 1);
+  const empty = { ...withGrenades, player: { ...withGrenades.player, items: {} } };
+  assert.equal(enterScene(story, empty, '106', Math.random).scene, '349_missing_grenade');
+  assert.equal(enterScene(story, empty, '189', Math.random).scene, '349_missing_grenade');
+});
+
+test('using a grenade in the Arbutnot/Betsy brawl consumes it and wins', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const story = parsed.package.story;
+  const registry = createBuiltinRegistry();
+  let session = createSession(story, 1, registry);
+  session = dispatch(session, { type: 'goto', scene: 'brawl_betsy' });
+  session = dispatch(session, { type: 'effects', effects: [{ type: 'add_item', id: 'smoke_grenade', count: 1 }] });
+  session = dispatch(session, { type: 'activity.start' });
+  const activityState = session.state.activity?.state as {
+    participants?: Array<{ id: string; side: string }>;
+  } | undefined;
+  const enemy = activityState?.participants?.find((participant) => participant.side === 'enemies');
+  assert.ok(enemy);
+  if (!enemy) return;
+  session = dispatch(session, {
+    type: 'activity.event',
+    event: { type: `item|smoke|${enemy.id}` },
+  });
+  const afterItem = session.state.activity?.state as { finish?: { result?: string } } | undefined;
+  assert.equal(afterItem?.finish?.result, 'win');
+  assert.equal(session.state.player.items.smoke_grenade?.count ?? 0, 0);
+  session = dispatch(session, { type: 'activity.event', event: { type: 'finish' } });
+  assert.equal(session.state.scene, '65');
 });
 
 test('Betsy brawl starts and accepts a session action', () => {

@@ -5,6 +5,7 @@ import {
   availableChoices,
   createSession,
   dispatch,
+  enterScene,
   evaluateCondition,
   validateStory,
 } from '../lib/core';
@@ -73,6 +74,26 @@ test('story session starts, enters scene and applies onEnter', () => {
   assert.deepEqual(session.state.visited, ['start']);
   assert.deepEqual(session.state.log, ['вход']);
   assert.equal(session.state.player.name, 'Тест');
+});
+
+test('enterScene can skip onEnter when dev mode replays a scene', () => {
+  const rewardStory: CoreStory = {
+    ...story,
+    scenes: {
+      ...story.scenes,
+      reward: {
+        id: 'reward',
+        title: 'Награда',
+        text: 'Тут выдают.',
+        onEnter: [{ type: 'add_item', id: 'coin', count: 3 }],
+      },
+    },
+  };
+  const session = createSession(rewardStory, 1);
+  const entered = enterScene(rewardStory, session.state, 'reward', Math.random);
+  assert.equal(entered.player.items.coin?.count, 3);
+  const replayed = enterScene(rewardStory, entered, 'reward', Math.random, { skipOnEnter: true });
+  assert.equal(replayed.player.items.coin?.count, 3);
 });
 
 test('unseeded game session uses fresh randomness', () => {

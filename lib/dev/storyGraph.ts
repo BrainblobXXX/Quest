@@ -46,9 +46,20 @@ export function outgoingEdges(scene: CoreScene): StoryEdge[] {
   for (const effect of scene.onEnter ?? []) {
     if (effect.type === 'goto') add(effect.scene, 'goto', 'onEnter');
   }
-  const activityConfig = scene.activity?.config as { success?: string; failure?: string } | undefined;
+  const activityConfig = scene.activity?.config as {
+    success?: string;
+    failure?: string;
+    winScene?: string;
+    loseScene?: string;
+    outcomes?: Record<string, { scene?: string }>;
+  } | undefined;
   if (activityConfig?.success) add(activityConfig.success, 'goto', 'мини-игра: успех');
   if (activityConfig?.failure) add(activityConfig.failure, 'goto', 'мини-игра: провал');
+  if (activityConfig?.winScene) add(activityConfig.winScene, 'goto', 'мини-игра: победа');
+  if (activityConfig?.loseScene) add(activityConfig.loseScene, 'goto', 'мини-игра: поражение');
+  for (const [id, outcome] of Object.entries(activityConfig?.outcomes ?? {})) {
+    if (outcome?.scene) add(outcome.scene, 'goto', `мини-игра: ${id}`);
+  }
   return edges;
 }
 

@@ -178,8 +178,8 @@ export type BrawlState = {
   lastCheck?: BrawlCheck;
   lastActorId?: string;
   lastTargetId?: string;
-  /** roll — монеты, attack — удар, action — реакция цели, item — анимация предмета. */
-  pause?: 'roll' | 'attack' | 'action' | 'item';
+  /** roll — монеты, attack — удар, action — реакция цели, item — анимация предмета, bleed — тик кровотечения. */
+  pause?: 'roll' | 'attack' | 'action' | 'item' | 'bleed';
   /** Атака, чей результат ещё не применён (применяется после анимации). */
   pending?: BrawlPendingAction;
   /** Временная анимация использования предмета (граната и т.п.). */

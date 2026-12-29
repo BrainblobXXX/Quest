@@ -387,6 +387,16 @@ test('bleed deals 1 damage at the start of the target turn', () => {
   const after = participant(continued.state, 'enemies');
   assert.equal(after.hp, 1);
   assert.equal(after.statuses.bleed, false);
+  assert.equal(continued.state.pause, 'bleed');
+  assert.equal(after.visual, 'hurt');
+  const bleedView = brawlPlugin.view?.(continued.state);
+  const bleedNode = bleedView?.body[0];
+  assert.equal(bleedNode?.type, 'activity');
+  if (bleedNode?.type !== 'activity') return;
+  assert.equal(bleedNode.layout.stage?.team?.enemies?.[0]?.actionSound, 'bleed');
+  assert.ok(bleedView?.body.some((item) => item.type === 'auto' && item.action === 'bleed:done' && item.delayMs === 2600));
+  const resumed = brawlPlugin.reduce(continued.state, { type: 'bleed:done' }, ctx);
+  assert.notEqual(resumed.state.pause, 'bleed');
 });
 
 test('vulnerable skips the block check and is consumed', () => {

@@ -379,7 +379,9 @@ function advanceToPlayable(state: BrawlState, ctx: PluginContext | undefined): B
         next = updateParticipant(next, startedActor.id, {
           hp,
           statuses,
-          visual: hp <= 0 ? 'death' : 'passive',
+          // Кровотечение — тоже повреждение: цель проигрывает hurt-анимацию,
+          // получает комиксную плашку и паузу, как после обычного удара.
+          visual: hp <= 0 ? 'death' : 'hurt',
         });
         next = { ...next, log: [...next.log, formatText(text, 'bleedLog', { actor: startedActor.name })] };
         if (hp <= 0) {
@@ -391,16 +393,19 @@ function advanceToPlayable(state: BrawlState, ctx: PluginContext | undefined): B
           next = nextTurn(next);
           continue;
         }
+        // Даём UI проиграть hurt-анимацию и показать комиксный «звук» крови.
+        return { ...next, pause: 'bleed' };
       }
-      const afterBleed = participantById(next, actorBefore.id);
-      if (afterBleed?.statuses.stun) {
-        next = updateParticipant(next, actorBefore.id, {
-          statuses: patchStatuses(afterBleed.statuses, { stun: false }),
-        });
-        next = { ...next, log: [...next.log, formatText(text, 'stunSkipLog', { actor: afterBleed.name })] };
-        next = nextTurn(next);
-        continue;
-      }
+    }
+    const afterBleed = participantById(next, actorBefore.id);
+    if (afterBleed?.statuses.stun) {
+      const text = getText(next.config);
+      next = updateParticipant(next, actorBefore.id, {
+        statuses: patchStatuses(afterBleed.statuses, { stun: false }),
+      });
+      next = { ...next, log: [...next.log, formatText(text, 'stunSkipLog', { actor: afterBleed.name })] };
+      next = nextTurn(next);
+      continue;
     }
 
     const actor = currentParticipant(next);
@@ -608,6 +613,26 @@ export function reduceBrawl(
       status: 'completed',
       outcome: { result: finish.result, ...(finish.scene ? { scene: finish.scene } : {}) },
     };
+  }
+
+  if (state.pause === 'bleed') {
+    if (event.type !== 'bleed:done') return { state, effects: [], status: 'active' };
+    const bleeding = currentParticipant(state);
+    let next: BrawlState = { ...state, pause: undefined };
+    if (bleeding && bleeding.hp > 0) {
+      next = updateParticipant(next, bleeding.id, { visual: 'passive' });
+    }
+    next = advanceToPlayable(next, ctx);
+    if (next.done) {
+      const scene = next.exitScene;
+      return {
+        state: next,
+        effects: scene ? [{ type: 'goto', scene }] : [],
+        status: 'completed',
+        outcome: { result: next.done, ...(scene ? { scene } : {}) },
+      };
+    }
+    return { state: next, effects: [], status: 'active' };
   }
 
   if (state.pause === 'item') {

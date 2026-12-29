@@ -352,7 +352,8 @@ export default function CoreGameScreen({
       log,
       sceneLogStart: log.length,
     };
-    const nextState = enterScene(devStory, restored, sceneId, session.rng);
+    // Возврат из dev-режима не должен повторно выдавать награды текущей сцены.
+    const nextState = enterScene(devStory, restored, sceneId, session.rng, { skipOnEnter: true });
     setSession((current) => ({ ...current, story: devStory, state: nextState }));
     setSceneReplayKey((value) => value + 1);
     setDialogueProgress({ text: '', done: false });
@@ -361,6 +362,9 @@ export default function CoreGameScreen({
 
   const jumpDev = useCallback((sceneId: string) => {
     const log = session.state.log;
+    // Повторный прыжок в уже посещённую сцену не должен заново выдавать
+    // её onEnter-награды (иначе предметы множатся при каждом переходе).
+    const skipOnEnter = session.state.visited.includes(sceneId);
     const nextState = enterScene(devStory, {
       ...session.state,
       scene: sceneId,
@@ -368,7 +372,7 @@ export default function CoreGameScreen({
       activityQueue: undefined,
       status: 'active',
       sceneLogStart: log.length,
-    }, sceneId, session.rng);
+    }, sceneId, session.rng, { skipOnEnter });
     setSession((current) => ({ ...current, story: devStory, state: nextState }));
     setDevGraphOpen(false);
     setSceneReplayKey((value) => value + 1);

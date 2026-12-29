@@ -17,6 +17,7 @@ export const BRAWL_ACTION_SOUNDS: Record<string, readonly string[]> = {
   mace: ['БАМ!', 'ТРАХ!', 'ХРЯСЬ!'],
   staff: ['ХЛЯСЬ!', 'ТУК!', 'БАМ!'],
   grenade: ['БАБАХ!', 'БУМ!'],
+  bleed: ['КАП-КАП!', 'ХЛЮП!', 'ШЛЁП!'],
 };
 
 // Палитра взята из спрайтов и темы «Стальной крысы»: приглушённые
@@ -44,8 +45,9 @@ function stableHash(value: string): number {
 }
 
 export function brawlComicWord(kind: BrawlComicKind, seed: string, sound?: string): string {
-  const words = kind === 'attack' && sound
-    ? BRAWL_ACTION_SOUNDS[sound] ?? BRAWL_COMIC_WORDS[kind]
+  const custom = sound ? BRAWL_ACTION_SOUNDS[sound] : undefined;
+  const words = custom && (kind === 'attack' || kind === 'hurt')
+    ? custom
     : BRAWL_COMIC_WORDS[kind];
   return words[stableHash(seed) % words.length];
 }
@@ -63,6 +65,7 @@ export type BrawlComicShape =
 
 /** Форма подложки выбирается по звуку: у взрыва, удара, реза и блока разные контуры. */
 export function brawlComicShape(kind: BrawlComicKind, text: string, sound?: string): BrawlComicShape {
+  if (sound === 'bleed') return 'splat';
   if (sound === 'sword') return 'slash';
   if (sound === 'knife') return 'shard';
   if (sound === 'staff') return 'slam';

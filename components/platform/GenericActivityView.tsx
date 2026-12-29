@@ -71,8 +71,9 @@ export function GenericActivityView({ node, onAction, assetBase, assetVersion }:
         bursts.push({
           key: entry.key,
           id: brawlComicIdRef.current += 1,
-          text: brawlComicWord(entry.visual, entry.seed),
+          text: brawlComicWord(entry.visual, entry.seed, entry.actionSound),
           kind: entry.visual,
+          ...(entry.actionSound ? { sound: entry.actionSound } : {}),
         });
       } else if (entry.visual === 'death') {
         bursts.push({

@@ -209,6 +209,8 @@ export function enterScene(
     forceTransitionCost?: boolean;
     /** Внутреннее: глубина рекурсии переходов (защита от циклов). */
     enterDepth?: number;
+    /** Не применять onEnter (нужно dev-переходам, чтобы не дублировать награды). */
+    skipOnEnter?: boolean;
     /** Внутреннее: цепочка сцен, пройденных через onEnter-goto. */
     gotoChain?: readonly string[];
   },
@@ -262,7 +264,9 @@ export function enterScene(
     // Курсор диалога привязан к сцене: при переходе в другую сцену сбрасываем.
     ...(sceneCarried.scene === id ? {} : { dialogueCursor: undefined }),
   };
-  let next = applyEffects(entered, scene.onEnter, story.items, rng);
+  let next = options?.skipOnEnter
+    ? entered
+    : applyEffects(entered, scene.onEnter, story.items, rng);
   if (next.scene !== id) {
     // onEnter содержит goto: это полноценный переход в целевую сцену, а не
     // просто подмена state.scene.

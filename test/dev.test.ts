@@ -99,6 +99,16 @@ test('story graph includes mini-game success and failure outcomes', () => {
   assert.ok(outgoing.some((edge) => edge.to === 'c' && edge.label === 'мини-игра: провал'));
 });
 
+test('story graph includes brawl win and loss scenes', () => {
+  const source = story();
+  source.scenes.a = scene('a', {
+    activity: { type: 'brawl', config: { winScene: 'b', loseScene: 'c' } },
+  });
+  const outgoing = outgoingEdges(source.scenes.a);
+  assert.ok(outgoing.some((edge) => edge.to === 'b' && edge.label === 'мини-игра: победа'));
+  assert.ok(outgoing.some((edge) => edge.to === 'c' && edge.label === 'мини-игра: поражение'));
+});
+
 test('story graph includes next, choices and incoming edges', () => {
   const source = story();
   const outgoing = outgoingEdges(source.scenes.a);

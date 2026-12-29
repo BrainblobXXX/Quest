@@ -165,8 +165,12 @@ function buildLayout(state: BrawlState): CoreActivityLayout {
   );
 
   const actionFields = (participant: BrawlState['participants'][number] | undefined) => {
+    if (!participant) return {};
+    if (state.pause === 'bleed' && actor?.id === participant.id) {
+      return { actionSound: 'bleed' };
+    }
     const actionPack = state.config.actionPack;
-    if (!participant || !actionPack) return {};
+    if (!actionPack) return {};
     if (state.pause === 'item' && state.itemAnimation?.actorId === participant.id) {
       return {
         actionAsset: actionPack,
@@ -315,6 +319,12 @@ export function buildViewModel(state: BrawlState): CoreViewModel {
       type: 'auto',
       action: 'finish',
       delayMs: Math.max(0, state.config.finishDelayMs ?? 0),
+    });
+  } else if (state.pause === 'bleed') {
+    body.push({
+      type: 'auto',
+      action: 'bleed:done',
+      delayMs: actionDelayMs,
     });
   } else if (state.pause === 'item') {
     body.push({

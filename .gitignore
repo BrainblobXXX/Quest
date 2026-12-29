@@ -32,3 +32,8 @@ games/**/*.fb2
 games/**/dev.story.json
 games/**/dev.story.json.tmp
 games/**/story.yaml.bak.*
+
+# локальные AI-зависимости и модели скиллов (не коммитим)
+.torch-cache/
+.venv-lama/
+.venv-opencv/
