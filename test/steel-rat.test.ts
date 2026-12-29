@@ -99,7 +99,7 @@ test('every story scene except service rules is reachable and every ending is re
   for (const ending of endings) assert.ok(reachable.has(ending), ending);
 });
 
-test('labyrinth map contains all 37 rooms, all transitions and thirty-one backgrounds', () => {
+test('labyrinth map contains all 37 rooms, all transitions and backgrounds', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   const story = parsed.package.story;
@@ -125,12 +125,9 @@ test('labyrinth map contains all 37 rooms, all transitions and thirty-one backgr
   }
   const mapped = new Set((map.connections ?? []).map((edge) => `${edge.from}>${edge.to}`));
   assert.deepEqual([...mapped].sort(), [...actual].sort());
-  for (const id of ['96', '105', '47', '66', '123', '227', '253', '244', '295', '234', '202', '203', '208', '210', '211', '212', '217', '220', '226', '238', '241', '259', '261', '264', '281', '293', '294', '296', '297', '300', '341']) {
+  for (const id of rooms) {
     assert.equal(story.scenes[id].image, `assets/dialogue/backgrounds/labyrinth-${id}.webp`, id);
     assert.ok(fs.existsSync(path.join(root, story.scenes[id].image ?? '')), id);
-  }
-  for (const id of ['222', '228', '235', '240', '247', '269']) {
-    assert.equal(story.scenes[id].image, undefined, id);
   }
 });
 
