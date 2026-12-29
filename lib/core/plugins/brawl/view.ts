@@ -169,7 +169,8 @@ function buildLayout(state: BrawlState): CoreActivityLayout {
     if (state.pause === 'bleed' && actor?.id === participant.id) {
       return { actionSound: 'bleed' };
     }
-    const actionPack = state.config.actionPack;
+    const actionPack = state.config.characters?.[participant.characterId]?.actionPack
+      ?? state.config.actionPack;
     if (!actionPack) return {};
     if (state.pause === 'item' && state.itemAnimation?.actorId === participant.id) {
       return {

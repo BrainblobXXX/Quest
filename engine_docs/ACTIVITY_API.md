@@ -63,13 +63,14 @@ type PluginManifest = {
 | `zombie-combat` | `combat` | бой; `prebattleOnly` — предбой |
 | `zombie-attrition` | `combat` | гранатный/браунинг-предбой |
 | `arcade-mini-battle` | `zombie-arcade` | аркадное выживание волнами |
+| `steel-rat-arena` | `steel-rat-arena` | волны, боссы и лавка «Арены Сейди-Садистик» (Steel Rat) |
 | `tactical` | `tactical` | тактическая арена: гексы, заклинания, HP героя, атака врага, стихии/сопротивления |
 | `taphophobia` | `taphophobia` | мини-игры «Тафофобии» |
 | `brawl` | `brawl` (fallback → `generic`) | пошаговая потасовка: настраиваемые проверки, HP, намерения врага, оружие и предметы |
 
-Плагины `duel-competition` и `arcade-mini-battle` — составные мини-игры:
+Плагины `duel-competition`, `arcade-mini-battle` и `steel-rat-arena` — составные мини-игры:
 они хранят собственную state-machine, а вложенный бой/раунды делегируют
-существующим механикам (`zombie-combat`, общим правилам рыбалки).
+существующим механикам (`zombie-combat`, `brawl`, общим правилам рыбалки).
 
 `check`, `fishing`, `duel` возвращают обычные узлы ViewModel, а не activity-layout.
 

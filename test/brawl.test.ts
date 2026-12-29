@@ -104,6 +104,37 @@ function rollToAction(state: BrawlState, ctx: PluginContext): BrawlState {
   return current;
 }
 
+test('per-character actionPack overrides the global action pack for weapon animations', () => {
+  const base = makeConfig();
+  const config = makeConfig({
+    actionPack: 'player/actions/actions.json',
+    abilities: {
+      ...base.abilities,
+      knife_stab: { title: 'Knife', damage: 2, animation: 'knife', sound: 'knife' },
+    },
+    characters: {
+      ...base.characters,
+      player: {
+        name: 'Player',
+        hp: 3,
+        sprite: 'player.json',
+        actionPack: 'player_armour/actions/actions.json',
+        abilities: ['knife_stab', 'punch'],
+      },
+    },
+  });
+  const ctx = makeContext(seqRng([0.1, 0.9, 0.9, 0.9]));
+  const state = create(config, ctx);
+  const enemy = participant(state, 'enemies');
+  const result = brawlPlugin.reduce(state, { type: `ability|knife_stab|${enemy.id}` }, ctx);
+  const view = brawlPlugin.view?.(rollToAction(result.state, ctx));
+  const node = view?.body[0];
+  assert.equal(node?.type, 'activity');
+  if (node?.type !== 'activity') return;
+  assert.equal(node.layout.stage?.team?.party?.[0]?.actionAsset, 'player_armour/actions/actions.json');
+  assert.equal(node.layout.stage?.team?.party?.[0]?.actionState, 'knife');
+});
+
 test('area ability rolls one coin per enemy and resolves each target independently', () => {
   const config = makeConfig({
     party: ['player'],
@@ -367,8 +398,36 @@ test('stun skips the target turn and is then removed', () => {
   const after = participant(continued.state, 'enemies');
   assert.equal(after.hp, 2);
   assert.equal(after.statuses.stun, false);
+  assert.equal(after.statuses.stunResist, true);
   assert.ok(continued.state.log.some((line) => line.toLowerCase().includes('stunned')));
   assert.equal(continued.state.round, 2);
+});
+
+test('stun has 75% resistance after a previous stun', () => {
+  const makeState = (rngValue: number) => {
+    // Фиксируем порядок хода: игрок должен ходить первым.
+    const createCtx = makeContext(() => 0.1, { items: { smoke_grenade: { count: 1 } } });
+    const state = create(makeConfig({ allowItems: true }), createCtx);
+    return {
+      state: {
+        ...state,
+        participants: state.participants.map((item) => (
+          item.side === 'enemies' ? { ...item, statuses: { ...item.statuses, stunResist: true } } : item
+        )),
+      },
+      ctx: makeContext(() => rngValue, { items: { smoke_grenade: { count: 1 } } }),
+    };
+  };
+  const enemy = (rngValue: number) => {
+    const { state, ctx } = makeState(rngValue);
+    const target = participant(state, 'enemies');
+    return brawlPlugin.reduce(state, { type: `item|smoke|${target.id}` }, ctx).state;
+  };
+  const resisted = enemy(0.1);
+  assert.equal(participant(resisted, 'enemies').statuses.stun, undefined);
+  assert.ok(resisted.log.some((line) => line.toLowerCase().includes('resists')));
+  const applied = enemy(0.9);
+  assert.equal(participant(applied, 'enemies').statuses.stun, true);
 });
 
 test('bleed deals 1 damage at the start of the target turn', () => {
@@ -495,6 +554,25 @@ test('belt clears debuffs and blocks the next hit', () => {
   assert.equal(participant(continued.state, 'party').hp, 3);
   assert.equal(participant(continued.state, 'party').statuses.invisible, false);
   assert.ok(continued.state.log.some((line) => line.toLowerCase().includes('blocks')));
+});
+
+test('belt can leave the battle through a scene outcome', () => {
+  const ctx = makeContext(() => 0.1, { counters: { belt_charges: 1 } });
+  const config = makeConfig({
+    allowItems: true,
+    outcomes: { belt: { result: 'scene', scene: 'escape-scene', message: 'You slip away.' } },
+  });
+  const state = create(config, ctx);
+  const result = brawlPlugin.reduce(state, { type: 'item|belt' }, ctx);
+  assert.equal(result.status, 'completed');
+  assert.deepEqual(result.outcome, { result: 'scene', scene: 'escape-scene' });
+  assert.equal(result.state.done, 'scene');
+  assert.equal(result.state.exitScene, 'escape-scene');
+  assert.equal(result.state.items.belt, 0);
+  assert.deepEqual(result.effects, [
+    { type: 'set_counter', id: 'belt_charges', value: 0 },
+    { type: 'goto', scene: 'escape-scene' },
+  ]);
 });
 
 test('sleep item default wins and uses the finishing pause', () => {

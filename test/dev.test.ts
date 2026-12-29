@@ -119,6 +119,19 @@ test('story graph includes next, choices and incoming edges', () => {
   assert.deepEqual(graph.incoming.get('c')?.map((edge) => edge.from), ['a']);
 });
 
+test('story graph includes conditional next routes', () => {
+  const source = story();
+  source.scenes.a = scene('a', {
+    nextRoutes: [
+      { target: 'b', if: { flag: { id: 'hasKey', equals: true } } },
+      { target: 'c' },
+    ],
+  });
+  const outgoing = outgoingEdges(source.scenes.a);
+  assert.ok(outgoing.some((edge) => edge.to === 'b' && edge.kind === 'nextRoute' && edge.condition));
+  assert.ok(outgoing.some((edge) => edge.to === 'c' && edge.kind === 'nextRoute'));
+});
+
 test('a patch for a missing scene is ignored', () => {
   const source = story();
   const patch = { game: 'test', scenes: { missing: { text: 'x' } } };

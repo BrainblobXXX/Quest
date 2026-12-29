@@ -53,6 +53,15 @@ function patchStatuses(
   return { ...statuses, ...patch };
 }
 
+const STUN_RESIST_CHANCE = 0.75;
+
+/** Проверка 75%-ного сопротивления стану после оглушения. */
+function stunResisted(statuses: BrawlStatuses, ctx: PluginContext | undefined): boolean {
+  if (!statuses.stunResist) return false;
+  const rng = ctx?.rng ?? Math.random;
+  return rng() < STUN_RESIST_CHANCE;
+}
+
 function startRound(state: BrawlState, ctx: PluginContext | undefined): BrawlState {
   const order = buildOrder(state.participants, ctx);
   const text = getText(state.config);
@@ -108,6 +117,7 @@ function checkBattleEnd(state: BrawlState): BrawlState {
 function resolveAttackOutcome(
   state: BrawlState,
   text: Record<string, string>,
+  ctx: PluginContext | undefined,
   ability: BrawlAbilityDef,
   target: BrawlParticipant,
   damage: number,
@@ -127,11 +137,19 @@ function resolveAttackOutcome(
       targetVisualAfter = 'death';
       targetStatuses = {};
     } else if (ability.debuff) {
-      targetStatuses = patchStatuses(targetStatuses, { [ability.debuff]: true });
-      afterLog.push(formatText(text, 'debuffLog', {
-        target: target.name,
-        debuff: debuffTitle(state.config, ability.debuff),
-      }));
+      if (ability.debuff === 'stun' && !targetStatuses.stun && stunResisted(targetStatuses, ctx)) {
+        targetStatuses = patchStatuses(targetStatuses, { stunResist: false });
+        afterLog.push(formatText(text, 'stunResistLog', { target: target.name }));
+      } else {
+        targetStatuses = patchStatuses(targetStatuses, {
+          [ability.debuff]: true,
+          ...(ability.debuff === 'stun' ? { stunResist: false } : {}),
+        });
+        afterLog.push(formatText(text, 'debuffLog', {
+          target: target.name,
+          debuff: debuffTitle(state.config, ability.debuff),
+        }));
+      }
     }
   } else if (targetStatuses.invisible) {
     targetStatuses = patchStatuses(targetStatuses, { invisible: false });
@@ -230,7 +248,7 @@ function beginAbility(
       else if (target.statuses.vulnerable) hit = true;
       else hit = check?.faces[index] === headsWord;
     }
-    const outcome = resolveAttackOutcome(state, text, ability, target, damage, hit);
+    const outcome = resolveAttackOutcome(state, text, ctx, ability, target, damage, hit);
     const afterLog = [...outcome.afterLog];
     if (area && !hit) {
       afterLog.unshift(formatText(text, 'blockLog', { target: target.name }));
@@ -401,7 +419,7 @@ function advanceToPlayable(state: BrawlState, ctx: PluginContext | undefined): B
     if (afterBleed?.statuses.stun) {
       const text = getText(next.config);
       next = updateParticipant(next, actorBefore.id, {
-        statuses: patchStatuses(afterBleed.statuses, { stun: false }),
+        statuses: patchStatuses(afterBleed.statuses, { stun: false, stunResist: true }),
       });
       next = { ...next, log: [...next.log, formatText(text, 'stunSkipLog', { actor: afterBleed.name })] };
       next = nextTurn(next);
@@ -458,7 +476,7 @@ function resolveItem(
   state: BrawlState,
   itemId: string,
   targetId: string | undefined,
-  _ctx: PluginContext | undefined,
+  ctx: PluginContext | undefined,
 ): { state: BrawlState; effects: CoreEffect[] } {
   const actor = currentParticipant(state);
   const item = itemById(state.config, itemId);
@@ -522,9 +540,16 @@ function resolveItem(
       lastCheck: next.lastCheck,
     };
     if (outcome.result === 'stun' && target) {
-      next = updateParticipant(next, target.id, {
-        statuses: patchStatuses(target.statuses, { stun: true }),
-      });
+      if (!target.statuses.stun && stunResisted(target.statuses, ctx)) {
+        next = updateParticipant(next, target.id, {
+          statuses: patchStatuses(target.statuses, { stunResist: false }),
+        });
+        log.push(formatText(text, 'stunResistLog', { target: target.name }));
+      } else {
+        next = updateParticipant(next, target.id, {
+          statuses: patchStatuses(target.statuses, { stun: true, stunResist: false }),
+        });
+      }
       next = { ...next, log };
     } else if (outcome.result === 'win') {
       next = { ...next, log };
@@ -541,6 +566,26 @@ function resolveItem(
   }
 
   if (item.kind === 'belt') {
+    const customOutcome = state.config.outcomes?.[item.id];
+    if (customOutcome) {
+      const outcome = resolveItemOutcome(state.config, item, text, target?.name);
+      next = {
+        ...next,
+        log: [...log, outcome.message ?? formatText(text, 'itemFailDefault')],
+        lastActorId: actor.id,
+        lastTargetId: target?.id,
+        lastCheck: next.lastCheck,
+      };
+      if (outcome.result === 'win') {
+        next = finishBattle(next, 'win');
+      } else if (outcome.result === 'lose') {
+        next = finishBattle(next, 'lose');
+      } else if (outcome.result === 'scene' && outcome.scene) {
+        next = finishBattle(next, 'scene', outcome.scene);
+      }
+      next = checkBattleEnd(next);
+      return { state: withItemAnimation(next, actor.id, item), effects };
+    }
     const cleared: BrawlStatuses = {
       bleed: false,
       stun: false,

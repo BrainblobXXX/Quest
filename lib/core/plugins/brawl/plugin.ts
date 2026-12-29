@@ -98,6 +98,9 @@ export const brawlPlugin: MechanicPlugin<BrawlState, BrawlConfig> = {
           if (character.sprite !== undefined && typeof character.sprite !== 'string') {
             errors.push(`characters.${id}.sprite must be a string`);
           }
+          if (character.actionPack !== undefined && typeof character.actionPack !== 'string') {
+            errors.push(`characters.${id}.actionPack must be a string`);
+          }
         }
       }
     }

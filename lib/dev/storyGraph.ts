@@ -43,6 +43,9 @@ export function outgoingEdges(scene: CoreScene): StoryEdge[] {
     add(scene.nextRoute.target, 'nextRoute', 'условие');
     add(scene.nextRoute.fallback, 'nextRoute', 'иначе');
   }
+  for (const route of scene.nextRoutes ?? []) {
+    add(route.target, 'nextRoute', 'условие', route.if);
+  }
   for (const effect of scene.onEnter ?? []) {
     if (effect.type === 'goto') add(effect.scene, 'goto', 'onEnter');
   }

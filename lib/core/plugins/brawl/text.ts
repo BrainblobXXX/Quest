@@ -22,6 +22,8 @@ export const DEFAULT_TEXT: Record<string, string> = {
   weakNote: '{actor} is weak: damage reduced to {damage}.',
   bleedLog: '{actor} bleeds: -1 HP.',
   stunSkipLog: '{actor} is stunned and skips the turn.',
+  stunResistLog: '{target} resists the stun.',
+  stunResistTitle: 'Stun resistance',
   defeatLog: '{actor} is defeated.',
   finishWin: 'Victory!',
   finishLose: 'Defeat...',

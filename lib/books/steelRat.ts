@@ -5,6 +5,7 @@ import { clearCoreSession } from '@/lib/coreStorage';
 import type { BookOptionDef, BookSelect } from './types';
 
 const ARCADE_STORY_ID = 'steel-rat-arcade';
+const ARENA_STORY_ID = 'steel-rat-arena';
 const ARCADE_WIN_SCENE = 'arcade_win';
 const ARCADE_LOSE_SCENE = 'arcade_lose';
 const DEFAULT_ARCADE_SCENE = 'brawl_thug';
@@ -34,6 +35,26 @@ export const STEEL_RAT_ARCADE_ROSTER: BookSelect['roster'] = [
     value: 'brawl_harry',
     label: 'ВОЛОСАТЫЙ ГАРРИ',
     portrait: 'enemies/harry/passive_1.webp',
+  },
+  {
+    value: 'brawl_giant',
+    label: 'ГИГАНТ',
+    portrait: 'enemies/giant/passive_1.webp',
+  },
+  {
+    value: 'brawl_guards_missing',
+    label: 'ДВА ОХРАННИКА',
+    portrait: 'enemies/guard/passive_1.webp',
+  },
+  {
+    value: 'brawl_brutes',
+    label: 'ДВА ГРОМИЛЫ',
+    portrait: 'enemies/grunt/passive_1.webp',
+  },
+  {
+    value: 'brawl_brutes_four',
+    label: 'ЧЕТЫРЕ ГРОМИЛЫ',
+    portrait: 'enemies/grunt/passive_1.webp',
   },
   {
     value: 'brawl_guard',
@@ -172,8 +193,46 @@ export function buildSteelRatArcadeCore(core: LoadedCoreGame, selection?: string
   return { ...core, story };
 }
 
+
+/** Собирает изолированную story аркады «Арена Сейди-Садистик». */
+export function buildSteelRatArenaCore(core: LoadedCoreGame): LoadedCoreGame {
+  const brawl = core.story.plugins?.brawl;
+  if (!brawl || typeof brawl !== 'object') {
+    throw new Error('E_ARENA_BRAWL_CONFIG_MISSING');
+  }
+  const story: CoreStory = {
+    ...core.story,
+    id: ARENA_STORY_ID,
+    title: 'АРЕНА СЕЙДИ-САДИСТИК',
+    start: 'arena',
+    scenes: {
+      arena: {
+        id: 'arena',
+        title: 'Арена Сейди-Садистик',
+        text: '',
+        activity: {
+          type: 'steel-rat-arena',
+          id: 'arena',
+          autoStart: true,
+          config: { brawl },
+        },
+      },
+    },
+    map: undefined,
+    initial: { counters: {} },
+    stats: {},
+    items: {},
+    effects: {},
+  };
+  return { ...core, story };
+}
+
 export const steelRatBookAdapter: BookAdapter = {
   prepareGame(core, modeId, _resume, selection): PreparedGame {
+    if (modeId === 'arena') {
+      clearCoreSession(ARENA_STORY_ID);
+      return { game: buildSteelRatArenaCore(core), saveProgress: false };
+    }
     if (modeId === 'arcade') {
       // Аркада не должна ни читать, ни писать сохранение. Заодно убираем
       // старый сейв, если он остался от предыдущей версии.

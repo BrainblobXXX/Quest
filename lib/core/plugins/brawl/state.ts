@@ -161,6 +161,7 @@ export function statusTitles(statuses: BrawlStatuses, text: Record<string, strin
     if (statuses[id]) titles.push(debuffs?.[id]?.title ?? id);
   }
   if (statuses.invisible) titles.push(formatText(text, 'invisibleTitle'));
+  if (statuses.stunResist) titles.push(formatText(text, 'stunResistTitle'));
   return titles;
 }
 

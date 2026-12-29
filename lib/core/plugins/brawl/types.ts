@@ -4,7 +4,7 @@ export type BrawlVisual = 'passive' | 'attack' | 'block' | 'hurt' | 'death';
 
 export type BrawlDebuffId = 'bleed' | 'stun' | 'weak' | 'vulnerable';
 
-export type BrawlStatuses = Partial<Record<BrawlDebuffId | 'invisible', boolean>>;
+export type BrawlStatuses = Partial<Record<BrawlDebuffId | 'invisible' | 'stunResist', boolean>>;
 
 export type BrawlAbilityDef = {
   title: string;
@@ -28,6 +28,8 @@ export type BrawlCharacterDef = {
   name: string;
   hp: number;
   sprite?: string;
+  /** Свой action-pack для анимаций предметов/оружия; иначе используется общий. */
+  actionPack?: string;
   abilities: readonly string[];
 };
 

@@ -88,6 +88,8 @@ CHARACTER_SCALE_MULTIPLIERS: dict[str, float] = {
     'harry': 1.2954,
     # Робот-стражник — размером с Арбутнота.
     'robot': 1.0728,
+    # Гигант — на 10% выше бойца с арены (grunt / arena-brute).
+    'giant': 1.6,
 }
 
 
@@ -189,6 +191,7 @@ def build_character(source: str, target_id: str, scale: float) -> None:
     all_numbers = sorted(frames)
     idle_heights = [boxes[n][3] - boxes[n][1] for n in state_numbers['passive']]
     idle_height = round(median(idle_heights) * scale)
+    margin = 4 if source == 'giant' else MARGIN
 
     out_dir = OUT_ROOT / target_id
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -210,7 +213,7 @@ def build_character(source: str, target_id: str, scale: float) -> None:
             canvas = Image.new('RGBA', (CANVAS, CANVAS), (0, 0, 0, 0))
             x = round(CANVAS / 2 - (left + right) / 2)
             y = BASELINE - bottom
-            if x + left < MARGIN or x + right > CANVAS - MARGIN or y + top < MARGIN or y + bottom > BASELINE:
+            if x + left < margin or x + right > CANVAS - margin or y + top < margin or y + bottom > BASELINE:
                 raise SystemExit(
                     f'{source}/{state}_{index}: frame clipped at common scale '
                     f'({x + left},{y + top},{x + right},{y + bottom})',
@@ -302,7 +305,7 @@ def build_weapon_actions(scale: float) -> None:
             canvas = Image.new('RGBA', (CANVAS, CANVAS), (0, 0, 0, 0))
             x = round(CANVAS / 2 - (left + right) / 2)
             y = BASELINE - bottom
-            if x + left < MARGIN or x + right > CANVAS - MARGIN or y + top < MARGIN or y + bottom > BASELINE:
+            if x + left < margin or x + right > CANVAS - margin or y + top < margin or y + bottom > BASELINE:
                 raise SystemExit(
                     f'{path.name}: frame clipped at player scale '
                     f'({x + left},{y + top},{x + right},{y + bottom})',

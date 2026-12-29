@@ -87,8 +87,15 @@ export const BOOKS: Record<string, BookConfig> = {
     singleModes: [
       { id: 'story', label: 'НАЧАТЬ ИСТОРИЮ', kind: 'story' },
       {
+        id: 'arena',
+        label: 'АРЕНА СЕЙДИ-САДИСТИК',
+        kind: 'arcade',
+        storyId: 'steel-rat-arena',
+        startScene: 'arena',
+      },
+      {
         id: 'arcade',
-        label: 'АРКАДА',
+        label: 'БЫСТРЫЙ БОЙ',
         kind: 'arcade',
         storyId: 'steel-rat-arcade',
         startScene: 'brawl_thug',

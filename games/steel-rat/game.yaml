@@ -241,6 +241,7 @@ plugins:
         name: Новобранец в броне
         hp: 7
         sprite: assets/enemies/player_armour/player_armour.json
+        actionPack: assets/enemies/player_armour/actions/actions.json
         abilities: [punch, sneak]
       grunt:
         name: Громила
@@ -358,6 +359,8 @@ plugins:
       weakNote: "Слабость: урон снижен до {damage}."
       bleedLog: "{actor} теряет 1 HP от кровотечения."
       stunSkipLog: "{actor} оглушён и пропускает ход."
+      stunResistLog: "{target} сопротивляется оглушению."
+      stunResistTitle: "Сопротивление стану"
       defeatLog: "{actor} повержен."
       finishWin: "Победа!"
       finishLose: "Поражение..."

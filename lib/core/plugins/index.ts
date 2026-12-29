@@ -11,6 +11,7 @@ import { zombieAttritionPlugin } from './zombieAttrition';
 import { tacticalPlugin } from './tactical';
 import { taphophobiaPlugin } from './taphophobia';
 import { brawlPlugin } from './brawl';
+import { steelRatArenaPlugin } from './steel-rat-arena/plugin';
 
 export * from './check';
 export * from './fishing';
@@ -25,8 +26,9 @@ export * from './zombieAttrition';
 export * from './tactical';
 export * from './taphophobia';
 export * from './brawl';
+export * from './steel-rat-arena';
 
-export const builtinPlugins = [checkPlugin, fishingPlugin, duelPlugin, duelArenaPlugin, duelTeamPlugin, duelCompetitionPlugin, arcadeMiniBattlePlugin, rybalkaFishingPlugin, zombieCombatPlugin, zombieAttritionPlugin, tacticalPlugin, taphophobiaPlugin, brawlPlugin];
+export const builtinPlugins = [checkPlugin, fishingPlugin, duelPlugin, duelArenaPlugin, duelTeamPlugin, duelCompetitionPlugin, arcadeMiniBattlePlugin, rybalkaFishingPlugin, zombieCombatPlugin, zombieAttritionPlugin, tacticalPlugin, taphophobiaPlugin, brawlPlugin, steelRatArenaPlugin];
 
 import { createPluginRegistry } from '../plugin-registry';
 import type { PluginRegistry } from '../plugin-registry';

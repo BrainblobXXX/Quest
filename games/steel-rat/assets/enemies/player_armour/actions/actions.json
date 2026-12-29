@@ -1,0 +1,82 @@
+{
+  "source": "pic_v2/steelrat/fighting/player_armour",
+  "canvas": [
+    512,
+    512
+  ],
+  "scale": 0.8729,
+  "animations": {
+    "grenade": [
+      "grenade_1.webp",
+      "grenade_2.webp",
+      "grenade_3.webp",
+      "grenade_4.webp",
+      "grenade_5.webp"
+    ],
+    "knife": [
+      "knife_1.webp",
+      "knife_2.webp",
+      "knife_3.webp",
+      "knife_4.webp",
+      "knife_5.webp"
+    ],
+    "sword": [
+      "sword_1.webp",
+      "sword_2.webp",
+      "sword_3.webp",
+      "sword_4.webp",
+      "sword_5.webp"
+    ],
+    "mace": [
+      "mace_1.webp",
+      "mace_2.webp",
+      "mace_3.webp",
+      "mace_4.webp",
+      "mace_5.webp"
+    ],
+    "staff": [
+      "staff_1.webp",
+      "staff_2.webp",
+      "staff_3.webp",
+      "staff_4.webp",
+      "staff_5.webp"
+    ]
+  },
+  "frameHeights": {
+    "grenade": [
+      374,
+      363,
+      332,
+      338,
+      364
+    ],
+    "knife": [
+      347,
+      346,
+      316,
+      313,
+      350
+    ],
+    "sword": [
+      340,
+      326,
+      354,
+      314,
+      318
+    ],
+    "mace": [
+      335,
+      329,
+      324,
+      303,
+      306
+    ],
+    "staff": [
+      333,
+      340,
+      325,
+      338,
+      283
+    ]
+  }
+}

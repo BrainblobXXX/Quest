@@ -113,6 +113,7 @@ export function DialogueSceneView({
   const [initialCursor] = useState(() => initialDialogueState(initialLine, initialResolved));
   const [lineIndex, setLineIndex] = useState(initialCursor.lineIndex);
   const [finished, setFinished] = useState(false);
+  const [remoteGlitchVariant, setRemoteGlitchVariant] = useState<number | null>(null);
   const [resolvedReplies, setResolvedReplies] = useState<Record<number, string>>(initialCursor.resolvedReplies);
   const restoredFromLineRef = useRef(initialLine);
   const [replyReaction, setReplyReaction] = useState<{ actor?: string; emotion?: string } | null>(null);
@@ -463,6 +464,41 @@ export function DialogueSceneView({
   }, [lineTypewriter.done, typing, finished, hasReplies, nextHasReplies, nextLine, lineIndex, portraitLayers.transitioning]);
 
   const isRemotePortrait = (actor?: string) => Boolean((dialogue.remote && actor === 'jim') || (actor && dialogue.cast?.[actor]?.remote));
+  const remotePortraitKey = portraitLayers.current?.image && isRemotePortrait(portraitLayers.current.actor)
+    ? `${portraitLayers.current.actor ?? ''}:${portraitLayers.current.image}`
+    : null;
+
+  // Помехи дальней связи включаются короткими вспышками через случайные
+  // промежутки 2–4 секунды; рисунок каждого всплеска выбирается случайно.
+  useEffect(() => {
+    if (!remotePortraitKey) {
+      setRemoteGlitchVariant(null);
+      return;
+    }
+    let cancelled = false;
+    const timers: number[] = [];
+    const schedule = () => {
+      const delay = 2000 + Math.floor(Math.random() * 2001);
+      const start = window.setTimeout(() => {
+        if (cancelled) return;
+        setRemoteGlitchVariant(Math.floor(Math.random() * 4));
+        const duration = 280 + Math.floor(Math.random() * 180);
+        const end = window.setTimeout(() => {
+          if (cancelled) return;
+          setRemoteGlitchVariant(null);
+          schedule();
+        }, duration);
+        timers.push(end);
+      }, delay);
+      timers.push(start);
+    };
+    schedule();
+    return () => {
+      cancelled = true;
+      for (const timer of timers) window.clearTimeout(timer);
+    };
+  }, [remotePortraitKey]);
+
   const stageBackground = useMemo(() => {
     for (let index = lineIndex; index >= 0; index -= 1) {
       const background = lines[index]?.background;
@@ -506,6 +542,22 @@ export function DialogueSceneView({
               draggable={false}
               loading="eager"
               fetchPriority="high"
+              decoding="async"
+            />
+          ) : null}
+          {portraitLayers.current?.image && isRemotePortrait(portraitLayers.current.actor) ? (
+            <img
+              className={[
+                'core-dialogue-remote-ghost',
+                remoteGlitchVariant === null ? '' : 'is-glitching',
+                remoteGlitchVariant === null ? '' : `is-variant-${remoteGlitchVariant}`,
+              ].filter(Boolean).join(' ')}
+              key={`remote-ghost-${portraitLayers.current.actor}-${portraitLayers.current.image}`}
+              src={portraitLayers.current.image}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              loading="eager"
               decoding="async"
             />
           ) : null}

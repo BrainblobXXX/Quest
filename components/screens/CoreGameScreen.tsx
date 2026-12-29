@@ -292,7 +292,7 @@ export default function CoreGameScreen({
   const endingHeroine: FighterCharacter = heroineFlag === 'bimbo' ? 'bimbo' : heroineFlag === 'normie' ? 'normie' : 'alt_girl';
 
   const isDuelStory = Boolean(core.features?.duelStory);
-  const isCompetition = scene.activity?.type === 'duel-competition' || session.state.activity?.pluginId === 'duel-competition' || scene.activity?.type === 'arcade-mini-battle' || session.state.activity?.pluginId === 'arcade-mini-battle';
+  const isCompetition = scene.activity?.type === 'duel-competition' || session.state.activity?.pluginId === 'duel-competition' || scene.activity?.type === 'arcade-mini-battle' || session.state.activity?.pluginId === 'arcade-mini-battle' || scene.activity?.type === 'steel-rat-arena' || session.state.activity?.pluginId === 'steel-rat-arena';
   const isDuelBattle = isDuelStory && scene.activity?.type === 'duel-team';
   useEffect(() => {
     if (!isDuelStory) return;
@@ -1124,10 +1124,13 @@ export default function CoreGameScreen({
   };
 
   useEffect(() => {
-    if (!scene.dialogue || itemChanges.length === 0) return;
+    // В диалоге карточки добавленных предметов должны дожить до конца реплик:
+    // иначе onEnter-набор (например, в главе 42) исчезает через 2.4 секунды,
+    // ещё до того, как текст успеет назвать предметы.
+    if (!scene.dialogue || itemChanges.length === 0 || !dialogueProgress.done) return;
     const timer = window.setTimeout(() => setItemChanges([]), 2400);
     return () => window.clearTimeout(timer);
-  }, [scene.dialogue, itemChanges]);
+  }, [scene.dialogue, itemChanges, dialogueProgress.done]);
 
   useEffect(() => {
     if (scene.id !== 'shop' || itemChanges.length === 0) return;

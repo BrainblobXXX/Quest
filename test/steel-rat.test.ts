@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import test from 'node:test';
+import sharp from 'sharp';
 import { advance, createBuiltinRegistry, createSession, dispatch, enterScene } from '../lib/core';
 import { parsePackageYaml } from '../lib/core/package';
 
@@ -20,7 +21,7 @@ test('steel-rat is a playable beta package', () => {
   assert.match(fs.readFileSync(path.join(root, 'theme.css'), 'utf8'), /data-book-theme="steel-rat"/);
   assert.match(gameText, /^status: beta$/m);
   assert.ok(parsed.package.story.scenes[parsed.package.manifest.entry]);
-  assert.equal(Object.keys(parsed.package.story.scenes).length, 361);
+  assert.equal(Object.keys(parsed.package.story.scenes).length, 370);
   assert.ok(parsed.package.story.scenes.prolog.dialogue);
   assert.equal(parsed.package.story.scenes['30'].view, 'dialogue');
   assert.equal(parsed.package.story.scenes['30'].dialogue?.lines.length, 10);
@@ -72,6 +73,7 @@ test('every story scene except service rules is reachable and every ending is re
   };
   for (const scene of Object.values(story.scenes)) {
     add(scene.id, scene.next);
+    for (const route of scene.nextRoutes ?? []) add(scene.id, route.target);
     for (const choice of scene.choices ?? []) add(scene.id, choice.to);
     for (const outcome of scene.roll?.outcomes ?? []) add(scene.id, outcome.to);
     for (const effect of scene.onEnter ?? []) {
@@ -95,7 +97,7 @@ test('every story scene except service rules is reachable and every ending is re
   const unreachable = Object.keys(story.scenes).filter((id) => !reachable.has(id));
   assert.deepEqual(unreachable, ['rules']);
   const endings = Object.values(story.scenes).filter((scene) => scene.ending).map((scene) => scene.id).sort();
-  assert.deepEqual(endings, ['162', '236', '288', '338', '349', 'brawl_loss']);
+  assert.deepEqual(endings, ['162', '236', '288', '338', '349', 'betsy_slave_loss', 'brawl_loss', 'brutes_four_loss']);
   for (const ending of endings) assert.ok(reachable.has(ending), ending);
 });
 
@@ -147,13 +149,21 @@ test('SteelRat declares its win and loss endings', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   assert.equal(parsed.package.story.scenes['338'].ending, 'won');
-  for (const id of ['162', '236', '288', '349', 'brawl_loss']) {
+  for (const id of ['162', '236', '288', '349', 'betsy_slave_loss', 'brawl_loss', 'brutes_four_loss']) {
     assert.equal(parsed.package.story.scenes[id].ending, 'lost');
   }
-  const fail = parsed.package.story.scenes['64'].choices?.find((choice) => choice.to === '349_missing_grenade');
+  const fail = parsed.package.story.scenes['64'].choices?.find((choice) => choice.to === 'brawl_guards_missing');
   assert.ok(fail);
   assert.ok(fail.if);
   assert.equal(parsed.package.story.scenes['349_missing_grenade'].next, '349');
+  const missingFight = parsed.package.story.scenes.brawl_guards_missing.activity;
+  assert.equal(missingFight?.type, 'brawl');
+  if (missingFight) {
+    const config = missingFight.config as { winScene?: string; loseScene?: string; enemies?: string[] };
+    assert.deepEqual(config.enemies, ['guard', 'guard']);
+    assert.equal(config.winScene, '114_no_grenade');
+    assert.equal(config.loseScene, '349');
+  }
 });
 
 test('armored player has 7 HP and uses the armour sprite in guard/robot fights', () => {
@@ -257,6 +267,22 @@ test('package medkit fully heals, stays in inventory and has one charge per batt
   assert.equal(medkit?.chargesPerBattle, 1);
 });
 
+test('chapter 12 starts the Arbutnot and Betsy fight with its own defeat ending', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const scenes = parsed.package.story.scenes;
+  assert.equal(scenes['12'].next, 'betsy_rescue_intro');
+  assert.equal(scenes.betsy_rescue_intro.next, 'brawl_betsy');
+  assert.ok(scenes.betsy_rescue_intro.text.includes('Арбутнот'));
+  const brawl = scenes.brawl_betsy.activity;
+  assert.equal(brawl?.type, 'brawl');
+  if (!brawl) return;
+  const config = brawl.config as { loseScene?: string };
+  assert.equal(config.loseScene, 'betsy_slave_loss');
+  assert.equal(scenes.betsy_slave_loss.ending, 'lost');
+  assert.match(scenes.betsy_slave_loss.text, /рынке рабов/);
+});
+
 test('the second choice in chapter 94 starts the Arbutnot fight before chapter 65', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
@@ -295,7 +321,7 @@ test('Betsy and the thug brawl scenes are wired into the story', () => {
   assert.deepEqual(thugConfig.enemies, ['arbutnot']);
   assert.equal(thugConfig.winScene, '94');
   assert.equal(thugConfig.allowItems, true);
-  assert.deepEqual(thugConfig.availableItems, ['smoke', 'sleep']);
+  assert.deepEqual(thugConfig.availableItems, ['smoke', 'sleep', 'medkit']);
   assert.equal(thugConfig.outcomes?.smoke?.result, 'win');
   assert.equal(thugConfig.outcomes?.sleep?.result, 'win');
   const betsy = scenes.brawl_betsy.activity;
@@ -317,9 +343,13 @@ test('slaver Sly can be fought in the story and is present in the arcade roster'
   if (!parsed.ok) return;
   const scenes = parsed.package.story.scenes;
   const slyScene = scenes['216'];
-  const noSleep = slyScene.onEnter?.find((effect) => effect.type === 'goto' && effect.scene === 'brawl_sly');
-  assert.ok(noSleep);
-  assert.ok(noSleep.if);
+  assert.equal(slyScene.onEnter?.some((effect) => effect.type === 'goto'), false);
+  const afterDialogue = slyScene.nextRoutes ?? [];
+  assert.equal(afterDialogue.length, 2);
+  assert.equal(afterDialogue[0].target, '22');
+  assert.deepEqual(afterDialogue[0].if, { flag: { id: 'sly_had_sleep', equals: true } });
+  assert.equal(afterDialogue[1].target, 'brawl_sly');
+  assert.ok(slyScene.onEnter?.some((effect) => effect.type === 'set_flag' && effect.id === 'sly_had_sleep' && effect.value === true));
   const sly = scenes.brawl_sly.activity;
   assert.equal(sly?.type, 'brawl');
   if (!sly) return;
@@ -360,7 +390,7 @@ test('Wolodaty Harry can be fought in the story and is present in the arcade ros
   assert.equal(config.winScene, '156');
   assert.equal(config.loseScene, 'brawl_loss');
   assert.equal(config.allowItems, true);
-  assert.deepEqual(config.availableItems, ['smoke', 'sleep']);
+  assert.deepEqual(config.availableItems, ['smoke', 'sleep', 'medkit']);
   assert.equal(config.outcomes?.smoke?.result, 'fail');
   assert.equal(config.outcomes?.sleep?.result, 'fail');
 });
@@ -538,6 +568,80 @@ test('using a grenade in the Arbutnot/Betsy brawl consumes it and wins', () => {
   assert.equal(session.state.scene, '65');
 });
 
+test('scene 18 leads to a fight with four brutes in the castle kitchen', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const scenes = parsed.package.story.scenes;
+  assert.equal(scenes['18'].next, 'brawl_brutes_four');
+  const brute = scenes.brawl_brutes_four.activity;
+  assert.equal(brute?.type, 'brawl');
+  if (!brute) return;
+  const config = brute.config as {
+    enemies?: string[];
+    allowItems?: boolean;
+    availableItems?: string[];
+    outcomes?: Record<string, { result?: string; scene?: string }>;
+    winScene?: string;
+    loseScene?: string;
+  };
+  assert.deepEqual(config.enemies, ['grunt', 'grunt', 'grunt', 'grunt']);
+  assert.equal(config.allowItems, true);
+  assert.deepEqual(config.availableItems, ['smoke', 'sleep', 'medkit', 'belt']);
+  assert.equal(config.outcomes?.belt?.result, 'scene');
+  assert.equal(config.outcomes?.belt?.scene, '87');
+  assert.equal(config.winScene, 'brutes_four_win');
+  assert.equal(config.loseScene, 'brutes_four_loss');
+  assert.equal(scenes['18'].onEnter, undefined);
+  assert.equal(scenes.brutes_four_win.next, '2');
+  assert.equal(scenes.brutes_four_loss.ending, 'lost');
+});
+
+test('scene 3 leads to a fight with two brutes before the capture scene', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const scenes = parsed.package.story.scenes;
+  assert.equal(scenes['3'].next, 'brawl_brutes');
+  const brute = scenes.brawl_brutes.activity;
+  assert.equal(brute?.type, 'brawl');
+  if (!brute) return;
+  const config = brute.config as {
+    enemies?: string[];
+    allowItems?: boolean;
+    availableItems?: string[];
+    winScene?: string;
+    loseScene?: string;
+  };
+  assert.deepEqual(config.enemies, ['grunt', 'grunt']);
+  assert.equal(config.allowItems, true);
+  assert.deepEqual(config.availableItems, ['smoke', 'sleep', 'medkit']);
+  assert.equal(config.winScene, '121');
+  assert.equal(config.loseScene, '218');
+  assert.equal(scenes['218'].next, '28');
+});
+
+test('the giant is reachable from the story branch', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const scenes = parsed.package.story.scenes;
+  assert.equal(scenes['317'].choices?.find((choice) => choice.letter === 'А')?.to, 'brawl_giant');
+  assert.equal(scenes['317'].choices?.find((choice) => choice.letter === 'Б')?.to, '268');
+  const giant = scenes.brawl_giant.activity;
+  assert.equal(giant?.type, 'brawl');
+  if (!giant) return;
+  const config = giant.config as {
+    enemies?: string[];
+    allowItems?: boolean;
+    availableItems?: string[];
+    winScene?: string;
+    loseScene?: string;
+  };
+  assert.deepEqual(config.enemies, ['giant']);
+  assert.equal(config.allowItems, true);
+  assert.deepEqual(config.availableItems, ['smoke', 'sleep', 'medkit']);
+  assert.equal(config.winScene, '147');
+  assert.equal(config.loseScene, '70');
+});
+
 test('Betsy brawl starts and accepts a session action', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
@@ -635,7 +739,7 @@ test('every dialogue scene has a valid continuation', () => {
   for (const [id, scene] of Object.entries(scenes)) {
     if (!scene.dialogue) continue;
     assert.ok(
-      scene.next || scene.choices?.length || scene.roll || scene.ending || scene.activity,
+      scene.next || scene.nextRoutes?.length || scene.choices?.length || scene.roll || scene.ending || scene.activity,
       `dialogue ${id} has no continuation`,
     );
     for (const choice of scene.choices ?? []) assert.ok(choice.to && scenes[choice.to], `${id} -> ${choice.to}`);
@@ -699,6 +803,17 @@ test('no cast member has visually identical portraits on different paths', () =>
   }
 });
 
+test('medkit is available in every story brawl that allows items', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  for (const scene of Object.values(parsed.package.story.scenes)) {
+    if (scene.activity?.type !== 'brawl') continue;
+    const config = scene.activity.config as { allowItems?: boolean; availableItems?: string[] } | undefined;
+    if (config?.allowItems !== true || !config.availableItems) continue;
+    assert.ok(config.availableItems.includes('medkit'), `${scene.id}: medkit is not available`);
+  }
+});
+
 test('fighting animation packs contain webp frames for every state', () => {
   const dir = path.join(root, 'assets', 'enemies');
   const ids = ['player', 'player_armour', 'betsy', 'guard', 'harry', 'robot', 'sly', 'grunt', 'bruiser', 'arbutnot', 'giant', 'lion', 'wolf'];
@@ -750,6 +865,33 @@ test('player item-use animations are packaged as webp with five actions', () => 
   }
 });
 
+test('the armored player has its own action pack', async () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const pack = (parsed.package.story.plugins?.brawl as {
+    characters?: Record<string, { actionPack?: string }>;
+  } | undefined)?.characters?.player_armour?.actionPack;
+  assert.equal(pack, 'assets/enemies/player_armour/actions/actions.json');
+  const dir = path.join(root, 'assets', 'enemies', 'player_armour', 'actions');
+  const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'actions.json'), 'utf8')) as {
+    canvas?: number[];
+    animations?: Record<string, string[]>;
+    frameHeights?: Record<string, number[]>;
+  };
+  assert.deepEqual(manifest.canvas, [512, 512]);
+  assert.deepEqual(Object.keys(manifest.animations ?? {}).sort(), ['grenade', 'knife', 'mace', 'staff', 'sword']);
+  for (const [action, files] of Object.entries(manifest.animations ?? {})) {
+    assert.equal(files.length, 5, action);
+    assert.equal(manifest.frameHeights?.[action]?.length, 5, action);
+    for (const file of files) {
+      assert.match(file, /\.webp$/, `${action}: ${file}`);
+      assert.ok(fs.existsSync(path.join(dir, file)), `${action}: ${file}`);
+      const meta = await sharp(path.join(dir, file)).metadata();
+      assert.deepEqual([meta.width, meta.height], [512, 512], `${action}: ${file}`);
+    }
+  }
+});
+
 test('brawl sprites keep relative scale and mirror player attack_3', () => {
   const dir = path.join(root, 'assets', 'enemies');
   const read = (id: string) => JSON.parse(fs.readFileSync(path.join(dir, id, `${id}.json`), 'utf8')) as {
@@ -768,6 +910,7 @@ test('brawl sprites keep relative scale and mirror player attack_3', () => {
   const bruiser = read('bruiser');
   const arbutnot = read('arbutnot');
   const grunt = read('grunt');
+  const giant = read('giant');
   const harry = read('harry');
   const robot = read('robot');
   const lion = read('lion');
@@ -778,6 +921,7 @@ test('brawl sprites keep relative scale and mirror player attack_3', () => {
   assert.ok(bruiser.idleHeight! <= arbutnot.idleHeight! * 1.06);
   assert.ok(grunt.idleHeight! >= player.idleHeight! * 1.18);
   assert.equal(harry.idleHeight, grunt.idleHeight);
+  assert.ok(giant.idleHeight! >= grunt.idleHeight! * 1.1);
   assert.equal(robot.idleHeight, arbutnot.idleHeight);
   assert.ok(lion.idleHeight! >= player.idleHeight! * 1.18);
   assert.ok(wolf.idleHeight! >= 275);

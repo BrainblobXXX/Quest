@@ -38,7 +38,7 @@
 - [../games/zombie-blood](../games/zombie-blood) — «Кровь зомби», 414 сцен, `zombie-combat`, `zombie-attrition`, диалоги и двери; аркада — activity `arcade-mini-battle`.
 - [../games/duel-fight](../games/duel-fight) — «Файтинг на районе», `duel-arena` / `duel-team`.
 - [../games/magik-battle](../games/magik-battle) — «Магическая битва», тактическая мини-игра (замороженная демка).
-- [../games/steel-rat](../games/steel-rat) — «Стань стальной крысой!», 361 сцена, диалоги, броски, 6 концовок; мини-игра «Драка» — activity `brawl`.
+- [../games/steel-rat](../games/steel-rat) — «Стань стальной крысой!», 370 сцен, диалоги, броски, 8 концовок; мини-игра «Драка» — activity `brawl`.
 - [../games/taphophobia](../games/taphophobia) — «Тафофобия», 378 сцен, хоррор с мини-играми `taphophobia`.
 
 ## Удалённые dev-страницы

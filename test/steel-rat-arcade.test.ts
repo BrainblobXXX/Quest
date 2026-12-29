@@ -41,6 +41,10 @@ test('Steel Rat has a single-player arcade mode with a brawl selector', () => {
     mode.select.roster.find((item) => item.value === 'brawl_thug')?.portrait,
     'enemies/arbutnot/passive_1.webp',
   );
+  assert.equal(
+    mode.select.roster.find((item) => item.value === 'brawl_giant')?.portrait,
+    'enemies/giant/passive_1.webp',
+  );
   const story = core().story;
   const brawlScenes = Object.values(story.scenes)
     .filter((scene) => scene.activity?.type === 'brawl')
