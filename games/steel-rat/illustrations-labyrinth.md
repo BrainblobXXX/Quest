@@ -1,6 +1,6 @@
 # Иллюстрации лабиринта SteelRat
 
-Арт-бриф для всех комнат лабиринта. Основа — описания из глав книги.
+Арт-бриф для всех комнат лабиринта. Готово 4 из 37 фонов; остальные 33 — в работе. Основа — описания из глав книги.
 Иллюстрации создаются **без персонажей**, чтобы поверх можно было ставить
 портреты и эффекты.
 
@@ -344,11 +344,23 @@ perspective, duplicate objects, extra limbs.
 Предлагаемые пути:
 
 ```text
-assets/dialogue/backgrounds/labyrinth-96.png
-assets/dialogue/backgrounds/labyrinth-105.png
+assets/dialogue/backgrounds/labyrinth-96.webp
+assets/dialogue/backgrounds/labyrinth-105.webp
 ...
-assets/dialogue/backgrounds/labyrinth-261.png
+assets/dialogue/backgrounds/labyrinth-261.webp
 ```
 
-После генерации их можно подключить к `map.locations` как `background` или
-к конкретным сценам через `dialogue.background`.
+## Статус ассетов
+
+Готовы и подключены к сценам (`scene.image`):
+
+- `96` — `assets/dialogue/backgrounds/labyrinth-96.webp`;
+- `105` — `assets/dialogue/backgrounds/labyrinth-105.webp`;
+- `47` — `assets/dialogue/backgrounds/labyrinth-47.webp`;
+- `66` — `assets/dialogue/backgrounds/labyrinth-66.webp`.
+
+Остальные **33** комнаты лабиринта пока без фонов. Все 37 комнат уже включены в
+`map.locations` и `map.activeScenes`; связи карты соответствуют переходам сюжета.
+
+После генерации фоны подключаются к сценам через `image` (или к диалоговым
+сценам через `dialogue.background`).

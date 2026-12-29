@@ -626,3 +626,11 @@ body[data-book-theme="steel-rat"] .control-power .power-btn:disabled {
     letter-spacing: 1px;
   }
 }
+
+/* Иллюстрации сцены без прямоугольной подложки: прозрачные края
+   должны оставаться прозрачными, а не показывать тёмный прямоугольник. */
+body[data-book-theme="steel-rat"] .scene-image img {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}

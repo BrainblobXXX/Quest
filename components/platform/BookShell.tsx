@@ -71,11 +71,16 @@ export function BookShell({
   }, [config]);
 
   const singleItems = useMemo(() => {
-    const items = config.singleModes.map((mode) => mode.label);
+    const hasSave = hasCoreSave(core.story.id);
+    const items = config.singleModes.map((mode) => (
+      mode.kind === 'story' && hasSave && mode.label === 'НАЧАТЬ ИСТОРИЮ'
+        ? 'ИСТОРИЯ'
+        : mode.label
+    ));
     if (config.options.length) items.push(OPTIONS_LABEL);
     items.push(BACK);
     return items;
-  }, [config]);
+  }, [config, core.story.id, screen]);
 
   const optionItems = buildOptionItems(config.options, adapter);
 

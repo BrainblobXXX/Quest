@@ -292,7 +292,7 @@ test('arcade can start guard and robot brawls', () => {
 });
 
 test('arcade can start lion and wolf arena fights', () => {
-  for (const [sceneId, enemy] of [['24', 'lion'], ['318', 'wolf']] as const) {
+  for (const [sceneId, enemy] of [['331', 'lion'], ['112', 'wolf']] as const) {
     const arcade = buildSteelRatArcadeCore(core(), sceneId);
     assert.equal(arcade.story.start, sceneId);
     const config = arcade.story.scenes[sceneId].activity?.config as

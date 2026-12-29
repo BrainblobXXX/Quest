@@ -56,12 +56,12 @@ export const STEEL_RAT_ARCADE_ROSTER: BookSelect['roster'] = [
     portrait: 'enemies/grunt/passive_1.webp',
   },
   {
-    value: '24',
+    value: '331',
     label: 'АРЕНА · ЛЕВ',
     portrait: 'enemies/lion/passive_1.webp',
   },
   {
-    value: '318',
+    value: '112',
     label: 'АРЕНА · ВОЛК',
     portrait: 'enemies/wolf/passive_1.webp',
   },

@@ -59,6 +59,78 @@ test('scene 83 returns to the tavern brawl', () => {
   assert.equal(advance(story, base).target, 'brawl_tavern');
 });
 
+test('every story scene except service rules is reachable and every ending is reachable', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const story = parsed.package.story;
+  const edges = new Map<string, string[]>();
+  const add = (from: string, to: string | undefined) => {
+    if (!to) return;
+    const list = edges.get(from) ?? [];
+    list.push(String(to));
+    edges.set(from, list);
+  };
+  for (const scene of Object.values(story.scenes)) {
+    add(scene.id, scene.next);
+    for (const choice of scene.choices ?? []) add(scene.id, choice.to);
+    for (const outcome of scene.roll?.outcomes ?? []) add(scene.id, outcome.to);
+    for (const effect of scene.onEnter ?? []) {
+      if (effect.type === 'goto') add(scene.id, effect.scene);
+    }
+    const config = scene.activity?.config as
+      | { winScene?: string; loseScene?: string; outcomes?: Record<string, { scene?: string }> }
+      | undefined;
+    add(scene.id, config?.winScene);
+    add(scene.id, config?.loseScene);
+    for (const outcome of Object.values(config?.outcomes ?? {})) add(scene.id, outcome.scene);
+  }
+  const reachable = new Set<string>();
+  const queue = [story.start];
+  while (queue.length > 0) {
+    const sceneId = queue.pop();
+    if (!sceneId || reachable.has(sceneId)) continue;
+    reachable.add(sceneId);
+    for (const target of edges.get(sceneId) ?? []) queue.push(target);
+  }
+  const unreachable = Object.keys(story.scenes).filter((id) => !reachable.has(id));
+  assert.deepEqual(unreachable, ['rules']);
+  const endings = Object.values(story.scenes).filter((scene) => scene.ending).map((scene) => scene.id).sort();
+  assert.deepEqual(endings, ['162', '236', '288', '338', '349', 'brawl_loss']);
+  for (const ending of endings) assert.ok(reachable.has(ending), ending);
+});
+
+test('labyrinth map contains all 37 rooms, all transitions and four new backgrounds', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const story = parsed.package.story;
+  const map = story.map;
+  assert.ok(map);
+  const rooms = new Set(map.activeScenes ?? []);
+  assert.equal(rooms.size, 37);
+  assert.equal(map.locations.length, 37);
+  assert.deepEqual(new Set(map.locations.map((location) => location.scene).filter(Boolean)), rooms);
+  const actual = new Set<string>();
+  for (const sceneId of rooms) {
+    const scene = story.scenes[sceneId];
+    const outgoing: string[] = [];
+    if (scene.next) outgoing.push(String(scene.next));
+    for (const choice of scene.choices ?? []) outgoing.push(String(choice.to));
+    for (const outcome of scene.roll?.outcomes ?? []) outgoing.push(String(outcome.to));
+    for (const effect of scene.onEnter ?? []) {
+      if (effect.type === 'goto') outgoing.push(String(effect.scene));
+    }
+    for (const target of outgoing) {
+      if (rooms.has(target)) actual.add(`${sceneId}>${target}`);
+    }
+  }
+  const mapped = new Set((map.connections ?? []).map((edge) => `${edge.from}>${edge.to}`));
+  assert.deepEqual([...mapped].sort(), [...actual].sort());
+  for (const id of ['96', '105', '47', '66']) {
+    assert.equal(story.scenes[id].image, `assets/dialogue/backgrounds/labyrinth-${id}.webp`, id);
+    assert.ok(fs.existsSync(path.join(root, story.scenes[id].image ?? '')), id);
+  }
+});
+
 test('every grenade spending onEnter is guarded', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
@@ -281,6 +353,21 @@ test('Wolodaty Harry can be fought in the story and is present in the arcade ros
   assert.equal(config.outcomes?.sleep?.result, 'fail');
 });
 
+test('guard and robot brawls are wired into every story branch before victory', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const scenes = parsed.package.story.scenes;
+  for (const id of ['81', '79']) assert.equal(scenes[id].next, 'brawl_guard', id);
+  for (const id of ['320', '250']) assert.equal(scenes[id].next, 'brawl_robot', id);
+  for (const [id, win] of [['brawl_guard', '51'], ['brawl_robot', '316']] as const) {
+    const activity = scenes[id].activity;
+    assert.equal(activity?.type, 'brawl', id);
+    const config = activity?.config as { winScene?: string; loseScene?: string } | undefined;
+    assert.equal(config?.winScene, win, id);
+    assert.equal(config?.loseScene, 'brawl_loss', id);
+  }
+});
+
 test('tavern brawl replaces the story sleep-grenade check', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
@@ -350,8 +437,8 @@ test('lion and wolf arena scenes are brawls with arena_wins on victory', () => {
   if (!parsed.ok) return;
   const scenes = parsed.package.story.scenes;
   const expected = [
-    { id: '24', enemy: 'lion', win: '303' },
-    { id: '318', enemy: 'wolf', win: '305' },
+    { id: '331', enemy: 'lion', win: '303' },
+    { id: '112', enemy: 'wolf', win: '305' },
   ];
   for (const item of expected) {
     const scene = scenes[item.id];
@@ -377,6 +464,10 @@ test('lion and wolf arena scenes are brawls with arena_wins on victory', () => {
       id,
     );
   }
+  assert.equal(scenes['24'].activity, undefined);
+  assert.equal(scenes['318'].activity, undefined);
+  assert.deepEqual(scenes['24'].choices?.map((choice) => choice.to), ['332', '302']);
+  assert.deepEqual(scenes['318'].choices?.map((choice) => choice.to), ['152', '183']);
 });
 
 test('Betsy brawl starts and accepts a session action', () => {
