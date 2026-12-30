@@ -165,6 +165,8 @@ export function TirView({
   const stuckArrowIdRef = useRef(0);
   const aimPointRef = useRef<{ x: number; y: number }>({ x: config.target.x, y: config.target.y });
   const reticleRef = useRef<{ x: number; y: number }>({ x: config.target.x, y: config.target.y });
+  const bowOriginRef = useRef<{ x: number; y: number }>({ x: config.target.x, y: config.bow?.y ?? 0.9 });
+  const shotOriginRef = useRef<{ x: number; y: number }>({ x: config.target.x, y: config.bow?.y ?? 0.9 });
   const stageRef = useRef<HTMLDivElement>(null);
   const aimTargetRef = useRef<{ x: number; y: number }>({ x: config.target.x, y: config.target.y });
   const logRef = useRef<HTMLDivElement>(null);
@@ -212,6 +214,7 @@ export function TirView({
     setCharge(value);
     const aim = reticleRef.current;
     const target = aimTargetRef.current;
+    shotOriginRef.current = bowOriginRef.current;
     const rect = stageRef.current?.getBoundingClientRect();
     const aspect = rect && rect.height > 0 ? rect.width / rect.height : 1;
     onAction('release', { charge: value, aimX: aim.x, aimY: aim.y, targetX: target.x, targetY: target.y, aspect });
@@ -403,9 +406,16 @@ export function TirView({
     : opponentTarget.y;
   // Лук ставится по центру своей мишени; стрела и лук — отдельные слои.
   // Вид от первого лица: лук крупный на переднем плане справа от мишени.
-  const playerStart = { x: config.bow?.x ?? playerTarget.x + 0.11, y: config.bow?.y ?? 0.9 };
-  const opponentStart = { x: opponentTarget.x + 0.11, y: config.bow?.y ?? 0.9 };
-  const playerArrow = arrowPosition(flight, playerStart, { x: lastShot?.aimX ?? aimTarget.x, y: playerLanding });
+  const playerStart = { x: config.bow?.x ?? playerTarget.x, y: config.bow?.y ?? 0.9 };
+  const opponentStart = { x: opponentTarget.x, y: config.bow?.y ?? 0.9 };
+  const bowLift = drawing ? 0.02 + charge * 0.015 : 0;
+  const playerBowY = playerStart.y - bowLift;
+  const playerBowX = state.mode === 'hunt' && drawing
+    ? Math.max(0.08, Math.min(0.92, aimPointRef.current.x))
+    : playerStart.x;
+  bowOriginRef.current = { x: playerBowX, y: playerBowY };
+  const playerFlightOrigin = state.phase === 'flight' ? shotOriginRef.current : playerStart;
+  const playerArrow = arrowPosition(flight, playerFlightOrigin, { x: lastShot?.aimX ?? aimTarget.x, y: playerLanding });
   const opponentArrow = arrowPosition(flight, opponentStart, { x: opponentTarget.x, y: opponentLanding });
   const arrowFlightScale = 1 - 0.75 * flight;
   useEffect(() => {
@@ -451,10 +461,12 @@ export function TirView({
       return bow.release[Math.min(bow.release.length - 1, Math.floor(flight * bow.release.length))];
     }
     if (drawing && bow.draw?.length) {
-      return bow.draw[Math.min(bow.draw.length - 1, Math.floor(charge * (bow.draw.length - 1)))];
+      return bow.draw[Math.min(bow.draw.length - 1, Math.floor(charge * bow.draw.length))];
     }
     return bow.idle ?? bow.draw?.[0] ?? bow.release?.[0];
   })();
+  const arrowAngleOffset = config.bow?.arrow ? 90 : 0;
+  const nockedArrowAngle = config.bow?.arrow ? 0 : -90;
 
   return (
     <div
@@ -531,7 +543,7 @@ export function TirView({
         )}
         {previewEnd && (
           <svg className="tir-preview" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <path d={arcPreviewPath(playerStart, previewEnd)} />
+            <path d={arcPreviewPath({ x: playerBowX, y: playerBowY }, previewEnd)} />
             <circle cx={previewEnd.x * 100} cy={previewEnd.y * 100} r="0.7" />
           </svg>
         )}
@@ -596,8 +608,8 @@ export function TirView({
         {stuckArrows.map((arrow) => (
           <div
             key={arrow.id}
-            className={`tir-stuck-arrow is-${arrow.side}`}
-            style={{ left: `${arrow.x * 100}%`, top: `${arrow.y * 100}%`, transform: `translate(-50%, -50%) rotate(${arrow.angle}deg) scale(0.25)` }}
+            className={`tir-stuck-arrow is-${arrow.side}${config.bow?.arrow ? ' has-image' : ''}`}
+            style={{ left: `${arrow.x * 100}%`, top: `${arrow.y * 100}%`, transform: `translate(-50%, -50%) rotate(${arrow.angle + arrowAngleOffset}deg) scale(0.25)` }}
           >
             {config.bow?.arrow ? <img src={`${assetBase}${config.bow.arrow}`} alt="" draggable={false} /> : null}
           </div>
@@ -606,14 +618,14 @@ export function TirView({
           <>
             <div
               className={`tir-nocked-arrow${config.bow?.arrow ? ' has-image' : ''}`}
-              style={{ left: `${playerStart.x * 100}%`, top: `${playerStart.y * 100}%`, transform: 'translate(-50%, -50%) rotate(-90deg)' }}
+              style={{ left: `${playerBowX * 100}%`, top: `${playerBowY * 100}%`, transform: `translate(-50%, -50%) rotate(${nockedArrowAngle}deg)` }}
             >
               {config.bow?.arrow && <img src={`${assetBase}${config.bow.arrow}`} alt="" draggable={false} />}
             </div>
             {state.mode === 'duel' && (
               <div
                 className={`tir-nocked-arrow is-opponent${config.bow?.arrow ? ' has-image' : ''}`}
-                style={{ left: `${opponentStart.x * 100}%`, top: `${opponentStart.y * 100}%`, transform: 'translate(-50%, -50%) rotate(-90deg)' }}
+                style={{ left: `${opponentStart.x * 100}%`, top: `${opponentStart.y * 100}%`, transform: `translate(-50%, -50%) rotate(${nockedArrowAngle}deg)` }}
               >
                 {config.bow?.arrow && <img src={`${assetBase}${config.bow.arrow}`} alt="" draggable={false} />}
               </div>
@@ -622,33 +634,31 @@ export function TirView({
         )}
         {flying && lastShot && (
           <>
-            <div className={`tir-arrow is-player${config.bow?.arrow ? ' has-image' : ''}`} style={{ left: `${playerArrow.x * 100}%`, top: `${playerArrow.y * 100}%`, transform: `translate(-50%, -50%) rotate(${playerArrow.angle}deg) scale(${arrowFlightScale})` }}>
+            <div className={`tir-arrow is-player${config.bow?.arrow ? ' has-image' : ''}`} style={{ left: `${playerArrow.x * 100}%`, top: `${playerArrow.y * 100}%`, transform: `translate(-50%, -50%) rotate(${playerArrow.angle + arrowAngleOffset}deg) scale(${arrowFlightScale})` }}>
               {config.bow?.arrow && <img src={`${assetBase}${config.bow.arrow}`} alt="" draggable={false} />}
             </div>
             {state.mode === 'duel' && (
-              <div className={`tir-arrow is-opponent${lastShot.opponentHit ? ' is-hit' : ''}${config.bow?.arrow ? ' has-image' : ''}`} style={{ left: `${opponentArrow.x * 100}%`, top: `${opponentArrow.y * 100}%`, transform: `translate(-50%, -50%) rotate(${opponentArrow.angle}deg) scale(${arrowFlightScale})` }}>
+              <div className={`tir-arrow is-opponent${lastShot.opponentHit ? ' is-hit' : ''}${config.bow?.arrow ? ' has-image' : ''}`} style={{ left: `${opponentArrow.x * 100}%`, top: `${opponentArrow.y * 100}%`, transform: `translate(-50%, -50%) rotate(${opponentArrow.angle + arrowAngleOffset}deg) scale(${arrowFlightScale})` }}>
                 {config.bow?.arrow && <img src={`${assetBase}${config.bow.arrow}`} alt="" draggable={false} />}
               </div>
             )}
           </>
         )}
 
-        <div className={`tir-bow-wrap${drawing ? ' is-drawing' : ''}${drawing && charge >= 0.95 ? ' is-full-draw' : ''}`} style={{ left: `${playerStart.x * 100}%`, top: `${playerStart.y * 100}%`, transform: `translate(-50%, -50%) rotate(90deg) scale(${config.bow?.scale ?? 1.18})` }}>
+        <div className={`tir-bow-wrap${bowFrame ? ' has-image' : ''}${drawing ? ' is-drawing' : ''}${drawing && charge >= 0.95 ? ' is-full-draw' : ''}`} style={{ left: `${playerBowX * 100}%`, top: `${playerBowY * 100}%`, transform: `translate(-50%, -50%) ${bowFrame ? '' : 'rotate(90deg) '}scale(${config.bow?.scale ?? 1.18})` }}>
           {bowFrame ? (
-            <img
-              className="tir-bow-image"
-              src={`${assetBase}${bowFrame}`}
-              alt=""
-              draggable={false}
-              style={{ transform: `rotate(${(drawing ? charge : 0) * -7}deg)` }}
-            />
+            <img className="tir-bow-image" src={`${assetBase}${bowFrame}`} alt="" draggable={false} />
           ) : (
             <BowVector />
           )}
         </div>
         {state.mode === 'duel' && (
-          <div className="tir-bow-wrap is-opponent" style={{ left: `${opponentStart.x * 100}%`, top: `${opponentStart.y * 100}%`, transform: 'translate(-50%, -50%) rotate(90deg) scale(1.18)' }}>
-            <BowVector />
+          <div className={`tir-bow-wrap is-opponent${bowFrame ? ' has-image' : ''}`} style={{ left: `${opponentStart.x * 100}%`, top: `${opponentStart.y * 100}%`, transform: `translate(-50%, -50%) ${bowFrame ? '' : 'rotate(90deg) '}scale(${config.bow?.scale ?? 1.18})` }}>
+            {bowFrame ? (
+              <img className="tir-bow-image" src={`${assetBase}${bowFrame}`} alt="" draggable={false} />
+            ) : (
+              <BowVector />
+            )}
           </div>
         )}
 

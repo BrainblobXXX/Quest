@@ -8030,6 +8030,14 @@ scenes:
       id: tir_robin
       autoStart: true
       config:
+        bow:
+          idle: assets/tir/bow.png
+          arrow: assets/tir/arrow.png
+          draw:
+            - assets/tir/bow-active-1.png
+            - assets/tir/bow-active-2.png
+            - assets/tir/bow-active-3.png
+          scale: 0.8
         mode: duel
         targetScore: 3
         background: assets/tir/duel-player-bg.webp
@@ -8108,6 +8116,14 @@ scenes:
       id: tir_green_belly
       autoStart: true
       config:
+        bow:
+          idle: assets/tir/bow.png
+          arrow: assets/tir/arrow.png
+          draw:
+            - assets/tir/bow-active-1.png
+            - assets/tir/bow-active-2.png
+            - assets/tir/bow-active-3.png
+          scale: 0.8
         mode: hunt
         background: assets/dialogue/backgrounds/river-bank.webp
         holdMs: 1100
@@ -8127,10 +8143,10 @@ scenes:
               - assets/enemies/green-belly/idle_4.webp
               - assets/enemies/green-belly/idle_5.webp
             attack:
-              - assets/enemies/green-belly/attack_1.webp
+              - assets/enemies/green-belly/attack_1_clean.webp
               - assets/enemies/green-belly/attack_2.webp
               - assets/enemies/green-belly/attack_3.webp
-              - assets/enemies/green-belly/attack_4.webp
+              - assets/enemies/green-belly/attack_4_clean.webp
               - assets/enemies/green-belly/attack_5.webp
             hurt:
               - assets/enemies/green-belly/hurt_1.webp
@@ -8146,7 +8162,7 @@ scenes:
               - assets/enemies/green-belly/runaway_5.webp
             die:
               - assets/enemies/green-belly/die_1.webp
-              - assets/enemies/green-belly/die_2.webp
+              - assets/enemies/green-belly/die_2_clean.webp
               - assets/enemies/green-belly/die_3.webp
               - assets/enemies/green-belly/die_4.webp
               - assets/enemies/green-belly/die_5.webp

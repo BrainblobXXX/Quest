@@ -10934,12 +10934,12 @@ body.library-preview-open .control-panel::after {
 }
 /* В дуэли большое дерево должно оказаться в центре каждой панели. */
 .tir-screen.is-duel .tir-field-bg {
-  background-size: 155% auto;
+  background-size: 185% auto;
   background-repeat: no-repeat;
   background-position-y: 38%;
 }
-.tir-screen.is-duel .tir-field-bg.is-player { background-position-x: 7%; }
-.tir-screen.is-duel .tir-field-bg.is-opponent { background-position-x: 93%; }
+.tir-screen.is-duel .tir-field-bg.is-player { background-position-x: 15%; }
+.tir-screen.is-duel .tir-field-bg.is-opponent { background-position-x: 85%; }
 /* Лог тира — третий узкий комикс-экран под двумя панелями. */
 .tir-log-panel {
   position: relative;
@@ -11004,3 +11004,47 @@ body.library-preview-open .control-panel::after {
 }
 .tir-bow-wrap.is-full-draw > * { animation: tir-bow-tremble 180ms linear infinite; }
 .tir-bow-wrap.is-full-draw { filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .42)); }
+/* Статичные ассеты лука и стрелы. */
+.tir-bow-wrap.has-image { aspect-ratio: 657 / 257; }
+.tir-nocked-arrow.has-image {
+  width: auto;
+  height: clamp(79px, 14.3vh, 165px);
+  aspect-ratio: 123 / 488;
+}
+.tir-arrow.has-image {
+  width: auto;
+  height: clamp(79px, 14.3vh, 165px);
+  aspect-ratio: 123 / 488;
+}
+.tir-stuck-arrow.has-image {
+  width: auto;
+  height: clamp(53px, 7.7vh, 88px);
+  aspect-ratio: 123 / 488;
+}
+/* Мобильный тир: крупнее прицел, компактнее мишень и фон. */
+@media (max-width: 900px), (pointer: coarse) {
+  .tir-reticle {
+    width: 46px;
+    height: 46px;
+    border-width: 3px;
+  }
+  .tir-reticle::before { top: -12px; bottom: -12px; width: 2px; }
+  .tir-reticle::after { left: -12px; right: -12px; height: 2px; }
+  .tir-target-placement {
+    transform: translate(-50%, -50%) scale(.78);
+  }
+  .tir-hunt-target {
+    transform: translate(-50%, -50%) scale(.72);
+  }
+  .tir-screen.is-duel .tir-field-bg {
+    background-size: 130% auto;
+    background-position-y: 38%;
+  }
+  .tir-screen.is-duel .tir-field-bg.is-player { background-position-x: 0%; }
+  .tir-screen.is-duel .tir-field-bg.is-opponent { background-position-x: 100%; }
+  .tir-screen.is-hunt { background-size: cover; background-position: center 38%; }
+}
+.tir-screen.is-hunt .tir-bow-wrap { z-index: 3; }
+.tir-screen.is-hunt .tir-arrow,
+.tir-screen.is-hunt .tir-nocked-arrow,
+.tir-screen.is-hunt .tir-stuck-arrow { z-index: 5; }

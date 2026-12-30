@@ -13,10 +13,10 @@
       "idle_5.webp"
     ],
     "attack": [
-      "attack_1.webp",
+      "attack_1_clean.webp",
       "attack_2.webp",
       "attack_3.webp",
-      "attack_4.webp",
+      "attack_4_clean.webp",
       "attack_5.webp"
     ],
     "hurt": [
@@ -35,7 +35,7 @@
     ],
     "die": [
       "die_1.webp",
-      "die_2.webp",
+      "die_2_clean.webp",
       "die_3.webp",
       "die_4.webp",
       "die_5.webp"
