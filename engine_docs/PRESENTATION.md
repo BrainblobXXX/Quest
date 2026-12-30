@@ -25,6 +25,7 @@ plugin.view(state)
 | `rybalka-competition` | `RybalkaCompetitionView` | `duel-competition` (contest `rybalka`) |
 | `zombie-arcade` | `ArcadeMiniBattleView` | `arcade-mini-battle` |
 | `steel-rat-arena` | `SteelRatArenaView` | `steel-rat-arena` |
+| `tir` | `TirView` | `tir` |
 | `tactical` | `TacticalView` | `tactical` |
 
 Дополнительно `CoreView` имеет частные узлы `duel-arena` и `duel-team` с

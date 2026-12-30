@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import type { LoadedCoreGame } from '../lib/games-core';
+import type { BookSingleMode } from '../lib/books/types';
 import { createBuiltinRegistry, createSession, dispatch } from '../lib/core';
 import { parsePackageYaml } from '../lib/core/package';
 import { BOOKS } from '../lib/books/registry';
@@ -11,6 +12,17 @@ import {
   buildSteelRatArcadeCore,
   steelRatBookAdapter,
 } from '../lib/books/steelRat';
+
+function findMode(modes: readonly BookSingleMode[], id: string): BookSingleMode | undefined {
+  for (const mode of modes) {
+    if (mode.id === id) return mode;
+    if (mode.kind === 'menu') {
+      const nested = findMode(mode.items, id);
+      if (nested) return nested;
+    }
+  }
+  return undefined;
+}
 
 const root = path.join(process.cwd(), 'games', 'steel-rat');
 const parsed = parsePackageYaml(
@@ -30,7 +42,7 @@ function core(): LoadedCoreGame {
 }
 
 test('Steel Rat has a single-player arcade mode with a brawl selector', () => {
-  const mode = BOOKS['steel-rat'].singleModes.find((item) => item.id === 'arcade');
+  const mode = findMode(BOOKS['steel-rat'].singleModes, 'quick');
   assert.ok(mode);
   assert.equal(mode.kind, 'arcade');
   assert.ok('select' in mode && mode.select);
@@ -52,6 +64,23 @@ test('Steel Rat has a single-player arcade mode with a brawl selector', () => {
     .sort();
   const rosterScenes = mode.select.roster.map((item) => item.value).sort();
   assert.deepEqual(rosterScenes, brawlScenes);
+});
+
+test('Steel Rat arcade menu groups arena battles and the tir submenu', () => {
+  const arcade = BOOKS['steel-rat'].singleModes.find((mode) => mode.id === 'arcade');
+  assert.ok(arcade);
+  assert.equal(arcade.kind, 'menu');
+  if (arcade.kind !== 'menu') return;
+  assert.deepEqual(arcade.items.map((mode) => mode.label), ['БОИ НА АРЕНЕ', 'ТИР']);
+  const arena = arcade.items.find((mode) => mode.id === 'arena-menu');
+  assert.ok(arena && arena.kind === 'menu');
+  if (!arena || arena.kind !== 'menu') return;
+  assert.deepEqual(arena.items.map((mode) => mode.id), ['arena', 'quick']);
+  const tir = arcade.items.find((mode) => mode.id === 'tir-menu');
+  assert.ok(tir && tir.kind === 'menu');
+  if (!tir || tir.kind !== 'menu') return;
+  assert.deepEqual(tir.items.map((mode) => mode.label), ['СОСТЯЗАНИЕ С РОББИНОМ ГУТОМ', 'ОХОТА НА ЗЕЛЁНОГО ПУПКА']);
+  assert.deepEqual(tir.items.map((mode) => mode.id), ['tir-robin', 'tir-green-belly']);
 });
 
 test('arcade core starts at the selected brawl and isolates its endings', () => {

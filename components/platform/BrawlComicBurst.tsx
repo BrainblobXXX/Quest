@@ -1,6 +1,6 @@
 'use client';
 
-export type BrawlComicKind = 'attack' | 'block' | 'hurt' | 'death';
+export type BrawlComicKind = 'attack' | 'block' | 'hurt' | 'death' | 'shot' | 'hit' | 'miss';
 
 /** Короткие комиксные звуки, подобранные под действия бойцов. */
 export const BRAWL_COMIC_WORDS: Record<BrawlComicKind, readonly string[]> = {
@@ -8,6 +8,9 @@ export const BRAWL_COMIC_WORDS: Record<BrawlComicKind, readonly string[]> = {
   block: ['ТУК!', 'БАХ!', 'БАМ!'],
   hurt: ['БАЦ!', 'УФ!', 'БУМ!'],
   death: ['ЗОНК!', 'БАБАХ!', 'БУМ!'],
+  shot: ['ТРЫНЬ!'],
+  hit: ['ТУК!', 'БУХ!', 'ХРЯСЬ!'],
+  miss: ['МИМО!', 'ШЛЁП!', 'ПШШ!'],
 };
 
 /** Свои звуки для анимаций оружия и гранаты. */
@@ -27,6 +30,9 @@ const PALETTE: Record<BrawlComicKind, { fill: string; shade: string; glint: stri
   block: { fill: '#548d99', shade: '#345962', glint: '#a9d7dd' },
   hurt: { fill: '#b35b44', shade: '#793a2b', glint: '#e9b79e' },
   death: { fill: '#9c6336', shade: '#654022', glint: '#dbb585' },
+  shot: { fill: '#c99a42', shade: '#8b672a', glint: '#f0d59a' },
+  hit: { fill: '#c84f36', shade: '#8d3022', glint: '#ffd0a4' },
+  miss: { fill: '#6f7f88', shade: '#46555d', glint: '#c7dce3' },
 };
 
 const OUTLINE = '#17130f';
@@ -78,6 +84,9 @@ export function brawlComicShape(kind: BrawlComicKind, text: string, sound?: stri
   if (kind === 'death') return 'crack';
   if (kind === 'hurt') return 'splat';
   if (text.includes('ТРАХ')) return 'blast';
+  if (kind === 'shot') return 'blast';
+  if (kind === 'hit') return 'burst';
+  if (kind === 'miss') return 'puff';
   return 'burst';
 }
 

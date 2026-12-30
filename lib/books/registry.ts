@@ -87,19 +87,54 @@ export const BOOKS: Record<string, BookConfig> = {
     singleModes: [
       { id: 'story', label: 'НАЧАТЬ ИСТОРИЮ', kind: 'story' },
       {
-        id: 'arena',
-        label: 'АРЕНА СЕЙДИ-САДИСТИК',
-        kind: 'arcade',
-        storyId: 'steel-rat-arena',
-        startScene: 'arena',
-      },
-      {
         id: 'arcade',
-        label: 'БЫСТРЫЙ БОЙ',
-        kind: 'arcade',
-        storyId: 'steel-rat-arcade',
-        startScene: 'brawl_thug',
-        select: steelRatArcadeSelect,
+        label: 'АРКАДА',
+        kind: 'menu',
+        items: [
+          {
+            id: 'arena-menu',
+            label: 'БОИ НА АРЕНЕ',
+            kind: 'menu',
+            items: [
+              {
+                id: 'arena',
+                label: 'АРЕНА СЕЙДИ-САДИСТИК',
+                kind: 'arcade',
+                storyId: 'steel-rat-arena',
+                startScene: 'arena',
+              },
+              {
+                id: 'quick',
+                label: 'БЫСТРЫЙ БОЙ',
+                kind: 'arcade',
+                storyId: 'steel-rat-arcade',
+                startScene: 'brawl_thug',
+                select: steelRatArcadeSelect,
+              },
+            ],
+          },
+          {
+            id: 'tir-menu',
+            label: 'ТИР',
+            kind: 'menu',
+            items: [
+              {
+                id: 'tir-robin',
+                label: 'СОСТЯЗАНИЕ С РОББИНОМ ГУТОМ',
+                kind: 'arcade',
+                storyId: 'steel-rat-tir-robin',
+                startScene: 'tir_robin',
+              },
+              {
+                id: 'tir-green-belly',
+                label: 'ОХОТА НА ЗЕЛЁНОГО ПУПКА',
+                kind: 'arcade',
+                storyId: 'steel-rat-tir-green-belly',
+                startScene: 'tir_green_belly',
+              },
+            ],
+          },
+        ],
       },
     ],
     network: { present: false },

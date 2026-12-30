@@ -5,7 +5,7 @@
 
 ## Итог
 
-- В пакете **370 сцен**: все сюжетные сцены достижимы из `prolog`.
+- В пакете **357 сцен**: все сюжетные сцены достижимы из `prolog`.
 - Недостижима только служебная сцена `rules` — runtime её не читает.
 - Все 8 концовок достижимы: успешная `338` и поражения `162`, `236`, `288`,
   `349`, `betsy_slave_loss`, `brawl_loss`, `brutes_four_loss`.
@@ -82,4 +82,4 @@
 - `npm run typecheck` — чисто.
 - `npm run lint` — чисто.
 - `npx tsx --test test/*.test.ts` — все тесты пакета проходят.
-- `npx tsx scripts/core-validate.ts steel-rat` — `OK: steel-rat, scenes=370`.
+- `npx tsx scripts/core-validate.ts steel-rat` — `OK: steel-rat, scenes=357`.

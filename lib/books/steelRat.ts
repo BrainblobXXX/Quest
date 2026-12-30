@@ -6,6 +6,10 @@ import type { BookOptionDef, BookSelect } from './types';
 
 const ARCADE_STORY_ID = 'steel-rat-arcade';
 const ARENA_STORY_ID = 'steel-rat-arena';
+const TIR_ROBIN_STORY_ID = 'steel-rat-tir-robin';
+const TIR_GREEN_STORY_ID = 'steel-rat-tir-green-belly';
+const TIR_WIN_SCENE = 'tir_arcade_win';
+const TIR_LOSE_SCENE = 'tir_arcade_lose';
 const ARCADE_WIN_SCENE = 'arcade_win';
 const ARCADE_LOSE_SCENE = 'arcade_lose';
 const DEFAULT_ARCADE_SCENE = 'brawl_thug';
@@ -227,13 +231,78 @@ export function buildSteelRatArenaCore(core: LoadedCoreGame): LoadedCoreGame {
   return { ...core, story };
 }
 
+
+/** Собирает изолированную story для отдельного захода в тир. */
+export function buildSteelRatTirCore(
+  core: LoadedCoreGame,
+  modeId: 'tir-robin' | 'tir-green-belly',
+): LoadedCoreGame {
+  const sceneId = modeId === 'tir-robin' ? 'tir_robin' : 'tir_green_belly';
+  const source = core.story.scenes[sceneId];
+  if (!source?.activity || source.activity.type !== 'tir') {
+    throw new Error(`E_TIR_SCENE_INVALID:${sceneId}`);
+  }
+  const originalConfig = (source.activity.config ?? {}) as Record<string, unknown>;
+  const activity = {
+    ...source.activity,
+    config: {
+      ...originalConfig,
+      winScene: TIR_WIN_SCENE,
+      loseScene: TIR_LOSE_SCENE,
+    },
+  };
+  const isRobin = modeId === 'tir-robin';
+  const storyId = isRobin ? TIR_ROBIN_STORY_ID : TIR_GREEN_STORY_ID;
+  const title = isRobin ? 'ТИР · СОСТЯЗАНИЕ С РОББИНОМ ГУТОМ' : 'ТИР · ОХОТА НА ЗЕЛЁНОГО ПУПКА';
+  const winScene: CoreScene = {
+    id: TIR_WIN_SCENE,
+    title: 'ПОБЕДА',
+    view: 'classic',
+    text: isRobin
+      ? 'Ты победил Роббина Гута в стрельбе из лука.'
+      : 'Зелёный Пупок повержен метким выстрелом.',
+    ending: 'won',
+  };
+  const loseScene: CoreScene = {
+    id: TIR_LOSE_SCENE,
+    title: 'ПОРАЖЕНИЕ',
+    view: 'classic',
+    text: isRobin
+      ? 'Роббин Гут оказался точнее в стрельбе из лука.'
+      : 'Зелёный Пупок оказался быстрее.',
+    ending: 'lost',
+  };
+  const story: CoreStory = {
+    ...core.story,
+    id: storyId,
+    title,
+    start: sceneId,
+    scenes: {
+      [sceneId]: { ...source, activity },
+      [TIR_WIN_SCENE]: winScene,
+      [TIR_LOSE_SCENE]: loseScene,
+    },
+    map: undefined,
+    initial: { counters: {} },
+    stats: {},
+    items: {},
+    effects: {},
+  };
+  return { ...core, story };
+}
+
 export const steelRatBookAdapter: BookAdapter = {
   prepareGame(core, modeId, _resume, selection): PreparedGame {
+    if (modeId === 'tir-robin' || modeId === 'tir-green-belly') {
+      const game = buildSteelRatTirCore(core, modeId);
+      clearCoreSession(game.story.id);
+      return { game, saveProgress: false };
+    }
     if (modeId === 'arena') {
       clearCoreSession(ARENA_STORY_ID);
       return { game: buildSteelRatArenaCore(core), saveProgress: false };
     }
-    if (modeId === 'arcade') {
+    if (modeId === 'quick' || modeId === 'arcade') {
       // Аркада не должна ни читать, ни писать сохранение. Заодно убираем
       // старый сейв, если он остался от предыдущей версии.
       clearCoreSession(ARCADE_STORY_ID);

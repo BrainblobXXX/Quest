@@ -292,7 +292,7 @@ export default function CoreGameScreen({
   const endingHeroine: FighterCharacter = heroineFlag === 'bimbo' ? 'bimbo' : heroineFlag === 'normie' ? 'normie' : 'alt_girl';
 
   const isDuelStory = Boolean(core.features?.duelStory);
-  const isCompetition = scene.activity?.type === 'duel-competition' || session.state.activity?.pluginId === 'duel-competition' || scene.activity?.type === 'arcade-mini-battle' || session.state.activity?.pluginId === 'arcade-mini-battle' || scene.activity?.type === 'steel-rat-arena' || session.state.activity?.pluginId === 'steel-rat-arena';
+  const isCompetition = scene.activity?.type === 'duel-competition' || session.state.activity?.pluginId === 'duel-competition' || scene.activity?.type === 'arcade-mini-battle' || session.state.activity?.pluginId === 'arcade-mini-battle' || scene.activity?.type === 'steel-rat-arena' || session.state.activity?.pluginId === 'steel-rat-arena' || scene.activity?.type === 'tir' || session.state.activity?.pluginId === 'tir';
   const isDuelBattle = isDuelStory && scene.activity?.type === 'duel-team';
   useEffect(() => {
     if (!isDuelStory) return;

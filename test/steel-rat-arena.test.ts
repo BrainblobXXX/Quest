@@ -5,6 +5,7 @@ import test from 'node:test';
 import type { LoadedCoreGame } from '../lib/games-core';
 import { parsePackageYaml } from '../lib/core/package';
 import { BOOKS } from '../lib/books/registry';
+import type { BookSingleMode } from '../lib/books/types';
 import { buildSteelRatArenaCore, steelRatBookAdapter } from '../lib/books/steelRat';
 import { createBuiltinRegistry, createSession, dispatch, steelRatArenaPlugin, type PluginContext, type SteelRatArenaConfig } from '../lib/core';
 import {
@@ -15,6 +16,17 @@ import {
   steelRatArenaWave,
   steelRatArenaWaveLoot,
 } from '../lib/steelRatArena';
+
+function findMode(modes: readonly BookSingleMode[], id: string): BookSingleMode | undefined {
+  for (const mode of modes) {
+    if (mode.id === id) return mode;
+    if (mode.kind === 'menu') {
+      const nested = findMode(mode.items, id);
+      if (nested) return nested;
+    }
+  }
+  return undefined;
+}
 
 const root = path.join(process.cwd(), 'games', 'steel-rat');
 const parsed = parsePackageYaml(
@@ -95,13 +107,13 @@ function winCurrentWave(state: ReturnType<typeof startWave>, ctx: PluginContext)
 }
 
 test('Steel Rat has an arena mode separate from quick fights', () => {
-  const arena = BOOKS['steel-rat'].singleModes.find((mode) => mode.id === 'arena');
+  const arena = findMode(BOOKS['steel-rat'].singleModes, 'arena');
   assert.ok(arena);
   assert.equal(arena.kind, 'arcade');
   assert.equal('select' in arena, false);
   assert.equal(arena.storyId, 'steel-rat-arena');
   assert.equal(arena.startScene, 'arena');
-  assert.ok(BOOKS['steel-rat'].singleModes.find((mode) => mode.id === 'arcade'));
+  assert.ok(BOOKS['steel-rat'].singleModes.find((mode) => mode.id === 'arcade' && mode.kind === 'menu'));
 });
 
 test('arena adapter builds an isolated synthetic story', () => {

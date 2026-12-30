@@ -8,7 +8,7 @@ import { useBookTheme } from '@/lib/useBookTheme';
 import type { LoadedCoreGame } from '@/lib/games-core';
 import type { BookAdapter } from '@/lib/books/adapter';
 import { planStoryFreshStart, planStoryRestart, selectionClearsStorySave } from '@/lib/books/flow';
-import type { BookConfig, BookOptionDef, BookSelect } from '@/lib/books/types';
+import type { BookConfig, BookOptionDef, BookSelect, BookSingleMode } from '@/lib/books/types';
 
 type ShellScreen = 'menu' | 'single' | 'story-save' | 'options' | 'select' | 'network' | 'game' | 'authors';
 
@@ -17,6 +17,17 @@ type StartState = { modeId: string; resume: boolean; key: number; selection?: st
 const BACK = 'НАЗАД';
 const OPTIONS_LABEL = 'ОПЦИИ';
 const STORY_SAVE_ITEMS = ['ПРОДОЛЖИТЬ', 'НАЧАТЬ ЗАНОВО', BACK];
+
+function findSingleMode(modes: readonly BookSingleMode[], id: string): BookSingleMode | undefined {
+  for (const mode of modes) {
+    if (mode.id === id) return mode;
+    if (mode.kind === 'menu') {
+      const nested = findSingleMode(mode.items, id);
+      if (nested) return nested;
+    }
+  }
+  return undefined;
+}
 
 type OptionItem = { key: string; label: string; choose: () => void };
 
@@ -58,6 +69,7 @@ export function BookShell({
   const [screen, setScreen] = useState<ShellScreen>('menu');
   const [menuIndex, setMenuIndex] = useState(0);
   const [singleIndex, setSingleIndex] = useState(0);
+  const [menuStack, setMenuStack] = useState<readonly { label: string; items: readonly BookSingleMode[] }[]>([]);
   const [saveIndex, setSaveIndex] = useState(0);
   const [optionsIndex, setOptionsIndex] = useState(0);
   const [selectMode, setSelectMode] = useState<{ modeId: string; select: BookSelect } | null>(null);
@@ -70,17 +82,20 @@ export function BookShell({
     return items;
   }, [config]);
 
+  const activeMenu = menuStack.length > 0
+    ? menuStack[menuStack.length - 1]
+    : { label: 'ОДИНОЧНАЯ ИГРА', items: config.singleModes };
   const singleItems = useMemo(() => {
     const hasSave = hasCoreSave(core.story.id);
-    const items = config.singleModes.map((mode) => (
+    const items = activeMenu.items.map((mode) => (
       mode.kind === 'story' && hasSave && mode.label === 'НАЧАТЬ ИСТОРИЮ'
         ? 'ИСТОРИЯ'
         : mode.label
     ));
-    if (config.options.length) items.push(OPTIONS_LABEL);
+    if (menuStack.length === 0 && config.options.length) items.push(OPTIONS_LABEL);
     items.push(BACK);
     return items;
-  }, [config, core.story.id, screen]);
+  }, [activeMenu, config.options.length, core.story.id, menuStack.length]);
 
   const optionItems = buildOptionItems(config.options, adapter);
 
@@ -141,8 +156,13 @@ export function BookShell({
   }, [core.story.id, startStoryFresh]);
 
   const chooseSingle = useCallback((index: number) => {
-    const mode = config.singleModes[index];
+    const mode = activeMenu.items[index];
     if (mode) {
+      if (mode.kind === 'menu') {
+        setMenuStack((current) => [...current, { label: mode.label, items: mode.items }]);
+        setSingleIndex(0);
+        return;
+      }
       if (mode.kind === 'story') {
         // Сначала save-меню (если есть сейв), затем выбор героини для новой игры.
         beginStory();
@@ -153,14 +173,19 @@ export function BookShell({
       }
       return;
     }
-    const offset = config.singleModes.length;
-    if (config.options.length > 0 && index === offset) {
+    const offset = activeMenu.items.length;
+    if (menuStack.length === 0 && config.options.length > 0 && index === offset) {
       setOptionsIndex(0);
       setScreen('options');
       return;
     }
-    setScreen('menu');
-  }, [config.singleModes, config.options.length, beginStory, startGame]);
+    if (menuStack.length > 0) {
+      setMenuStack((current) => current.slice(0, -1));
+      setSingleIndex(0);
+    } else {
+      setScreen('menu');
+    }
+  }, [activeMenu, config.options.length, menuStack.length, beginStory, startGame]);
 
   const chooseSave = useCallback((index: number) => {
     if (index === 0) {
@@ -212,12 +237,15 @@ export function BookShell({
       } else if (event.key === 'Escape') {
         event.preventDefault();
         if (screen === 'menu') onExit();
-        else setScreen(screen === 'options' || screen === 'story-save' ? 'single' : 'menu');
+        else if (screen === 'single' && menuStack.length > 0) {
+          setMenuStack((current) => current.slice(0, -1));
+          setSingleIndex(0);
+        } else setScreen(screen === 'options' || screen === 'story-save' ? 'single' : 'menu');
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, index, items.length, choose, onExit]);
+  }, [screen, index, items.length, choose, onExit, menuStack.length]);
 
   // Клавиатура экрана выбора персонажа.
   useEffect(() => {
@@ -305,7 +333,7 @@ export function BookShell({
   }
 
   if (screen === 'game' && start) {
-    const mode = config.singleModes.find((item) => item.id === start.modeId);
+    const mode = findSingleMode(config.singleModes, start.modeId);
     const prepared = adapter.prepareGame(core, start.modeId, start.resume, start.selection, start.selectionFlags);
     const isStandalone = mode && mode.kind !== 'story';
     const restartGame = () => {
@@ -371,7 +399,7 @@ export function BookShell({
   }
 
   const title = screen === 'menu' ? 'ГЛАВНОЕ МЕНЮ'
-    : screen === 'single' ? 'ОДИНОЧНАЯ ИГРА'
+    : screen === 'single' ? (menuStack.length > 0 ? menuStack[menuStack.length - 1].label : 'ОДИНОЧНАЯ ИГРА')
       : screen === 'options' ? 'ОПЦИИ'
         : screen === 'story-save' ? 'РЕЖИМ ИСТОРИИ'
           : config.title;

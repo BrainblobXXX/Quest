@@ -64,11 +64,12 @@ type PluginManifest = {
 | `zombie-attrition` | `combat` | гранатный/браунинг-предбой |
 | `arcade-mini-battle` | `zombie-arcade` | аркадное выживание волнами |
 | `steel-rat-arena` | `steel-rat-arena` | волны, боссы и лавка «Арены Сейди-Садистик» (Steel Rat) |
+| `tir` | `tir` | общий тир: натяжение лука, дуга, мишени, solo/duel, счёт |
 | `tactical` | `tactical` | тактическая арена: гексы, заклинания, HP героя, атака врага, стихии/сопротивления |
 | `taphophobia` | `taphophobia` | мини-игры «Тафофобии» |
 | `brawl` | `brawl` (fallback → `generic`) | пошаговая потасовка: настраиваемые проверки, HP, намерения врага, оружие и предметы |
 
-Плагины `duel-competition`, `arcade-mini-battle` и `steel-rat-arena` — составные мини-игры:
+Плагины `duel-competition`, `arcade-mini-battle`, `steel-rat-arena` и `tir` — самостоятельные механики:
 они хранят собственную state-machine, а вложенный бой/раунды делегируют
 существующим механикам (`zombie-combat`, `brawl`, общим правилам рыбалки).
 

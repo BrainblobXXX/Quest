@@ -13,7 +13,8 @@ export type BookSingleMode =
   | { id: string; label: string; kind: 'story'; select?: BookSelect }
   | { id: string; label: string; kind: 'competition'; storyId: string; startScene: string }
   | { id: string; label: string; kind: 'arcade'; storyId: string; startScene: string; select?: BookSelect }
-  | { id: string; label: string; kind: 'bot-battle'; startScene: string; select?: BookSelect };
+  | { id: string; label: string; kind: 'bot-battle'; startScene: string; select?: BookSelect }
+  | { id: string; label: string; kind: 'menu'; items: readonly BookSingleMode[] };
 
 export type BookOptionDef =
   | { id: string; kind: 'select'; label: string; values: readonly string[] }

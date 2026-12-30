@@ -7,7 +7,8 @@ import { TacticalView } from './TacticalView';
 import { RybalkaCompetitionView } from '@/components/rybalka/RybalkaCompetitionView';
 import { ArcadeMiniBattleView } from '@/components/zombie/ArcadeMiniBattleView';
 import { SteelRatArenaView } from '@/components/steelrat/SteelRatArenaView';
-import type { ArcadeMiniBattleViewState, SteelRatArenaViewState } from '@/lib/core';
+import { TirView } from '@/components/tir/TirView';
+import type { ArcadeMiniBattleViewState, SteelRatArenaViewState, TirViewState } from '@/lib/core';
 import type { DuelCompetitionViewState } from '@/lib/core';
 
 type RendererProps = {
@@ -41,6 +42,10 @@ const renderers: Record<string, (props: RendererProps) => React.ReactNode> = {
   'steel-rat-arena': ({ node, onAction, assetBase, onExit }) =>
     node.type === 'activity' && node.state
       ? <SteelRatArenaView state={node.state as SteelRatArenaViewState} onAction={onAction} assetBase={assetBase} onExit={onExit} />
+      : null,
+  tir: ({ node, onAction, assetBase }) =>
+    node.type === 'activity' && node.state
+      ? <TirView state={node.state as TirViewState} onAction={onAction} assetBase={assetBase} />
       : null,
   generic: ({ node, onAction, assetBase, assetVersion }) =>
     node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} assetVersion={assetVersion} /> : null,

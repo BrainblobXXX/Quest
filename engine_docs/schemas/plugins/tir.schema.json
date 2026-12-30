@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tir config",
+  "type": "object",
+  "properties": {
+    "mode": { "enum": ["duel", "solo", "hunt"] },
+    "targetScore": { "type": "integer", "minimum": 1 },
+    "attempts": { "type": "integer", "minimum": 1 },
+    "background": { "type": "string" },
+    "opponentBackground": { "type": "string" },
+    "target": { "type": "object" },
+    "opponentTarget": { "type": "object" },
+    "hunt": { "type": "object" },
+    "opponent": { "type": "object" },
+    "bow": { "type": "object" },
+    "holdMs": { "type": "number", "minimum": 1 },
+    "flightMs": { "type": "number", "minimum": 0 },
+    "labels": { "type": "object" },
+    "texts": { "type": "object" },
+    "winScene": { "type": "string" },
+    "loseScene": { "type": "string" }
+  },
+  "required": ["target"],
+  "additionalProperties": false
+}

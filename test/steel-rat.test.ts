@@ -21,7 +21,7 @@ test('steel-rat is a playable beta package', () => {
   assert.match(fs.readFileSync(path.join(root, 'theme.css'), 'utf8'), /data-book-theme="steel-rat"/);
   assert.match(gameText, /^status: beta$/m);
   assert.ok(parsed.package.story.scenes[parsed.package.manifest.entry]);
-  assert.equal(Object.keys(parsed.package.story.scenes).length, 370);
+  assert.equal(Object.keys(parsed.package.story.scenes).length, 357);
   assert.ok(parsed.package.story.scenes.prolog.dialogue);
   assert.equal(parsed.package.story.scenes['30'].view, 'dialogue');
   assert.equal(parsed.package.story.scenes['30'].dialogue?.lines.length, 10);
@@ -97,7 +97,7 @@ test('every story scene except service rules is reachable and every ending is re
   const unreachable = Object.keys(story.scenes).filter((id) => !reachable.has(id));
   assert.deepEqual(unreachable, ['rules']);
   const endings = Object.values(story.scenes).filter((scene) => scene.ending).map((scene) => scene.id).sort();
-  assert.deepEqual(endings, ['162', '236', '288', '338', '349', 'betsy_slave_loss', 'brawl_loss', 'brutes_four_loss']);
+  assert.deepEqual(endings, ['162', '236', '288', '338', '349', 'betsy_slave_loss', 'brawl_loss', 'brutes_four_loss', 'green_belly_death']);
   for (const ending of endings) assert.ok(reachable.has(ending), ending);
 });
 
@@ -149,7 +149,7 @@ test('SteelRat declares its win and loss endings', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   assert.equal(parsed.package.story.scenes['338'].ending, 'won');
-  for (const id of ['162', '236', '288', '349', 'betsy_slave_loss', 'brawl_loss', 'brutes_four_loss']) {
+  for (const id of ['162', '236', '288', '349', 'betsy_slave_loss', 'brawl_loss', 'brutes_four_loss', 'green_belly_death']) {
     assert.equal(parsed.package.story.scenes[id].ending, 'lost');
   }
   const fail = parsed.package.story.scenes['64'].choices?.find((choice) => choice.to === 'brawl_guards_missing');

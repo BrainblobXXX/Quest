@@ -1,0 +1,46 @@
+{
+  "source": "pic_v2/steelrat/tir/pup.png",
+  "canvas": [
+    512,
+    512
+  ],
+  "animations": {
+    "idle": [
+      "idle_1.webp",
+      "idle_2.webp",
+      "idle_3.webp",
+      "idle_4.webp",
+      "idle_5.webp"
+    ],
+    "attack": [
+      "attack_1.webp",
+      "attack_2.webp",
+      "attack_3.webp",
+      "attack_4.webp",
+      "attack_5.webp"
+    ],
+    "hurt": [
+      "hurt_1.webp",
+      "hurt_2.webp",
+      "hurt_3.webp",
+      "hurt_4.webp",
+      "hurt_5.webp"
+    ],
+    "runaway": [
+      "runaway_1.webp",
+      "runaway_2.webp",
+      "runaway_3.webp",
+      "runaway_4.webp",
+      "runaway_5.webp"
+    ],
+    "die": [
+      "die_1.webp",
+      "die_2.webp",
+      "die_3.webp",
+      "die_4.webp",
+      "die_5.webp"
+    ]
+  },
+  "idleHeight": 380,
+  "scale": 1.0
+}
