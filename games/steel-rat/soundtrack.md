@@ -4,6 +4,7 @@
 
 - меню — `assets/sounds/music/steelrat-intro.mp3` (loop);
 - бой (`brawl`) — `assets/sounds/music/steelrat-spy-funk.mp3`;
+- все режимы тира (`tir`) — `assets/sounds/music/steelrat-shooting.mp3`;
 - обычные сцены — плейлист `steelrat-calm / steelrat-danger / steelrat-tense`.
 
 Таблица ниже — историческая палитра настроений.

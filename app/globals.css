@@ -11023,25 +11023,18 @@ body.library-preview-open .control-panel::after {
 }
 /* Мобильный тир: крупнее прицел, компактнее мишень и фон. */
 @media (max-width: 900px), (pointer: coarse) {
-  .tir-reticle {
-    width: 46px;
-    height: 46px;
-    border-width: 3px;
-  }
-  .tir-reticle::before { top: -12px; bottom: -12px; width: 2px; }
-  .tir-reticle::after { left: -12px; right: -12px; height: 2px; }
   .tir-target-placement {
-    transform: translate(-50%, -50%) scale(.78);
+    transform: translate(-50%, -50%) scale(1.25);
   }
   .tir-hunt-target {
-    transform: translate(-50%, -50%) scale(.72);
+    transform: translate(-50%, -50%) scale(1.1);
   }
   .tir-screen.is-duel .tir-field-bg {
-    background-size: 130% auto;
+    background-size: 200% auto;
     background-position-y: 38%;
   }
-  .tir-screen.is-duel .tir-field-bg.is-player { background-position-x: 0%; }
-  .tir-screen.is-duel .tir-field-bg.is-opponent { background-position-x: 100%; }
+  .tir-screen.is-duel .tir-field-bg.is-player { background-position-x: 20%; }
+  .tir-screen.is-duel .tir-field-bg.is-opponent { background-position-x: 80%; }
   .tir-screen.is-hunt { background-size: cover; background-position: center 38%; }
 }
 .tir-screen.is-hunt .tir-bow-wrap { z-index: 3; }

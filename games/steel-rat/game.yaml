@@ -26,6 +26,10 @@ plugins:
       activities:
       - brawl
       src: assets/sounds/music/steelrat-spy-funk.mp3
+    - id: tir
+      activities:
+      - tir
+      src: assets/sounds/music/steelrat-shooting.mp3
   brawl:
     finishDelayMs: 1000
     idleFps: 1.5
