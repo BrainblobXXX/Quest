@@ -1315,6 +1315,7 @@ export default function CoreGameScreen({
         sceneId={scene.id}
         activityType={scene.activity?.type}
         pluginId={session.state.activity?.pluginId}
+        activityPhase={typeof (session.state.activity?.state as { phase?: unknown } | undefined)?.phase === 'string' ? (session.state.activity?.state as { phase?: string }).phase : undefined}
         assetBase={core.assetBase}
         assetVersion={assetVersion}
         immediate={Boolean(core.story.soundtrack)}

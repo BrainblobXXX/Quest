@@ -36,4 +36,16 @@ test('soundtrack zones: bar, battle and story select their own tracks', () => {
   );
   assert.ok(fs.existsSync('games/steel-rat/assets/sounds/music/steelrat-intro.mp3'));
   assert.ok(fs.existsSync('games/steel-rat/assets/sounds/music/steelrat-spy-funk.mp3'));
+  assert.equal(
+    selectSoundtrack(steel.story.soundtrack, 'arena', ['steel-rat-arena'], 'battle').src,
+    'assets/sounds/music/steelrat-spy-funk.mp3',
+  );
+  assert.equal(
+    selectSoundtrack(steel.story.soundtrack, 'arena', ['steel-rat-arena'], 'shop').src,
+    'assets/sounds/music/steelrat-calm.mp3',
+  );
+  assert.equal(
+    selectSoundtrack(steel.story.soundtrack, 'arena', ['steel-rat-arena'], 'intro').src,
+    'assets/sounds/music/steelrat-calm.mp3',
+  );
 });

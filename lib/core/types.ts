@@ -387,6 +387,8 @@ export type CoreSoundtrackZone = {
   scenes?: readonly string[];
   /** Типы activity-сцен, в которых играет зона. */
   activities?: readonly string[];
+  /** Фазы activity, если зона должна зависеть от состояния активности. */
+  phases?: readonly string[];
 };
 
 export type CoreSoundtrack = {

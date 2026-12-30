@@ -14,6 +14,7 @@ export function SoundtrackMusic({
   sceneId,
   activityType,
   pluginId,
+  activityPhase,
   assetBase,
   assetVersion,
   immediate = false,
@@ -22,12 +23,13 @@ export function SoundtrackMusic({
   sceneId: string;
   activityType?: string;
   pluginId?: string;
+  activityPhase?: string;
   assetBase: string;
   assetVersion: string;
   immediate?: boolean;
 }) {
   const music = useMemo(() => {
-    const selected = selectSoundtrack(soundtrack, sceneId, [activityType, pluginId]);
+    const selected = selectSoundtrack(soundtrack, sceneId, [activityType, pluginId], activityPhase);
     const url = (path: string) => {
       const raw = /^(https?:|data:|\/)/.test(path) ? path : `${assetBase}${path.replace(/^\//, '')}`;
       if (/^(https?:|data:)/.test(raw) || /[?&]v=/.test(raw)) return raw;
@@ -39,7 +41,7 @@ export function SoundtrackMusic({
     }
     if (selected.src) return { src: url(selected.src) };
     return {};
-  }, [soundtrack, sceneId, activityType, pluginId, assetBase, assetVersion]);
+  }, [soundtrack, sceneId, activityType, pluginId, activityPhase, assetBase, assetVersion]);
 
   return <MusicEffect src={music.src} tracks={music.tracks} immediate={immediate} />;
 }

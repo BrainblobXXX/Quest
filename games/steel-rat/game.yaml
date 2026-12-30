@@ -30,6 +30,19 @@ plugins:
       activities:
       - tir
       src: assets/sounds/music/steelrat-shooting.mp3
+    - id: arena-battle
+      activities:
+      - steel-rat-arena
+      phases:
+      - battle
+      src: assets/sounds/music/steelrat-spy-funk.mp3
+    - id: arena-shop
+      activities:
+      - steel-rat-arena
+      phases:
+      - shop
+      - intro
+      src: assets/sounds/music/steelrat-calm.mp3
   brawl:
     finishDelayMs: 1000
     idleFps: 1.5
