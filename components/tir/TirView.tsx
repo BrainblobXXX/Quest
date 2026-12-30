@@ -135,6 +135,18 @@ function tirAimPoint(aim: { x: number; y: number }, charge: number, time: number
   };
 }
 
+function useIsMobileTir(): boolean {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 900px), (pointer: coarse)');
+    const update = () => setMobile(media.matches);
+    update();
+    media.addEventListener?.('change', update);
+    return () => media.removeEventListener?.('change', update);
+  }, []);
+  return mobile;
+}
+
 export function TirView({
   state,
   onAction,
@@ -152,6 +164,7 @@ export function TirView({
   const [flight, setFlight] = useState(0);
   const [huntProgress, setHuntProgress] = useState(0);
   const [huntRetreat, setHuntRetreat] = useState(0);
+  const isMobile = useIsMobileTir();
   const [huntTick, setHuntTick] = useState(0);
   const [wobbleTime, setWobbleTime] = useState(0);
   const huntProgressRef = useRef(0);
@@ -351,7 +364,8 @@ export function TirView({
     return () => window.clearInterval(timer);
   }, [hunt, state.mode, state.phase]);
 
-  const playerTarget = config.target;
+  const singleDuel = isMobile && state.mode === 'duel';
+  const playerTarget = singleDuel ? { ...config.target, x: 0.5 } : config.target;
   const opponentTarget = config.opponentTarget ?? config.target;
   const huntCfg = config.hunt;
   const huntSide = hunt?.side ?? 'left';
@@ -470,7 +484,7 @@ export function TirView({
 
   return (
     <div
-      className={`tir-screen${state.mode === 'solo' ? ' is-solo' : state.mode === 'hunt' ? ' is-hunt is-solo' : ' is-duel'}${flying ? ' is-flying' : ''}`}
+      className={`tir-screen${state.mode === 'solo' ? ' is-solo' : state.mode === 'hunt' ? ' is-hunt is-solo' : ' is-duel'}${singleDuel ? ' is-single' : ''}${flying ? ' is-flying' : ''}`}
       style={config.background ? { backgroundImage: `url(${assetBase}${config.background})` } : undefined}
     >
       <header className="tir-topbar">
@@ -532,13 +546,13 @@ export function TirView({
         {state.mode === 'duel' && (
           <>
             <div className="tir-field-bg is-player" style={{ backgroundImage: `url(${assetBase}${config.background})` }} />
-            <div className="tir-field-bg is-opponent" style={{ backgroundImage: `url(${assetBase}${config.opponentBackground ?? config.background})` }} />
+            {!singleDuel && <div className="tir-field-bg is-opponent" style={{ backgroundImage: `url(${assetBase}${config.opponentBackground ?? config.background})` }} />}
           </>
         )}
         {state.mode === 'duel' && (
           <div className="tir-comic-strip" aria-hidden="true">
             <div className="tir-comic-panel is-player"><span>{playerLabel}</span></div>
-            <div className="tir-comic-panel is-opponent"><span>{opponentLabel}</span></div>
+            {!singleDuel && <div className="tir-comic-panel is-opponent"><span>{opponentLabel}</span></div>}
           </div>
         )}
         {previewEnd && (
@@ -590,7 +604,7 @@ export function TirView({
             )}
           </div>
         )}
-        {state.mode === 'duel' && (
+        {state.mode === 'duel' && !singleDuel && (
           <div
             className="tir-target-placement"
             style={{ left: `${opponentTarget.x * 100}%`, top: `${opponentTarget.y * 100}%`, width: `${opponentTarget.radius * 200}%` }}
@@ -605,7 +619,7 @@ export function TirView({
           </div>
         )}
 
-        {stuckArrows.map((arrow) => (
+        {stuckArrows.filter((arrow) => !singleDuel || arrow.side === 'player').map((arrow) => (
           <div
             key={arrow.id}
             className={`tir-stuck-arrow is-${arrow.side}${config.bow?.arrow ? ' has-image' : ''}`}
@@ -622,7 +636,7 @@ export function TirView({
             >
               {config.bow?.arrow && <img src={`${assetBase}${config.bow.arrow}`} alt="" draggable={false} />}
             </div>
-            {state.mode === 'duel' && (
+            {state.mode === 'duel' && !singleDuel && (
               <div
                 className={`tir-nocked-arrow is-opponent${config.bow?.arrow ? ' has-image' : ''}`}
                 style={{ left: `${opponentStart.x * 100}%`, top: `${opponentStart.y * 100}%`, transform: `translate(-50%, -50%) rotate(${nockedArrowAngle}deg)` }}
@@ -637,7 +651,7 @@ export function TirView({
             <div className={`tir-arrow is-player${config.bow?.arrow ? ' has-image' : ''}`} style={{ left: `${playerArrow.x * 100}%`, top: `${playerArrow.y * 100}%`, transform: `translate(-50%, -50%) rotate(${playerArrow.angle + arrowAngleOffset}deg) scale(${arrowFlightScale})` }}>
               {config.bow?.arrow && <img src={`${assetBase}${config.bow.arrow}`} alt="" draggable={false} />}
             </div>
-            {state.mode === 'duel' && (
+            {state.mode === 'duel' && !singleDuel && (
               <div className={`tir-arrow is-opponent${lastShot.opponentHit ? ' is-hit' : ''}${config.bow?.arrow ? ' has-image' : ''}`} style={{ left: `${opponentArrow.x * 100}%`, top: `${opponentArrow.y * 100}%`, transform: `translate(-50%, -50%) rotate(${opponentArrow.angle + arrowAngleOffset}deg) scale(${arrowFlightScale})` }}>
                 {config.bow?.arrow && <img src={`${assetBase}${config.bow.arrow}`} alt="" draggable={false} />}
               </div>
@@ -652,7 +666,7 @@ export function TirView({
             <BowVector />
           )}
         </div>
-        {state.mode === 'duel' && (
+        {state.mode === 'duel' && !singleDuel && (
           <div className={`tir-bow-wrap is-opponent${bowFrame ? ' has-image' : ''}`} style={{ left: `${opponentStart.x * 100}%`, top: `${opponentStart.y * 100}%`, transform: `translate(-50%, -50%) ${bowFrame ? '' : 'rotate(90deg) '}scale(${config.bow?.scale ?? 1.18})` }}>
             {bowFrame ? (
               <img className="tir-bow-image" src={`${assetBase}${bowFrame}`} alt="" draggable={false} />
@@ -662,7 +676,7 @@ export function TirView({
           </div>
         )}
 
-        {comicBursts.map((burst) => (
+        {comicBursts.filter((burst) => !singleDuel || burst.side === 'player').map((burst) => (
           <div
             key={burst.id}
             className={`tir-comic-burst-wrap is-${burst.side}`}

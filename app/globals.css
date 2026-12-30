@@ -11041,3 +11041,8 @@ body.library-preview-open .control-panel::after {
 .tir-screen.is-hunt .tir-arrow,
 .tir-screen.is-hunt .tir-nocked-arrow,
 .tir-screen.is-hunt .tir-stuck-arrow { z-index: 5; }
+/* На мобильном в дуэли остаётся только экран игрока. */
+@media (max-width: 900px), (pointer: coarse) {
+  .tir-screen.is-single .tir-field-bg.is-player { width: 100%; }
+  .tir-screen.is-single .tir-comic-strip { grid-template-columns: 1fr; }
+}
