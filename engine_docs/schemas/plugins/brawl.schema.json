@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "brawl config",
+  "$comment": "Structural field types only. characters/abilities may come from game.yaml plugins.brawl defaults; semantic requirements are enforced by brawlPlugin.validate on the effective merged config.",
   "type": "object",
   "required": ["enemies", "winScene", "loseScene"],
   "properties": {

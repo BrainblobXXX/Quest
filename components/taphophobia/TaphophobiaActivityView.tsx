@@ -2,12 +2,12 @@
 
 import type { CoreActivityNode } from '@/lib/core';
 import { GenericActivityView } from '@/components/platform/GenericActivityView';
-import { TaphophobiaBreathRing } from '@/components/platform/TaphophobiaBreathRing';
-import { TaphophobiaPhone } from '@/components/platform/TaphophobiaPhone';
-import { TaphophobiaNails } from '@/components/platform/TaphophobiaNails';
-import { TaphophobiaRoulette } from '@/components/platform/TaphophobiaRoulette';
-import { TaphophobiaWound } from '@/components/platform/TaphophobiaWound';
-import { TaphophobiaPick } from '@/components/platform/TaphophobiaPick';
+import { TaphophobiaBreathRing } from './TaphophobiaBreathRing';
+import { TaphophobiaPhone } from './TaphophobiaPhone';
+import { TaphophobiaNails } from './TaphophobiaNails';
+import { TaphophobiaRoulette } from './TaphophobiaRoulette';
+import { TaphophobiaWound } from './TaphophobiaWound';
+import { TaphophobiaPick } from './TaphophobiaPick';
 
 type Props = {
   node: CoreActivityNode;

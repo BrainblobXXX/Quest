@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { genericPlugins } from '../lib/mechanics';
@@ -78,4 +78,19 @@ test('client screens import generic mechanics, not the full composition root', (
   assert.doesNotMatch(coreScreen, /@\/lib\/registry\/plugins/);
   assert.doesNotMatch(duelNet, /@\/lib\/registry\/plugins/);
   assert.match(coreScreen, /from '@\/lib\/mechanics'/);
+});
+
+
+test('book adapters have a single lazy loader registry', () => {
+  assert.equal(existsSync('lib/books/adapters.ts'), false);
+  const loader = readFileSync('lib/books/loadAdapter.ts', 'utf8');
+  assert.match(loader, /BOOK_ADAPTER_LOADERS/);
+  assert.doesNotMatch(loader, /^import .* from '\.\/(duel|rybalka|zombie|steelRat|taphophobia)'/m);
+});
+
+test('book-specific presentation profiles are loaded dynamically', () => {
+  const registry = readFileSync('components/platform/activityRegistry.tsx', 'utf8');
+  assert.match(registry, /next\/dynamic/);
+  assert.doesNotMatch(registry, /from '@\/components\/(?:taphophobia|mechanics|steelrat|tir|rybalka|zombie)\//);
+  assert.equal(existsSync('components/platform/TaphophobiaPhone.tsx'), false);
 });

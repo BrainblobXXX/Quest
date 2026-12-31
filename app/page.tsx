@@ -192,11 +192,10 @@ export default function Page() {
       if (loadToken.current !== token) return;
       setLoading(null);
       setError(null);
-      const adapter = BOOKS[id]
-        ? await (await import('@/lib/books/loadAdapter')).loadBookAdapter(id)
-        : undefined;
-      if (loadToken.current !== token) return;
-      if (BOOKS[id] && adapter) {
+      if (BOOKS[id]) {
+        const adapter = await (await import('@/lib/books/loadAdapter')).loadBookAdapter(id);
+        if (loadToken.current !== token) return;
+        if (!adapter) throw new Error(`E_BOOK_ADAPTER_MISSING:${id}`);
         setBookAdapter(adapter);
         setBook(core);
         setCoreGame(null);

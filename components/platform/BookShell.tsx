@@ -9,6 +9,7 @@ import type { LoadedCoreGame } from '@/lib/games-core';
 import type { BookAdapter } from '@/lib/books/adapter';
 import { planStoryFreshStart, planStoryRestart, selectionClearsStorySave } from '@/lib/books/flow';
 import { validatePreparedGame } from '@/lib/books/prepared';
+import { isPreparedGameReady, shouldClearPreparedSave } from '@/lib/books/startFlow';
 import type { BookConfig, BookOptionDef, BookSelect } from '@/lib/books/types';
 import { activeMenu, findSingleMode, popNestedMenu, pushNestedMenu, type MenuFrame, type MenuStack } from '@/lib/books/menu';
 
@@ -78,9 +79,8 @@ export function BookShell({
   );
 
   useEffect(() => {
-    if (screen !== 'game' || !preparedGame || preparedErrors.length > 0) return;
-    if (!preparedGame.clearSave) return;
-    if (start && saveClearedKey === start.key) return;
+    if (screen !== 'game' || !preparedGame) return;
+    if (!shouldClearPreparedSave(preparedGame, preparedErrors, saveClearedKey, start?.key ?? null)) return;
     clearCoreSession(preparedGame.game.story.id);
     setSaveClearedKey(start?.key ?? null);
   }, [screen, preparedGame, preparedErrors, start, saveClearedKey]);
@@ -374,7 +374,7 @@ export function BookShell({
         </div>
       );
     }
-    if (prepared.clearSave && saveClearedKey !== start.key) return null;
+    if (!isPreparedGameReady(prepared, saveClearedKey, start.key)) return null;
     return (
       <CoreGameScreen
         key={start.key}

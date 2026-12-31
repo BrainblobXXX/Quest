@@ -42,7 +42,8 @@ type PluginManifest = {
 };
 ```
 
-`presentation` — id UI-профиля. Ядро его не интерпретирует. Если для presentation
+`presentation` — id UI-профиля. Ядро его не интерпретирует. Книжные view-профили
+подключаются в `activityRegistry` лениво через `next/dynamic`. Если для presentation
 нет явного renderer'а, activity-узел рисует `GenericActivityView`, поэтому новый
 плагин с обычным activity-layout не требует правок в `activityRegistry.tsx`.
 Схему конфига можно отдать в `plugin.configSchema`; отдельная запись в
@@ -84,6 +85,10 @@ state-machine, а вложенный бой/раунды делегируют с
 `check`, `fishing`, `duel` возвращают обычные узлы ViewModel, а не activity-layout.
 
 ### Brawl
+
+JSON-схема `brawl` проверяет структуру полей; `characters`, `abilities` и другие
+семантические требования проверяет `brawlPlugin.validate` на эффективном
+конфиге (с дефолтами из `game.yaml`).
 
 `brawl` — пошаговая потасовка отрядов 1–4 на 1–4. HP задаётся в `characters`;
 у бойца две способности и до четырёх дебаффов (`bleed`, `stun`, `weak`,

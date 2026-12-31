@@ -1,4 +1,4 @@
-import { createPluginRegistry, type PluginRegistry, type RegisteredPlugin } from '@/lib/core';
+import { type RegisteredPlugin } from '@/lib/core';
 import { genericPlugins, createGenericRegistry } from '@/lib/mechanics';
 import { registerPluginSchemas } from '@/lib/core/plugin-schemas';
 import { steelRatArenaPlugin } from '@/lib/books/steelRat/arena/plugin';
@@ -26,8 +26,4 @@ export function pluginsForBook(bookId: string): readonly RegisteredPlugin[] {
 
 registerPluginSchemas(allPlugins);
 
-export function createAppRegistry(extraPlugins: readonly RegisteredPlugin[] = []): PluginRegistry {
-  return createPluginRegistry([...allPlugins, ...extraPlugins]);
-}
-
-export { createGenericRegistry, createPluginRegistry };
+export { createGenericRegistry };

@@ -1,15 +1,16 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import type { CoreViewNode } from '@/lib/core';
 import { CombatView } from './CombatView';
 import { GenericActivityView } from './GenericActivityView';
 import { TacticalView } from './TacticalView';
-import { RybalkaCompetitionView } from '@/components/rybalka/RybalkaCompetitionView';
-import { ArcadeMiniBattleView } from '@/components/zombie/ArcadeMiniBattleView';
-import { BrawlActivityView } from '@/components/mechanics/BrawlActivityView';
-import { TaphophobiaActivityView } from '@/components/taphophobia/TaphophobiaActivityView';
-import { SteelRatArenaView } from '@/components/steelrat/SteelRatArenaView';
-import { TirView } from '@/components/tir/TirView';
+const RybalkaCompetitionView = dynamic(() => import('@/components/rybalka/RybalkaCompetitionView').then((m) => m.RybalkaCompetitionView), { ssr: false, loading: () => null });
+const ArcadeMiniBattleView = dynamic(() => import('@/components/zombie/ArcadeMiniBattleView').then((m) => m.ArcadeMiniBattleView), { ssr: false, loading: () => null });
+const BrawlActivityView = dynamic(() => import('@/components/mechanics/BrawlActivityView').then((m) => m.BrawlActivityView), { ssr: false, loading: () => null });
+const TaphophobiaActivityView = dynamic(() => import('@/components/taphophobia/TaphophobiaActivityView').then((m) => m.TaphophobiaActivityView), { ssr: false, loading: () => null });
+const SteelRatArenaView = dynamic(() => import('@/components/steelrat/SteelRatArenaView').then((m) => m.SteelRatArenaView), { ssr: false, loading: () => null });
+const TirView = dynamic(() => import('@/components/tir/TirView').then((m) => m.TirView), { ssr: false, loading: () => null });
 import type { TirViewState } from '@/lib/mechanics/tir/types';
 import type { ArcadeMiniBattleViewState } from '@/lib/books/zombie/plugins';
 import type { DuelCompetitionViewState } from '@/lib/books/rybalka/plugins';
