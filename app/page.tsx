@@ -10,7 +10,6 @@ import CoreGameScreen from '@/components/screens/CoreGameScreen';
 import { BookShell } from '@/components/platform/BookShell';
 import ErrorScreen from '@/components/screens/ErrorScreen';
 import { BOOKS } from '@/lib/books/registry';
-import { loadBookAdapter } from '@/lib/books/loadAdapter';
 import type { BookAdapter } from '@/lib/books/adapter';
 import { audio } from '@/lib/audio';
 import { loadIndex, type LoadProgress } from '@/lib/games-index';
@@ -193,7 +192,9 @@ export default function Page() {
       if (loadToken.current !== token) return;
       setLoading(null);
       setError(null);
-      const adapter = BOOKS[id] ? await loadBookAdapter(id) : undefined;
+      const adapter = BOOKS[id]
+        ? await (await import('@/lib/books/loadAdapter')).loadBookAdapter(id)
+        : undefined;
       if (loadToken.current !== token) return;
       if (BOOKS[id] && adapter) {
         setBookAdapter(adapter);

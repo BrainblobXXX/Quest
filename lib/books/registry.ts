@@ -1,5 +1,5 @@
 import { FIGHTER_CHARACTERS, FIGHTER_LABELS, FIGHTER_PORTRAITS } from '@/lib/duel/config';
-import { steelRatArcadeSelect } from './steelRat';
+import { steelRatArcadeSelect } from './steelRat/menu';
 import type { BookConfig } from './types';
 
 const STORY_HEROINES = ['alt_girl', 'bimbo', 'normie'] as const;
