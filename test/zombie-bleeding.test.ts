@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
 import { createSession, dispatch } from '../lib/core';
-import { parsePackageYaml } from '../lib/core/package';
+import { parsePackageYaml } from '../lib/registry/package';
 
 const root = resolve(process.cwd(), 'games/zombie-blood');
 const parsed = parsePackageYaml(

@@ -294,7 +294,7 @@ activity:
 
 ## 8. Архитектура
 
-- Каталог `lib/core/plugins/brawl/`: `plugin.ts`, `reduce.ts`, `state.ts`,
+- Каталог `lib/mechanics/brawl/`: `plugin.ts`, `reduce.ts`, `state.ts`,
   `view.ts`, `config.ts`, `text.ts`, `types.ts`.
 - Схема конфига лежит в `engine_docs/schemas/plugins/brawl.schema.json` и
   экспортируется плагином через `plugin.configSchema`; центральный реестр схем
@@ -303,6 +303,8 @@ activity:
   activity-presentation получает `GenericActivityView`.
 
 ## 9. Открытые вопросы
+
+> Открытые вопросы остаются отслеживаемыми; не считать их закрытыми только из-за статуса `release`.
 
 1. Следующая сцена — стражник 6/76/232 или робот 252/246?
 4. Нужен ли фон арены/таверны под анимации?

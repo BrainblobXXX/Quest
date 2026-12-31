@@ -2,7 +2,7 @@
 
 - [game.schema.json](game.schema.json) — `game.yaml`;
 - [story.schema.json](story.schema.json) — `story.yaml`;
-- [plugins/](plugins/) — схемы конфигов встроенных activity.
+- [plugins/](plugins/) — схемы конфигов общих (generic) activity; схемы книжных плагинов лежат рядом с ними в `lib/books/<id>/plugins`.
 
 Схемы описывают структуру пакета и используются как контракт для редактора и
 внешних инструментов. Runtime-проверка ссылок выполняется
@@ -47,13 +47,17 @@ props:
 ## Plugin schemas
 
 - `check.schema.json`;
+- `check.schema.json`;
 - `duel.schema.json`;
-- `duel-competition.schema.json`;
-- `arcade-mini-battle.schema.json`;
-- `tir.schema.json`;
+- `duel-arena.schema.json`;
+- `duel-team.schema.json`;
 - `fishing.schema.json`;
-- `rybalka-fishing.schema.json`;
-- `zombie-combat.schema.json` (включая `prebattleOnly`);
-- `zombie-attrition.schema.json`.
+- `tactical.schema.json`;
+- `tir.schema.json`;
+- `brawl.schema.json`.
+
+Книжные схемы лежат в `lib/books/<id>/plugins` и регистрируются плагинами через
+`configSchema`: `steel-rat-arena`, `duel-competition`, `rybalka-fishing`,
+`zombie-combat`, `zombie-attrition`, `arcade-mini-battle`, `taphophobia`.
 
 Отдельной схемы `zombie-prebattle` больше нет.

@@ -3,46 +3,41 @@ import type { LoadedCoreGame } from '@/lib/games-core';
 import type { BookAdapter } from './adapter';
 import type { BookOptionDef } from './types';
 import { FISHING_HINT_CHANGE_EVENT, loadFishingHint, saveFishingHint } from '@/lib/fishingSettings';
+import { duelCompetitionPlugin, rybalkaFishingPlugin } from './rybalka/plugins';
+import { buildStandaloneCore } from './standalone';
 
 const COMPETITION_STORY_ID = 'rybalka-competition';
 
+const RYBALKA_PLUGINS = [rybalkaFishingPlugin, duelCompetitionPlugin];
+
 function buildCompetitionCore(core: LoadedCoreGame): LoadedCoreGame {
-  return {
-    ...core,
-    story: {
-      ...core.story,
-      id: COMPETITION_STORY_ID,
-      title: 'СОРЕВНОВАНИЕ С БОТОМ',
-      start: 'competition',
-      scenes: {
-        competition: {
+  return buildStandaloneCore(core, {
+    id: COMPETITION_STORY_ID,
+    title: 'СОРЕВНОВАНИЕ С БОТОМ',
+    start: 'competition',
+    scenes: {
+      competition: {
+        id: 'competition',
+        title: 'СОРЕВНОВАНИЕ С БОТОМ',
+        text: '',
+        activity: {
+          type: 'duel-competition',
           id: 'competition',
-          title: 'СОРЕВНОВАНИЕ С БОТОМ',
-          text: '',
-          activity: {
-            type: 'duel-competition',
-            id: 'competition',
-            autoStart: true,
-            config: { contest: 'rybalka', targetScore: 3 },
-          },
+          autoStart: true,
+          config: { contest: 'rybalka', targetScore: 3 },
         },
       },
-      stats: {},
-      items: {},
-      effects: {},
-      map: undefined,
-      hiddenCounters: [],
-      initial: { counters: {} },
     },
-  };
+    runtimePlugins: RYBALKA_PLUGINS,
+  });
 }
 
 export const rybalkaBookAdapter: BookAdapter = {
   prepareGame(core, modeId) {
     if (modeId === 'competition') {
-      return { game: buildCompetitionCore(core), saveProgress: false };
+      return { game: buildCompetitionCore(core), saveProgress: false, clearSave: true };
     }
-    return { game: core, saveProgress: true };
+    return { game: { ...core, runtimePlugins: [...(core.runtimePlugins ?? []), ...RYBALKA_PLUGINS] }, saveProgress: true };
   },
 
   optionValue(): string | boolean {

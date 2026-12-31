@@ -6,9 +6,9 @@ import {
   createPluginRegistry,
   createSession,
   dispatch,
-  zombieCombatPlugin,
 } from '../lib/core';
-import { parsePackageYaml } from '../lib/core/package';
+import { zombieCombatPlugin } from '../lib/books/zombie/plugins';
+import { parsePackageYaml } from '../lib/registry/package';
 
 const root = resolve(process.cwd(), 'games/zombie-blood');
 const parsed = parsePackageYaml(

@@ -7,7 +7,6 @@ import { createPortal } from 'react-dom';
 import {
   choices,
   currentScene,
-  createBuiltinRegistry,
   createSession,
   dispatch,
   enterScene,
@@ -17,6 +16,7 @@ import {
   type CoreViewModel,
 } from '@/lib/core';
 import { DEV_MODE } from '@/lib/dev/config';
+import { createGenericRegistry } from '@/lib/mechanics';
 import { applyDevPatch, emptyPatch, type DevStoryPatch } from '@/lib/dev/patch';
 import { cloneState } from '@/lib/dev/preview';
 import type { DevAsset } from '@/components/dev/DevPanel';
@@ -49,8 +49,6 @@ import type { FighterCharacter } from '@/lib/duel/types';
 
 const DevPanel = dynamic(() => import('@/components/dev/DevPanel'), { ssr: false });
 const StoryGraphModal = dynamic(() => import('@/components/dev/StoryGraphModal'), { ssr: false });
-
-const registry = createBuiltinRegistry();
 
 function formatClock(minutes: number): string {
   const safe = Math.max(0, Math.floor(minutes));
@@ -189,6 +187,7 @@ export default function CoreGameScreen({
   /** Подпись кнопки выхода после финала (аркада возвращает в меню выборов). */
   endingExitLabel?: string;
 }) {
+  const registry = useMemo(() => createGenericRegistry(core.runtimePlugins), [core.runtimePlugins]);
   const assetVersion = core.assetVersion ?? core.story.revision ?? core.id;
   const bookTheme = core.theme ?? core.story.theme ?? core.id;
   const [hitFlash, setHitFlash] = useState(false);

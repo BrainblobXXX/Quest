@@ -9,6 +9,8 @@ import { SoundEffect } from './SoundEffect';
 import { ActivityPresentation } from './activityRegistry';
 import { AutoAction } from './AutoAction';
 import { DuelArenaView } from './DuelArenaView';
+import type { DuelArenaViewState } from '@/lib/mechanics/duel-arena/types';
+import type { DuelTeamViewState } from '@/lib/mechanics/duel-team/types';
 import { DuelTeamView } from './DuelTeamView';
 
 export function CoreView({
@@ -138,9 +140,9 @@ function CoreNode({
         </div>
       );
     case 'duel-arena':
-      return <DuelArenaView state={node.state} onAction={onAction} assetBase={assetBase} onExit={onExit} />;
+      return <DuelArenaView state={node.state as DuelArenaViewState} onAction={onAction} assetBase={assetBase} onExit={onExit} />;
     case 'duel-team':
-      return <DuelTeamView state={node.state} onAction={onAction} assetBase={assetBase} onExit={onExit} />;
+      return <DuelTeamView state={node.state as DuelTeamViewState} onAction={onAction} assetBase={assetBase} onExit={onExit} />;
     case 'column':
       return <div className="core-view-column">{node.children.map((child, index) => <CoreNode node={child} key={index} onAction={onAction} assetBase={assetBase} onExit={onExit} />)}</div>;
     case 'row':

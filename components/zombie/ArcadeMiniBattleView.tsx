@@ -15,7 +15,7 @@ import {
   ZOMBIE_ARCADE_WEAPON_PRICES,
   type ZombieArcadeWeapon,
 } from '@/lib/zombieArcade';
-import type { ArcadeMiniBattleViewState } from '@/lib/core';
+import type { ArcadeMiniBattleViewState } from '@/lib/books/zombie/plugins';
 import { ZOMBIE_DIFFICULTY_TITLES } from '@/lib/zombieDifficulty';
 
 const AMMO_ITEMS = [

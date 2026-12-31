@@ -8,18 +8,85 @@
     "attempts": { "type": "integer", "minimum": 1 },
     "background": { "type": "string" },
     "opponentBackground": { "type": "string" },
-    "target": { "type": "object" },
-    "opponentTarget": { "type": "object" },
-    "hunt": { "type": "object" },
-    "opponent": { "type": "object" },
-    "bow": { "type": "object" },
-    "holdMs": { "type": "number", "minimum": 1 },
+    "target": { "$ref": "#/$defs/target" },
+    "opponentTarget": { "$ref": "#/$defs/target" },
+    "hunt": { "$ref": "#/$defs/hunt" },
+    "opponent": { "$ref": "#/$defs/opponent" },
+    "bow": { "$ref": "#/$defs/bow" },
+    "holdMs": { "type": "number", "exclusiveMinimum": 0 },
     "flightMs": { "type": "number", "minimum": 0 },
     "labels": { "type": "object" },
     "texts": { "type": "object" },
     "winScene": { "type": "string" },
     "loseScene": { "type": "string" }
   },
-  "required": ["target"],
-  "additionalProperties": false
+  "required": ["target", "winScene", "loseScene"],
+  "additionalProperties": false,
+  "$defs": {
+    "target": {
+      "type": "object",
+      "required": ["x", "y", "radius", "centerRadius"],
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "radius": { "type": "number", "exclusiveMinimum": 0 },
+        "centerRadius": { "type": "number", "exclusiveMinimum": 0 },
+        "mobileScale": { "type": "number", "exclusiveMinimum": 0, "maximum": 4 },
+        "sweetSpot": { "type": "number", "minimum": 0, "maximum": 1 },
+        "asset": { "type": "string" },
+        "lives": { "type": "integer", "minimum": 1 },
+        "animations": {
+          "type": "object",
+          "properties": {
+            "idle": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "attack": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "hurt": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "runaway": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "die": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "hunt": {
+      "type": "object",
+      "properties": {
+        "approachMs": { "type": "number", "exclusiveMinimum": 0 },
+        "retreatMs": { "type": "number", "exclusiveMinimum": 0 },
+        "leftX": { "type": "number" },
+        "rightX": { "type": "number" },
+        "startY": { "type": "number" },
+        "spawnX": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 } },
+        "spawnY": { "type": "number" },
+        "jumpRatio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "endX": { "type": "number" },
+        "endY": { "type": "number" },
+        "startScale": { "type": "number", "exclusiveMinimum": 0 },
+        "endScale": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "bow": {
+      "type": "object",
+      "properties": {
+        "idle": { "type": "string" },
+        "draw": { "type": "array", "items": { "type": "string" } },
+        "release": { "type": "array", "items": { "type": "string" } },
+        "arrow": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "scale": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "opponent": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "hitChance": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    }
+  }
 }

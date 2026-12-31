@@ -1,8 +1,9 @@
-import type { CoreScene, CoreStory } from '@/lib/core';
+import type { CoreScene } from '@/lib/core';
 import type { LoadedCoreGame } from '@/lib/games-core';
 import type { BookAdapter, PreparedGame } from './adapter';
-import { clearCoreSession } from '@/lib/coreStorage';
 import type { BookOptionDef, BookSelect } from './types';
+import { steelRatArenaPlugin } from './steelRat/arena/plugin';
+import { buildStandaloneCore } from './standalone';
 
 const ARCADE_STORY_ID = 'steel-rat-arcade';
 const ARENA_STORY_ID = 'steel-rat-arena';
@@ -10,6 +11,7 @@ const TIR_ROBIN_STORY_ID = 'steel-rat-tir-robin';
 const TIR_GREEN_STORY_ID = 'steel-rat-tir-green-belly';
 const TIR_WIN_SCENE = 'tir_arcade_win';
 const TIR_LOSE_SCENE = 'tir_arcade_lose';
+const STEEL_RAT_PLUGINS = [steelRatArenaPlugin];
 const ARCADE_WIN_SCENE = 'arcade_win';
 const ARCADE_LOSE_SCENE = 'arcade_lose';
 const DEFAULT_ARCADE_SCENE = 'brawl_thug';
@@ -178,8 +180,7 @@ export function buildSteelRatArcadeCore(core: LoadedCoreGame, selection?: string
       starterItems[itemId] = Math.max(starterItems[itemId] ?? 0, 1);
     }
   }
-  const story: CoreStory = {
-    ...core.story,
+  return buildStandaloneCore(core, {
     id: ARCADE_STORY_ID,
     title: `АРКАДА · ${scene.title}`,
     start: selectedSceneId,
@@ -188,13 +189,13 @@ export function buildSteelRatArcadeCore(core: LoadedCoreGame, selection?: string
       [ARCADE_WIN_SCENE]: winScene,
       [ARCADE_LOSE_SCENE]: loseScene,
     },
-    map: undefined,
+    preserveStoryData: true,
+    runtimePlugins: STEEL_RAT_PLUGINS,
     initial: {
       ...core.story.initial,
       items: starterItems,
     },
-  };
-  return { ...core, story };
+  });
 }
 
 
@@ -204,8 +205,7 @@ export function buildSteelRatArenaCore(core: LoadedCoreGame): LoadedCoreGame {
   if (!brawl || typeof brawl !== 'object') {
     throw new Error('E_ARENA_BRAWL_CONFIG_MISSING');
   }
-  const story: CoreStory = {
-    ...core.story,
+  return buildStandaloneCore(core, {
     id: ARENA_STORY_ID,
     title: 'АРЕНА СЕЙДИ-САДИСТИК',
     start: 'arena',
@@ -222,13 +222,8 @@ export function buildSteelRatArenaCore(core: LoadedCoreGame): LoadedCoreGame {
         },
       },
     },
-    map: undefined,
-    initial: { counters: {} },
-    stats: {},
-    items: {},
-    effects: {},
-  };
-  return { ...core, story };
+    runtimePlugins: [steelRatArenaPlugin],
+  });
 }
 
 
@@ -272,8 +267,7 @@ export function buildSteelRatTirCore(
       : 'Зелёный Пупок оказался быстрее.',
     ending: 'lost',
   };
-  const story: CoreStory = {
-    ...core.story,
+  return buildStandaloneCore(core, {
     id: storyId,
     title,
     start: sceneId,
@@ -282,33 +276,28 @@ export function buildSteelRatTirCore(
       [TIR_WIN_SCENE]: winScene,
       [TIR_LOSE_SCENE]: loseScene,
     },
-    map: undefined,
-    initial: { counters: {} },
-    stats: {},
-    items: {},
-    effects: {},
-  };
-  return { ...core, story };
+    runtimePlugins: STEEL_RAT_PLUGINS,
+  });
 }
+
+export { steelRatArenaPlugin };
+export type { SteelRatArenaConfig, SteelRatArenaState, SteelRatArenaViewState } from './steelRat/arena/types';
 
 export const steelRatBookAdapter: BookAdapter = {
   prepareGame(core, modeId, _resume, selection): PreparedGame {
     if (modeId === 'tir-robin' || modeId === 'tir-green-belly') {
       const game = buildSteelRatTirCore(core, modeId);
-      clearCoreSession(game.story.id);
-      return { game, saveProgress: false };
+      return { game, saveProgress: false, clearSave: true };
     }
     if (modeId === 'arena') {
-      clearCoreSession(ARENA_STORY_ID);
-      return { game: buildSteelRatArenaCore(core), saveProgress: false };
+      return { game: buildSteelRatArenaCore(core), saveProgress: false, clearSave: true };
     }
     if (modeId === 'quick' || modeId === 'arcade') {
       // Аркада не должна ни читать, ни писать сохранение. Заодно убираем
       // старый сейв, если он остался от предыдущей версии.
-      clearCoreSession(ARCADE_STORY_ID);
-      return { game: buildSteelRatArcadeCore(core, selection), saveProgress: false };
+      return { game: buildSteelRatArcadeCore(core, selection), saveProgress: false, clearSave: true };
     }
-    return { game: core, saveProgress: true };
+    return { game: { ...core, runtimePlugins: [...(core.runtimePlugins ?? []), ...STEEL_RAT_PLUGINS] }, saveProgress: true };
   },
 
   optionValue(_option: BookOptionDef): string | boolean {

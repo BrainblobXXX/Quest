@@ -28,7 +28,7 @@ function storyWithActivity(type: string, config?: Record<string, unknown>): Core
 }
 
 test('save/restore preserves activity logStart, stateVersion and sandbox', async () => {
-  const { checkPlugin } = await import('../lib/core');
+  const { checkPlugin } = await import('../lib/mechanics');
   const story = storyWithActivity('check', { formula: '1d6', difficulty: 0, success: 'ok' });
   const registry = createPluginRegistry([checkPlugin]);
   let session = createSession(story, 3, registry);
@@ -65,7 +65,7 @@ test('restore rejects a save with a newer version', async () => {
 });
 
 test('restore drops an active activity when its plugin is missing', async () => {
-  const { checkPlugin } = await import('../lib/core');
+  const { checkPlugin } = await import('../lib/mechanics');
   const story = storyWithActivity('check', { formula: '1d6', difficulty: 0, success: 'ok' });
   const withPlugin = createPluginRegistry([checkPlugin]);
   let session = createSession(story, 3, withPlugin);
@@ -131,7 +131,7 @@ test('restore passes stateVersion (not pluginVersion) to plugin migrate', async 
 });
 
 test('sendActivityEvent falls back to the latest plugin version', async () => {
-  const { checkPlugin } = await import('../lib/core');
+  const { checkPlugin } = await import('../lib/mechanics');
   const story = storyWithActivity('check', { formula: '1d6', difficulty: 0, success: 'ok' });
   const registry = createPluginRegistry([checkPlugin]);
   let session = createSession(story, 3, registry);

@@ -6,6 +6,8 @@ import type { BookOptionDef } from './types';
 export type PreparedGame = {
   game: LoadedCoreGame;
   saveProgress: boolean;
+  /** Очистить старый сейв synthetic-story перед запуском режима. */
+  clearSave?: boolean;
   runOptions?: Record<string, string>;
 };
 

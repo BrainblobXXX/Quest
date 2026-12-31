@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parsePackageYaml } from '../lib/core/package';
-import { createBuiltinRegistry, createSession, dispatch } from '../lib/core';
-import { botAction } from '../lib/core/plugins/duel-arena/rules';
+import { parsePackageYaml } from '../lib/registry/package';
+import {  createSession,  dispatch } from '../lib/core';
+import { createGenericRegistry } from '../lib/mechanics';
+import { botAction } from '../lib/mechanics/duel-arena/rules';
 import { createRng } from '../lib/rng';
 
 function packageSession() {
@@ -12,7 +13,7 @@ function packageSession() {
     fs.readFileSync('games/duel-fight/story.yaml', 'utf8'),
   );
   assert.equal(parsed.ok, true, parsed.errors.join('; '));
-  const registry = createBuiltinRegistry();
+  const registry = createGenericRegistry();
   const session = createSession(parsed.package.story, 1, registry);
   return { registry, session };
 }

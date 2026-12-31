@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parsePackageYaml } from '../lib/core/package';
-import { createBuiltinRegistry, createSession } from '../lib/core';
+import { parsePackageYaml } from '../lib/registry/package';
+import {  createSession } from '../lib/core';
+import { createGenericRegistry } from '../lib/mechanics';
 import { buildZombieStory } from '../lib/books/zombie';
 import { initialRollTotal, startingRolls } from '../lib/initialRolls';
 import { ZOMBIE_DIFFICULTY_STAMINA, ZOMBIE_DIFFICULTY_ITEMS } from '../lib/zombieDifficulty';
@@ -18,7 +19,7 @@ function zombieStory() {
 
 test('zombie story difficulty changes real starting stamina and matches initialCounters', () => {
   const story = zombieStory();
-  const registry = createBuiltinRegistry();
+  const registry = createGenericRegistry();
   for (const difficulty of ZOMBIE_DIFFICULTY_ITEMS) {
     const transformed = buildZombieStory(story, difficulty, false, false);
     const session = createSession(transformed, 1, registry);
@@ -40,7 +41,7 @@ test('zombie story difficulty keeps stats.initial and initial.counters in sync',
 
 test('zombie story real start: initial roll base uses resolveInitialCounters and fits raised max', () => {
   const story = zombieStory();
-  const registry = createBuiltinRegistry();
+  const registry = createGenericRegistry();
   for (const difficulty of ZOMBIE_DIFFICULTY_ITEMS) {
     const transformed = buildZombieStory(story, difficulty, false, false);
     const expected = ZOMBIE_DIFFICULTY_STAMINA[difficulty];

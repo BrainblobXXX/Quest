@@ -219,7 +219,8 @@ test('package rejects broken targets', async () => {
 });
 
 test('check activity resolves through plugin host', async () => {
-  const { createPluginRegistry, checkPlugin } = await import('../lib/core');
+  const { createPluginRegistry } = await import('../lib/core');
+  const { checkPlugin } = await import('../lib/mechanics');
   const activityStory: CoreStory = {
     format: 'story/1',
     id: 'activity-check',
@@ -252,7 +253,8 @@ test('check activity resolves through plugin host', async () => {
 });
 
 test('declarative minigame plugin can add an item and finish', async () => {
-  const { createPluginRegistry, fishingPlugin } = await import('../lib/core');
+  const { createPluginRegistry } = await import('../lib/core');
+  const { fishingPlugin } = await import('../lib/mechanics');
   const fishingStory: CoreStory = {
     format: 'story/1',
     id: 'fishing-test',
@@ -281,7 +283,8 @@ test('declarative minigame plugin can add an item and finish', async () => {
 });
 
 test('activity state survives save/restore', async () => {
-  const { createPluginRegistry, checkPlugin, createSave, restoreSession } = await import('../lib/core');
+  const { createPluginRegistry, createSave, restoreSession } = await import('../lib/core');
+  const { checkPlugin } = await import('../lib/mechanics');
   const activityStory: CoreStory = {
     format: 'story/1',
     id: 'save-activity',
@@ -308,7 +311,8 @@ test('activity state survives save/restore', async () => {
 });
 
 test('duel plugin runs a complete combat round', async () => {
-  const { createPluginRegistry, duelPlugin } = await import('../lib/core');
+  const { createPluginRegistry } = await import('../lib/core');
+  const { duelPlugin } = await import('../lib/mechanics');
   const duelStory: CoreStory = {
     format: 'story/1',
     id: 'duel-test',
@@ -377,7 +381,8 @@ test('runtime schema rejects a story without required scene fields', async () =>
 });
 
 test('plugin registry selects exact and latest versions', async () => {
-  const { createPluginRegistry, checkPlugin } = await import('../lib/core');
+  const { createPluginRegistry } = await import('../lib/core');
+  const { checkPlugin } = await import('../lib/mechanics');
   const v1 = { ...checkPlugin, manifest: { ...checkPlugin.manifest, version: '1.0.0' } };
   const v2 = { ...checkPlugin, manifest: { ...checkPlugin.manifest, version: '2.0.0' } };
   const registry = createPluginRegistry([v1, v2]);
@@ -456,7 +461,8 @@ test('legacy state migrates to current version on restore', async () => {
 });
 
 test('plugin config schema rejects invalid check config', async () => {
-  const { createPluginRegistry, checkPlugin, createSession, dispatch } = await import('../lib/core');
+  const { createPluginRegistry, createSession, dispatch } = await import('../lib/core');
+  const { checkPlugin } = await import('../lib/mechanics');
   const badStory: CoreStory = {
     format: 'story/1',
     id: 'bad-check',

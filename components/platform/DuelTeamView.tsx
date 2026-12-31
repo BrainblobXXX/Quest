@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { createPortal } from 'react-dom';
 import { FIGHTER_GENDER, FIGHTER_LABELS, FIGHTER_WIN_PORTRAITS, GAME_MAX_HP, GAME_ZONE_LABELS, GAME_ZONES, fighterActionDuration } from '@/lib/duel/config';
 import type { DuelAction, DuelZone } from '@/lib/duel/types';
-import type { DuelTeamViewState, TeamBattleEvent, TeamSide, TeamUnit } from '@/lib/core/plugins/duel-team/types';
+import type { DuelTeamViewState, TeamBattleEvent, TeamSide, TeamUnit } from '@/lib/mechanics/duel-team/types';
 import { DuelFighterSprite } from '@/components/duel/DuelFighterSprite';
 import { audio } from '@/lib/audio';
 import { DUEL_FIGHT_MUSIC } from '@/lib/duel/soundtrack';

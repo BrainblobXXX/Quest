@@ -19,18 +19,22 @@ UI — отдельный слой: получает `CoreViewModel` и рису
 ## 2. Слои
 
 ```text
-games/<id>/
+games/<id>/                         # только контент и ассеты
   game.yaml
   story.yaml
   assets/
         ↓
+lib/books/<id>/                     # BookConfig, BookAdapter, книжные plugins
+lib/registry/                       # composition root: общие + книжные механики
+        ↓
 loadCoreGame() + parsePackageYaml()
         ↓
+lib/core/                           # формальная машина, без книжных импортов
 CoreStory
         ↓
 CoreSession / dispatch()
         ↓
-Plugin Host + MechanicPlugin
+Plugin Host + MechanicPlugin (lib/mechanics для общих правил)
         ↓
 CoreViewModel
         ↓
@@ -133,7 +137,7 @@ active → activity.event → active / completed
 completed → story scene / goto
 ```
 
-Встроенные плагины:
+Общие механики (`lib/mechanics`):
 
 | id | назначение |
 |---|---|
@@ -142,16 +146,11 @@ completed → story scene / goto
 | `duel` | legacy-дуэль |
 | `duel-arena` | файтинг: раунды, удары, защита |
 | `duel-team` | командный файтинг |
-| `duel-competition` | соревнование двух сторон; сейчас рыболовный контест |
-| `rybalka-fishing` | полноценная рыбалка «Рыбалки» |
-| `zombie-combat` | бой и режим `prebattleOnly` |
-| `zombie-attrition` | гранатный/браунинг-предбой между сценами |
-| `arcade-mini-battle` | аркадное выживание волнами «Крови зомби» |
-| `steel-rat-arena` | волны, боссы и лавка «Арены Сейди-Садистик» |
 | `tir` | общий тир: натяжение, дуга, мишени, solo/duel |
 | `tactical` | тактическая арена: гексы, движение, заклинания, HP/атака врага, стихии |
-| `taphophobia` | мини-игры «Тафофобии» (дыхание, телефон, огонь, замки, рулетка и др.) |
-| `brawl` | пошаговая потасовка отрядов 1–3: способности, дебаффы, предметы |
+| `brawl` | пошаговая потасовка отрядов 1–4: способности, дебаффы, предметы |
+
+Общие механики лежат в `lib/mechanics`, книжные — в `lib/books/<id>/plugins` и подключаются книгой через `LoadedCoreGame.runtimePlugins`. Ядро не импортирует ни один из этих слоёв; общий composition root `lib/registry` нужен для серверной валидации, тестов и сборки; сетевые экраны собирают generic-механики + плагины своей книги. Story-пакет при этом остаётся data-only.
 
 `preActions` позволяют выполнить activity перед основной:
 
@@ -162,7 +161,7 @@ zombie-combat (prebattleOnly) → zombie-combat
 Очередь хранится в `activityQueue` и сохраняется.
 
 JSON Schema конфига плагин может экспортировать сам (`plugin.configSchema`):
-`plugin-schemas.ts` собирает такие схемы из `builtinPlugins` автоматически.
+`lib/registry/plugins.ts` и `lib/mechanics/index.ts` регистрируют такие схемы автоматически.
 
 Подробнее: [ACTIVITY_API.md](ACTIVITY_API.md).
 
@@ -175,22 +174,27 @@ JSON Schema конфига плагин может экспортировать 
 
 - `combat` → `CombatView`;
 - `fishing` → `GenericActivityView`;
+- `brawl` → `BrawlActivityView`;
+- `taphophobia` → `TaphophobiaActivityView`;
 - `generic` → `GenericActivityView` (резервный профиль);
 
-Любой activity-плагин с `presentation: 'brawl'` и другим незарегистрированным
-presentation автоматически получает `GenericActivityView`; отдельная запись в
-`activityRegistry.tsx` для него не нужна.
-- `rybalka-competition` → `RybalkaCompetitionView` (core-соревнование);
-- `zombie-arcade` → `ArcadeMiniBattleView` (core-аркада).
+Любой activity-плагин с незарегистрированным presentation автоматически получает
+`GenericActivityView`; книжные и специальные профили регистрируются в
+`activityRegistry.tsx` явно.
+- `rybalka-competition` → `RybalkaCompetitionView`;
+- `zombie-arcade` → `ArcadeMiniBattleView`;
+- `steel-rat-arena` → `SteelRatArenaView`;
 
 У `CoreView` также есть частные узлы `duel-arena` и `duel-team`, которые
 рисуют соответствующие боевые view-компоненты.
 
-`CoreView` не импортирует конкретные боевые/рыболовные компоненты.
+`CoreView` отвечает только за диспетчеризацию узлов ViewModel; `GenericActivityView`
+не знает про книжные presentation.
 
 Оболочка книги — `components/platform/BookShell.tsx`: меню, опции, выбор
 персонажа, «ПРОДОЛЖИТЬ/НАЧАТЬ ЗАНОВО» и вход в сеть по `BookConfig` +
 `BookAdapter`. Реестр — `lib/books/registry.ts` + `lib/books/adapters.ts`.
+Composition root — `lib/registry/plugins.ts`: он знает общие и книжные механики, а `lib/core` — только контракты и runtime.
 Книги без оболочки получают минимальное меню автоматически.
 
 Сюжетный и standalone UI:
@@ -221,8 +225,8 @@ Standalone-мини-игры (рыболовное соревнование, а�
 - `games/magik-battle` — 3 сцены, **замороженная демка** тактики.
 
 Пакеты используют один runtime. Легаси `quest2` в runtime отсутствует; старый
-`lib/engine.ts` / `lib/parse.ts` / `lib/combat.ts` / `lib/mechanics/*` /
-`components/screens/GameScreen.tsx` удалены.
+`lib/engine.ts` / `lib/parse.ts` / `lib/combat.ts` /
+`components/screens/GameScreen.tsx` удалены; `lib/mechanics/*` — текущий слой общих механик.
 
 ## 8. Ассеты
 

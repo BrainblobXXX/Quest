@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { rybalkaFishingPlugin, taphophobiaPlugin } from '../lib/core';
-import type { RybalkaFishingConfig } from '../lib/core/plugins/rybalkaFishing';
-import type { TaphophobiaState } from '../lib/core/plugins/taphophobia';
+import { rybalkaFishingPlugin } from '../lib/books/rybalka/plugins';
+import { taphophobiaPlugin, type TaphophobiaState } from '../lib/books/taphophobia/plugins';
+import type { RybalkaFishingConfig } from '../lib/books/rybalka/plugins';
 
 const ctx = { rng: () => 0, counters: { fatigue: 0, intoxication: 0, fishingTime: 240, money: 0, oxygen: 100, panic: 15, charge: 5, blood: 100 }, items: {}, flags: {}, initialCounters: {}, encounters: {}, now: () => 0, getAssetUrl: (p: string) => p } as never;
 

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { duelCompetitionPlugin, duelTeamPlugin } from '../lib/core';
-import { createUnits } from '../lib/core/plugins/duel-team/rules';
-import type { DuelTeamState } from '../lib/core/plugins/duel-team/types';
+import { duelTeamPlugin } from '../lib/mechanics';
+import { duelCompetitionPlugin } from '../lib/books/rybalka/plugins';
+import { createUnits } from '../lib/mechanics/duel-team/rules';
+import type { DuelTeamState } from '../lib/mechanics/duel-team/types';
 
 const ctx = { rng: () => 0, counters: {}, initialCounters: {}, items: {}, flags: {}, encounters: {}, now: () => 0, getAssetUrl: (p: string) => p } as never;
 

@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { createBuiltinRegistry, createSession, dispatch } from '../lib/core';
-import { parsePackageYaml } from '../lib/core/package';
-import type { TirConfig } from '../lib/tir';
+import {  createSession,  dispatch } from '../lib/core';
+import { createGenericRegistry } from '../lib/mechanics';
+import { parsePackageYaml } from '../lib/registry/package';
+import type { TirConfig } from '../lib/mechanics/tir/model';
 import type { LoadedCoreGame } from '../lib/games-core';
 import { buildSteelRatTirCore, steelRatBookAdapter } from '../lib/books/steelRat';
 
@@ -87,7 +88,7 @@ test('tir activity starts through the plugin host in the story', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   const story = parsed.package.story;
-  let session = createSession(story, 1, createBuiltinRegistry());
+  let session = createSession(story, 1, createGenericRegistry());
   session = dispatch(session, { type: 'goto', scene: 'tir_robin' });
   session = dispatch(session, { type: 'activity.start' });
   const activity = session.state.activity;

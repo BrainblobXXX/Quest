@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { FISHING_HINT_CHANGE_EVENT, loadFishingHint } from '@/lib/fishingSettings';
-import { FISHING_CHANCE_CELLS, fishingChanceCells, fishingChanceHit, fishingChanceZones } from '@/lib/core/fishingChance';
+import { FISHING_CHANCE_CELLS, fishingChanceCells, fishingChanceHit, fishingChanceZones } from '@/lib/mechanics/fishingChance';
 
 type FishingChanceValue = {
   action: string;

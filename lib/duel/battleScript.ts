@@ -1,1 +1,1 @@
-export * from '@/lib/core/plugins/duel-arena/battleScript';
+export * from '@/lib/mechanics/duel-arena/battleScript';

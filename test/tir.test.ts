@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { tirPlugin } from '../lib/core';
+import { tirPlugin } from '../lib/mechanics';
 import type { PluginContext } from '../lib/core';
 import {
   tirLandingY,
@@ -8,7 +8,7 @@ import {
   tirTargetHit,
   tirTextForScore,
   type TirConfig,
-} from '../lib/tir';
+} from '../lib/mechanics/tir/model';
 
 function makeContext(values: number[] = []): PluginContext {
   let index = 0;
@@ -158,6 +158,23 @@ test('tir validates its target config', () => {
   assert.deepEqual(tirPlugin.validate(soloConfig()), []);
   assert.ok((tirPlugin.validate({} as TirConfig) ?? []).length > 0);
   assert.ok((tirPlugin.validate(soloConfig({ target: { ...target, centerRadius: -1 } })) ?? []).length > 0);
+  assert.ok((tirPlugin.validate(soloConfig({ opponentTarget: { ...target, x: Number.NaN } })) ?? []).length > 0);
+  assert.ok((tirPlugin.validate(huntConfig({ hunt: { approachMs: 0 } })) ?? []).length > 0);
+  assert.ok((tirPlugin.validate(soloConfig({ target: { ...target, mobileScale: 0 } })) ?? []).length > 0);
+  assert.ok((tirPlugin.validate(huntConfig({ winScene: '' })) ?? []).length > 0);
+});
+
+test('tir reads mobile target scale from config, not client radius', () => {
+  const config = duelConfig({
+    target: { ...target, centerRadius: 0.05, mobileScale: 2 },
+    targetScore: 1,
+  });
+  let state = stateFor(config);
+  state = reduce(state, { type: 'release', payload: { charge: 0.6, aimX: 0.5 + 0.09, aimY: 0.4, targetX: 0.5, targetY: 0.4, mobile: true } }, makeContext([0.99])).state;
+  assert.equal(state.playerScore, 1);
+  state = stateFor(config);
+  state = reduce(state, { type: 'release', payload: { charge: 0.6, aimX: 0.5 + 0.09, aimY: 0.4, targetX: 0.5, targetY: 0.4, mobile: false } }, makeContext([0.99])).state;
+  assert.equal(state.playerScore, 0);
 });
 
 function huntConfig(overrides: Partial<TirConfig> = {}): TirConfig {
@@ -207,6 +224,20 @@ test('tir hunt loses one life per hit, runs away, and returns from the other sid
   const result = reduce(state, { type: 'continue' });
   assert.equal(result.status, 'completed');
   assert.deepEqual(result.effects, [{ type: 'goto', scene: 'win' }]);
+});
+
+test('tir hunt ignores target-reached after the arrow is released', () => {
+  let state = stateFor(huntConfig());
+  state = reduce(state, { type: 'release', payload: { charge: 0.6 } }, makeContext([0.1])).state;
+  assert.equal(state.phase, 'flight');
+  const reached = reduce(state, { type: 'target-reached' }).state;
+  assert.equal(reached.phase, 'flight');
+  assert.equal(reached.winner, null);
+  assert.equal(reached.hunt?.lives, 3);
+  state = reduce(reached, { type: 'shot-finished' }).state;
+  assert.equal(state.phase, 'aim');
+  assert.equal(state.hunt?.lives, 2);
+  assert.equal(state.hunt?.phase, 'retreat');
 });
 
 test('tir hunt loses immediately if the target reaches the player', () => {

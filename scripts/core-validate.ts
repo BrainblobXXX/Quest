@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { parsePackageYaml } from '../lib/core/package';
+import { parsePackageYaml } from '../lib/registry/package';
 
 /**
  * Принимает либо путь к пакету (`games/<id>`), либо голый id пакета (`<id>`).

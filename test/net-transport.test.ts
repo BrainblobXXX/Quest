@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CoreRoomGuest, CoreRoomHost, type RoomTransportFactory } from '../lib/room/CoreRoomAdapter';
-import { createBuiltinRegistry, type CoreStory } from '../lib/core';
+import {  type CoreStory } from '../lib/core';
+import { createGenericRegistry } from '../lib/mechanics';
 
 type TransportCallbacks = Parameters<RoomTransportFactory>[1];
 
@@ -40,7 +41,7 @@ function makeHost(fake: ReturnType<typeof makeFakeTransport>, errors: string[], 
   return new CoreRoomHost({
     code: 'ABCD1234',
     story,
-    registry: createBuiltinRegistry(),
+    registry: createGenericRegistry(),
     startScene: 'a',
     transportFactory: fake.factory,
     onConnected: () => {},

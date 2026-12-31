@@ -69,34 +69,34 @@
 
 | ID | Sev | Проблема | Где |
 |---|---|---|---|
-| MECH-1 | P1 | Дуэль: ничья уменьшает внутренний `playerHp`, но не мировой hp → рассинхрон | [duel.ts](../lib/core/plugins/duel.ts#L116-L125) |
-| MECH-2 | P1 | Комментатор: `Math.random` + модульный `lastPick`, протекает между боями | [commentator.ts](../lib/core/plugins/duel-arena/commentator.ts#L191-L198) |
-| MECH-3 | P1 | `tactical` объявляет `stateVersion: 2` без `migrate` — старые сейвы падают | [tactical.ts](../lib/core/plugins/tactical.ts#L246) |
-| MECH-4 | P1 | `duel-competition` игнорирует `targetScore` | [plugin.ts](../lib/core/plugins/duel-competition/plugin.ts#L114), [rybalkaCompetition.ts](../lib/rybalkaCompetition.ts#L69-L73) |
-| MECH-5 | P1 | `zombieCombat.migrate` теряет `prebattle` — сейв посреди предбоя застревает | [zombieCombat.ts](../lib/core/plugins/zombieCombat.ts#L459-L500) |
-| MECH-6 | P1 | `duel-team` при ничьей не завершает бой и даёт пустой order | [rules.ts](../lib/core/plugins/duel-team/rules.ts#L255-L273) |
-| MECH-7 | P1 | `duel-team`: `baseDefenseLimit` теряется после раунда (`? undefined : undefined`) | [rules.ts](../lib/core/plugins/duel-team/rules.ts#L130) |
-| MECH-8 | P2 | `duel-arena` rematch/restart хардкодит `mode:'bot'` и теряет конфиг | [plugin.ts](../lib/core/plugins/duel-arena/plugin.ts#L120-L121) |
-| MECH-9 | P2 | `duel-team` shuffle через `sort(() => rng()-0.5)` смещён | [rules.ts](../lib/core/plugins/duel-team/rules.ts#L10) |
-| MECH-10 | P2 | `duel-team` хардкодит флаги/юнитов и не проверяет character по ростеру | [plugin.ts](../lib/core/plugins/duel-team/plugin.ts#L39-L50), [rules.ts](../lib/core/plugins/duel-team/rules.ts#L8-L14) |
-| MECH-11 | P1 | `arcade-mini-battle` отбрасывает `result.effects`/`status` вложенного боя; аммуниция/`usableWeaponIds` устаревают | [plugin.ts](../lib/core/plugins/arcade-mini-battle/plugin.ts#L166-L171) |
-| MECH-12 | P2 | `arcade-mini-battle` и `duel-competition` никогда не завершаются (`completed`/`goto`) — выход только UI-level | [plugin.ts](../lib/core/plugins/arcade-mini-battle/plugin.ts#L251), [duel-competition/plugin.ts](../lib/core/plugins/duel-competition/plugin.ts#L384) |
-| MECH-13 | P2 | `rybalkaFishing` хардкодит id предметов; дефолт `maxFatigue` 5 vs 10; `bait:` без phase-guard | [rybalkaFishing.ts](../lib/core/plugins/rybalkaFishing.ts#L469) |
-| MECH-14 | P2 | `taphophobia`: расходящиеся дефолты `steps`, мёртвый тернарник `charge`, `breath:penalty` игнорирует `failureWarning` | [taphophobia.ts](../lib/core/plugins/taphophobia.ts#L382) |
-| MECH-15 | P2 | `taphophobia` мутирует `state.log` в `addLog` до возврата нового state (нарушение чистоты) | [taphophobia.ts](../lib/core/plugins/taphophobia.ts#L244-L247) |
+| MECH-1 | P1 | Дуэль: ничья уменьшает внутренний `playerHp`, но не мировой hp → рассинхрон | [duel.ts](../lib/mechanics/duel.ts#L116-L125) |
+| MECH-2 | P1 | Комментатор: `Math.random` + модульный `lastPick`, протекает между боями | [commentator.ts](../lib/mechanics/duel-arena/commentator.ts#L191-L198) |
+| MECH-3 | P1 | `tactical` объявляет `stateVersion: 2` без `migrate` — старые сейвы падают | [tactical.ts](../lib/mechanics/tactical.ts#L246) |
+| MECH-4 | P1 | `duel-competition` игнорирует `targetScore` | [plugin.ts](../lib/books/rybalka/plugins/duel-competition/plugin.ts#L114), [rybalkaCompetition.ts](../lib/rybalkaCompetition.ts#L69-L73) |
+| MECH-5 | P1 | `zombieCombat.migrate` теряет `prebattle` — сейв посреди предбоя застревает | [zombieCombat.ts](../lib/books/zombie/plugins/zombieCombat.ts#L459-L500) |
+| MECH-6 | P1 | `duel-team` при ничьей не завершает бой и даёт пустой order | [rules.ts](../lib/mechanics/duel-team/rules.ts#L255-L273) |
+| MECH-7 | P1 | `duel-team`: `baseDefenseLimit` теряется после раунда (`? undefined : undefined`) | [rules.ts](../lib/mechanics/duel-team/rules.ts#L130) |
+| MECH-8 | P2 | `duel-arena` rematch/restart хардкодит `mode:'bot'` и теряет конфиг | [plugin.ts](../lib/mechanics/duel-arena/plugin.ts#L120-L121) |
+| MECH-9 | P2 | `duel-team` shuffle через `sort(() => rng()-0.5)` смещён | [rules.ts](../lib/mechanics/duel-team/rules.ts#L10) |
+| MECH-10 | P2 | `duel-team` хардкодит флаги/юнитов и не проверяет character по ростеру | [plugin.ts](../lib/mechanics/duel-team/plugin.ts#L39-L50), [rules.ts](../lib/mechanics/duel-team/rules.ts#L8-L14) |
+| MECH-11 | P1 | `arcade-mini-battle` отбрасывает `result.effects`/`status` вложенного боя; аммуниция/`usableWeaponIds` устаревают | [plugin.ts](../lib/books/zombie/plugins/arcade-mini-battle/plugin.ts#L166-L171) |
+| MECH-12 | P2 | `arcade-mini-battle` и `duel-competition` никогда не завершаются (`completed`/`goto`) — выход только UI-level | [plugin.ts](../lib/books/zombie/plugins/arcade-mini-battle/plugin.ts#L251), [duel-competition/plugin.ts](../lib/books/rybalka/plugins/duel-competition/plugin.ts#L384) |
+| MECH-13 | P2 | `rybalkaFishing` хардкодит id предметов; дефолт `maxFatigue` 5 vs 10; `bait:` без phase-guard | [rybalkaFishing.ts](../lib/books/rybalka/plugins/rybalkaFishing.ts#L469) |
+| MECH-14 | P2 | `taphophobia`: расходящиеся дефолты `steps`, мёртвый тернарник `charge`, `breath:penalty` игнорирует `failureWarning` | [taphophobia.ts](../lib/books/taphophobia/plugins/taphophobia.ts#L382) |
+| MECH-15 | P2 | `taphophobia` мутирует `state.log` в `addLog` до возврата нового state (нарушение чистоты) | [taphophobia.ts](../lib/books/taphophobia/plugins/taphophobia.ts#L244-L247) |
 
 ### 3.3. Сеть — `NET`
 
 | ID | Sev | Проблема | Где |
 |---|---|---|---|
-| NET-1 | P0 | Нет аутентификации отправителя: гость может ходить за хоста (`side`/`slot` берутся из payload) | [CoreRoomAdapter.ts](../lib/room/CoreRoomAdapter.ts#L129-L133), [duel-team/plugin.ts](../lib/core/plugins/duel-team/plugin.ts#L107-L110), [duel-competition/plugin.ts](../lib/core/plugins/duel-competition/plugin.ts#L66-L69) |
-| NET-2 | P0 | Краш хоста: `dispatch` без `try/catch`; `TypeError` на невалидных `defenseZones` | [CoreRoomAdapter.ts](../lib/room/CoreRoomAdapter.ts#L130), [duel-arena/rules.ts](../lib/core/plugins/duel-arena/rules.ts#L49-L54) |
+| NET-1 | P0 | Нет аутентификации отправителя: гость может ходить за хоста (`side`/`slot` берутся из payload) | [CoreRoomAdapter.ts](../lib/room/CoreRoomAdapter.ts#L129-L133), [duel-team/plugin.ts](../lib/mechanics/duel-team/plugin.ts#L107-L110), [duel-competition/plugin.ts](../lib/books/rybalka/plugins/duel-competition/plugin.ts#L66-L69) |
+| NET-2 | P0 | Краш хоста: `dispatch` без `try/catch`; `TypeError` на невалидных `defenseZones` | [CoreRoomAdapter.ts](../lib/room/CoreRoomAdapter.ts#L130), [duel-arena/rules.ts](../lib/mechanics/duel-arena/rules.ts#L49-L54) |
 | NET-3 | P1 | Перехват комнаты: второе входящее соединение заменяет первое без токена/лимита | [peer.ts](../lib/net/peer.ts#L48-L57) |
 | NET-4 | P1 | Нет протокола/версии/игры; `RoomAdapter` объявлен, но не используется; один `PEER_ROOM_PREFIX` на все игры | [room/types.ts](../lib/room/types.ts#L18-L34), [peer.ts](../lib/net/peer.ts#L5) |
 | NET-5 | P1 | Гость принимает `state` без валидации; хост шлёт полный `CoreState` | [CoreRoomAdapter.ts](../lib/room/CoreRoomAdapter.ts#L219-L221) |
 | NET-6 | P1 | Молчаливый фолбэк на публичный PeerJS без env | [peer-config/route.ts](../app/api/peer-config/route.ts#L19-L22) |
-| NET-7 | P1 | Нет phase-guard: события переигрываются в любой фазе | [duel-team/plugin.ts](../lib/core/plugins/duel-team/plugin.ts#L97-L129) |
-| NET-8 | P1 | `restart`/`next-round` не ограничены ролью/фазой | [duel-competition/plugin.ts](../lib/core/plugins/duel-competition/plugin.ts#L379-L383) |
+| NET-7 | P1 | Нет phase-guard: события переигрываются в любой фазе | [duel-team/plugin.ts](../lib/mechanics/duel-team/plugin.ts#L97-L129) |
+| NET-8 | P1 | `restart`/`next-round` не ограничены ролью/фазой | [duel-competition/plugin.ts](../lib/books/rybalka/plugins/duel-competition/plugin.ts#L379-L383) |
 | NET-9 | P1 | `character` от гостя не валидируется по ростеру | [DuelNetworkScreen.tsx](../components/duel/DuelNetworkScreen.tsx#L154-L158) |
 | NET-10 | P2 | Код комнаты ~30 бит, нет rate-limit/lockout | [peer.ts](../lib/net/peer.ts#L5) |
 | NET-11 | P2 | Нет TURN — симметричный NAT не пробьётся | [peer-config/route.ts](../app/api/peer-config/route.ts#L5-L15) |

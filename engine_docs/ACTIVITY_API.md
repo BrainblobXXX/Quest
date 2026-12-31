@@ -46,8 +46,8 @@ type PluginManifest = {
 нет явного renderer'а, activity-узел рисует `GenericActivityView`, поэтому новый
 плагин с обычным activity-layout не требует правок в `activityRegistry.tsx`.
 Схему конфига можно отдать в `plugin.configSchema`; отдельная запись в
-`plugin-schemas.ts` тогда не нужна (плагин всё равно добавляется в
-`builtinPlugins`).
+`plugin-schemas.ts` тогда не нужна. Книжные плагины регистрируют схемы через
+composition root `lib/registry/plugins.ts`.
 
 ## 3. Встроенные механики
 
@@ -58,20 +58,28 @@ type PluginManifest = {
 | `duel` | — | проверка/дуэль (legacy) |
 | `duel-arena` | `duel-arena` | файтинг: раунды, удары, защита |
 | `duel-team` | `duel-team` | командный файтинг |
-| `duel-competition` | `rybalka-competition` | соревнование двух сторон (рыбалка) |
-| `rybalka-fishing` | `fishing` | полноценная рыбалка |
-| `zombie-combat` | `combat` | бой; `prebattleOnly` — предбой |
-| `zombie-attrition` | `combat` | гранатный/браунинг-предбой |
-| `arcade-mini-battle` | `zombie-arcade` | аркадное выживание волнами |
-| `steel-rat-arena` | `steel-rat-arena` | волны, боссы и лавка «Арены Сейди-Садистик» (Steel Rat) |
 | `tir` | `tir` | общий тир: натяжение лука, дуга, мишени, solo/duel, счёт |
 | `tactical` | `tactical` | тактическая арена: гексы, заклинания, HP героя, атака врага, стихии/сопротивления |
-| `taphophobia` | `taphophobia` | мини-игры «Тафофобии» |
 | `brawl` | `brawl` (fallback → `generic`) | пошаговая потасовка: настраиваемые проверки, HP, намерения врага, оружие и предметы |
 
-Плагины `duel-competition`, `arcade-mini-battle`, `steel-rat-arena` и `tir` — самостоятельные механики:
-они хранят собственную state-machine, а вложенный бой/раунды делегируют
-существующим механикам (`zombie-combat`, `brawl`, общим правилам рыбалки).
+### Книжные механики
+
+| id | presentation | Где | Режим |
+|---|---|---|---|
+| `steel-rat-arena` | `steel-rat-arena` | `lib/books/steelRat/arena` | волны, боссы и лавка Steel Rat |
+| `duel-competition` | `rybalka-competition` | `lib/books/rybalka/plugins/duel-competition` | соревнование двух сторон (рыбалка) |
+| `rybalka-fishing` | `fishing` | `lib/books/rybalka/plugins` | полноценная рыбалка |
+| `zombie-combat` | `combat` | `lib/books/zombie/plugins` | бой; `prebattleOnly` — предбой |
+| `zombie-attrition` | `combat` | `lib/books/zombie/plugins` | гранатный/браунинг-предбой |
+| `arcade-mini-battle` | `zombie-arcade` | `lib/books/zombie/plugins` | аркадное выживание волнами |
+| `taphophobia` | `taphophobia` | `lib/books/taphophobia/plugins` | мини-игры «Тафофобии» |
+
+Книжные механики не входят в общий `lib/mechanics`: adapter/book attaches them to
+`LoadedCoreGame.runtimePlugins`, а общий `lib/registry` знает их для тестов, серверной валидации и сборки;
+сетевые экраны используют generic-механики + плагины своей книги. Плагины `duel-competition`,
+`arcade-mini-battle` и `tir` — самостоятельные механики: они хранят собственную
+state-machine, а вложенный бой/раунды делегируют существующим механикам
+(`zombie-combat`, `brawl`, общим правилам рыбалки).
 
 `check`, `fishing`, `duel` возвращают обычные узлы ViewModel, а не activity-layout.
 
@@ -86,12 +94,17 @@ type PluginManifest = {
 заканчивающий ход. Враги выбирают способность монеткой и бьют живого
 противника с минимальным HP. Оружие из инвентаря через `equipmentAbilities`
 добавляет игроку приёмы; при наличии кольчуги и шлема выбирается вариант
-`player_armour`. Анимация предмета (`animation`) может ставить паузу `item` с
-событием `item:done`.
+`player_armour`. Имена управляемого/броневого персонажа и предметов брони
+настраиваются (`playerCharacterId`, `armoredPlayerCharacterId`,
+`playerArmorItemIds`). Анимация предмета (`animation`) может ставить паузу `item`
+с событием `item:done`.
 
 Общий конфиг `plugins.brawl` в `game.yaml`:
 
 - `characters` — `name`, `hp`, `sprite`, `abilities` (ровно две ссылки);
+- `playerCharacterId` / `armoredPlayerCharacterId` / `playerArmorItemIds` —
+  переопределение управляемого персонажа и предметов, включающих броню
+  (по умолчанию `player`, `player_armour`, `chainmail` + `helmet`);
 - `abilities` — `title`, `damage`, необязательные `debuff`, `coins`, `need`,
   `animation`, `sound`, `area` (один бросок по монете на каждого противника);
 - `debuffs` — названия статусов;
@@ -106,7 +119,7 @@ type PluginManifest = {
 - `actionDelayMs` — пауза после атаки/блока перед следующим ходом;
 - `finishDelayMs` — пауза перед переходом после победы/поражения.
 
-Сцена задаёт `party` (по умолчанию `['player']`), `enemies` (1–4 id),
+Сцена задаёт `party` (по умолчанию `[playerCharacterId ?? 'player']`), `enemies` (1–4 id),
 `allowItems`, `availableItems`, `outcomes`, `winScene`, `loseScene`.
 События activity: `ability|<abilityId>|<participantId>`, `item|<role>`,
 `item|<role>|<participantId>`, `item:done` (после паузы анимации предмета) и

@@ -8,10 +8,9 @@ import {
   createSession,
   currentScene,
   dispatch,
-  zombieCombatPlugin,
-  zombieAttritionPlugin,
 } from '../lib/core';
-import { parsePackageYaml } from '../lib/core/package';
+import { zombieCombatPlugin, zombieAttritionPlugin } from '../lib/books/zombie/plugins';
+import { parsePackageYaml } from '../lib/registry/package';
 import { instructionForCore } from '../lib/coreInstructions';
 import { withZombieStoryAmmoOption } from '../lib/zombieStoryAmmo';
 import { withZombieStoryAutoMedkitOption } from '../lib/zombieStoryAutoMedkit';

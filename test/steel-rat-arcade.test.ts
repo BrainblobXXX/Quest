@@ -4,8 +4,9 @@ import path from 'node:path';
 import test from 'node:test';
 import type { LoadedCoreGame } from '../lib/games-core';
 import type { BookSingleMode } from '../lib/books/types';
-import { createBuiltinRegistry, createSession, dispatch } from '../lib/core';
-import { parsePackageYaml } from '../lib/core/package';
+import {  createSession,  dispatch } from '../lib/core';
+import { createGenericRegistry } from '../lib/mechanics';
+import { parsePackageYaml } from '../lib/registry/package';
 import { BOOKS } from '../lib/books/registry';
 import {
   STEEL_RAT_ARCADE_ROSTER,
@@ -143,7 +144,7 @@ test('arcade selection falls back to the first brawl', () => {
 
 test('arcade tavern sleep grenade is consumed and stuns one enemy', () => {
   const arcade = buildSteelRatArcadeCore(core(), 'brawl_tavern');
-  const registry = createBuiltinRegistry();
+  const registry = createGenericRegistry();
   let session = createSession(arcade.story, 1, registry);
   session = dispatch(session, { type: 'activity.start' });
   assert.equal(session.state.activity?.pluginId, 'brawl');
@@ -198,7 +199,7 @@ test('arcade tavern sleep grenade is consumed and stuns one enemy', () => {
 });
 
 test('arcade player armor and weapon moves are derived from inventory', () => {
-  const registry = createBuiltinRegistry();
+  const registry = createGenericRegistry();
   const start = (sceneId: string) => {
     const arcade = buildSteelRatArcadeCore(core(), sceneId);
     return dispatch(createSession(arcade.story, 1, registry), { type: 'activity.start' });
@@ -235,7 +236,7 @@ test('arcade can start the Harry brawl', () => {
   assert.equal(config?.loseScene, 'arcade_lose');
   assert.equal(config?.allowItems, true);
   const session = dispatch(
-    createSession(arcade.story, 1, createBuiltinRegistry()),
+    createSession(arcade.story, 1, createGenericRegistry()),
     { type: 'activity.start' },
   );
   assert.equal(session.state.activity?.pluginId, 'brawl');
@@ -258,7 +259,7 @@ test('arcade can start arena fights', () => {
     assert.equal(config?.allowItems, true);
     assert.ok(config?.availableItems?.includes('medkit'));
     const session = dispatch(
-      createSession(arcade.story, 1, createBuiltinRegistry()),
+      createSession(arcade.story, 1, createGenericRegistry()),
       { type: 'activity.start' },
     );
     assert.equal(session.state.activity?.pluginId, 'brawl');
@@ -287,7 +288,7 @@ test('arcade can start guard and robot brawls', () => {
     assert.ok(config?.availableItems?.includes('medkit'));
     assert.equal(config?.outcomes?.smoke?.result, 'stun');
     assert.equal(config?.outcomes?.sleep?.result, 'stun');
-    const registry = createBuiltinRegistry();
+    const registry = createGenericRegistry();
     let session = dispatch(
       createSession(arcade.story, 1, registry),
       { type: 'activity.start' },
@@ -340,7 +341,7 @@ test('arcade can start lion and wolf arena fights', () => {
 test('Steel Rat adapter disables saves only for arcade', () => {
   const source = core();
   const story = steelRatBookAdapter.prepareGame(source, 'story', false);
-  assert.equal(story.game, source);
+  assert.equal(story.game.story, source.story);
   assert.equal(story.saveProgress, true);
   const arcade = steelRatBookAdapter.prepareGame(source, 'arcade', false, 'brawl_betsy');
   assert.equal(arcade.saveProgress, false);

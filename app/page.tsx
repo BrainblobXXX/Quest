@@ -10,7 +10,8 @@ import CoreGameScreen from '@/components/screens/CoreGameScreen';
 import { BookShell } from '@/components/platform/BookShell';
 import ErrorScreen from '@/components/screens/ErrorScreen';
 import { BOOKS } from '@/lib/books/registry';
-import { BOOK_ADAPTERS } from '@/lib/books/adapters';
+import { loadBookAdapter } from '@/lib/books/loadAdapter';
+import type { BookAdapter } from '@/lib/books/adapter';
 import { audio } from '@/lib/audio';
 import { loadIndex, type LoadProgress } from '@/lib/games-index';
 import { loadCoreGame, type LoadedCoreGame } from '@/lib/games-core';
@@ -43,6 +44,7 @@ export default function Page() {
   const [sourceAt, setSourceAt] = useState<string | null>(null);
   const [coreGame, setCoreGame] = useState<LoadedCoreGame | null>(null);
   const [book, setBook] = useState<LoadedCoreGame | null>(null);
+  const [bookAdapter, setBookAdapter] = useState<BookAdapter | null>(null);
   const [coreRestartToken, setCoreRestartToken] = useState(0);
   const [loading, setLoading] = useState<LoadingBook | null>(null);
   const [sound, setSound] = useState(true);
@@ -191,11 +193,15 @@ export default function Page() {
       if (loadToken.current !== token) return;
       setLoading(null);
       setError(null);
-      if (BOOKS[id] && BOOK_ADAPTERS[id]) {
+      const adapter = BOOKS[id] ? await loadBookAdapter(id) : undefined;
+      if (loadToken.current !== token) return;
+      if (BOOKS[id] && adapter) {
+        setBookAdapter(adapter);
         setBook(core);
         setCoreGame(null);
         setScreen('book');
       } else {
+        setBookAdapter(null);
         setBook(null);
         setCoreGame(core);
         setScreen('game');
@@ -372,8 +378,8 @@ export default function Page() {
       {screen === 'game' && coreGame && (
         <CoreGameScreen key={`core:${coreRestartToken}`} core={coreGame} onExit={toLibrary} />
       )}
-      {screen === 'book' && book && BOOKS[book.id] && BOOK_ADAPTERS[book.id] && (
-        <BookShell core={book} config={BOOKS[book.id]} adapter={BOOK_ADAPTERS[book.id]} onExit={toLibrary} />
+      {screen === 'book' && book && bookAdapter && BOOKS[book.id] && (
+        <BookShell core={book} config={BOOKS[book.id]} adapter={bookAdapter} onExit={toLibrary} />
       )}
       {settingsOverlay && (
         <div className="settings-overlay" role="dialog" aria-modal="true" aria-label="Настройки">

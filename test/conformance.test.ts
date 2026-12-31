@@ -1,12 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  checkPlugin,
-  duelPlugin,
-  fishingPlugin,
-  runPluginConformance,
-  rybalkaFishingPlugin,
-} from '../lib/core';
+import { runPluginConformance } from '../lib/core';
+import { checkPlugin, duelPlugin, fishingPlugin } from '../lib/mechanics';
+import { rybalkaFishingPlugin } from '../lib/books/rybalka/plugins';
 
 test('built-in check plugin passes conformance', () => {
   const report = runPluginConformance(checkPlugin, { formula: '1d6', difficulty: 2 }, [{ type: 'roll' }]);

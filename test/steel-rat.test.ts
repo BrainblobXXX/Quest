@@ -4,8 +4,9 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import test from 'node:test';
 import sharp from 'sharp';
-import { advance, createBuiltinRegistry, createSession, dispatch, enterScene } from '../lib/core';
-import { parsePackageYaml } from '../lib/core/package';
+import { advance,  createSession,  dispatch,  enterScene } from '../lib/core';
+import { createGenericRegistry } from '../lib/mechanics';
+import { parsePackageYaml } from '../lib/registry/package';
 
 const root = path.join(process.cwd(), 'games', 'steel-rat');
 const gameText = fs.readFileSync(path.join(root, 'game.yaml'), 'utf8');
@@ -516,7 +517,7 @@ test('Betsy encounter spends the grenades described in the scene', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   const story = parsed.package.story;
-  const registry = createBuiltinRegistry();
+  const registry = createGenericRegistry();
   const base = createSession(story, 1, registry).state;
   const withGrenades = {
     ...base,
@@ -546,7 +547,7 @@ test('using a grenade in the Arbutnot/Betsy brawl consumes it and wins', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   const story = parsed.package.story;
-  const registry = createBuiltinRegistry();
+  const registry = createGenericRegistry();
   let session = createSession(story, 1, registry);
   session = dispatch(session, { type: 'goto', scene: 'brawl_betsy' });
   session = dispatch(session, { type: 'effects', effects: [{ type: 'add_item', id: 'smoke_grenade', count: 1 }] });
@@ -645,7 +646,7 @@ test('the giant is reachable from the story branch', () => {
 test('Betsy brawl starts and accepts a session action', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
-  const registry = createBuiltinRegistry();
+  const registry = createGenericRegistry();
   let session = createSession(parsed.package.story, 1, registry);
   session = dispatch(session, { type: 'goto', scene: 'brawl_thug' });
   session = dispatch(session, { type: 'activity.start' });

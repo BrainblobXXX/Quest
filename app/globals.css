@@ -11023,12 +11023,6 @@ body.library-preview-open .control-panel::after {
 }
 /* Мобильный тир: крупнее прицел, компактнее мишень и фон. */
 @media (max-width: 900px), (pointer: coarse) {
-  .tir-target-placement {
-    transform: translate(-50%, -50%) scale(1.25);
-  }
-  .tir-hunt-target {
-    transform: translate(-50%, -50%) scale(1.1);
-  }
   .tir-screen.is-duel .tir-field-bg {
     background-size: 200% auto;
     background-position-y: 38%;

@@ -11,7 +11,7 @@
 
 ## Лавка
 
-- расходники: аптечка, дымовая граната, сонная граната, пояс-невидимка;
+- расходники: аптечка (одна на бой; покупка добавляет заряд на волну), дымовая граната, сонная граната, пояс-невидимка;
 - оружие: меч, «Утренняя звезда», посох (нож уже есть);
 - броня: кольчуга и шлем (`player_armour`, +3 к максимальному HP);
 - закалка: +1 к максимальному HP, до трёх раз;
@@ -21,9 +21,9 @@
 
 ## Реализация
 
-- Плагин: `lib/core/plugins/steel-rat-arena` (presentation `steel-rat-arena`).
-- Данные волн/лавки: `lib/steelRatArena.ts`.
+- Плагин: `lib/books/steelRat/arena` (presentation `steel-rat-arena`), подключается книгой через `runtimePlugins`.
+- Данные волн/лавки: `lib/books/steelRat/arena/data.ts`.
 - UI: `components/steelrat/SteelRatArenaView.tsx`; бой внутри волны делегируется `brawl`.
-- Адаптер: `buildSteelRatArenaCore` в `lib/books/steelRat.ts`, синтетическая story `steel-rat-arena`.
+- Адаптер: `buildSteelRatArenaCore` в `lib/books/steelRat.ts`, синтетическая story `steel-rat-arena`; `runtimePlugins: [steelRatArenaPlugin]`.
 - Режим в меню: `ОДИНОЧНАЯ ИГРА → АРКАДА → БОИ НА АРЕНЕ → АРЕНА СЕЙДИ-САДИСТИК`; старый выбор боёв — `БЫСТРЫЙ БОЙ` там же.
 - Тир находится в `ОДИНОЧНАЯ ИГРА → АРКАДА → ТИР`.

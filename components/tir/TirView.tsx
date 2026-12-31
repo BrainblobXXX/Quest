@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { clampTirCharge, tirLandingY } from '@/lib/tir';
+import { clampTirCharge, tirLandingY } from '@/lib/mechanics/tir/model';
 import { BrawlComicBurst, brawlComicWord } from '@/components/platform/BrawlComicBurst';
-import type { TirViewState } from '@/lib/core';
+import type { TirViewState } from '@/lib/mechanics/tir/types';
 
 function BowVector() {
   return (
@@ -180,6 +180,8 @@ export function TirView({
   const reticleRef = useRef<{ x: number; y: number }>({ x: config.target.x, y: config.target.y });
   const bowOriginRef = useRef<{ x: number; y: number }>({ x: config.target.x, y: config.bow?.y ?? 0.9 });
   const shotOriginRef = useRef<{ x: number; y: number }>({ x: config.target.x, y: config.bow?.y ?? 0.9 });
+  const isMobileRef = useRef(false);
+  isMobileRef.current = isMobile;
   const stageRef = useRef<HTMLDivElement>(null);
   const aimTargetRef = useRef<{ x: number; y: number }>({ x: config.target.x, y: config.target.y });
   const logRef = useRef<HTMLDivElement>(null);
@@ -230,7 +232,7 @@ export function TirView({
     shotOriginRef.current = bowOriginRef.current;
     const rect = stageRef.current?.getBoundingClientRect();
     const aspect = rect && rect.height > 0 ? rect.width / rect.height : 1;
-    onAction('release', { charge: value, aimX: aim.x, aimY: aim.y, targetX: target.x, targetY: target.y, aspect });
+    onAction('release', { charge: value, aimX: aim.x, aimY: aim.y, targetX: target.x, targetY: target.y, aspect, mobile: isMobileRef.current });
   }, [canShoot, cancelFrame, drawing, holdMs, onAction]);
 
   useEffect(() => {
@@ -365,6 +367,7 @@ export function TirView({
   }, [hunt, state.mode, state.phase]);
 
   const singleDuel = isMobile && state.mode === 'duel';
+  const targetScale = isMobile ? (config.target.mobileScale ?? 1) : 1;
   const playerTarget = singleDuel ? { ...config.target, x: 0.5 } : config.target;
   const opponentTarget = config.opponentTarget ?? config.target;
   const huntCfg = config.hunt;
@@ -569,7 +572,7 @@ export function TirView({
         {state.mode !== 'hunt' && (
           <div
             className="tir-target-placement"
-            style={{ left: `${playerTarget.x * 100}%`, top: `${playerTarget.y * 100}%`, width: `${playerTarget.radius * 200}%` }}
+            style={{ left: `${playerTarget.x * 100}%`, top: `${playerTarget.y * 100}%`, width: `${playerTarget.radius * 200}%`, transform: `translate(-50%, -50%) scale(${targetScale})` }}
           >
             <TargetMark
               radius={playerTarget.radius}
@@ -588,6 +591,7 @@ export function TirView({
               left: `${huntX * 100}%`,
               top: `${huntY * 100}%`,
               width: `${playerTarget.radius * 200 * huntScale}%`,
+              transform: `translate(-50%, -50%) scale(${targetScale})`,
             }}
           >
             {huntFrame ? (

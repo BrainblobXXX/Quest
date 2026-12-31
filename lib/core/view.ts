@@ -332,11 +332,11 @@ export type CoreViewNode =
     }
   | {
       type: 'duel-arena';
-      state: import('./plugins/duel-arena/types').DuelArenaViewState;
+      state: unknown;
     }
   | {
       type: 'duel-team';
-      state: import('./plugins/duel-team/types').DuelTeamViewState;
+      state: unknown;
     }
   | { type: 'column'; children: readonly CoreViewNode[] }
   | { type: 'row'; children: readonly CoreViewNode[] };

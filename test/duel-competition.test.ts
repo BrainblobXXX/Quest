@@ -4,10 +4,9 @@ import {
   createPluginRegistry,
   createSession,
   dispatch,
-  duelCompetitionPlugin,
   type CoreStory,
-  type DuelCompetitionState,
 } from '../lib/core';
+import { duelCompetitionPlugin, type DuelCompetitionState } from '../lib/books/rybalka/plugins';
 
 const registry = createPluginRegistry([duelCompetitionPlugin]);
 const story = {

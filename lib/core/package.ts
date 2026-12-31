@@ -1,8 +1,9 @@
 import { parse as parseYaml } from 'yaml';
-import { validateStory, CoreStoryError } from './story';
+import { CoreStoryError } from './story';
 import { validatePackageSchema } from './schema';
 import { validatePluginConfig } from './plugin-schemas';
-import { builtinPlugins } from './plugins';
+import type { RegisteredPlugin } from './plugin-registry';
+import { validateStory as validateCoreStory } from './story';
 import type { CoreEffect, CoreItemDef, CoreMap, CoreScene, CoreStory, CoreSoundtrack, CoreTransitionCost } from './types';
 
 export type CoreManifest = {
@@ -145,10 +146,10 @@ function readStory(raw: unknown): CoreStoryFile {
 }
 
 /** Валидация конфигов activity на уровне пакета (схемы + plugin.validate). */
-function validateStoryActivityConfigs(story: CoreStory): string[] {
+function validateStoryActivityConfigs(story: CoreStory, pluginCatalog: readonly RegisteredPlugin[]): string[] {
   const errors: string[] = [];
-  const plugins = new Map<string, { validate?: (config: unknown) => string[] }>();
-  for (const plugin of builtinPlugins) {
+  const plugins = new Map<string, { validate?: (config: unknown) => string[]; configSchema?: Record<string, unknown> }>();
+  for (const plugin of pluginCatalog) {
     plugins.set(plugin.manifest.id, plugin as unknown as { validate?: (config: unknown) => string[] });
   }
   for (const scene of Object.values(story.scenes)) {
@@ -157,7 +158,10 @@ function validateStoryActivityConfigs(story: CoreStory): string[] {
       ...(scene.activity?.preActions ?? []),
     ];
     for (const ref of refs) {
-      const config = ref.config ?? {};
+      const config = {
+        ...(story.plugins?.[ref.type] ?? {}),
+        ...(ref.config ?? {}),
+      };
       const plugin = plugins.get(ref.type);
       if (plugin?.validate) {
         try {
@@ -168,7 +172,7 @@ function validateStoryActivityConfigs(story: CoreStory): string[] {
           errors.push(`E_PLUGIN_CONFIG:${scene.id}:${ref.type}:${error instanceof Error ? error.message : String(error)}`);
         }
       }
-      for (const message of validatePluginConfig(ref.type, config)) {
+      for (const message of validatePluginConfig(ref.type, config, plugin?.configSchema)) {
         errors.push(`E_PLUGIN_CONFIG:${scene.id}:${ref.type}:${message}`);
       }
     }
@@ -177,7 +181,13 @@ function validateStoryActivityConfigs(story: CoreStory): string[] {
 }
 
 /** Собрать CoreStory из game.yaml + story.yaml. */
-export function assemblePackage(rawManifest: unknown, rawStory: unknown): CorePackageResult {
+export function validateStoryPackage(story: CoreStory, pluginCatalog: readonly RegisteredPlugin[] = []): string[] {
+  const errors = validateCoreStory(story, new Set(pluginCatalog.map((plugin) => plugin.manifest.id)));
+  if (errors.length === 0) errors.push(...validateStoryActivityConfigs(story, pluginCatalog));
+  return errors;
+}
+
+export function assemblePackage(rawManifest: unknown, rawStory: unknown, pluginCatalog: readonly RegisteredPlugin[] = []): CorePackageResult {
   try {
     const manifest = readManifest(rawManifest);
     const storyFile = readStory(rawStory);
@@ -205,8 +215,7 @@ export function assemblePackage(rawManifest: unknown, rawStory: unknown): CorePa
       ...(storyFile.bleeding ? { bleeding: storyFile.bleeding } : {}),
       scenes: storyFile.scenes,
     };
-    const errors = validateStory(story);
-    if (errors.length === 0) errors.push(...validateStoryActivityConfigs(story));
+    const errors = validateStoryPackage(story, pluginCatalog);
     return errors.length === 0
       ? { ok: true, package: { manifest, story }, errors: [] }
       : { ok: false, package: { manifest, story }, errors };
@@ -215,13 +224,13 @@ export function assemblePackage(rawManifest: unknown, rawStory: unknown): CorePa
   }
 }
 
-export function parsePackageYaml(gameYaml: string, storyYaml: string): CorePackageResult {
+export function parsePackageYaml(gameYaml: string, storyYaml: string, pluginCatalog: readonly RegisteredPlugin[] = []): CorePackageResult {
   try {
     const gameRaw = parseYaml(gameYaml, { maxAliasCount: 100000 });
     const storyRaw = parseYaml(storyYaml, { maxAliasCount: 100000 });
     const schemaErrors = validatePackageSchema(gameRaw, storyRaw);
     if (schemaErrors.length > 0) return { ok: false, errors: schemaErrors };
-    return assemblePackage(gameRaw, storyRaw);
+    return assemblePackage(gameRaw, storyRaw, pluginCatalog);
   } catch (error) {
     return { ok: false, errors: [error instanceof Error ? error.message : String(error)] };
   }

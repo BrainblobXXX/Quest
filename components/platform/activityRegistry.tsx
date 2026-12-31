@@ -6,10 +6,14 @@ import { GenericActivityView } from './GenericActivityView';
 import { TacticalView } from './TacticalView';
 import { RybalkaCompetitionView } from '@/components/rybalka/RybalkaCompetitionView';
 import { ArcadeMiniBattleView } from '@/components/zombie/ArcadeMiniBattleView';
+import { BrawlActivityView } from '@/components/mechanics/BrawlActivityView';
+import { TaphophobiaActivityView } from '@/components/taphophobia/TaphophobiaActivityView';
 import { SteelRatArenaView } from '@/components/steelrat/SteelRatArenaView';
 import { TirView } from '@/components/tir/TirView';
-import type { ArcadeMiniBattleViewState, SteelRatArenaViewState, TirViewState } from '@/lib/core';
-import type { DuelCompetitionViewState } from '@/lib/core';
+import type { TirViewState } from '@/lib/mechanics/tir/types';
+import type { ArcadeMiniBattleViewState } from '@/lib/books/zombie/plugins';
+import type { DuelCompetitionViewState } from '@/lib/books/rybalka/plugins';
+import type { SteelRatArenaViewState } from '@/lib/books/steelRat/arena/types';
 
 type RendererProps = {
   node: CoreViewNode;
@@ -30,7 +34,9 @@ const renderers: Record<string, (props: RendererProps) => React.ReactNode> = {
   fishing: ({ node, onAction, assetBase, assetVersion }) =>
     node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} assetVersion={assetVersion} /> : null,
   taphophobia: ({ node, onAction, assetBase, assetVersion }) =>
-    node.type === 'activity' ? <GenericActivityView node={node} onAction={onAction} assetBase={assetBase} assetVersion={assetVersion} /> : null,
+    node.type === 'activity' ? <TaphophobiaActivityView node={node} onAction={onAction} assetBase={assetBase} assetVersion={assetVersion} /> : null,
+  brawl: ({ node, onAction, assetBase, assetVersion }) =>
+    node.type === 'activity' ? <BrawlActivityView node={node} onAction={onAction} assetBase={assetBase} assetVersion={assetVersion} /> : null,
   'rybalka-competition': ({ node, onAction, assetBase, onExit }) =>
     node.type === 'activity' && node.state
       ? <RybalkaCompetitionView state={node.state as DuelCompetitionViewState} onAction={onAction} assetBase={assetBase} onExit={onExit} />

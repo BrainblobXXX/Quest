@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { parsePackageYaml } from '../lib/core/package';
+import { parsePackageYaml } from '../lib/registry/package';
 import { createSession, choices, dispatch, currentScene } from '../lib/core/session';
 
 const dir = resolve(process.argv[2] ?? 'examples/core-demo');

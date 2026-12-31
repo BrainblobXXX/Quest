@@ -122,3 +122,36 @@ python3 .dsh/skills/asset-watermark-cleanup/scripts/remove-watermark.py \
 
 Полные инструкции — в [asset-watermark-cleanup/SKILL.md](../.dsh/skills/asset-watermark-cleanup/SKILL.md)
 и [asset-background-removal/SKILL.md](../.dsh/skills/asset-background-removal/SKILL.md).
+
+## Набор QuestParser-скиллов
+
+В `.dsh/skills/` также лежит перенесённый из QuestParser набор скиллов для разбора книг и приёмки пакетов. Канонический источник — `QuestParser/QuestParser/.dsh/skills`; после изменений синхронизируйте набор в оба репозитория.
+
+| Скилл | Когда использовать |
+|---|---|
+| `questparser-pipeline` | маршрутизация этапов разбора книги |
+| `quest-book-type-classifier` | определение типа книги и профиля механик |
+| `quest-source-intake` | нормализация источника, хеши и карта строк |
+| `quest-structure-graph` | граф переходов, сироты, тупики, циклы |
+| `quest-lost-link-detective` | гипотезы потерянных ссылок с доказательствами |
+| `quest-mechanics-audit` | аудит предметов, счётчиков, флагов и проверок |
+| `quest-core-package-builder` | сборка/обновление `game.yaml` и `story.yaml` |
+| `quest-dialogue-view-adapter` | разметка и проверка `view: dialogue` |
+| `quest-integrity-audit` | сверка текста сцен с источником |
+| `quest-asset-brief` | проверка ссылок на ассеты и брифы |
+| `asset-island-cleanup` | чистка оторванных кусков спрайтов |
+| `quest-asset-webp` | проверка/конвертация WebP |
+| `quest-soundtrack-router` | аудит музыкальных зон и фаз |
+| `quest-regression-tests` | тесты-защита от регрессий |
+| `quest-release-preflight` | `typecheck`/`lint`/валидатор/тесты/сборка |
+| `quest-visual-qa` | desktop/mobile скриншоты и UI-аудит |
+
+Быстрый пример:
+
+```bash
+python3 .dsh/skills/quest-structure-graph/scripts/story_graph.py \
+  --story games/steel-rat/story.yaml \
+  --out story-graph-report
+```
+
+Полные инструкции и команды — в `SKILL.md` каждого скилла; карта — в [QuestParser docs/skills.md](../../QuestParser/QuestParser/docs/skills.md).

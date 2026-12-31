@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  arcadeMiniBattlePlugin,
   createPluginRegistry,
   createSession,
   dispatch,
-  type ArcadeMiniBattleState,
   type CoreStory,
   type PluginContext,
 } from '../lib/core';
+import { arcadeMiniBattlePlugin, type ArcadeMiniBattleState } from '../lib/books/zombie/plugins';
 import { CORE_TIMING } from '../lib/core/timing';
 import {
   ZOMBIE_ARCADE_GRENADE_PRICE,

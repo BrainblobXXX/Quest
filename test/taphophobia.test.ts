@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { parsePackageYaml } from '../lib/core/package';
-import { builtinPlugins } from '../lib/core/plugins';
+import { parsePackageYaml } from '../lib/registry/package';
+import { allPlugins as builtinPlugins } from '../lib/registry/plugins';
 import { createPluginRegistry, createSession, dispatch } from '../lib/core';
-import { taphophobiaPlugin, type TaphophobiaConfig, type TaphophobiaState } from '../lib/core/plugins/taphophobia';
+import { taphophobiaPlugin, type TaphophobiaConfig, type TaphophobiaState } from '../lib/books/taphophobia/plugins';
 import type { PluginContext } from '../lib/core';
 
 const gameYaml = readFileSync('games/taphophobia/game.yaml', 'utf8');

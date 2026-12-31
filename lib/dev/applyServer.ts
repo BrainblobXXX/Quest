@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseDocument } from 'yaml';
-import { parsePackageYaml } from '@/lib/core/package';
+import { parsePackageYaml } from '@/lib/registry/package';
 import type { DevStoryPatch } from '@/lib/dev/patch';
 
 export type ApplyResult = {

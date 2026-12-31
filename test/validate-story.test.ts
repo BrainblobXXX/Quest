@@ -3,6 +3,8 @@ import test from 'node:test';
 import { validateStory } from '../lib/core';
 import type { CoreStory } from '../lib/core';
 
+const validate = (story: CoreStory) => validateStory(story, new Set(['check']));
+
 function story(overrides: Partial<CoreStory> = {}): CoreStory {
   return {
     format: 'story/1',
@@ -15,14 +17,14 @@ function story(overrides: Partial<CoreStory> = {}): CoreStory {
 }
 
 test('validateStory flags missing transitionCost deathScene', () => {
-  const errors = validateStory(story({
+  const errors = validate(story({
     transitionCosts: [{ counter: 'steps', deathScene: 'missing-death' }],
   }));
   assert.ok(errors.some((error) => error.startsWith('E_DEATH_SCENE_MISSING')));
 });
 
 test('validateStory flags missing bleeding deathScene and medkit item', () => {
-  const errors = validateStory(story({
+  const errors = validate(story({
     bleeding: { counter: 'rooms', deathScene: 'missing-death', medkit: 'missing-medkit' },
   }));
   assert.ok(errors.some((error) => error.startsWith('E_BLEEDING_DEATH_MISSING')));
@@ -30,7 +32,7 @@ test('validateStory flags missing bleeding deathScene and medkit item', () => {
 });
 
 test('validateStory flags missing nextRoute item', () => {
-  const errors = validateStory(story({
+  const errors = validate(story({
     scenes: {
       a: {
         id: 'a',
@@ -45,11 +47,11 @@ test('validateStory flags missing nextRoute item', () => {
 });
 
 test('validateStory accepts a well-formed story', () => {
-  assert.deepEqual(validateStory(story()), []);
+  assert.deepEqual(validate(story()), []);
 });
 
 test('validateStory flags unknown activity plugin id', () => {
-  const errors = validateStory(story({
+  const errors = validate(story({
     scenes: {
       a: {
         id: 'a',
@@ -63,7 +65,7 @@ test('validateStory flags unknown activity plugin id', () => {
 });
 
 test('validateStory accepts a known builtin activity plugin', () => {
-  const errors = validateStory(story({
+  const errors = validate(story({
     scenes: {
       a: {
         id: 'a',
@@ -77,7 +79,7 @@ test('validateStory accepts a known builtin activity plugin', () => {
 });
 
 test('validateStory flags undeclared item and counter references', () => {
-  const errors = validateStory(story({
+  const errors = validate(story({
     scenes: {
       a: {
         id: 'a',
@@ -99,7 +101,7 @@ test('validateStory flags undeclared item and counter references', () => {
 });
 
 test('validateStory flags undeclared actor reference', () => {
-  const errors = validateStory(story({
+  const errors = validate(story({
     scenes: {
       a: {
         id: 'a',
@@ -116,7 +118,7 @@ test('validateStory flags undeclared actor reference', () => {
 });
 
 test('validateStory allows optional preAction with a missing plugin', () => {
-  const errors = validateStory(story({
+  const errors = validate(story({
     scenes: {
       a: {
         id: 'a',
@@ -134,7 +136,7 @@ test('validateStory allows optional preAction with a missing plugin', () => {
 });
 
 test('validateStory still flags required preAction with a missing plugin', () => {
-  const errors = validateStory(story({
+  const errors = validate(story({
     scenes: {
       a: {
         id: 'a',
@@ -152,7 +154,7 @@ test('validateStory still flags required preAction with a missing plugin', () =>
 });
 
 test('validateStory flags missing goto target in dialogue effects', () => {
-  const errors = validateStory(story({
+  const errors = validate(story({
     scenes: {
       a: {
         id: 'a',

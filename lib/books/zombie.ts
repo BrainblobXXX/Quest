@@ -4,6 +4,8 @@ import type { CoreActivityRef, CoreStory } from '@/lib/core';
 import type { LoadedCoreGame } from '@/lib/games-core';
 import type { BookAdapter } from './adapter';
 import type { BookOptionDef } from './types';
+import { buildStandaloneCore } from './standalone';
+import { arcadeMiniBattlePlugin, zombieAttritionPlugin, zombieCombatPlugin } from './zombie/plugins';
 import {
   ZOMBIE_DIFFICULTY_CHANGE_EVENT,
   ZOMBIE_DIFFICULTY_STAMINA,
@@ -28,35 +30,28 @@ import {
 
 const ARCADE_STORY_ID = 'zombie-arcade';
 
+const ZOMBIE_PLUGINS = [arcadeMiniBattlePlugin, zombieCombatPlugin, zombieAttritionPlugin];
+
 function buildArcadeCore(core: LoadedCoreGame, difficulty: ZombieDifficulty): LoadedCoreGame {
-  return {
-    ...core,
-    story: {
-      ...core.story,
-      id: ARCADE_STORY_ID,
-      title: 'АРКАДА · КРОВЬ ЗОМБИ',
-      start: 'arcade',
-      scenes: {
-        arcade: {
+  return buildStandaloneCore(core, {
+    id: ARCADE_STORY_ID,
+    title: 'АРКАДА · КРОВЬ ЗОМБИ',
+    start: 'arcade',
+    scenes: {
+      arcade: {
+        id: 'arcade',
+        title: 'АРКАДА · КРОВЬ ЗОМБИ',
+        text: '',
+        activity: {
+          type: 'arcade-mini-battle',
           id: 'arcade',
-          title: 'АРКАДА · КРОВЬ ЗОМБИ',
-          text: '',
-          activity: {
-            type: 'arcade-mini-battle',
-            id: 'arcade',
-            autoStart: true,
-            config: { contest: 'zombie-blood', difficulty },
-          },
+          autoStart: true,
+          config: { contest: 'zombie-blood', difficulty },
         },
       },
-      stats: {},
-      items: {},
-      effects: {},
-      map: undefined,
-      hiddenCounters: [],
-      initial: { counters: {} },
     },
-  };
+    runtimePlugins: ZOMBIE_PLUGINS,
+  });
 }
 
 /** Обновляет maxStamina/initialStamina во всех конфигах activity (вкл. preActions). */
@@ -125,6 +120,7 @@ export function buildZombieStory(
 function buildStoryCore(core: LoadedCoreGame, difficulty: ZombieDifficulty, consumeAmmo: boolean, autoMedkit: boolean): LoadedCoreGame {
   return {
     ...core,
+    runtimePlugins: [...(core.runtimePlugins ?? []), ...ZOMBIE_PLUGINS],
     story: buildZombieStory(core.story, difficulty, consumeAmmo, autoMedkit),
   };
 }
@@ -133,7 +129,7 @@ export const zombieBookAdapter: BookAdapter = {
   prepareGame(core, modeId) {
     const difficulty = loadZombieDifficulty();
     if (modeId === 'arcade') {
-      return { game: buildArcadeCore(core, difficulty), saveProgress: false };
+      return { game: buildArcadeCore(core, difficulty), saveProgress: false, clearSave: true };
     }
     const consumeAmmo = loadZombieStoryConsumeAmmo();
     const autoMedkit = loadZombieStoryAutoMedkit();

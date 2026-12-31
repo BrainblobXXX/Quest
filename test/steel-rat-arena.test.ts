@@ -3,11 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import type { LoadedCoreGame } from '../lib/games-core';
-import { parsePackageYaml } from '../lib/core/package';
+import { parsePackageYaml } from '../lib/registry/package';
 import { BOOKS } from '../lib/books/registry';
 import type { BookSingleMode } from '../lib/books/types';
-import { buildSteelRatArenaCore, steelRatBookAdapter } from '../lib/books/steelRat';
-import { createBuiltinRegistry, createSession, dispatch, steelRatArenaPlugin, type PluginContext, type SteelRatArenaConfig } from '../lib/core';
+import { buildSteelRatArenaCore, steelRatArenaPlugin, steelRatBookAdapter, type SteelRatArenaConfig } from '../lib/books/steelRat';
+import {  createSession,  dispatch,  type PluginContext } from '../lib/core';
+import { createGenericRegistry } from '../lib/mechanics';
 import {
   STEEL_RAT_ARENA_SHOP,
   STEEL_RAT_ARENA_TOTAL_WAVES,
@@ -15,7 +16,7 @@ import {
   steelRatArenaMaxHp,
   steelRatArenaWave,
   steelRatArenaWaveLoot,
-} from '../lib/steelRatArena';
+} from '../lib/books/steelRat/arena/data';
 
 function findMode(modes: readonly BookSingleMode[], id: string): BookSingleMode | undefined {
   for (const mode of modes) {
@@ -189,7 +190,10 @@ test('arena plugin starts wave 1, transitions to shop on victory, and allows pur
   assert.equal(steelRatArenaPlugin.reduce(state, { type: 'buy', payload: { id: 'armor' } }, ctx).state.armor, true);
   state = { ...state, money: 100 };
   assert.equal(steelRatArenaPlugin.reduce(state, { type: 'buy', payload: { id: 'sword' } }, ctx).state.weapons.includes('sword'), true);
-  assert.equal(steelRatArenaPlugin.reduce(state, { type: 'buy', payload: { id: 'medkit' } }, ctx).state.inventory.medkit, 2);
+  state = steelRatArenaPlugin.reduce(state, { type: 'buy', payload: { id: 'medkit' } }, ctx).state;
+  assert.equal(state.inventory.medkit, 2);
+  state = steelRatArenaPlugin.reduce(state, { type: 'next-wave' }, ctx).state;
+  assert.equal(state.battle?.itemCharges?.medkit, 2);
 });
 
 test('arena next wave uses purchased armor and carries hp', () => {
@@ -235,7 +239,7 @@ test('arena defeat ends the run and restart resets it', () => {
 
 test('arena starts through the plugin host and exposes the arena presentation', () => {
   const game = steelRatBookAdapter.prepareGame(core(), 'arena', false).game;
-  let session = createSession(game.story, 1, createBuiltinRegistry());
+  let session = createSession(game.story, 1, createGenericRegistry(game.runtimePlugins));
   session = dispatch(session, { type: 'activity.start' });
   const before = session.state.activity;
   assert.ok(before);
@@ -263,4 +267,12 @@ test('arena final boss wave ends the run in victory', () => {
   state = winCurrentWave(state, ctx);
   assert.equal(state.phase, 'victory');
   assert.equal(state.waveNumber, 10);
+});
+
+test('steel-rat arena validates its nested brawl config', () => {
+  const { config } = arenaConfig();
+  assert.ok(steelRatArenaPlugin.validate);
+  assert.deepEqual(steelRatArenaPlugin.validate(config), []);
+  const invalid = { ...config, brawl: { ...config.brawl, characters: {} } };
+  assert.ok(steelRatArenaPlugin.validate(invalid).some((message) => message.startsWith('brawl.wave1.')));
 });

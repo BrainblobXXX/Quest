@@ -1,12 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  brawlPlugin,
-  type BrawlConfig,
-  type BrawlParticipant,
-  type BrawlState,
-  type PluginContext,
-} from '../lib/core';
+import type { PluginContext } from '../lib/core';
+import { brawlPlugin, type BrawlConfig, type BrawlParticipant, type BrawlState } from '../lib/mechanics';
 
 function seqRng(values: number[], fallback = 0.9): () => number {
   let index = 0;
@@ -660,6 +655,44 @@ test('participants up to 4 on each side get unique instances', () => {
   assert.equal(state.order.length, 8);
   assert.equal(state.participants.filter((item) => item.name === 'Player 1').length, 1);
   assert.equal(state.participants.filter((item) => item.name === 'Enemy 4').length, 1);
+});
+
+test('brawl validation requires characters/abilities and checks the default party', () => {
+  const validate = brawlPlugin.validate;
+  assert.ok(validate);
+  assert.deepEqual(validate(makeConfig()), []);
+  const noCharacters = makeConfig({ characters: undefined });
+  assert.ok(validate(noCharacters).some((message) => message.includes('characters must be')));
+  const noAbilities = makeConfig({ abilities: undefined });
+  assert.ok(validate(noAbilities).some((message) => message.includes('abilities must be an object')));
+  const enemyOnly = makeConfig({ characters: { enemy: makeConfig().characters!.enemy } });
+  assert.ok(validate(enemyOnly).some((message) => message.includes('unknown character: player')));
+});
+
+test('brawl parameterizes controlled character and armor equipment', () => {
+  const base = makeConfig();
+  const config = makeConfig({
+    party: undefined,
+    playerCharacterId: 'hero',
+    armoredPlayerCharacterId: 'hero_armored',
+    playerArmorItemIds: ['vest', 'helm'],
+    equipmentAbilities: { vest: ['punch'] },
+    characters: {
+      ...base.characters,
+      hero: { name: 'Hero', hp: 3, abilities: ['heavy'] },
+      hero_armored: { name: 'Hero Armored', hp: 5, abilities: ['heavy'] },
+    },
+  } as Partial<BrawlConfig>);
+  const armored = create(config, makeContext(seqRng([]), { items: { vest: { count: 1 }, helm: { count: 1 } } }));
+  const armoredHero = participant(armored, 'party');
+  assert.equal(armoredHero.characterId, 'hero_armored');
+  assert.equal(armoredHero.controlled, true);
+  assert.ok(armoredHero.abilities.includes('punch'));
+
+  const plain = create(config, makeContext(seqRng([])));
+  const plainHero = participant(plain, 'party');
+  assert.equal(plainHero.characterId, 'hero');
+  assert.equal(plainHero.controlled, true);
 });
 
 test('legacy tavern medkit config migrates to reusable full heal', () => {

@@ -23,7 +23,7 @@
 
 ## 1. Контекст и текущие факты
 
-- Тесты: `304/304` проходят.
+- Тесты: `417/417` проходят.
 - Валидация пакетов: все 6 пакетов (`rybalka`, `zombie-blood`, `duel-fight`,
   `magik-battle`, `steel-rat`, `taphophobia`) проходят.
 - `magik-battle` — **замороженная демка** тактического режима. Ждёт отдельного
@@ -69,7 +69,7 @@
 |---|---|---|---|---|
 | NEW-1 | P2 | «Тафофобия»: 85 сюжетных сцен недостижимы из `prologue`, включая **33 концовки** и **40 сцен без входящих ссылок** | `games/taphophobia/story.yaml` | **Отложено.** 6 сцен «Об авторах» доступны через меню — это не дефект. Остальные 85 — потерянный/забытый контент; причина — не решено поведение механик, а не ядро. Примеры: `p20`, `p23`, `p33`, `p39`, `p57`, `p61`, `p69`, `p163`, `oxygen_death`, `warn_breath`. |
 | NEW-2 | P1 | «Стальная крыса»: сцена `rules` не подключена; авторское «Введение и правила» не показывается | `games/steel-rat/story.yaml#L288`, `lib/coreInstructions.ts` | Модалка правил использует общий текст «Как читать книгу-игру». |
-| NEW-3 | P1 | «Стальная крыса»: 404 на `assets/sounds/enemies/dog.mp3` и `assets/sounds/weapons/pistol.mp3` | звуковые мапы в `lib/core/plugins/zombieCombat.ts` + отсутствие файлов в пакете | Симптом: предзагрузка звуков не ограничена пакетом и не проверяется манифестом. |
+| NEW-3 | P1 | «Стальная крыса»: 404 на `assets/sounds/enemies/dog.mp3` и `assets/sounds/weapons/pistol.mp3` | звуковые мапы в `lib/books/zombie/plugins/zombieCombat.ts` + отсутствие файлов в пакете | Симптом: предзагрузка звуков не ограничена пакетом и не проверяется манифестом. |
 | NEW-4 | P2 | «Файтинг на районе»: `chapter_7_pending` — недостижимая сцена-заглушка с `ending: true` | `games/duel-fight/story.yaml` | `network_*`/`bot_*` достижимы из меню и не считаются дефектом. |
 | NEW-5 | P2 | «Рыбалка»: загрузка книги из библиотеки до главного меню 5–7 с | загрузчик/каталог | Перфоманс-долг, не блокер, но заметен игроку. |
 | NEW-6 | P1 | Per-book CSS: мобильные хотфиксы тактики/мини-игр расползлись по `theme.css` и `app/globals.css` | `games/magik-battle/theme.css`, `app/globals.css` | Нужна токенизированная тема + регрессионные скриншоты вместо точечных `@media`. |
@@ -238,7 +238,7 @@
 ## Приложение A — Сеть: разбор проблем
 
 Актуально по `lib/room/CoreRoomAdapter.ts`, `lib/net/peer.ts`,
-`lib/core/plugins/duel-team/plugin.ts`, `lib/core/plugins/duel-competition/plugin.ts`.
+`lib/mechanics/duel-team/plugin.ts`, `lib/books/rybalka/plugins/duel-competition/plugin.ts`.
 
 ### NET-1 — нет привязки действия к отправителю (P0)
 

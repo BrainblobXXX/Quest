@@ -51,7 +51,7 @@ function startActivityRefInternal(
   const plugin = registry.get(ref.type, ref.version);
   if (!plugin) throw new CoreStoryError('E_PLUGIN_MISSING', ref.type);
   const config = activityConfig(story, ref);
-  const validation = [...(plugin.validate?.(config) ?? []), ...validatePluginConfig(plugin.manifest.id, config)];
+  const validation = [...(plugin.validate?.(config) ?? []), ...validatePluginConfig(plugin.manifest.id, config, plugin.configSchema)];
   if (validation.length > 0) {
     throw new CoreStoryError('E_PLUGIN_CONFIG', validation.join('; '));
   }

@@ -1,1 +1,1 @@
-export * from '@/lib/core/plugins/duel-arena/types';
+export * from '@/lib/mechanics/duel-arena/types';

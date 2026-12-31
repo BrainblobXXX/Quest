@@ -8,7 +8,9 @@ import { useBookTheme } from '@/lib/useBookTheme';
 import type { LoadedCoreGame } from '@/lib/games-core';
 import type { BookAdapter } from '@/lib/books/adapter';
 import { planStoryFreshStart, planStoryRestart, selectionClearsStorySave } from '@/lib/books/flow';
-import type { BookConfig, BookOptionDef, BookSelect, BookSingleMode } from '@/lib/books/types';
+import { validatePreparedGame } from '@/lib/books/prepared';
+import type { BookConfig, BookOptionDef, BookSelect } from '@/lib/books/types';
+import { activeMenu, findSingleMode, popNestedMenu, pushNestedMenu, type MenuFrame, type MenuStack } from '@/lib/books/menu';
 
 type ShellScreen = 'menu' | 'single' | 'story-save' | 'options' | 'select' | 'network' | 'game' | 'authors';
 
@@ -17,17 +19,6 @@ type StartState = { modeId: string; resume: boolean; key: number; selection?: st
 const BACK = 'НАЗАД';
 const OPTIONS_LABEL = 'ОПЦИИ';
 const STORY_SAVE_ITEMS = ['ПРОДОЛЖИТЬ', 'НАЧАТЬ ЗАНОВО', BACK];
-
-function findSingleMode(modes: readonly BookSingleMode[], id: string): BookSingleMode | undefined {
-  for (const mode of modes) {
-    if (mode.id === id) return mode;
-    if (mode.kind === 'menu') {
-      const nested = findSingleMode(mode.items, id);
-      if (nested) return nested;
-    }
-  }
-  return undefined;
-}
 
 type OptionItem = { key: string; label: string; choose: () => void };
 
@@ -69,12 +60,30 @@ export function BookShell({
   const [screen, setScreen] = useState<ShellScreen>('menu');
   const [menuIndex, setMenuIndex] = useState(0);
   const [singleIndex, setSingleIndex] = useState(0);
-  const [menuStack, setMenuStack] = useState<readonly { label: string; items: readonly BookSingleMode[] }[]>([]);
+  const [menuStack, setMenuStack] = useState<MenuStack>([]);
   const [saveIndex, setSaveIndex] = useState(0);
   const [optionsIndex, setOptionsIndex] = useState(0);
   const [selectMode, setSelectMode] = useState<{ modeId: string; select: BookSelect } | null>(null);
   const [selectIndex, setSelectIndex] = useState(0);
   const [start, setStart] = useState<StartState | null>(null);
+  const [saveClearedKey, setSaveClearedKey] = useState<number | null>(null);
+
+  const preparedGame = useMemo(() => {
+    if (screen !== 'game' || !start) return null;
+    return adapter.prepareGame(core, start.modeId, start.resume, start.selection, start.selectionFlags);
+  }, [adapter, core, screen, start]);
+  const preparedErrors = useMemo(
+    () => (preparedGame ? validatePreparedGame(preparedGame) : []),
+    [preparedGame],
+  );
+
+  useEffect(() => {
+    if (screen !== 'game' || !preparedGame || preparedErrors.length > 0) return;
+    if (!preparedGame.clearSave) return;
+    if (start && saveClearedKey === start.key) return;
+    clearCoreSession(preparedGame.game.story.id);
+    setSaveClearedKey(start?.key ?? null);
+  }, [screen, preparedGame, preparedErrors, start, saveClearedKey]);
 
   const menuItems = useMemo(() => {
     const items: string[] = [config.singleLabel];
@@ -82,12 +91,10 @@ export function BookShell({
     return items;
   }, [config]);
 
-  const activeMenu = menuStack.length > 0
-    ? menuStack[menuStack.length - 1]
-    : { label: 'ОДИНОЧНАЯ ИГРА', items: config.singleModes };
+  const currentMenu: MenuFrame = activeMenu(menuStack, config.singleModes);
   const singleItems = useMemo(() => {
     const hasSave = hasCoreSave(core.story.id);
-    const items = activeMenu.items.map((mode) => (
+    const items = currentMenu.items.map((mode) => (
       mode.kind === 'story' && hasSave && mode.label === 'НАЧАТЬ ИСТОРИЮ'
         ? 'ИСТОРИЯ'
         : mode.label
@@ -95,7 +102,7 @@ export function BookShell({
     if (menuStack.length === 0 && config.options.length) items.push(OPTIONS_LABEL);
     items.push(BACK);
     return items;
-  }, [activeMenu, config.options.length, core.story.id, menuStack.length]);
+  }, [currentMenu, config.options.length, core.story.id, menuStack.length]);
 
   const optionItems = buildOptionItems(config.options, adapter);
 
@@ -156,10 +163,10 @@ export function BookShell({
   }, [core.story.id, startStoryFresh]);
 
   const chooseSingle = useCallback((index: number) => {
-    const mode = activeMenu.items[index];
+    const mode = currentMenu.items[index];
     if (mode) {
       if (mode.kind === 'menu') {
-        setMenuStack((current) => [...current, { label: mode.label, items: mode.items }]);
+        setMenuStack((current) => pushNestedMenu(current, mode));
         setSingleIndex(0);
         return;
       }
@@ -173,19 +180,19 @@ export function BookShell({
       }
       return;
     }
-    const offset = activeMenu.items.length;
+    const offset = currentMenu.items.length;
     if (menuStack.length === 0 && config.options.length > 0 && index === offset) {
       setOptionsIndex(0);
       setScreen('options');
       return;
     }
     if (menuStack.length > 0) {
-      setMenuStack((current) => current.slice(0, -1));
+      setMenuStack((current) => popNestedMenu(current));
       setSingleIndex(0);
     } else {
       setScreen('menu');
     }
-  }, [activeMenu, config.options.length, menuStack.length, beginStory, startGame]);
+  }, [currentMenu, config.options.length, menuStack.length, beginStory, startGame]);
 
   const chooseSave = useCallback((index: number) => {
     if (index === 0) {
@@ -238,7 +245,7 @@ export function BookShell({
         event.preventDefault();
         if (screen === 'menu') onExit();
         else if (screen === 'single' && menuStack.length > 0) {
-          setMenuStack((current) => current.slice(0, -1));
+          setMenuStack((current) => popNestedMenu(current));
           setSingleIndex(0);
         } else setScreen(screen === 'options' || screen === 'story-save' ? 'single' : 'menu');
       }
@@ -332,9 +339,9 @@ export function BookShell({
     );
   }
 
-  if (screen === 'game' && start) {
+  if (screen === 'game' && start && preparedGame) {
     const mode = findSingleMode(config.singleModes, start.modeId);
-    const prepared = adapter.prepareGame(core, start.modeId, start.resume, start.selection, start.selectionFlags);
+    const prepared = preparedGame;
     const isStandalone = mode && mode.kind !== 'story';
     const restartGame = () => {
       // После «ПРОДОЛЖИТЬ» выбранная героиня неизвестна (её нет в start):
@@ -353,6 +360,21 @@ export function BookShell({
     const gameOnExit = isStandalone
       ? () => { setStart(null); setSingleIndex(0); setScreen('single'); }
       : onExit;
+    if (preparedErrors.length > 0) {
+      return (
+        <div className="duel-menu">
+          <div className="duel-header">
+            <div>
+              <div className="duel-kicker">{config.kicker}</div>
+              <h1>ОШИБКА ПОДГОТОВКИ РЕЖИМА</h1>
+            </div>
+            <button type="button" className="duel-button is-ghost" onClick={gameOnExit}>← НАЗАД</button>
+          </div>
+          <div className="duel-hint">{preparedErrors.join('; ')}</div>
+        </div>
+      );
+    }
+    if (prepared.clearSave && saveClearedKey !== start.key) return null;
     return (
       <CoreGameScreen
         key={start.key}

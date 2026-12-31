@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseDocument } from 'yaml';
-import { parsePackageYaml } from '../lib/core/package';
+import { parsePackageYaml } from '../lib/registry/package';
 import type { DevStoryPatch } from '../lib/dev/patch';
 
 const args = process.argv.slice(2);

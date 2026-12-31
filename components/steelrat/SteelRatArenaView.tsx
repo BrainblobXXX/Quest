@@ -4,8 +4,8 @@ import { useEffect, useRef } from 'react';
 import { CoreView } from '@/components/platform/CoreView';
 import { VitalHud } from '@/components/platform/VitalHud';
 import { focusAndReveal } from '@/lib/focusAndReveal';
-import type { SteelRatArenaViewState } from '@/lib/core';
-import type { SteelRatArenaShopOffer } from '@/lib/steelRatArena';
+import type { SteelRatArenaViewState } from '@/lib/books/steelRat/arena/types';
+import type { SteelRatArenaShopOffer } from '@/lib/books/steelRat/arena/data';
 
 function offerDisabled(offer: SteelRatArenaShopOffer, state: SteelRatArenaViewState): boolean {
   if (state.money < offer.price) return true;

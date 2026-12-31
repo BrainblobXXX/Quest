@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createBuiltinRegistry, createSession, dispatch } from '../lib/core';
+import {  createSession,  dispatch } from '../lib/core';
+import { createGenericRegistry } from '../lib/mechanics';
 import { validateStory } from '../lib/core/story';
 
 function story(scenes: Record<string, unknown>, extra: Record<string, unknown> = {}) {
@@ -15,7 +16,7 @@ function story(scenes: Record<string, unknown>, extra: Record<string, unknown> =
 }
 
 test('goto: mutual onEnter-goto cycle throws controlled E_GOTO_CYCLE instead of stack overflow', () => {
-  const registry = createBuiltinRegistry();
+  const registry = createGenericRegistry();
   const s = story({
     start: { id: 'start', title: 'S', text: '' },
     a: { id: 'a', title: 'A', text: '', onEnter: [{ type: 'goto', scene: 'b' }] },
@@ -39,7 +40,7 @@ test('goto: validateStory reports E_GOTO_CYCLE for an onEnter-goto cycle', () =>
 });
 
 test('bleeding death enters the death scene through enterScene (visited + onEnter)', () => {
-  const registry = createBuiltinRegistry();
+  const registry = createGenericRegistry();
   const s = story(
     {
       start: { id: 'start', title: 'S', text: '', next: 'other' },
@@ -60,7 +61,7 @@ test('bleeding death enters the death scene through enterScene (visited + onEnte
 });
 
 test('effects command with goto performs a real enterScene transition', () => {
-  const registry = createBuiltinRegistry();
+  const registry = createGenericRegistry();
   const s = story({
     start: { id: 'start', title: 'S', text: '' },
     b: { id: 'b', title: 'B', text: '', onEnter: [{ type: 'set_flag', id: 'enteredB', value: true }] },

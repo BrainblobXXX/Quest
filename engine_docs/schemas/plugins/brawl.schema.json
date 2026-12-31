@@ -10,6 +10,12 @@
       "maxItems": 4,
       "items": { "type": "string" }
     },
+    "playerCharacterId": { "type": "string", "minLength": 1 },
+    "armoredPlayerCharacterId": { "type": "string", "minLength": 1 },
+    "playerArmorItemIds": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
     "enemies": {
       "type": "array",
       "minItems": 1,

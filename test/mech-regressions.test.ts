@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { duelPlugin, tacticalPlugin, zombieCombatPlugin } from '../lib/core';
+import { duelPlugin, tacticalPlugin } from '../lib/mechanics';
+import { zombieCombatPlugin } from '../lib/books/zombie/plugins';
 import { duelWinner } from '../lib/rybalkaCompetition';
-import { createUnits, resolveTeam } from '../lib/core/plugins/duel-team/rules';
-import type { DuelTeamConfig, DuelTeamState } from '../lib/core/plugins/duel-team/types';
+import { createUnits, resolveTeam } from '../lib/mechanics/duel-team/rules';
+import type { DuelTeamConfig, DuelTeamState } from '../lib/mechanics/duel-team/types';
 
 test('MECH-1: duel draw keeps player hp unchanged', () => {
   const ctx = { rng: () => 0.5, counters: { skill: 0, hp: 10 } } as never;

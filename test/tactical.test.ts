@@ -1,9 +1,9 @@
 import fs from 'node:fs';
-import { parsePackageYaml } from '../lib/core/package';
+import { parsePackageYaml } from '../lib/registry/package';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createBuiltinRegistry } from '../lib/core/plugins';
-import { tacticalPlugin } from '../lib/core/plugins/tactical';
+import { createGenericRegistry } from '../lib/mechanics';
+import { tacticalPlugin } from '../lib/mechanics/tactical';
 import { hexDistance, hexPath, reachableHexes } from '../lib/core/hex';
 
 test('all magik-battle spells use vector assets', () => {
@@ -47,7 +47,7 @@ test('hex distance and reachable area on a 10x10 board', () => {
 });
 
 test('tactical plugin is registered', () => {
-  const registry = createBuiltinRegistry();
+  const registry = createGenericRegistry();
   assert.equal(registry.get('tactical')?.manifest.presentation, 'tactical');
 });
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { validatePluginConfig } from '../lib/core/plugin-schemas';
+import '../lib/registry/plugins';
 
 test('plugin schema: duel-arena validates config', () => {
   assert.deepEqual(validatePluginConfig('duel-arena', { mode: 'bot' }), []);

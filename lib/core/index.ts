@@ -7,7 +7,6 @@ export * from './plugin';
 export * from './save';
 export * from './plugin-registry';
 export * from './plugin-host';
-export * from './plugins';
 export * from './view';
 export * from './conformance';
 export * from './migrations';

@@ -31,7 +31,7 @@
 
 ## 2. Почему «Рыбалка» — шаблон
 
-В проекте уже есть рабочий образец: [rybalkaFishing.ts](../lib/core/plugins/rybalkaFishing.ts).
+В проекте уже есть рабочий образец: [rybalkaFishing.ts](../lib/books/rybalka/plugins/rybalkaFishing.ts).
 Плагин рыбалки показывает архитектуру, которую можно повторять для
 тафофобных мини-игр:
 

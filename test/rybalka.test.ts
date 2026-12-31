@@ -6,12 +6,11 @@ import {
   createPluginRegistry,
   createSession,
   dispatch,
-  rybalkaFishingPlugin,
   restoreSession,
-  type RybalkaFishingState,
 } from '../lib/core';
-import { parsePackageYaml } from '../lib/core/package';
-import { fishingChanceCells } from '../lib/core/fishingChance';
+import { rybalkaFishingPlugin, type RybalkaFishingState } from '../lib/books/rybalka/plugins';
+import { parsePackageYaml } from '../lib/registry/package';
+import { fishingChanceCells } from '../lib/mechanics/fishingChance';
 import { instructionForCore } from '../lib/coreInstructions';
 
 function failingStopPosition(chance: number): number {

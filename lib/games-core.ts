@@ -1,6 +1,7 @@
 import { parse as parseYaml } from 'yaml';
-import { parsePackageYaml } from './core/package';
+import { parsePackageYaml } from './registry/package';
 import type { CoreStory } from './core';
+import type { RegisteredPlugin } from './core/plugin-registry';
 
 export type LoadedCoreGame = {
   id: string;
@@ -17,6 +18,8 @@ export type LoadedCoreGame = {
   menuOnStart?: boolean;
   /** Книго-специфичные фичи отображения (duelStory/fishing/…). */
   features?: Record<string, boolean>;
+  /** Дополнительные activity-плагины, поставляемые книгой. */
+  runtimePlugins?: readonly RegisteredPlugin[];
 };
 
 /** Загрузить пакет нового формата. null — если game.yaml нет или это старый формат. */

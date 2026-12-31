@@ -1,6 +1,5 @@
 import { applyEffects } from './effects';
 import { evaluateCondition } from './conditions';
-import { builtinPlugins } from './plugins';
 import type { Rng } from '../rng';
 import type {
   CoreActorState,
@@ -351,7 +350,7 @@ export function advance(story: CoreStory, state: CoreState, rng: Rng = Math.rand
   throw new CoreStoryError('E_NO_ADVANCE', `scene ${scene.id} has no advance`);
 }
 
-export function validateStory(story: CoreStory): string[] {
+export function validateStory(story: CoreStory, pluginIds?: ReadonlySet<string>): string[] {
   const errors: string[] = [];
   if (story.format !== 'story/1') errors.push('E_FORMAT');
   if (!story.scenes[story.start]) errors.push(`E_START_MISSING:${story.start}`);
@@ -437,7 +436,7 @@ export function validateStory(story: CoreStory): string[] {
   }
 
   // Ссылки на плагины, предметы, счётчики и актёров.
-  const builtinPluginIds = new Set(builtinPlugins.map((plugin) => plugin.manifest.id));
+  const builtinPluginIds = pluginIds ?? new Set<string>();
   const knownItems = new Set<string>([
     ...Object.keys(story.items ?? {}),
     ...Object.keys(story.initial?.items ?? {}),

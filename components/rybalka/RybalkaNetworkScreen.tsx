@@ -2,14 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RybalkaCompetitionView } from '@/components/rybalka/RybalkaCompetitionView';
-import {
-  createBuiltinRegistry,
-  duelCompetitionPlugin,
-  type CoreState,
-  type CoreStory,
-  type DuelCompetitionState,
-  type DuelCompetitionViewState,
-} from '@/lib/core';
+import { type CoreState, type CoreStory } from '@/lib/core';
+import { duelCompetitionPlugin, rybalkaFishingPlugin, type DuelCompetitionState, type DuelCompetitionViewState } from '@/lib/books/rybalka/plugins';
+import { createGenericRegistry } from '@/lib/mechanics';
 import { CoreRoomGuest, CoreRoomHost } from '@/lib/room/CoreRoomAdapter';
 import { audio } from '@/lib/audio';
 import type { LoadedCoreGame } from '@/lib/games-core';
@@ -17,7 +12,7 @@ import type { PeerRuntimeConfig } from '@/lib/net/peer';
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const makeCode = () => Array.from({ length: 8 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join('');
-const registry = createBuiltinRegistry();
+const registry = createGenericRegistry([rybalkaFishingPlugin, duelCompetitionPlugin]);
 
 type View = 'menu' | 'host' | 'join' | 'game';
 

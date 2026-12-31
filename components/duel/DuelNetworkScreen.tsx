@@ -1,12 +1,15 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createBuiltinRegistry, type CoreState, type CoreViewModel } from '@/lib/core';
+import { type CoreState, type CoreViewModel } from '@/lib/core';
+import { createGenericRegistry } from '@/lib/mechanics';
 import { CoreRoomGuest, CoreRoomHost } from '@/lib/room/CoreRoomAdapter';
 import { audio } from '@/lib/audio';
 import { duelMenuTrackUrls } from '@/lib/duel/soundtrack';
 import { FIGHTER_CHARACTERS, FIGHTER_LABELS, FIGHTER_PORTRAITS, isFighterCharacter } from '@/lib/duel/config';
 import { DuelArenaView } from '@/components/platform/DuelArenaView';
+import type { DuelArenaViewState } from '@/lib/mechanics/duel-arena/types';
+import type { DuelTeamViewState } from '@/lib/mechanics/duel-team/types';
 import { DuelTeamView } from '@/components/platform/DuelTeamView';
 import type { LoadedCoreGame } from '@/lib/games-core';
 import type { FighterCharacter } from '@/lib/duel/types';
@@ -14,7 +17,7 @@ import type { PeerRuntimeConfig } from '@/lib/net/peer';
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const makeCode = () => Array.from({ length: 8 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join('');
-const registry = createBuiltinRegistry();
+const registry = createGenericRegistry();
 const asset = (base: string, path: string) => `${base}${path}`;
 
 type View = 'menu' | 'host' | 'join' | 'select' | 'fight' | 'end';
@@ -401,10 +404,10 @@ export function DuelNetworkScreen({ core, onExit }: { core: LoadedCoreGame; onEx
 
   if (view === 'fight' && duelNode) {
     const fightView = duelNode.type === 'duel-team' ? (
-      <DuelTeamView state={duelNode.state} onAction={sendAction} assetBase={base} localSide={role === 'guest' ? 'enemy' : 'player'} onExit={close} />
+      <DuelTeamView state={duelNode.state as DuelTeamViewState} onAction={sendAction} assetBase={base} localSide={role === 'guest' ? 'enemy' : 'player'} onExit={close} />
     ) : (
       <DuelArenaView
-        state={duelNode.state}
+        state={duelNode.state as DuelArenaViewState}
         onAction={sendAction}
         assetBase={base}
         localSlot={role === 'guest' ? 'guest' : 'host'}

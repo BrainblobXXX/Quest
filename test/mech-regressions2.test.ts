@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { duelArenaPlugin, duelTeamPlugin } from '../lib/core';
-import { COMMENTARY, pickCommentator } from '../lib/core/plugins/duel-arena/commentator';
-import { createUnits, shuffled } from '../lib/core/plugins/duel-team/rules';
-import type { DuelTeamState } from '../lib/core/plugins/duel-team/types';
+import { duelArenaPlugin, duelTeamPlugin } from '../lib/mechanics';
+import { COMMENTARY, pickCommentator } from '../lib/mechanics/duel-arena/commentator';
+import { createUnits, shuffled } from '../lib/mechanics/duel-team/rules';
+import type { DuelTeamState } from '../lib/mechanics/duel-team/types';
 
 const ctx = { rng: () => 0, flags: {}, counters: {}, initialCounters: {}, items: {}, encounters: {}, now: () => 0, getAssetUrl: (p: string) => p } as never;
 

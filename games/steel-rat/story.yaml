@@ -8049,12 +8049,14 @@ scenes:
           y: 0.42
           radius: 0.0975
           centerRadius: 0.02625
+          mobileScale: 2
           sweetSpot: 0.6
         opponentTarget:
           x: 0.75
           y: 0.42
           radius: 0.0975
           centerRadius: 0.02625
+          mobileScale: 2
           sweetSpot: 0.6
         opponent:
           name: РОББИН ГУТ
@@ -8133,6 +8135,7 @@ scenes:
           y: 0.42
           radius: 0.18
           centerRadius: 0.12
+          mobileScale: 1.1
           sweetSpot: 0.6
           lives: 3
           animations:

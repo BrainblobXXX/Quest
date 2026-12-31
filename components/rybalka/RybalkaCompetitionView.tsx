@@ -8,7 +8,7 @@ import type {
   DuelCompetitionRoundResult,
   DuelCompetitionSide,
   DuelCompetitionViewState,
-} from '@/lib/core';
+} from '@/lib/books/rybalka/plugins';
 
 const BITE_FRAMES = ['assets/fishing/bobber-2.webp', 'assets/fishing/bobber-3.webp', 'assets/fishing/bubbles.webp'];
 const CATCH_FRAMES = ['assets/fishing/fight-1.webp'];

@@ -9,13 +9,13 @@ import {
   GAME_ZONES,
   fighterActionDuration,
 } from '@/lib/duel/config';
-import type { BattleScript, DuelArenaState, DuelAction, DuelRoundResult, DuelZone, FighterCharacter } from '@/lib/core/plugins/duel-arena/types';
+import type { BattleScript, DuelArenaState, DuelAction, DuelRoundResult, DuelZone, FighterCharacter } from '@/lib/mechanics/duel-arena/types';
 import { audio } from '@/lib/audio';
 import { DuelFighterSprite } from '@/components/duel/DuelFighterSprite';
 import { DuelBodyTarget } from '@/components/duel/DuelBodyTarget';
 
 type Props = {
-  state: DuelArenaState | import('@/lib/core/plugins/duel-arena/types').DuelArenaViewState;
+  state: DuelArenaState | import('@/lib/mechanics/duel-arena/types').DuelArenaViewState;
   onAction: (action: string, payload?: unknown) => void;
   assetBase: string;
   onExit?: () => void;
