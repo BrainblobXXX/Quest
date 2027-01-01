@@ -3,6 +3,7 @@ import type { CoreViewModel } from '../../../core/view';
 import steelRatArenaSchema from './schema.json';
 import { brawlPlugin, type BrawlConfig, type BrawlState } from '../../../mechanics/brawl';
 import {
+  STEEL_RAT_ARENA_BACKGROUND,
   STEEL_RAT_ARENA_MAX_HP_BONUS,
   STEEL_RAT_ARENA_SHOP,
   STEEL_RAT_ARENA_START_HP,
@@ -68,6 +69,7 @@ function arenaBattleConfig(state: SteelRatArenaState, waveNumber: number, base: 
   ));
   return {
     ...base,
+    background: STEEL_RAT_ARENA_BACKGROUND,
     party: [state.armor ? 'player_armour' : 'player'],
     enemies: wave.enemies,
     characters,

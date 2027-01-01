@@ -10,6 +10,7 @@ import { buildSteelRatArenaCore, steelRatArenaPlugin, steelRatBookAdapter, type 
 import {  createSession,  dispatch,  type PluginContext } from '../lib/core';
 import { createGenericRegistry } from '../lib/mechanics';
 import {
+  STEEL_RAT_ARENA_BACKGROUND,
   STEEL_RAT_ARENA_SHOP,
   STEEL_RAT_ARENA_TOTAL_WAVES,
   STEEL_RAT_ARENA_WAVES,
@@ -275,4 +276,14 @@ test('steel-rat arena validates its nested brawl config', () => {
   assert.deepEqual(steelRatArenaPlugin.validate(config), []);
   const invalid = { ...config, brawl: { ...config.brawl, characters: {} } };
   assert.ok(steelRatArenaPlugin.validate(invalid).some((message) => message.startsWith('brawl.wave1.')));
+});
+
+
+test('arena battles always use the arena backdrop', () => {
+  const { config } = arenaConfig();
+  const ctx = makeContext();
+  const state = steelRatArenaPlugin.createState?.(config, ctx);
+  assert.ok(state);
+  const started = startWave(state, ctx);
+  assert.equal(started.battle?.config.background, STEEL_RAT_ARENA_BACKGROUND);
 });

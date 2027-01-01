@@ -1,5 +1,8 @@
 /** Данные аркады «Арена Сейди-Садистик» (Steel Rat). */
 
+/** Единый задник арены для всех волн. */
+export const STEEL_RAT_ARENA_BACKGROUND = 'assets/game/steelrat-menu-bg.webp';
+
 export type SteelRatArenaWaveDef = {
   wave: number;
   title: string;
