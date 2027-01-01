@@ -1419,6 +1419,7 @@ scenes:
       type: brawl
       autoStart: true
       config:
+        background: assets/game/steelrat-menu-bg.webp
         enemies:
           - arena-brute
         allowItems: false
@@ -3045,6 +3046,7 @@ scenes:
       type: brawl
       autoStart: true
       config:
+        background: assets/dialogue/backgrounds/jungle.webp
         enemies:
           - wolf
         allowItems: false
@@ -3107,6 +3109,7 @@ scenes:
       type: brawl
       autoStart: true
       config:
+        background: assets/dialogue/backgrounds/castle-corridor.webp
         enemies:
           - guard
           - guard
@@ -3737,6 +3740,7 @@ scenes:
       type: brawl
       autoStart: true
       config:
+        background: assets/game/steelrat-menu-bg.webp
         enemies:
           - arena-brute
         allowItems: false
@@ -7421,6 +7425,7 @@ scenes:
       type: brawl
       autoStart: true
       config:
+        background: assets/dialogue/backgrounds/jungle.webp
         enemies:
           - lion
         allowItems: false
@@ -7761,6 +7766,7 @@ scenes:
       type: brawl
       autoStart: true
       config:
+        background: assets/dialogue/backgrounds/forest-road.webp
         party:
           - player
           - betsy
@@ -7788,6 +7794,7 @@ scenes:
       type: brawl
       autoStart: true
       config:
+        background: assets/dialogue/backgrounds/forest-road.webp
         party:
           - player
           - arbutnot
@@ -7822,6 +7829,7 @@ scenes:
       type: brawl
       autoStart: true
       config:
+        background: assets/dialogue/backgrounds/tavern.webp
         enemies:
           - tavern-thugs
           - tavern-thugs
@@ -7845,6 +7853,7 @@ scenes:
       type: brawl
       autoStart: true
       config:
+        background: assets/dialogue/backgrounds/forest-road.webp
         enemies:
           - sly
         allowItems: true
@@ -7869,6 +7878,7 @@ scenes:
       type: brawl
       autoStart: true
       config:
+        background: assets/dialogue/backgrounds/castle-gate.webp
         party:
           - player_armour
         enemies:
@@ -7895,6 +7905,7 @@ scenes:
       type: brawl
       autoStart: true
       config:
+        background: assets/dialogue/backgrounds/castle-corridor.webp
         party:
           - player_armour
         enemies:
@@ -7921,6 +7932,7 @@ scenes:
       type: brawl
       autoStart: true
       config:
+        background: assets/dialogue/backgrounds/forest-crossroads.webp
         party:
           - player
         enemies:
@@ -7947,6 +7959,7 @@ scenes:
       type: brawl
       autoStart: true
       config:
+        background: assets/dialogue/backgrounds/jungle.webp
         enemies:
           - giant
         allowItems: true
@@ -7964,6 +7977,7 @@ scenes:
       type: brawl
       autoStart: true
       config:
+        background: assets/dialogue/backgrounds/forest-road.webp
         enemies:
           - grunt
           - grunt
@@ -7982,6 +7996,7 @@ scenes:
       type: brawl
       autoStart: true
       config:
+        background: assets/dialogue/backgrounds/tavern.webp
         enemies:
           - grunt
           - grunt

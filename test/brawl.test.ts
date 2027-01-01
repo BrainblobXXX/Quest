@@ -733,3 +733,12 @@ test('legacy active fight migrates to a safe pending loss', () => {
   assert.equal(migrated.finish?.scene, 'old-loss');
   assert.equal(migrated.participants.length, 0);
 });
+
+test('brawl view exposes configured scene background for the team stage', () => {
+  const state = create(makeConfig({ background: 'assets/forest.webp' }), makeContext(seqRng([0.1])));
+  const view = brawlPlugin.view?.(state);
+  assert.ok(view);
+  const activity = view.body.find((node) => node.type === 'activity');
+  assert.ok(activity && activity.type === 'activity');
+  assert.equal(activity.layout.stage?.background, 'assets/forest.webp');
+});

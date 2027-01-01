@@ -219,6 +219,7 @@ function buildLayout(state: BrawlState): CoreActivityLayout {
     log: state.log,
     stage: {
       kind: 'brawl',
+      ...(state.config.background ? { background: state.config.background } : {}),
       title: primary?.name ?? text.title,
       detail: actor ? formatText(text, 'turnStart', { actor: actor.name }) : text.title,
       asset: primary?.sprite,

@@ -31,6 +31,8 @@ export type CoreActivityStageSprite = {
 };
 
 export type CoreActivityStage = {
+  /** Фон сцены (например, книга/локация для brawl). */
+  background?: string;
   /** Показывать ли основную сцену/анимацию. */
   showPrimary?: boolean;
   kind: string;

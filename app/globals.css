@@ -10314,12 +10314,34 @@ body.library-preview-open .control-panel::after {
 
 /* Brawl: отряд 1–3 слева (игрок) и 1–3 справа (противники). */
 .brawl-team-stage {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   gap: clamp(28px, 9vw, 132px);
   width: 100%;
   min-width: 0;
+  min-height: clamp(190px, 32vh, 280px);
+  padding: clamp(18px, 2.2vw, 28px) 14px 14px;
+  overflow: hidden;
+  border: 5px solid #eadbb8;
+  background-color: #101a18;
+  background-position: center;
+  background-size: cover;
+  box-shadow: inset 0 0 0 2px #0c0906;
+}
+.brawl-team-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(5, 10, 9, .18), rgba(5, 10, 9, .68));
+  pointer-events: none;
+}
+.brawl-team-side {
+  position: relative;
+  z-index: 1;
 }
 .brawl-team-side {
   display: flex;
@@ -10465,6 +10487,11 @@ body.library-preview-open .control-panel::after {
 /* Четверо противников в таверне: на узких экранах уменьшаем всю сцену,
    чтобы группа помещалась без горизонтального переполнения. */
 @media (max-width: 560px) {
+  .brawl-team-stage {
+    min-height: 170px;
+    padding: 14px 8px 10px;
+    border-width: 4px;
+  }
   .brawl-team-stage[data-enemies="4"] {
     gap: clamp(14px, 4vw, 32px);
   }

@@ -143,8 +143,13 @@ export function BrawlActivityView({ node, onAction, assetBase, assetVersion }: P
   ) : undefined;
 
   const team = layout.stage?.team;
+  const teamBackground = layout.stage?.background;
   const teamStage = team && ((team.party?.length ?? 0) + (team.enemies?.length ?? 0) > 0) ? (
-    <div className="brawl-team-stage" data-enemies={(team.enemies ?? []).length}>
+    <div
+      className="brawl-team-stage"
+      data-enemies={(team.enemies ?? []).length}
+      style={teamBackground ? { backgroundImage: `url(${assetBase}${teamBackground})` } : undefined}
+    >
       {([['party', team.party ?? []], ['enemies', team.enemies ?? []]] as const).map(([side, actors]) => (
         <div key={side} className={`brawl-team-side ${side === 'party' ? 'is-party' : 'is-enemies'}`} data-count={actors.length}>
           {actors.map((actor, index) => {
