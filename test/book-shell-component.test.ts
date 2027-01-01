@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test, { after, before } from 'node:test';
+import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -179,5 +180,37 @@ test('BookShell keeps nested menu stack when returning from standalone mode', as
   await click(mounted.container, 'БОЙ');
   await click(mounted.container, 'GAME');
   assert.match(mounted.container.textContent ?? '', /АРКАДА/);
+  await mounted.unmount();
+});
+
+
+test('BookShell launches a validated zombie arcade mode', async () => {
+  const { parsePackageYaml } = await import('../lib/registry/package');
+  const { BOOKS } = await import('../lib/books/registry');
+  const { zombieBookAdapter } = await import('../lib/books/zombie');
+  const parsed = parsePackageYaml(
+    readFileSync('games/zombie-blood/game.yaml', 'utf8'),
+    readFileSync('games/zombie-blood/story.yaml', 'utf8'),
+  );
+  assert.equal(parsed.ok, true, parsed.errors.join('; '));
+  if (!parsed.ok) return;
+  const parsedCore: LoadedCoreGame = {
+    id: parsed.package.manifest.id,
+    title: parsed.package.manifest.title,
+    story: parsed.package.story,
+    assetBase: '/api/games/zombie-blood/',
+    assetVersion: '1',
+  };
+  const mounted = await mount(createElement(BookShell, {
+    core: parsedCore,
+    config: BOOKS['zombie-blood'],
+    adapter: zombieBookAdapter,
+    onExit: () => {},
+    renderGame: () => createElement('div', { 'data-testid': 'game' }, 'ZOMBIE_ARCADE'),
+  }));
+  await click(mounted.container, 'ОДИНОЧНАЯ ИГРА');
+  await click(mounted.container, 'АРКАДА');
+  assert.doesNotMatch(mounted.container.textContent ?? '', /ОШИБКА ПОДГОТОВКИ РЕЖИМА/);
+  assert.match(mounted.container.textContent ?? '', /ZOMBIE_ARCADE/);
   await mounted.unmount();
 });
