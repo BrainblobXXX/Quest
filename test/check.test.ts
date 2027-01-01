@@ -49,11 +49,36 @@ test('roll-under bonus and penalty dice pick the best/worst tens die', () => {
   assert.equal(penalty.state.total, 26);
 });
 
+test('opposed check compares both rolls plus their stats', () => {
+  const result = resolveCheck(
+    { mode: 'opposed', formula: '1d6', stat: 'attack', opponentStat: 'defense', success: 'ok', failure: 'bad' },
+    seq([0.5, 0.1]),
+    { attack: 5, defense: 2 },
+  );
+  assert.equal(result.state.total, 9);
+  assert.equal(result.state.opponentTotal, 3);
+  assert.equal(result.state.success, true);
+  assert.ok(result.effects.some((effect) => effect.type === 'goto' && effect.scene === 'ok'));
+});
+
+test('opposed check treats ties as failure by default and can opt into success', () => {
+  const tieRng = () => seq([0.5, 0.5]);
+  const config = { mode: 'opposed' as const, formula: '1d6', stat: 'a', opponentStat: 'b' };
+  const lost = resolveCheck(config, tieRng(), { a: 2, b: 2 });
+  assert.equal(lost.state.total, 6);
+  assert.equal(lost.state.opponentTotal, 6);
+  assert.equal(lost.state.success, false);
+  const won = resolveCheck({ ...config, tie: 'success' }, tieRng(), { a: 2, b: 2 });
+  assert.equal(won.state.success, true);
+});
+
 test('check validation preserves roll-over and requires a numeric difficulty for it', () => {
   assert.deepEqual(checkPlugin.validate?.({ formula: '1d6', difficulty: 5 }), []);
   assert.ok((checkPlugin.validate?.({ formula: '1d6' }) ?? []).some((message) => message.includes('difficulty')));
   assert.deepEqual(checkPlugin.validate?.({ mode: 'rollUnder', formula: '1d100', stat: 'skill', difficulty: 'hard' }), []);
   assert.ok((checkPlugin.validate?.({ mode: 'rollUnder', formula: '1d100' }) ?? []).some((message) => message.includes('stat')));
+  assert.ok((checkPlugin.validate?.({ mode: 'opposed', formula: '1d6', stat: 'a' }) ?? []).some((message) => message.includes('opponentStat')));
+  assert.deepEqual(checkPlugin.validate?.({ mode: 'opposed', formula: '1d6', stat: 'a', opponentStat: 'b' }), []);
 });
 
 test('story roll adds its stat before selecting a range outcome', () => {

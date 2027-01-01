@@ -24,6 +24,8 @@ export type CoreManifest = {
   plugins?: Record<string, Record<string, unknown>>;
   soundtrack?: CoreSoundtrack;
   initial?: CoreStory['initial'];
+  /** Коды-смещения из codes.yaml / game.yaml. */
+  codes?: CoreStory['codes'];
 };
 
 export type CoreStoryFile = {
@@ -38,6 +40,8 @@ export type CoreStoryFile = {
   map?: CoreMap;
   items?: Record<string, CoreItemDef>;
   bleeding?: import('./types').CoreBleeding;
+  codes?: CoreStory['codes'];
+  globalTransitions?: CoreStory['globalTransitions'];
   scenes: Record<string, CoreScene>;
 };
 
@@ -103,6 +107,9 @@ function readManifest(raw: unknown): CoreManifest {
     ...(value.initial && typeof value.initial === 'object' && !Array.isArray(value.initial)
       ? { initial: value.initial as CoreStory['initial'] }
       : {}),
+    ...(value.codes && typeof value.codes === 'object' && !Array.isArray(value.codes)
+      ? { codes: value.codes as CoreStory['codes'] }
+      : {}),
   };
 }
 
@@ -140,6 +147,12 @@ function readStory(raw: unknown): CoreStoryFile {
       : {}),
     ...(value.bleeding && typeof value.bleeding === 'object' && !Array.isArray(value.bleeding)
       ? { bleeding: value.bleeding as import('./types').CoreBleeding }
+      : {}),
+    ...(value.codes && typeof value.codes === 'object' && !Array.isArray(value.codes)
+      ? { codes: value.codes as CoreStory['codes'] }
+      : {}),
+    ...(Array.isArray(value.globalTransitions)
+      ? { globalTransitions: value.globalTransitions as CoreStory['globalTransitions'] }
       : {}),
     scenes: scenes as Record<string, CoreScene>,
   };
@@ -213,6 +226,8 @@ export function assemblePackage(rawManifest: unknown, rawStory: unknown, pluginC
       ...(storyFile.map ? { map: storyFile.map } : {}),
       ...(storyFile.items ? { items: storyFile.items } : {}),
       ...(storyFile.bleeding ? { bleeding: storyFile.bleeding } : {}),
+      ...(storyFile.codes ?? manifest.codes ? { codes: storyFile.codes ?? manifest.codes } : {}),
+      ...(storyFile.globalTransitions ? { globalTransitions: storyFile.globalTransitions } : {}),
       scenes: storyFile.scenes,
     };
     const errors = validateStoryPackage(story, pluginCatalog);

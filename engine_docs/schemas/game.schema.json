@@ -54,6 +54,19 @@
         "type": "object"
       }
     },
+    "codes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["title", "offset"],
+        "properties": {
+          "title": { "type": "string" },
+          "offset": { "type": "integer" },
+          "base": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
     "initial": {
       "type": "object",
       "properties": {

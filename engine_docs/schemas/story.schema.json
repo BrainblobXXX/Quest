@@ -17,6 +17,33 @@
         "type": "string"
       }
     },
+    "codes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["title", "offset"],
+        "properties": {
+          "title": { "type": "string" },
+          "offset": { "type": "integer" },
+          "base": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "globalTransitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["if", "to"],
+        "properties": {
+          "id": { "type": "string" },
+          "if": { "$ref": "#/$defs/condition" },
+          "to": { "type": "string" },
+          "once": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    },
     "transitionCost": {
       "type": "object",
       "properties": {
@@ -243,6 +270,9 @@
       "properties": {
         "id": {
           "type": "string"
+        },
+        "code": {
+          "type": "number"
         },
         "title": {
           "type": "string"

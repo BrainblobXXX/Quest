@@ -197,6 +197,14 @@ export function applyEffect(state: CoreState, effect: CoreEffect, items?: Readon
     case 'goto':
       return { ...state, scene: effect.scene };
 
+    case 'remember_scene':
+      return { ...state, memory: { ...(state.memory ?? {}), [effect.id]: state.scene } };
+
+    case 'learn_code': {
+      const known = state.knownCodes ?? [];
+      return known.includes(effect.id) ? state : { ...state, knownCodes: [...known, effect.id] };
+    }
+
     case 'status':
       return { ...state, status: effect.status };
 

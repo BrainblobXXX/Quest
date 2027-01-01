@@ -5,7 +5,7 @@
   "properties": {
     "formula": { "type": "string" },
     "stat": { "type": "string" },
-    "mode": { "enum": ["rollOver", "rollUnder"] },
+    "mode": { "enum": ["rollOver", "rollUnder", "opposed"] },
     "difficulty": {
       "oneOf": [
         { "type": "number" },
@@ -13,6 +13,8 @@
       ]
     },
     "bonusDice": { "type": "integer", "minimum": 0 },
+    "opponentStat": { "type": "string" },
+    "tie": { "enum": ["success", "failure"] },
     "penaltyDice": { "type": "integer", "minimum": 0 },
     "label": { "type": "string" },
     "success": { "type": "string" },

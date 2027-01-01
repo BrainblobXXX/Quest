@@ -95,12 +95,18 @@ state-machine, а вложенный бой/раунды делегируют с
   `regular`, `hard` (`floor(stat/2)`) или `extreme` (`floor(stat/5)`). Без `stat`
   можно задать числовую абсолютную цель; `formula` по умолчанию `1d100`.
 - `bonusDice` / `penaltyDice` (только `rollUnder`) добавляют десятки d100 и
-  выбирают лучшую/худшую десятку.
+  выбирают лучшую/худшую десятку;
+- `opposed` сравнивает `бросок + stat` с `бросок + opponentStat`; ничья по
+  умолчанию — провал (`tie: success` меняет правило).
 
 У сцены `roll` появился необязательный `stat`: значение счётчика прибавляется к
 результату броска перед выбором диапазона `outcomes`. `roll_counter` умеет
 `mode: subtract` — вычесть результат кубика из счётчика. Стартовые броски
 (`stats[].roll`) и `CoreInitialRoll` уважают `formula`, включая `1d100`.
+
+Коды-смещения (`codes`, `learn_code`, `code.use`), глобальные переходы
+`globalTransitions` и динамические target-строки описаны в
+[CORE_PRIMITIVES.md](CORE_PRIMITIVES.md).
 
 ### Brawl
 

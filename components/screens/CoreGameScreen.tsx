@@ -196,6 +196,8 @@ export default function CoreGameScreen({
   const [hitFlash, setHitFlash] = useState(false);
   const [healFlash, setHealFlash] = useState(false);
   const [inventoryOpen, setInventoryOpen] = useState(false);
+  const [codesOpen, setCodesOpen] = useState(false);
+  const [codeNotice, setCodeNotice] = useState<string | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [devActive, setDevActive] = useState(false);
@@ -915,6 +917,24 @@ export default function CoreGameScreen({
         icon: core.story.items?.[id]?.icon,
       })),
   ];
+  const storyCodes = core.story.codes ?? {};
+  const knownCodes = (session.state.knownCodes ?? [])
+    .map((id) => ({ id, ...storyCodes[id] }))
+    .filter((code) => code.title);
+  const hasStoryCodes = Object.keys(storyCodes).length > 0;
+
+  const useKnownCode = (codeId: string) => {
+    const next = dispatch(session, { type: 'code.use', code: codeId });
+    setSession(next);
+    const last = next.events.at(-1);
+    if (last?.type === 'code.unavailable') {
+      setCodeNotice('ЗДЕСЬ ЭТО НЕ РАБОТАЕТ');
+    } else {
+      setCodeNotice(null);
+      if (next.state.scene !== session.state.scene) setCodesOpen(false);
+    }
+  };
+
   const visibleDialogueItemChanges = itemChanges.filter((change) =>
     !scene.dialogue
     || (!sceneAddedItemIds.has(change.id) && change.delta >= 0)
@@ -1414,10 +1434,22 @@ export default function CoreGameScreen({
             DEV
           </button>
         )}
+        {hasStoryCodes && (
+          <button
+            type="button"
+            className={`inventory-toggle${codesOpen ? ' is-open' : ''}`}
+            onClick={() => { setCodesOpen((value) => !value); setInventoryOpen(false); }}
+            aria-expanded={codesOpen}
+            aria-label="Коды"
+            title="Коды"
+          >
+            КОДЫ
+          </button>
+        )}
         <button
           type="button"
           className={`inventory-toggle${inventoryOpen ? ' is-open' : ''}`}
-          onClick={() => setInventoryOpen((value) => !value)}
+          onClick={() => { setInventoryOpen((value) => !value); setCodesOpen(false); }}
           aria-expanded={inventoryOpen}
           aria-label="Инвентарь"
           title="Инвентарь"
@@ -1439,6 +1471,25 @@ export default function CoreGameScreen({
               <span className="count">{item.count}</span>
             </div>
           ))}
+        </div>
+      )}
+
+      {codesOpen && (
+        <div className="inventory-panel core-lamp-inventory-panel" aria-label="Коды">
+          {knownCodes.length === 0 ? (
+            <div className="inventory-empty">КОДОВ НЕТ</div>
+          ) : knownCodes.map((code) => (
+            <button
+              type="button"
+              className="inventory-row core-lamp-inventory-row"
+              key={code.id}
+              onClick={() => useKnownCode(code.id)}
+            >
+              <span>{code.title.toUpperCase()}</span>
+              <span className="count">{code.offset > 0 ? `+${code.offset}` : code.offset}</span>
+            </button>
+          ))}
+          {codeNotice && <div className="inventory-empty">{codeNotice}</div>}
         </div>
       )}
 

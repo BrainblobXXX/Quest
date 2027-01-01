@@ -10,6 +10,7 @@ import type {
   CoreSceneProp,
   CoreState,
   CoreStory,
+  CoreEvent,
 } from './types';
 
 function walkConditionRefs(condition: CoreCondition | undefined, visit: (condition: CoreCondition) => void): void {
@@ -134,6 +135,7 @@ export function createState(story: CoreStory): CoreState {
     initialRollDone: false,
     initialCounters: resolveInitialCounters(story),
     pluginState: {},
+    knownCodes: [],
     encounters: Object.fromEntries(
       Object.entries(story.encounters ?? {}).map(([id, encounter]) => [
         id,
@@ -147,6 +149,98 @@ export function createState(story: CoreStory): CoreState {
       ]),
     ),
   };
+}
+
+function sceneCode(scene: CoreScene): number | undefined {
+  if (typeof scene.code === 'number' && Number.isFinite(scene.code)) return scene.code;
+  if (/^\d+$/.test(scene.id)) return Number(scene.id);
+  return undefined;
+}
+
+function sceneByCode(story: CoreStory, code: number): string | undefined {
+  const direct = story.scenes[String(code)];
+  if (direct) return direct.id;
+  return Object.values(story.scenes).find((scene) => scene.code === code)?.id;
+}
+
+export function isDynamicTarget(target: string): boolean {
+  return target.startsWith('@') || /^[+-]\d+$/.test(target);
+}
+
+/** Resolve plain scene id, @memory slot or +N/-N paragraph offset. */
+export function resolveSceneTarget(story: CoreStory, state: CoreState, target: string): string {
+  if (target.startsWith('@')) {
+    const slot = target.slice(1);
+    const stored = state.memory?.[slot];
+    if (!stored) throw new CoreStoryError('E_SCENE_MEMORY_MISSING', `memory slot ${slot}`);
+    if (!story.scenes[stored]) throw new CoreStoryError('E_SCENE_MISSING', `stored scene ${stored}`);
+    return stored;
+  }
+  if (/^[+-]\d+$/.test(target)) {
+    const current = story.scenes[state.scene];
+    const code = current ? sceneCode(current) : undefined;
+    if (code === undefined) throw new CoreStoryError('E_TARGET_OFFSET', `scene ${state.scene} has no numeric code`);
+    const nextCode = code + Number(target);
+    const id = sceneByCode(story, nextCode);
+    if (!id) throw new CoreStoryError('E_SCENE_MISSING', `offset ${target} from ${state.scene} -> ${nextCode}`);
+    return id;
+  }
+  return target;
+}
+
+export function useCode(
+  story: CoreStory,
+  state: CoreState,
+  codeId: string,
+  rng: Rng = Math.random,
+): { state: CoreState; target?: string; error?: string } {
+  const code = story.codes?.[codeId];
+  if (!code || !(state.knownCodes ?? []).includes(codeId)) {
+    return { state, error: 'E_CODE_UNKNOWN' };
+  }
+  const baseScene = code.base ? story.scenes[code.base] : story.scenes[state.scene];
+  const baseCode = baseScene ? sceneCode(baseScene) : undefined;
+  if (baseCode === undefined) return { state, error: 'E_CODE_UNAVAILABLE' };
+  const target = sceneByCode(story, baseCode + code.offset);
+  if (!target) return { state, error: 'E_CODE_TARGET_MISSING' };
+  return { state: enterScene(story, state, target, rng), target };
+}
+
+/** Проверяет story.globalTransitions после изменения состояния. */
+export function applyGlobalTransitions(
+  story: CoreStory,
+  state: CoreState,
+  rng: Rng = Math.random,
+): { state: CoreState; events: CoreEvent[] } {
+  const transitions = story.globalTransitions ?? [];
+  if (!transitions.length || state.status !== 'active' || state.activity?.status === 'active') {
+    return { state, events: [] };
+  }
+  let current = state;
+  const events: CoreEvent[] = [];
+  const fired = new Set(current.firedTransitions ?? []);
+  for (let depth = 0; depth < 16; depth += 1) {
+    const trigger = transitions.find((item) => {
+      const id = item.id ?? item.to;
+      if (item.once && fired.has(id)) return false;
+      return evaluateCondition(current, item.if);
+    });
+    if (!trigger) break;
+    const id = trigger.id ?? trigger.to;
+    const from = current.scene;
+    const target = resolveSceneTarget(story, current, trigger.to);
+    if (target === from) {
+      if (trigger.once) fired.add(id);
+      break;
+    }
+    current = enterScene(story, current, target, rng);
+    events.push({ type: 'triggered', transition: id, from, to: current.scene });
+    if (trigger.once) fired.add(id);
+  }
+  if (fired.size !== (current.firedTransitions?.length ?? 0)) {
+    current = { ...current, firedTransitions: [...fired] };
+  }
+  return { state: current, events };
 }
 
 /**
@@ -214,6 +308,7 @@ export function enterScene(
     gotoChain?: readonly string[];
   },
 ): CoreState {
+  id = resolveSceneTarget(story, state, id);
   const enterDepth = options?.enterDepth ?? 0;
   if (enterDepth > 64) throw new CoreStoryError('E_GOTO_CYCLE', `transition recursion too deep at scene ${id}`);
   const gotoChain = options?.gotoChain ?? [];
@@ -314,8 +409,9 @@ export function choose(story: CoreStory, state: CoreState, choiceId: string, rng
 
   let next = applyEffects(state, choice.effects, story.items, rng);
   if (choice.openProp) next = markPropOpen(next, state.scene, choice.openProp);
-  const target = choice.to ?? (next.scene !== state.scene ? next.scene : undefined);
-  if (!target) throw new CoreStoryError('E_CHOICE_TARGET', `choice ${choiceId} has no target`);
+  const rawTarget = choice.to ?? (next.scene !== state.scene ? next.scene : undefined);
+  if (!rawTarget) throw new CoreStoryError('E_CHOICE_TARGET', `choice ${choiceId} has no target`);
+  const target = resolveSceneTarget(story, next, rawTarget);
   next = enterScene(story, next, target, rng);
   return { state: next, target };
 }
@@ -329,8 +425,9 @@ export function advance(story: CoreStory, state: CoreState, rng: Rng = Math.rand
   if (scene.nextRoutes?.length) {
     const route = scene.nextRoutes.find((item) => evaluateCondition(state, item.if));
     if (route) {
-      const next = enterScene(story, state, route.target, rng);
-      return { state: next, target: route.target };
+      const target = resolveSceneTarget(story, state, route.target);
+      const next = enterScene(story, state, target, rng);
+      return { state: next, target };
     }
   }
   if (scene.nextRoute) {
@@ -338,13 +435,15 @@ export function advance(story: CoreStory, state: CoreState, rng: Rng = Math.rand
     const enough = route.counter !== undefined
       && (state.player.counters[route.counter] ?? 0) >= (route.min ?? 0);
     const hasItem = !route.item || (state.player.items[route.item]?.count ?? 0) > 0;
-    const target = enough || hasItem ? route.target : route.fallback;
+    const rawTarget = enough || hasItem ? route.target : route.fallback;
+    const target = resolveSceneTarget(story, state, rawTarget);
     const next = enterScene(story, state, target, rng);
     return { state: next, target };
   }
   if (scene.next) {
-    const next = enterScene(story, state, scene.next, rng);
-    return { state: next, target: scene.next };
+    const target = resolveSceneTarget(story, state, scene.next);
+    const next = enterScene(story, state, target, rng);
+    return { state: next, target };
   }
   if (scene.ending) return { state: { ...state, status: scene.ending === 'lost' ? 'lost' : 'won' } };
   throw new CoreStoryError('E_NO_ADVANCE', `scene ${scene.id} has no advance`);
@@ -355,6 +454,16 @@ export function validateStory(story: CoreStory, pluginIds?: ReadonlySet<string>)
   if (story.format !== 'story/1') errors.push('E_FORMAT');
   if (!story.scenes[story.start]) errors.push(`E_START_MISSING:${story.start}`);
 
+  for (const [id, code] of Object.entries(story.codes ?? {})) {
+    if (!/^[a-z0-9][a-z0-9_-]*$/.test(id)) errors.push(`E_CODE_ID:${id}`);
+    if (!code || typeof code.title !== 'string' || !code.title.trim()) errors.push(`E_CODE_NO_TITLE:${id}`);
+    if (!Number.isInteger(code?.offset) || code.offset === 0) errors.push(`E_CODE_OFFSET:${id}`);
+    if (code?.base) {
+      const baseScene = story.scenes[code.base];
+      if (!baseScene) errors.push(`E_CODE_BASE_MISSING:${id}->${code.base}`);
+      else if (sceneCode(baseScene) === undefined) errors.push(`E_CODE_BASE_NUMERIC:${id}->${code.base}`);
+    }
+  }
   for (const [id, scene] of Object.entries(story.scenes)) {
     if (scene.id !== id) errors.push(`E_SCENE_ID:${id}`);
     const targets = [
@@ -379,7 +488,21 @@ export function validateStory(story: CoreStory, pluginIds?: ReadonlySet<string>)
         .map((effect) => effect.scene)),
     ].filter((target): target is string => Boolean(target));
     for (const target of targets) {
-      if (!story.scenes[target]) errors.push(`E_TARGET_MISSING:${id}->${target}`);
+      if (isDynamicTarget(target)) {
+        if (target.startsWith('@') ? !target.slice(1) : !/^[+-]\d+$/.test(target)) {
+          errors.push(`E_TARGET_INVALID:${id}->${target}`);
+        } else if (target.startsWith('@') === false && sceneCode(scene) === undefined) {
+          errors.push(`E_TARGET_OFFSET:${id}->${target}`);
+        }
+      } else if (!story.scenes[target]) {
+        errors.push(`E_TARGET_MISSING:${id}->${target}`);
+      }
+    }
+  }
+  for (const transition of story.globalTransitions ?? []) {
+    if (transition.once && !transition.id) errors.push('E_TRIGGER_ID_MISSING');
+    if (!isDynamicTarget(transition.to) && !story.scenes[transition.to]) {
+      errors.push(`E_TARGET_MISSING:global->${transition.to}`);
     }
   }
   for (const location of story.map?.locations ?? []) {
@@ -479,6 +602,7 @@ export function validateStory(story: CoreStory, pluginIds?: ReadonlySet<string>)
       if ('counter' in current && current.counter?.id) checkCounter(current.counter.id, sceneId);
     });
   };
+  for (const transition of story.globalTransitions ?? []) checkCondition(transition.if, 'global');
   const checkEffects = (effects: readonly CoreEffect[] | undefined, sceneId: string) => {
     for (const effect of effects ?? []) {
       if (effect.if) checkCondition(effect.if, sceneId);
@@ -500,6 +624,9 @@ export function validateStory(story: CoreStory, pluginIds?: ReadonlySet<string>)
         case 'subtract_counter':
           checkCounter(effect.id, sceneId);
           checkCounter(effect.source, sceneId);
+          break;
+        case 'learn_code':
+          if (!story.codes?.[effect.id]) errors.push(`E_CODE_UNKNOWN:${sceneId}:${effect.id}`);
           break;
         default:
           break;

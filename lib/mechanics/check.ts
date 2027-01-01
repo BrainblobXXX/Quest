@@ -4,7 +4,7 @@ import type { MechanicPlugin, PluginEvent, PluginResult } from '../core/plugin';
 import type { CoreViewModel } from '../core/view';
 
 export type CheckDifficultyLevel = 'regular' | 'hard' | 'extreme';
-export type CheckMode = 'rollOver' | 'rollUnder';
+export type CheckMode = 'rollOver' | 'rollUnder' | 'opposed';
 
 export type CheckConfig = {
   formula?: string;
@@ -14,6 +14,10 @@ export type CheckConfig = {
   mode?: CheckMode;
   bonusDice?: number;
   penaltyDice?: number;
+  /** Счётчик противника для mode: opposed. */
+  opponentStat?: string;
+  /** Ничья в opposed; по умолчанию трактуется как провал. */
+  tie?: 'success' | 'failure';
   label?: string;
   success?: string;
   failure?: string;
@@ -23,12 +27,13 @@ export type CheckState = {
   config: CheckConfig;
   done: boolean;
   total?: number;
+  opponentTotal?: number;
   target?: number;
   faces?: number[];
   success?: boolean;
 };
 
-const MODES: readonly CheckMode[] = ['rollOver', 'rollUnder'];
+const MODES: readonly CheckMode[] = ['rollOver', 'rollUnder', 'opposed'];
 const LEVELS: readonly CheckDifficultyLevel[] = ['regular', 'hard', 'extreme'];
 
 function rollPercentile(
@@ -83,8 +88,10 @@ export const checkPlugin: MechanicPlugin<CheckState, CheckConfig> = {
       if (typeof config.difficulty !== 'number' || !Number.isFinite(config.difficulty)) {
         errors.push('difficulty must be a number for rollOver');
       }
-      if ((config.bonusDice ?? 0) !== 0 || (config.penaltyDice ?? 0) !== 0) {
-        errors.push('bonusDice/penaltyDice are supported only in rollUnder mode');
+    } else if (mode === 'opposed') {
+      if (!config.stat || !config.opponentStat) errors.push('opposed check requires stat and opponentStat');
+      if (config.tie !== undefined && config.tie !== 'success' && config.tie !== 'failure') {
+        errors.push('tie must be success or failure');
       }
     } else {
       if (typeof config.difficulty === 'string' && !LEVELS.includes(config.difficulty)) {
@@ -93,6 +100,9 @@ export const checkPlugin: MechanicPlugin<CheckState, CheckConfig> = {
       if (typeof config.difficulty !== 'number' && typeof config.difficulty !== 'string' && !config.stat) {
         errors.push('rollUnder requires stat or difficulty');
       }
+    }
+    if (mode !== 'rollUnder' && ((config.bonusDice ?? 0) !== 0 || (config.penaltyDice ?? 0) !== 0)) {
+      errors.push('bonusDice/penaltyDice are supported only in rollUnder mode');
     }
     for (const key of ['bonusDice', 'penaltyDice'] as const) {
       const value = config[key];
@@ -158,6 +168,29 @@ export function resolveCheck(
       effects,
       status: 'completed',
       outcome: { success, total: rolled.total, target, ...(numericDifficulty !== undefined ? { difficulty: numericDifficulty } : {}) },
+    };
+  }
+
+  if (mode === 'opposed') {
+    const formula = config.formula ?? '2d6';
+    const playerRoll = rollFormula(formula, rng);
+    const opponentRoll = rollFormula(formula, rng);
+    const playerModifier = config.stat ? counters[config.stat] ?? 0 : 0;
+    const opponentModifier = config.opponentStat ? counters[config.opponentStat] ?? 0 : 0;
+    const total = playerRoll.total + playerModifier;
+    const opponentTotal = opponentRoll.total + opponentModifier;
+    const success = config.tie === 'success' ? total >= opponentTotal : total > opponentTotal;
+    const text = `${config.label ?? 'ПРОВЕРКА'}: ${playerRoll.text}${playerModifier ? ` + ${playerModifier}` : ''} = ${total} против ${opponentRoll.text}${opponentModifier ? ` + ${opponentModifier}` : ''} = ${opponentTotal} — ${success ? 'УСПЕХ' : 'ПРОВАЛ'}`;
+    const effects = [
+      { type: 'log' as const, text },
+      ...(success && config.success ? [{ type: 'goto' as const, scene: config.success }] : []),
+      ...(!success && config.failure ? [{ type: 'goto' as const, scene: config.failure }] : []),
+    ];
+    return {
+      state: { config, done: true, total, opponentTotal, faces: [...playerRoll.rolls, ...opponentRoll.rolls], success },
+      effects,
+      status: 'completed',
+      outcome: { success, total, opponentTotal },
     };
   }
 

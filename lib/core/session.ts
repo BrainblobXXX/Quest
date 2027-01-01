@@ -1,7 +1,7 @@
 import { createRng, type Rng } from '../rng';
 import type { PluginRegistry } from './plugin-registry';
 import { sendActivityEvent, startActivity } from './plugin-host';
-import { sceneOf, choose, advance, createState, enterScene, availableChoices } from './story';
+import { sceneOf, choose, advance, createState, enterScene, availableChoices, isDynamicTarget, resolveSceneTarget, applyGlobalTransitions, useCode } from './story';
 import { applyEffects } from './effects';
 import { rollFormula } from '../rng';
 import type { CoreCommand, CoreEvent, CoreStory, CoreState } from './types';
@@ -47,13 +47,15 @@ function applyRollCounter(
 
 export function createSession(story: CoreStory, seed?: number, registry?: PluginRegistry): CoreSession {
   const rng = createRng(seed);
-  const state = entered(story, createState(story), rng);
+  const initial = entered(story, createState(story), rng);
+  const triggered = applyGlobalTransitions(story, initial, rng);
+  const state = triggered.state;
   return {
     story,
     state,
     ...(seed === undefined ? {} : { seed }),
     rng,
-    events: [{ type: 'entered', scene: state.scene }],
+    events: [{ type: 'entered', scene: initial.scene }, ...triggered.events],
     ...(registry ? { registry } : {}),
   };
 }
@@ -74,12 +76,13 @@ function dispatchInternal(session: CoreSession, command: CoreCommand): CoreSessi
   }
 
   if (command.type === 'goto') {
-    if (!session.story.scenes[command.scene]) throw new Error(`E_SCENE_MISSING:${command.scene}`);
-    const state = enterScene(session.story, session.state, command.scene, session.rng);
+    if (!isDynamicTarget(command.scene) && !session.story.scenes[command.scene]) throw new Error(`E_SCENE_MISSING:${command.scene}`);
+    const target = resolveSceneTarget(session.story, session.state, command.scene);
+    const state = enterScene(session.story, session.state, target, session.rng);
     return {
       ...session,
       state,
-      events: [...session.events, { type: 'advanced', from: session.state.scene, to: command.scene }],
+      events: [...session.events, { type: 'advanced', from: session.state.scene, to: target }],
     };
   }
 
@@ -102,8 +105,11 @@ function dispatchInternal(session: CoreSession, command: CoreCommand): CoreSessi
     const applied = applyEffects(session.state, command.effects, session.story.items, session.rng);
     // goto в списке эффектов — полноценный переход в сцену (onEnter, visited,
     // transitionCost), а не только подмена state.scene.
-    const state = applied.scene !== session.state.scene
-      ? enterScene(session.story, { ...applied, scene: session.state.scene }, applied.scene, session.rng)
+    const target = applied.scene !== session.state.scene
+      ? resolveSceneTarget(session.story, session.state, applied.scene)
+      : undefined;
+    const state = target
+      ? enterScene(session.story, { ...applied, scene: session.state.scene }, target, session.rng)
       : applied;
     return {
       ...session,
@@ -148,17 +154,33 @@ function dispatchInternal(session: CoreSession, command: CoreCommand): CoreSessi
       ? applyRollCounter(session.state, counter, result.total)
       : session.state;
     const resultText = modifier ? `${result.text} + ${modifier} = ${total}` : result.text;
+    const target = resolveSceneTarget(session.story, rolledState, outcome.to);
     const state = enterScene(session.story, {
       ...rolledState,
       log: [...rolledState.log, `БРОСОК ${definition.formula}: ${resultText}`],
-    }, outcome.to, session.rng);
+    }, target, session.rng);
     return {
       ...session,
       state,
       events: [
         ...session.events,
-        { type: 'rolled', formula: definition.formula, value: total, from: scene, to: outcome.to },
+        { type: 'rolled', formula: definition.formula, value: total, from: scene, to: target },
       ],
+    };
+  }
+
+  if (command.type === 'code.use') {
+    const result = useCode(session.story, session.state, command.code, session.rng);
+    if (result.error) {
+      return {
+        ...session,
+        events: [...session.events, { type: 'code.unavailable', code: command.code, reason: result.error }],
+      };
+    }
+    return {
+      ...session,
+      state: result.state,
+      events: [...session.events, { type: 'code.used', code: command.code, from: session.state.scene, to: result.target ?? result.state.scene }],
     };
   }
 
@@ -235,6 +257,13 @@ function trimStateLog(state: CoreState): CoreState {
 
 export function dispatch(session: CoreSession, command: CoreCommand): CoreSession {
   const next = dispatchInternal(session, command);
-  const state = trimStateLog(next.state);
-  return state === next.state ? next : { ...next, state };
+  const trimmed = trimStateLog(next.state);
+  const triggered = applyGlobalTransitions(next.story, trimmed, next.rng);
+  const state = trimStateLog(triggered.state);
+  if (state === next.state && triggered.events.length === 0) return next;
+  return {
+    ...next,
+    state,
+    events: triggered.events.length ? [...next.events, ...triggered.events] : next.events,
+  };
 }

@@ -17,6 +17,7 @@
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — слои Core Kernel, пакет, activity и UI.
 - [ACTIVITY_API.md](ACTIVITY_API.md) — контракт механик и lifecycle activity.
+- [CORE_PRIMITIVES.md](CORE_PRIMITIVES.md) — roll-under/opposed, коды-смещения, глобальные переходы и стартовые броски.
 - [PRESENTATION.md](PRESENTATION.md) — presentation-профили и UI-реестр.
 - [SAVE_MIGRATIONS.md](SAVE_MIGRATIONS.md) — сохранения и версии.
 - [ASSETS.md](ASSETS.md) — правила путей и форматов ассетов.

@@ -100,6 +100,12 @@ export type CoreState = {
   dialogueCursor?: { scene: string; line: number; resolved: Record<number, string> };
   /** Run-параметры (сложность, опции) — входят в сейв и восстанавливаются при «ПРОДОЛЖИТЬ». */
   runOptions?: Record<string, string>;
+  /** Запомненные номера/сцены для переходов вида @slot. */
+  memory?: Record<string, string>;
+  /** Изученные коды из story.codes. */
+  knownCodes?: string[];
+  /** id уже сработавших globalTransitions с once: true. */
+  firedTransitions?: string[];
 };
 
 export type CoreCondition =
@@ -135,6 +141,8 @@ export type CoreEffect = { if?: CoreCondition } & (
   | { type: 'time'; seconds?: number; turns?: number; days?: number }
   | { type: 'log'; text: string }
   | { type: 'goto'; scene: string }
+  | { type: 'remember_scene'; id: string }
+  | { type: 'learn_code'; id: string }
   | { type: 'status'; status: CoreState['status'] }
 );
 
@@ -280,6 +288,21 @@ export type CoreDialogue = {
   lines: readonly CoreDialogueLine[];
 };
 
+export type CoreCodeDef = {
+  title: string;
+  offset: number;
+  base?: string;
+};
+
+export type CoreGlobalTransition = {
+  /** Стабильный id; нужен для once и диагностики. */
+  id?: string;
+  if: CoreCondition;
+  to: string;
+  /** Срабатывает только один раз за прохождение. */
+  once?: boolean;
+};
+
 export type CoreSceneNextRoute = {
   /** Счётчик для проверки; можно не указывать, если переход только по предмету. */
   counter?: string;
@@ -305,6 +328,8 @@ export type CoreEnding = 'won' | 'lost';
 
 export type CoreScene = {
   id: string;
+  /** Номер параграфа для offset-переходов (+N/-N); по умолчанию берётся из numeric id. */
+  code?: number;
   title: string;
   text: string;
   image?: string;
@@ -424,6 +449,10 @@ export type CoreStory = {
   theme?: string;
   revision?: string;
   hiddenCounters?: readonly string[];
+  /** Коды-смещения (книга: codes.yaml / learn_code). */
+  codes?: Readonly<Record<string, CoreCodeDef>>;
+  /** Глобальные переходы по состоянию: проверяются после команд и переходов. */
+  globalTransitions?: readonly CoreGlobalTransition[];
   transitionCost?: CoreTransitionCost;
   transitionCosts?: readonly CoreTransitionCost[];
   assets?: Readonly<Record<string, string>>;
@@ -450,6 +479,9 @@ export type CoreEvent =
   | { type: 'entered'; scene: string }
   | { type: 'chose'; choice: string; from: string; to: string }
   | { type: 'advanced'; from: string; to: string }
+  | { type: 'triggered'; transition: string; from: string; to: string }
+  | { type: 'code.used'; code: string; from: string; to: string }
+  | { type: 'code.unavailable'; code: string; reason: string }
   | { type: 'effect'; effect: CoreEffect }
   | { type: 'restarted'; scene: string }
   | { type: 'ended'; status: 'won' | 'lost' }
@@ -467,6 +499,7 @@ export type CoreCommand =
   | { type: 'dialogue.cursor'; scene: string; line: number; resolved: Record<number, string> }
   | { type: 'runOptions.set'; options: Record<string, string> }
   | { type: 'goto'; scene: string }
+  | { type: 'code.use'; code: string }
   | { type: 'roll'; faces?: readonly number[]; total?: number }
   | { type: 'effects'; effects: readonly CoreEffect[] }
   | { type: 'back' };
