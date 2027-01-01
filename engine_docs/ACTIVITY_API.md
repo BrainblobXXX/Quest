@@ -92,8 +92,9 @@ state-machine, а вложенный бой/раунды делегируют с
 - `rollOver` (по умолчанию, обратная совместимость): `бросок + stat >= difficulty`,
   `difficulty` — число;
 - `rollUnder`: `d100 <= target`, `stat` — счётчик навыка, `difficulty` —
-  `regular`, `hard` (`floor(stat/2)`) или `extreme` (`floor(stat/5)`). Без `stat`
-  можно задать числовую абсолютную цель; `formula` по умолчанию `1d100`.
+  `regular`, `hard` (`floor(stat/2)`) или `extreme` (`floor(stat/5)`). Строковый
+  уровень требует `stat`; без `stat` можно задать только числовую абсолютную
+  цель; `formula` по умолчанию `1d100`.
 - `bonusDice` / `penaltyDice` (только `rollUnder`) добавляют десятки d100 и
   выбирают лучшую/худшую десятку;
 - `opposed` сравнивает `бросок + stat` с `бросок + opponentStat`; ничья по

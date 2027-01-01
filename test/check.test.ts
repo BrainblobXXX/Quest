@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkPlugin, resolveCheck, type CheckConfig } from '../lib/mechanics/check';
+import { rollFacesTotal } from '../lib/rng';
 import { applyEffect, createSession, dispatch, createPluginRegistry } from '../lib/core';
 import type { CoreStory } from '../lib/core';
 
@@ -77,7 +78,9 @@ test('check validation preserves roll-over and requires a numeric difficulty for
   assert.ok((checkPlugin.validate?.({ formula: '1d6' }) ?? []).some((message) => message.includes('difficulty')));
   assert.deepEqual(checkPlugin.validate?.({ mode: 'rollUnder', formula: '1d100', stat: 'skill', difficulty: 'hard' }), []);
   assert.ok((checkPlugin.validate?.({ mode: 'rollUnder', formula: '1d100' }) ?? []).some((message) => message.includes('stat')));
+  assert.ok((checkPlugin.validate?.({ mode: 'rollUnder', formula: '1d100', difficulty: 'hard' }) ?? []).some((message) => message.includes('stat')));
   assert.ok((checkPlugin.validate?.({ mode: 'opposed', formula: '1d6', stat: 'a' }) ?? []).some((message) => message.includes('opponentStat')));
+  assert.ok((checkPlugin.validate?.({ mode: 'opposed', formula: '1d6', stat: 'a', opponentStat: 'b', difficulty: 5 }) ?? []).some((message) => message.includes('difficulty')));
   assert.deepEqual(checkPlugin.validate?.({ mode: 'opposed', formula: '1d6', stat: 'a', opponentStat: 'b' }), []);
 });
 
@@ -111,6 +114,63 @@ test('story roll adds its stat before selecting a range outcome', () => {
   assert.equal(next.state.scene, 'high');
 });
 
+
+test('story roll applies the formula bonus to supplied faces', () => {
+  assert.equal(rollFacesTotal('2d6+2', [1, 1]), 4);
+  const story: CoreStory = {
+    format: 'story/1',
+    id: 'roll-formula-bonus',
+    title: 'Roll formula bonus',
+    start: 'start',
+    initial: { counters: { intuition: 3 } },
+    scenes: {
+      start: {
+        id: 'start',
+        title: 'Start',
+        text: '',
+        roll: {
+          formula: '2d6+2',
+          stat: 'intuition',
+          outcomes: [
+            { min: 0, max: 6, to: 'low' },
+            { min: 7, to: 'high' },
+          ],
+        },
+      },
+      low: { id: 'low', title: 'Low', text: '', ending: true },
+      high: { id: 'high', title: 'High', text: '', ending: true },
+    },
+  };
+  const session = createSession(story, 1, createPluginRegistry([]));
+  const next = dispatch(session, { type: 'roll', faces: [1, 1] });
+  assert.equal(next.state.scene, 'high');
+});
+
+test('scene roll counter subtract clamps a non-vital counter at zero', () => {
+  const story: CoreStory = {
+    format: 'story/1',
+    id: 'roll-counter-subtract',
+    title: 'Roll counter subtract',
+    start: 'start',
+    initial: { counters: { karma: 5 } },
+    scenes: {
+      start: {
+        id: 'start',
+        title: 'Start',
+        text: '',
+        roll: {
+          formula: '1d6',
+          counter: { id: 'karma', mode: 'subtract' },
+          outcomes: [{ to: 'end' }],
+        },
+      },
+      end: { id: 'end', title: 'End', text: '', ending: true },
+    },
+  };
+  const session = createSession(story, 1, createPluginRegistry([]));
+  const next = dispatch(session, { type: 'roll', faces: [6] });
+  assert.equal(next.state.player.counters.karma, 0);
+});
 
 test('roll_counter subtract mode removes the die result from a counter', () => {
   const story: CoreStory = {

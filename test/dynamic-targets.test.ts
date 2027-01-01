@@ -117,3 +117,47 @@ scenes:
   if (!result.ok) return;
   assert.equal(result.package.story.globalTransitions?.[0].to, 'dead');
 });
+
+
+test('validateStory rejects unresolved global dynamic targets', () => {
+  const offsetStory: CoreStory = {
+    format: 'story/1',
+    id: 'bad-global-offset',
+    title: 'Bad offset',
+    start: 'a',
+    globalTransitions: [{ id: 't', if: { always: true }, to: '+1' }],
+    scenes: { a: { id: 'a', title: 'A', text: '' } },
+  };
+  assert.ok(validateStory(offsetStory).some((error) => error.startsWith('E_TARGET_OFFSET:global->+1')));
+  const memoryStory: CoreStory = {
+    format: 'story/1',
+    id: 'bad-global-memory',
+    title: 'Bad memory',
+    start: 'a',
+    globalTransitions: [{ id: 't', if: { always: true }, to: '@missing' }],
+    scenes: { a: { id: 'a', title: 'A', text: '' } },
+  };
+  assert.ok(validateStory(memoryStory).some((error) => error.startsWith('E_TARGET_MEMORY_MISSING:global->@missing')));
+});
+
+test('global transitions stop after a transition marks the game as lost', () => {
+  const story: CoreStory = {
+    format: 'story/1',
+    id: 'trigger-death-chain',
+    title: 'Trigger death chain',
+    start: 'start',
+    globalTransitions: [
+      { id: 'to-b', once: true, if: { always: true }, to: 'b' },
+      { id: 'to-c', if: { always: true }, to: 'c' },
+    ],
+    scenes: {
+      start: { id: 'start', title: 'Start', text: '' },
+      b: { id: 'b', title: 'B', text: '', onEnter: [{ type: 'status', status: 'lost' }] },
+      c: { id: 'c', title: 'C', text: '' },
+    },
+  };
+  assert.deepEqual(validateStory(story), []);
+  const session = createSession(story, 1, createPluginRegistry([]));
+  assert.equal(session.state.scene, 'b');
+  assert.equal(session.state.status, 'lost');
+});

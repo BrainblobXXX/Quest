@@ -2,16 +2,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { DiceView } from './DiceView';
-import { rollDie } from '@/lib/rng';
+import { parseDice, rollDie, rollFacesTotal } from '@/lib/rng';
 import { CORE_TIMING } from '@/lib/core/timing';
 import { audio } from '@/lib/audio';
 
 function diceCount(formula: string): number {
-  return Math.max(1, Math.min(6, Number(/^(\d+)d/i.exec(formula)?.[1] ?? 1)));
+  return Math.max(1, Math.min(6, parseDice(formula)?.count ?? 1));
 }
 
 function diceSides(formula: string): number {
-  return Math.max(2, Number(/d(\d+)/i.exec(formula)?.[1] ?? 6));
+  return Math.max(2, parseDice(formula)?.faces ?? 6);
 }
 
 /** Компактный бросок сцены в том же виде, что и бросок игрока в бою. */
@@ -54,7 +54,7 @@ export function SceneRoll({
     if (roll) return;
     const faces = Array.from({ length: diceCount(formula) }, () => rollDie(diceSides(formula)));
     audio.click();
-    setRoll({ faces, total: faces.reduce((sum, value) => sum + value, 0) });
+    setRoll({ faces, total: rollFacesTotal(formula, faces) });
   };
 
   const commit = () => {

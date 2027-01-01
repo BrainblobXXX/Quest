@@ -81,7 +81,7 @@ export const checkPlugin: MechanicPlugin<CheckState, CheckConfig> = {
     const errors: string[] = [];
     const mode = config.mode ?? 'rollOver';
     if (!MODES.includes(mode)) {
-      errors.push('mode must be rollOver or rollUnder');
+      errors.push('mode must be rollOver, rollUnder or opposed');
       return errors;
     }
     if (mode === 'rollOver') {
@@ -90,12 +90,16 @@ export const checkPlugin: MechanicPlugin<CheckState, CheckConfig> = {
       }
     } else if (mode === 'opposed') {
       if (!config.stat || !config.opponentStat) errors.push('opposed check requires stat and opponentStat');
+      if (config.difficulty !== undefined) errors.push('difficulty is not used in opposed mode');
       if (config.tie !== undefined && config.tie !== 'success' && config.tie !== 'failure') {
         errors.push('tie must be success or failure');
       }
     } else {
       if (typeof config.difficulty === 'string' && !LEVELS.includes(config.difficulty)) {
         errors.push('difficulty must be regular, hard or extreme');
+      }
+      if (typeof config.difficulty === 'string' && !config.stat) {
+        errors.push('difficulty level requires stat');
       }
       if (typeof config.difficulty !== 'number' && typeof config.difficulty !== 'string' && !config.stat) {
         errors.push('rollUnder requires stat or difficulty');

@@ -228,7 +228,14 @@ export function applyGlobalTransitions(
     if (!trigger) break;
     const id = trigger.id ?? trigger.to;
     const from = current.scene;
-    const target = resolveSceneTarget(story, current, trigger.to);
+    let target: string;
+    try {
+      target = resolveSceneTarget(story, current, trigger.to);
+    } catch {
+      // Валидация уже проверила статические цели; @slot может быть ещё не
+      // установлен во время игры — не роняем сессию, просто откладываем переход.
+      break;
+    }
     if (target === from) {
       if (trigger.once) fired.add(id);
       break;
@@ -236,6 +243,7 @@ export function applyGlobalTransitions(
     current = enterScene(story, current, target, rng);
     events.push({ type: 'triggered', transition: id, from, to: current.scene });
     if (trigger.once) fired.add(id);
+    if (current.status !== 'active') break;
   }
   if (fired.size !== (current.firedTransitions?.length ?? 0)) {
     current = { ...current, firedTransitions: [...fired] };
@@ -449,6 +457,29 @@ export function advance(story: CoreStory, state: CoreState, rng: Rng = Math.rand
   throw new CoreStoryError('E_NO_ADVANCE', `scene ${scene.id} has no advance`);
 }
 
+
+/** Все id эффектов remember_scene в сценах и диалогах. */
+function collectRememberedSlots(story: CoreStory): Set<string> {
+  const slots = new Set<string>();
+  const visit = (effects: readonly CoreEffect[] | undefined) => {
+    for (const effect of effects ?? []) {
+      if (effect.type === 'remember_scene') slots.add(effect.id);
+    }
+  };
+  for (const scene of Object.values(story.scenes)) {
+    visit(scene.onEnter);
+    for (const choice of scene.choices ?? []) visit(choice.effects);
+    for (const line of scene.dialogue?.lines ?? []) {
+      visit(line.effects);
+      for (const reply of line.choices ?? []) {
+        visit(reply.effects);
+        for (const variant of reply.random ?? []) visit(variant.effects);
+      }
+    }
+  }
+  return slots;
+}
+
 export function validateStory(story: CoreStory, pluginIds?: ReadonlySet<string>): string[] {
   const errors: string[] = [];
   if (story.format !== 'story/1') errors.push('E_FORMAT');
@@ -464,6 +495,31 @@ export function validateStory(story: CoreStory, pluginIds?: ReadonlySet<string>)
       else if (sceneCode(baseScene) === undefined) errors.push(`E_CODE_BASE_NUMERIC:${id}->${code.base}`);
     }
   }
+  const rememberedSlots = collectRememberedSlots(story);
+  const validateSceneTarget = (target: string, sourceId: string, sourceScene: CoreScene) => {
+    if (!isDynamicTarget(target)) {
+      if (!story.scenes[target]) errors.push(`E_TARGET_MISSING:${sourceId}->${target}`);
+      return;
+    }
+    if (target.startsWith('@')) {
+      const slot = target.slice(1);
+      if (!slot) errors.push(`E_TARGET_INVALID:${sourceId}->${target}`);
+      else if (!rememberedSlots.has(slot)) errors.push(`E_TARGET_MEMORY_MISSING:${sourceId}->${target}`);
+      return;
+    }
+    if (!/^[+-]\d+$/.test(target)) {
+      errors.push(`E_TARGET_INVALID:${sourceId}->${target}`);
+      return;
+    }
+    const code = sceneCode(sourceScene);
+    if (code === undefined) {
+      errors.push(`E_TARGET_OFFSET:${sourceId}->${target}`);
+      return;
+    }
+    if (!sceneByCode(story, code + Number(target))) {
+      errors.push(`E_TARGET_MISSING:${sourceId}->${target}`);
+    }
+  };
   for (const [id, scene] of Object.entries(story.scenes)) {
     if (scene.id !== id) errors.push(`E_SCENE_ID:${id}`);
     const targets = [
@@ -487,22 +543,30 @@ export function validateStory(story: CoreStory, pluginIds?: ReadonlySet<string>)
         .filter((effect): effect is Extract<CoreEffect, { type: 'goto' }> => effect.type === 'goto')
         .map((effect) => effect.scene)),
     ].filter((target): target is string => Boolean(target));
-    for (const target of targets) {
-      if (isDynamicTarget(target)) {
-        if (target.startsWith('@') ? !target.slice(1) : !/^[+-]\d+$/.test(target)) {
-          errors.push(`E_TARGET_INVALID:${id}->${target}`);
-        } else if (target.startsWith('@') === false && sceneCode(scene) === undefined) {
-          errors.push(`E_TARGET_OFFSET:${id}->${target}`);
-        }
-      } else if (!story.scenes[target]) {
-        errors.push(`E_TARGET_MISSING:${id}->${target}`);
-      }
-    }
+    for (const target of targets) validateSceneTarget(target, id, scene);
   }
   for (const transition of story.globalTransitions ?? []) {
     if (transition.once && !transition.id) errors.push('E_TRIGGER_ID_MISSING');
-    if (!isDynamicTarget(transition.to) && !story.scenes[transition.to]) {
-      errors.push(`E_TARGET_MISSING:global->${transition.to}`);
+    if (!isDynamicTarget(transition.to)) {
+      if (!story.scenes[transition.to]) errors.push(`E_TARGET_MISSING:global->${transition.to}`);
+    } else if (transition.to.startsWith('@')) {
+      const slot = transition.to.slice(1);
+      if (!slot) errors.push(`E_TARGET_INVALID:global->${transition.to}`);
+      else if (!rememberedSlots.has(slot)) errors.push(`E_TARGET_MEMORY_MISSING:global->${transition.to}`);
+    } else if (!/^[+-]\d+$/.test(transition.to)) {
+      errors.push(`E_TARGET_INVALID:global->${transition.to}`);
+    } else {
+      const scenes = Object.values(story.scenes);
+      if (scenes.some((scene) => sceneCode(scene) === undefined)) {
+        errors.push(`E_TARGET_OFFSET:global->${transition.to}`);
+      } else {
+        for (const scene of scenes) {
+          const code = sceneCode(scene);
+          if (code !== undefined && !sceneByCode(story, code + Number(transition.to))) {
+            errors.push(`E_TARGET_MISSING:global:${scene.id}->${transition.to}`);
+          }
+        }
+      }
     }
   }
   for (const location of story.map?.locations ?? []) {

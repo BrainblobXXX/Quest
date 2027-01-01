@@ -59,3 +59,10 @@ export function rollFormula(
     text: `${rolls.join(' + ')}${bonusText} = ${total}`,
   };
 }
+
+
+/** Сумма уже выпавших граней с бонусом формулы (например, 2d6+2). */
+export function rollFacesTotal(formula: string | undefined, faces: readonly number[]): number {
+  const bonus = parseDice(formula)?.bonus ?? 0;
+  return faces.reduce((sum, face) => sum + face, 0) + bonus;
+}

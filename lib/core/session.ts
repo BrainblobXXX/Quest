@@ -2,8 +2,8 @@ import { createRng, type Rng } from '../rng';
 import type { PluginRegistry } from './plugin-registry';
 import { sendActivityEvent, startActivity } from './plugin-host';
 import { sceneOf, choose, advance, createState, enterScene, availableChoices, isDynamicTarget, resolveSceneTarget, applyGlobalTransitions, useCode } from './story';
-import { applyEffects } from './effects';
-import { rollFormula } from '../rng';
+import { applyEffect, applyEffects } from './effects';
+import { rollFacesTotal, rollFormula } from '../rng';
 import type { CoreCommand, CoreEvent, CoreStory, CoreState } from './types';
 
 export type CoreSession = {
@@ -24,25 +24,14 @@ function applyRollCounter(
   counter: { id: string; mode?: 'add' | 'subtract'; actor?: string },
   total: number,
 ): CoreState {
-  const delta = counter.mode === 'subtract' ? -total : total;
-  const actor = counter.actor;
-  if (!actor || actor === 'player' || actor === state.player.id) {
-    return {
-      ...state,
-      player: {
-        ...state.player,
-        counters: { ...state.player.counters, [counter.id]: (state.player.counters[counter.id] ?? 0) + delta },
-      },
-    };
-  }
-  const index = state.party.findIndex((member) => member.id === actor);
-  if (index < 0) return state;
-  const party = state.party.map((member, i) =>
-    i === index
-      ? { ...member, counters: { ...member.counters, [counter.id]: (member.counters[counter.id] ?? 0) + delta } }
-      : member,
-  );
-  return { ...state, party };
+  const subtract = counter.mode === 'subtract';
+  return applyEffect(state, {
+    type: 'add_counter',
+    id: counter.id,
+    delta: subtract ? -total : total,
+    ...(subtract ? { min: 0 } : {}),
+    ...(counter.actor ? { actor: counter.actor } : {}),
+  });
 }
 
 export function createSession(story: CoreStory, seed?: number, registry?: PluginRegistry): CoreSession {
@@ -140,7 +129,7 @@ function dispatchInternal(session: CoreSession, command: CoreCommand): CoreSessi
     const definition = session.story.scenes[scene]?.roll;
     if (!definition) throw new Error(`E_ROLL_MISSING:${scene}`);
     const result = command.faces?.length
-      ? { total: command.total ?? command.faces.reduce((sum, face) => sum + face, 0), text: command.faces.join(' + '), rolls: [...command.faces] }
+      ? { total: command.total ?? rollFacesTotal(definition.formula, command.faces), text: command.faces.join(' + '), rolls: [...command.faces] }
       : rollFormula(definition.formula, session.rng);
     const modifier = definition.stat ? session.state.player.counters[definition.stat] ?? 0 : 0;
     const total = result.total + modifier;
