@@ -10893,6 +10893,21 @@ body.library-preview-open .control-panel::after {
     0 4px 0 rgba(0, 0, 0, .45);
   pointer-events: none;
 }
+/* Одна широкая бумажная полоса между панелями, а не две рамки. */
+.tir-comic-strip::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 16px;
+  transform: translateX(-50%);
+  border-left: 2px solid #0c0906;
+  border-right: 2px solid #0c0906;
+  background: #eadbb8;
+  pointer-events: none;
+  z-index: 1;
+}
 .tir-comic-panel {
   position: relative;
   border: 0;
@@ -10935,6 +10950,7 @@ body.library-preview-open .control-panel::after {
 }
 @media (max-width: 720px) {
   .tir-comic-strip { inset: 4px; border-width: 4px; }
+  .tir-comic-strip::before { width: 10px; }
   .tir-comic-burst-wrap .brawl-comic-burst { width: 76px; }
 }
 /* В дуэли большое дерево должно оказаться в центре каждой панели. */
@@ -11044,4 +11060,5 @@ body.library-preview-open .control-panel::after {
 @media (max-width: 900px), (pointer: coarse) {
   .tir-screen.is-single .tir-field-bg.is-player { width: 100%; }
   .tir-screen.is-single .tir-comic-strip { grid-template-columns: 1fr; }
+  .tir-screen.is-single .tir-comic-strip::before { display: none; }
 }
