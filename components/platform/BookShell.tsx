@@ -386,7 +386,7 @@ export function BookShell({
             </div>
             <button type="button" className="duel-button is-ghost" onClick={gameOnExit}>← НАЗАД</button>
           </div>
-          <div className="duel-hint">{preparedErrors.join('; ')}</div>
+          <div className="duel-error" role="alert">{preparedErrors.join('; ')}</div>
         </div>
       );
     }

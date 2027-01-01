@@ -7,6 +7,7 @@ import { validatePreparedGame } from '../lib/books/prepared';
 import { taphophobiaPlugin } from '../lib/books/taphophobia/plugins';
 import { parsePackageYaml } from '../lib/registry/package';
 import { buildSteelRatTirCore } from '../lib/books/steelRat';
+import { zombieBookAdapter } from '../lib/books/zombie';
 import { readFileSync } from 'node:fs';
 
 function story(sceneActivity?: CoreStory['scenes'][string]['activity']): CoreStory {
@@ -76,4 +77,19 @@ test('validatePreparedGame uses the game runtime plugin catalog, not global book
     saveProgress: true,
   });
   assert.deepEqual(withRuntime, []);
+});
+
+
+test('prepared zombie arcade story is isolated from story-level bleeding rules', () => {
+  const parsed = parsePackageYaml(
+    readFileSync('games/zombie-blood/game.yaml', 'utf8'),
+    readFileSync('games/zombie-blood/story.yaml', 'utf8'),
+  );
+  assert.equal(parsed.ok, true, parsed.errors.join('; '));
+  if (!parsed.ok) return;
+  const source = game(parsed.package.story);
+  const prepared = zombieBookAdapter.prepareGame(source, 'arcade', false);
+  assert.equal(prepared.game.story.id, 'zombie-arcade');
+  assert.equal(prepared.game.story.bleeding, undefined);
+  assert.deepEqual(validatePreparedGame(prepared), []);
 });

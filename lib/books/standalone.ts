@@ -27,6 +27,10 @@ export function buildStandaloneCore(core: LoadedCoreGame, spec: StandaloneCoreSp
         start: spec.start,
         scenes: spec.scenes,
         map: undefined,
+        bleeding: undefined,
+        transitionCost: undefined,
+        transitionCosts: undefined,
+        encounters: undefined,
         ...(spec.initial ? { initial: spec.initial } : {}),
       }
     : {
@@ -40,6 +44,10 @@ export function buildStandaloneCore(core: LoadedCoreGame, spec: StandaloneCoreSp
         effects: {},
         map: undefined,
         hiddenCounters: [],
+        bleeding: undefined,
+        transitionCost: undefined,
+        transitionCosts: undefined,
+        encounters: undefined,
         initial: spec.initial ?? { counters: {} },
       };
   return {
