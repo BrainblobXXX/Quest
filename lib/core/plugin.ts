@@ -16,6 +16,15 @@ export type PluginManifest = {
   presentation?: string;
   configSchema?: string;
   capabilities?: readonly ('assets' | 'audio' | 'network' | 'storage')[];
+  /** Подсказки generic-UI; книги не должны требовать правок CoreGameScreen. */
+  ui?: {
+    /** Показывать экран как соревнование/отдельную арену. */
+    competition?: boolean;
+    /** Подпись кнопки запуска activity. */
+    startLabel?: string;
+    /** Подпись блока полученных предметов. */
+    foundLabel?: string;
+  };
 };
 
 export type PluginContext = {

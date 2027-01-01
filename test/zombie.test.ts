@@ -11,7 +11,7 @@ import {
 } from '../lib/core';
 import { zombieCombatPlugin, zombieAttritionPlugin } from '../lib/books/zombie/plugins';
 import { parsePackageYaml } from '../lib/registry/package';
-import { instructionForCore } from '../lib/coreInstructions';
+import { zombieInstruction } from '../lib/books/instructions';
 import { withZombieStoryAmmoOption } from '../lib/zombieStoryAmmo';
 import { withZombieStoryAutoMedkitOption } from '../lib/zombieStoryAutoMedkit';
 
@@ -341,7 +341,7 @@ test('door props use available furniture door assets', () => {
 test('zombie-blood has its own rules', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
-  const rules = instructionForCore(parsed.package.story);
+  const rules = zombieInstruction(parsed.package.story);
   assert.equal(rules.title, 'Правила «Кровь зомби»');
   assert.match(rules.text, /2d6/);
   assert.match(rules.text, /АПТЕЧКА/);

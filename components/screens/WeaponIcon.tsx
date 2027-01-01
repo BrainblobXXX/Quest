@@ -4,35 +4,30 @@
  * Векторные иконки оружия для боевой панели.
  * Рисуются в том же янтарном контурном стиле, что и CRT-интерфейс.
  */
-const WEAPON_IMAGES: Record<string, string> = {
-  baseball_bat: 'bat.webp',
-  penknife: 'knife.webp',
-  pistol: 'pistol.webp',
-  shotgun: 'shotgun.webp',
-  sawed_off: 'sawed_off.webp',
-  chainsaw: 'chainsaw.webp',
-  axe: 'axe.webp',
-  sword: 'sword.webp',
-  crowbar: 'crowbar.webp',
-  submachine: 'submachine.webp',
-  fists: 'bare_hands.webp',
-};
+
 
 export function WeaponIcon({
   weaponId,
   className = 'weapon-icon',
-  gameId,
+  weaponImages,
+  assetBase,
 }: {
   weaponId: string;
   className?: string;
-  gameId?: string;
+  /** Книжный набор иконок оружия (id → файл). */
+  weaponImages?: Record<string, string>;
+  /** Базовый URL assets/ книги. */
+  assetBase?: string;
 }) {
-  const image = gameId === 'zombie-blood' ? WEAPON_IMAGES[weaponId] : undefined;
+  const image = weaponImages?.[weaponId];
   if (image) {
+    const src = /^(https?:|data:|\/)/.test(image)
+      ? image
+      : `${assetBase ?? ''}${assetBase?.endsWith('/') ? '' : '/'}weapons/${image}`;
     return (
       <img
         className={`${className} weapon-icon-image`}
-        src={`/api/games/${gameId}/assets/weapons/${image}`}
+        src={src}
         alt=""
         draggable={false}
       />

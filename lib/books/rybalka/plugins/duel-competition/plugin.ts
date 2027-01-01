@@ -327,6 +327,7 @@ export const duelCompetitionPlugin: MechanicPlugin<DuelCompetitionState, DuelCom
     kind: 'mechanic',
     presentation: 'rybalka-competition',
     capabilities: ['assets', 'audio'],
+    ui: { competition: true },
   },
 
   validate(config) {

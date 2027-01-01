@@ -204,6 +204,7 @@ export const rybalkaFishingPlugin: MechanicPlugin<RybalkaFishingState, RybalkaFi
     apiVersion: '0.1',
     kind: 'mechanic',
     presentation: 'fishing',
+    ui: { startLabel: 'НАЧАТЬ РЫБАЛКУ', foundLabel: 'ПОЙМАЛ' },
     capabilities: ['assets'],
   },
 

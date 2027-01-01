@@ -1,17 +1,30 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import CoreGameScreen from '@/components/screens/CoreGameScreen';
 import { audio } from '@/lib/audio';
 import { clearCoreSession, hasCoreSave } from '@/lib/coreStorage';
 import { useBookTheme } from '@/lib/useBookTheme';
 import type { LoadedCoreGame } from '@/lib/games-core';
-import type { BookAdapter } from '@/lib/books/adapter';
+import type { BookAdapter, PreparedGame } from '@/lib/books/adapter';
+import type { CoreInstruction } from '@/lib/coreInstructions';
 import { planStoryFreshStart, planStoryRestart, selectionClearsStorySave } from '@/lib/books/flow';
 import { validatePreparedGame } from '@/lib/books/prepared';
 import { isPreparedGameReady, shouldClearPreparedSave } from '@/lib/books/startFlow';
 import type { BookConfig, BookOptionDef, BookSelect } from '@/lib/books/types';
 import { activeMenu, findSingleMode, popNestedMenu, pushNestedMenu, type MenuFrame, type MenuStack } from '@/lib/books/menu';
+
+export type BookShellGameProps = {
+  prepared: PreparedGame;
+  onExit: () => void;
+  onRestart?: () => void;
+  isStandalone: boolean;
+  saveProgress: boolean;
+  resume: boolean;
+  runOptions?: Record<string, string>;
+  endingExitLabel?: string;
+  instruction?: CoreInstruction;
+};
 
 type ShellScreen = 'menu' | 'single' | 'story-save' | 'options' | 'select' | 'network' | 'game' | 'authors';
 
@@ -51,11 +64,14 @@ export function BookShell({
   config,
   adapter,
   onExit,
+  renderGame,
 }: {
   core: LoadedCoreGame;
   config: BookConfig;
   adapter: BookAdapter;
   onExit: () => void;
+  /** Тестовый seam: замена CoreGameScreen без потери BookShell flow. */
+  renderGame?: (props: BookShellGameProps) => ReactNode;
 }) {
   const contentBase = `${core.assetBase}assets/`;
   const [screen, setScreen] = useState<ShellScreen>('menu');
@@ -95,8 +111,8 @@ export function BookShell({
   const singleItems = useMemo(() => {
     const hasSave = hasCoreSave(core.story.id);
     const items = currentMenu.items.map((mode) => (
-      mode.kind === 'story' && hasSave && mode.label === 'НАЧАТЬ ИСТОРИЮ'
-        ? 'ИСТОРИЯ'
+      mode.kind === 'story' && hasSave
+        ? (mode.savedLabel ?? mode.label)
         : mode.label
     ));
     if (menuStack.length === 0 && config.options.length) items.push(OPTIONS_LABEL);
@@ -375,18 +391,27 @@ export function BookShell({
       );
     }
     if (!isPreparedGameReady(prepared, saveClearedKey, start.key)) return null;
-    return (
-      <CoreGameScreen
-        key={start.key}
-        core={prepared.game}
-        onExit={gameOnExit}
-        onRestart={isStandalone ? undefined : restartGame}
-        saveProgress={mode?.kind === 'arcade' ? false : prepared.saveProgress}
-        resume={mode?.kind === 'arcade' ? false : start.resume}
-        runOptions={prepared.runOptions}
-        endingExitLabel={mode?.kind === 'arcade' ? 'В МЕНЮ' : undefined}
-      />
-    );
+    const gameProps: BookShellGameProps = {
+      prepared,
+      onExit: gameOnExit,
+      onRestart: isStandalone ? undefined : restartGame,
+      isStandalone: Boolean(isStandalone),
+      saveProgress: mode?.kind === 'arcade' ? false : prepared.saveProgress,
+      resume: mode?.kind === 'arcade' ? false : start.resume,
+      runOptions: prepared.runOptions,
+      endingExitLabel: mode?.kind === 'arcade' ? 'В МЕНЮ' : undefined,
+      instruction: adapter.instruction?.(prepared.game),
+    };
+    if (renderGame) return <>{renderGame(gameProps)}</>;
+    return <CoreGameScreen key={start.key} core={prepared.game} {...{
+      onExit: gameProps.onExit,
+      onRestart: gameProps.onRestart,
+      saveProgress: gameProps.saveProgress,
+      resume: gameProps.resume,
+      runOptions: gameProps.runOptions,
+      endingExitLabel: gameProps.endingExitLabel,
+      instruction: gameProps.instruction,
+    }} />;
   }
 
   if (screen === 'authors' && config.authorsScene) {
@@ -399,6 +424,7 @@ export function BookShell({
         key={`authors:${core.id}`}
         core={authorsCore}
         saveProgress={false}
+        instruction={adapter.instruction?.(authorsCore)}
         onExit={() => setScreen('menu')}
         initialAuthors
       />

@@ -182,6 +182,7 @@ export const arcadeMiniBattlePlugin: MechanicPlugin<ArcadeMiniBattleState, Arcad
     kind: 'mechanic',
     presentation: 'zombie-arcade',
     capabilities: ['assets', 'audio'],
+    ui: { competition: true },
   },
 
   validate(config) {

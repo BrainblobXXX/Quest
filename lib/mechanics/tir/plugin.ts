@@ -205,6 +205,7 @@ export const tirPlugin: MechanicPlugin<TirState, TirConfig> = {
     kind: 'mechanic',
     presentation: 'tir',
     capabilities: ['assets', 'audio'],
+    ui: { competition: true },
   },
 
   configSchema: tirSchema,

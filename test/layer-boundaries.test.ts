@@ -94,3 +94,21 @@ test('book-specific presentation profiles are loaded dynamically', () => {
   assert.doesNotMatch(registry, /from '@\/components\/(?:taphophobia|mechanics|steelrat|tir|rybalka|zombie)\//);
   assert.equal(existsSync('components/platform/TaphophobiaPhone.tsx'), false);
 });
+
+
+test('generic layers contain no book story ids or book activity literals', () => {
+  const files = [
+    ...sourceFiles('lib/core'),
+    ...sourceFiles('lib/mechanics'),
+    'lib/coreInstructions.ts',
+    ...sourceFiles('components/platform').filter((file) => !file.endsWith('activityRegistry.tsx')),
+    'components/screens/CoreGameScreen.tsx',
+    'components/screens/WeaponIcon.tsx',
+    ...sourceFiles('components/mechanics'),
+  ];
+  const forbidden = /['"](?:zombie-blood|rybalka|taphophobia|steel-rat|duel-fight|zombie-combat|zombie-attrition|arcade-mini-battle|duel-competition|rybalka-fishing|steel-rat-arena)['"]/;
+  const offenders = files
+    .filter((file) => forbidden.test(readFileSync(file, 'utf8')))
+    .map((file) => file.replaceAll('\\', '/'));
+  assert.deepEqual(offenders, []);
+});

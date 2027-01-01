@@ -245,6 +245,7 @@ export const steelRatArenaPlugin: MechanicPlugin<SteelRatArenaState, SteelRatAre
     kind: 'mechanic',
     presentation: 'steel-rat-arena',
     capabilities: ['assets', 'audio'],
+    ui: { competition: true },
   },
 
   configSchema: steelRatArenaSchema,

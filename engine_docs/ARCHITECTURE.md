@@ -194,7 +194,7 @@ JSON Schema конфига плагин может экспортировать 
 
 Оболочка книги — `components/platform/BookShell.tsx`: меню, опции, выбор
 персонажа, «ПРОДОЛЖИТЬ/НАЧАТЬ ЗАНОВО» и вход в сеть по `BookConfig` +
-`BookAdapter`. Описание книг — `lib/books/registry.ts`, ленивые загрузчики адаптеров — `lib/books/loadAdapter.ts` (`id → loader`).
+`BookAdapter`. Описание книг — `lib/books/registry.ts`, ленивые загрузчики адаптеров — `lib/books/loadAdapter.ts` (`id → loader`). Книжные правила и иконки оружия приходят из адаптера/книжного конфига, а не из generic-экранов.
 Composition root — `lib/registry/plugins.ts`: он знает общие и книжные механики, а `lib/core` — только контракты и runtime. Валидация и runtime используют каталог конкретной книги (`pluginsForBook(bookId)` / `genericPlugins + runtimePlugins`), а не глобальный список.
 Книги без оболочки получают минимальное меню автоматически.
 

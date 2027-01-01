@@ -5,6 +5,8 @@ import type { LoadedCoreGame } from '@/lib/games-core';
 import type { BookAdapter } from './adapter';
 import type { BookOptionDef } from './types';
 import { buildStandaloneCore } from './standalone';
+import { zombieInstruction } from './instructions';
+import { ZOMBIE_WEAPON_IMAGES } from './zombie/weaponIcons';
 import { arcadeMiniBattlePlugin, zombieAttritionPlugin, zombieCombatPlugin } from './zombie/plugins';
 import {
   ZOMBIE_DIFFICULTY_CHANGE_EVENT,
@@ -126,14 +128,16 @@ function buildStoryCore(core: LoadedCoreGame, difficulty: ZombieDifficulty, cons
 }
 
 export const zombieBookAdapter: BookAdapter = {
+  instruction(core) { return zombieInstruction(core.story); },
+
   prepareGame(core, modeId) {
     const difficulty = loadZombieDifficulty();
     if (modeId === 'arcade') {
-      return { game: buildArcadeCore(core, difficulty), saveProgress: false, clearSave: true };
+      return { game: { ...buildArcadeCore(core, difficulty), weaponImages: ZOMBIE_WEAPON_IMAGES }, saveProgress: false, clearSave: true };
     }
     const consumeAmmo = loadZombieStoryConsumeAmmo();
     const autoMedkit = loadZombieStoryAutoMedkit();
-    return { game: buildStoryCore(core, difficulty, consumeAmmo, autoMedkit), saveProgress: true };
+    return { game: { ...buildStoryCore(core, difficulty, consumeAmmo, autoMedkit), weaponImages: ZOMBIE_WEAPON_IMAGES }, saveProgress: true };
   },
 
   optionValue(option: BookOptionDef): string | boolean {

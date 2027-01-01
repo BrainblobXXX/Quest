@@ -5,6 +5,7 @@ import type { BookOptionDef } from './types';
 import { FISHING_HINT_CHANGE_EVENT, loadFishingHint, saveFishingHint } from '@/lib/fishingSettings';
 import { duelCompetitionPlugin, rybalkaFishingPlugin } from './rybalka/plugins';
 import { buildStandaloneCore } from './standalone';
+import { rybalkaInstruction } from './instructions';
 
 const COMPETITION_STORY_ID = 'rybalka-competition';
 
@@ -33,6 +34,8 @@ function buildCompetitionCore(core: LoadedCoreGame): LoadedCoreGame {
 }
 
 export const rybalkaBookAdapter: BookAdapter = {
+  instruction(core) { return rybalkaInstruction(core.story); },
+
   prepareGame(core, modeId) {
     if (modeId === 'competition') {
       return { game: buildCompetitionCore(core), saveProgress: false, clearSave: true };

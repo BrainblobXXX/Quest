@@ -27,7 +27,7 @@ import { SoundtrackMusic } from '@/components/platform/SoundtrackMusic';
 import { HeartbeatSound } from '@/components/platform/HeartbeatSound';
 import { CoreView } from '@/components/platform/CoreView';
 import { HeaderIcon } from '@/components/platform/HeaderIcon';
-import { instructionForCore } from '@/lib/coreInstructions';
+import { instructionForCore, type CoreInstruction } from '@/lib/coreInstructions';
 import { startingRolls } from '@/lib/initialRolls';
 import { useTypewriter } from '@/lib/useTypewriter';
 import { useBookTheme } from '@/lib/useBookTheme';
@@ -172,6 +172,7 @@ export default function CoreGameScreen({
   resume = true,
   initialAuthors = false,
   endingExitLabel = 'В БИБЛИОТЕКУ',
+  instruction: instructionProp,
 }: {
   core: LoadedCoreGame;
   onExit: () => void;
@@ -186,6 +187,8 @@ export default function CoreGameScreen({
   initialAuthors?: boolean;
   /** Подпись кнопки выхода после финала (аркада возвращает в меню выборов). */
   endingExitLabel?: string;
+  /** Книжные правила; если не заданы — общая инструкция. */
+  instruction?: CoreInstruction;
 }) {
   const registry = useMemo(() => createGenericRegistry(core.runtimePlugins), [core.runtimePlugins]);
   const assetVersion = core.assetVersion ?? core.story.revision ?? core.id;
@@ -291,7 +294,9 @@ export default function CoreGameScreen({
   const endingHeroine: FighterCharacter = heroineFlag === 'bimbo' ? 'bimbo' : heroineFlag === 'normie' ? 'normie' : 'alt_girl';
 
   const isDuelStory = Boolean(core.features?.duelStory);
-  const isCompetition = scene.activity?.type === 'duel-competition' || session.state.activity?.pluginId === 'duel-competition' || scene.activity?.type === 'arcade-mini-battle' || session.state.activity?.pluginId === 'arcade-mini-battle' || scene.activity?.type === 'steel-rat-arena' || session.state.activity?.pluginId === 'steel-rat-arena' || scene.activity?.type === 'tir' || session.state.activity?.pluginId === 'tir';
+  const sceneActivityPlugin = scene.activity ? registry.get(scene.activity.type) : undefined;
+  const activeActivityPlugin = session.state.activity ? registry.get(session.state.activity.pluginId) : undefined;
+  const isCompetition = sceneActivityPlugin?.manifest.ui?.competition === true || activeActivityPlugin?.manifest.ui?.competition === true;
   const isDuelBattle = isDuelStory && scene.activity?.type === 'duel-team';
   useEffect(() => {
     if (!isDuelStory) return;
@@ -443,7 +448,7 @@ export default function CoreGameScreen({
   }
   const map = core.story.map;
   const mapActive = Boolean(map?.activeScenes?.includes(scene.id));
-  const instruction = instructionForCore(core.story);
+  const instruction = instructionProp ?? instructionForCore(core.story);
   const statVisible = ([, stat]: [string, { hiddenUntilItem?: string; hiddenUntilVisited?: readonly string[]; hiddenAfterVisited?: readonly string[] }]) => {
     if (stat.hiddenUntilItem && (session.state.player.items[stat.hiddenUntilItem]?.count ?? 0) <= 0) return false;
     if (stat.hiddenUntilVisited?.length && !stat.hiddenUntilVisited.some((sceneId) => session.state.visited.includes(sceneId))) return false;
@@ -1566,7 +1571,7 @@ export default function CoreGameScreen({
             />
           ) : null;
         })()}
-        {!scene.dialogue && <CoreItemChanges changes={visibleSceneItemChanges} assetBase={core.assetBase} foundLabel={scene.id === 'shop' ? 'КУПИЛ' : activity?.pluginId.includes('fishing') ? 'ПОЙМАЛ' : 'НАШЁЛ'} />}
+        {!scene.dialogue && <CoreItemChanges changes={visibleSceneItemChanges} assetBase={core.assetBase} foundLabel={scene.id === 'shop' ? 'КУПИЛ' : plugin?.manifest.ui?.foundLabel ?? 'НАШЁЛ'} />}
 
         {!scene.dialogue && (storyTyping ? (
           <div className="choices story-typing-hint">
@@ -1585,7 +1590,7 @@ export default function CoreGameScreen({
               className="choice"
               onClick={() => setSession((current) => dispatch(current, { type: 'activity.start' }))}
             >
-              A. {scene.activity.type === 'zombie-combat' ? 'НАЧАТЬ БОЙ' : scene.activity.type.includes('fishing') ? 'НАЧАТЬ РЫБАЛКУ' : 'НАЧАТЬ'}
+              A. {sceneActivityPlugin?.manifest.ui?.startLabel ?? 'НАЧАТЬ'}
             </button>
           </div>
         ) : scene.roll ? (

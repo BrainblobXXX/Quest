@@ -43,7 +43,8 @@ type PluginManifest = {
 ```
 
 `presentation` — id UI-профиля. Ядро его не интерпретирует. Книжные view-профили
-подключаются в `activityRegistry` лениво через `next/dynamic`. Если для presentation
+подключаются в `activityRegistry` лениво через `next/dynamic`. `manifest.ui`
+задаёт generic-подсказки вроде `competition`, `startLabel`, `foundLabel`. Если для presentation
 нет явного renderer'а, activity-узел рисует `GenericActivityView`, поэтому новый
 плагин с обычным activity-layout не требует правок в `activityRegistry.tsx`.
 Схему конфига можно отдать в `plugin.configSchema`; отдельная запись в

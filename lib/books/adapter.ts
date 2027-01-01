@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { LoadedCoreGame } from '@/lib/games-core';
 import type { BookOptionDef } from './types';
+import type { CoreInstruction } from '@/lib/coreInstructions';
 
 /** Подготовленная к запуску игра (режим + флаги сохранения/run-параметров). */
 export type PreparedGame = {
@@ -46,4 +47,6 @@ export type BookAdapter = {
   preload?: (core: LoadedCoreGame) => void;
   /** Кастомное главное меню книги (заменяет стандартное меню BookShell). */
   customMenu?: (context: BookMenuContext) => ReactNode;
+  /** Книжные правила; generic-UI не знает конкретных книг. */
+  instruction?: (core: LoadedCoreGame) => CoreInstruction;
 };

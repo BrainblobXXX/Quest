@@ -7,7 +7,8 @@ type CombatVisualProps = {
   enemyName: string;
   playerName?: string;
   image?: string | null;
-  gameId?: string;
+  weaponImages?: Record<string, string>;
+  assetBase?: string;
   playerWeaponId?: string;
   enemyCount?: number;
   enemyHealth?: number;
@@ -39,7 +40,8 @@ export default function CombatVisual({
   enemyName,
   playerName = 'ИГРОК',
   image,
-  gameId,
+  weaponImages,
+  assetBase,
   playerWeaponId,
   enemyCount,
   enemyHealth,
@@ -62,11 +64,12 @@ export default function CombatVisual({
     >
       <div className="combat-placeholder-side combat-placeholder-player">
         <div className="combat-fighter-label">{playerName}</div>
-        {playerWeaponId && gameId ? (
+        {playerWeaponId && weaponImages ? (
           <div className="combat-placeholder-art combat-placeholder-player-weapon">
             <WeaponIcon
               weaponId={playerWeaponId}
-              gameId={gameId}
+              weaponImages={weaponImages}
+              assetBase={assetBase}
               className="combat-placeholder-player-icon"
             />
           </div>

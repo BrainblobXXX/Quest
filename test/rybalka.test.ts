@@ -11,7 +11,7 @@ import {
 import { rybalkaFishingPlugin, type RybalkaFishingState } from '../lib/books/rybalka/plugins';
 import { parsePackageYaml } from '../lib/registry/package';
 import { fishingChanceCells } from '../lib/mechanics/fishingChance';
-import { instructionForCore } from '../lib/coreInstructions';
+import { rybalkaInstruction } from '../lib/books/instructions';
 
 function failingStopPosition(chance: number): number {
   const index = fishingChanceCells(chance).findIndex((success) => !success);
@@ -379,7 +379,7 @@ test('with no money and no bait the shop remains available', () => {
 test('fishing rules mention victory, defeat and consumables', () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
-  const instruction = instructionForCore(parsed.package.story);
+  const instruction = rybalkaInstruction(parsed.package.story);
   assert.equal(instruction.title, 'Правила рыбалки');
   assert.match(instruction.text, /ПОБЕДА/);
   assert.match(instruction.text, /ПОРАЖЕНИЕ/);

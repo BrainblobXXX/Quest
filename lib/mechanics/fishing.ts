@@ -23,6 +23,7 @@ export const fishingPlugin: MechanicPlugin<FishingState, FishingConfig> = {
     version: '1.0.0',
     apiVersion: '0.1',
     kind: 'mechanic',
+    ui: { startLabel: 'НАЧАТЬ РЫБАЛКУ', foundLabel: 'ПОЙМАЛ' },
     capabilities: ['assets'],
   },
 

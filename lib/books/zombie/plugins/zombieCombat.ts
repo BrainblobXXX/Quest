@@ -392,6 +392,7 @@ export const zombieCombatPlugin: MechanicPlugin<ZombieCombatState, ZombieCombatC
     apiVersion: '0.1',
     kind: 'mechanic',
     presentation: 'combat',
+    ui: { startLabel: 'НАЧАТЬ БОЙ' },
     capabilities: ['assets', 'audio'],
   },
 

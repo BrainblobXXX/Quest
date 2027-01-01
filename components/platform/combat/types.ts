@@ -14,7 +14,7 @@ export type LegacyCombatAlly = {
 };
 
 export type LegacyCombatStage = {
-  gameId: string;
+  weaponImages?: Record<string, string>;
   weaponId: string;
   weaponDamage?: string;
   playerShooting?: boolean;

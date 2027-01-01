@@ -20,6 +20,8 @@ export type LoadedCoreGame = {
   features?: Record<string, boolean>;
   /** Дополнительные activity-плагины, поставляемые книгой. */
   runtimePlugins?: readonly RegisteredPlugin[];
+  /** Книжные иконки оружия: id оружия → файл в assets/weapons. */
+  weaponImages?: Record<string, string>;
 };
 
 /** Загрузить пакет нового формата. null — если game.yaml нет или это старый формат. */

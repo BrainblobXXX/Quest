@@ -50,7 +50,7 @@ export function CombatStage({
                 <div className="combat-fighter-label">{ally.name.toUpperCase()}</div>
                 <div className="combat-fighter-stage">
                   <div className={`combat-weapon${ally.active ? ' is-shooting' : ''}`}>
-                    <WeaponIcon weaponId={String(ally.weapon ?? 'fists')} gameId={legacy.gameId} className="combat-ally-icon" />
+                    <WeaponIcon weaponId={String(ally.weapon ?? 'fists')} weaponImages={legacy.weaponImages} assetBase={assetBase} className="combat-ally-icon" />
                     <div className="weapon-damage">{ally.damage}</div>
                   </div>
                 </div>
@@ -61,7 +61,7 @@ export function CombatStage({
               <div className="combat-fighter-stage">
                 {legacy.prebattlePlayerSlot ?? (
                   <div className={`combat-weapon${legacy.playerShooting ? ' is-shooting' : ''}`}>
-                    <WeaponIcon weaponId={legacy.weaponId} gameId={legacy.gameId} />
+                    <WeaponIcon weaponId={legacy.weaponId} weaponImages={legacy.weaponImages} assetBase={assetBase} />
                     <span className="weapon-muzzle" aria-hidden="true" />
                     <div className="weapon-damage">{legacy.weaponDamage}</div>
                   </div>

@@ -85,7 +85,7 @@ export const BOOKS: Record<string, BookConfig> = {
     kicker: 'СТАЛЬНАЯ КРЫСА',
     singleLabel: 'ОДИНОЧНАЯ ИГРА',
     singleModes: [
-      { id: 'story', label: 'НАЧАТЬ ИСТОРИЮ', kind: 'story' },
+      { id: 'story', label: 'НАЧАТЬ ИСТОРИЮ', savedLabel: 'ИСТОРИЯ', kind: 'story' },
       {
         id: 'arcade',
         label: 'АРКАДА',
@@ -150,7 +150,7 @@ export const BOOKS: Record<string, BookConfig> = {
     title: 'ТАФОФОБИЯ',
     kicker: 'ТАФОФОБИЯ',
     singleLabel: 'ОДИНОЧНАЯ ИГРА',
-    singleModes: [{ id: 'story', label: 'НАЧАТЬ ИСТОРИЮ', kind: 'story' }],
+    singleModes: [{ id: 'story', label: 'НАЧАТЬ ИСТОРИЮ', savedLabel: 'ИСТОРИЯ', kind: 'story' }],
     network: { present: false },
     options: [],
     authorsScene: 'authors',
