@@ -10878,7 +10878,7 @@ body.library-preview-open .control-panel::after {
   vector-effect: non-scaling-stroke;
 }
 .tir-preview circle { fill: rgba(255, 205, 105, .8); }
-/* Тир-дуэль как комикс-стрип: две панели с рамками и подписями. */
+/* Тир-дуэль как комикс-стрип: две панели с бумажной рамкой и подписями. */
 .tir-comic-strip {
   position: absolute;
   inset: 8px;
@@ -10890,8 +10890,11 @@ body.library-preview-open .control-panel::after {
 }
 .tir-comic-panel {
   position: relative;
-  border: 3px solid #0c0906;
-  box-shadow: inset 0 0 0 2px rgba(255, 217, 160, .14), 0 3px 0 rgba(0, 0, 0, .45);
+  border: 8px solid #eadbb8;
+  box-shadow:
+    inset 0 0 0 2px #0c0906,
+    0 0 0 2px #0c0906,
+    0 4px 0 rgba(0, 0, 0, .45);
 }
 .tir-comic-panel > span {
   position: absolute;
