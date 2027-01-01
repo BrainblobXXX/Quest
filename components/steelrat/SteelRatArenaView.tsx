@@ -162,7 +162,7 @@ export function SteelRatArenaView({
           );
         })}
       </div>
-      {state.log.length > 0 && <div className="zombie-arcade-log">{state.log.slice(-5).map((line) => <p key={line}>{line}</p>)}</div>}
+      {state.log.length > 0 && <div className="zombie-arcade-log">{state.log.slice(-5).map((line, index) => <p key={`${line}-${index}`}>{line}</p>)}</div>}
       <div className="zombie-arcade-buttons">
         <button type="button" className="duel-button is-green" onClick={() => onAction('next-wave')}>НАЧАТЬ ВОЛНУ {state.waveNumber + 1}</button>
         <button type="button" className="duel-button is-ghost" onClick={onExit}>В МЕНЮ</button>
