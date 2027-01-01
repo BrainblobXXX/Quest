@@ -21,10 +21,13 @@ export function SceneRoll({
   label,
   buttonClassName = 'choice',
   assetBase = '',
+  modifier = 0,
 }: {
   formula: string;
   onRoll: (faces: number[], total: number) => void;
   label: string;
+  /** Бонус/штраф счётчика, который движок добавит к броску. */
+  modifier?: number;
   buttonClassName?: string;
   assetBase?: string;
 }) {
@@ -74,7 +77,7 @@ export function SceneRoll({
       <DiceView
         actor="player"
         faces={roll.faces}
-        total={roll.total}
+        total={roll.total + modifier}
         formula={formula}
         label="БРОСОК"
         sound={`${assetBase}${/^1d2$/i.test(formula.replace(/\s+/g, '')) ? 'assets/sounds/effects/coin-flip.mp3' : 'assets/sounds/effects/dice-roll.mp3'}`}

@@ -136,25 +136,28 @@ function dispatchInternal(session: CoreSession, command: CoreCommand): CoreSessi
     const result = command.faces?.length
       ? { total: command.total ?? command.faces.reduce((sum, face) => sum + face, 0), text: command.faces.join(' + '), rolls: [...command.faces] }
       : rollFormula(definition.formula, session.rng);
+    const modifier = definition.stat ? session.state.player.counters[definition.stat] ?? 0 : 0;
+    const total = result.total + modifier;
     const outcome = definition.outcomes.find((item) =>
-      (item.min === undefined || result.total >= item.min) &&
-      (item.max === undefined || result.total <= item.max),
+      (item.min === undefined || total >= item.min) &&
+      (item.max === undefined || total <= item.max),
     );
-    if (!outcome) throw new Error(`E_ROLL_OUTCOME:${scene}:${result.total}`);
+    if (!outcome) throw new Error(`E_ROLL_OUTCOME:${scene}:${total}`);
     const counter = definition.counter;
     const rolledState = counter
       ? applyRollCounter(session.state, counter, result.total)
       : session.state;
+    const resultText = modifier ? `${result.text} + ${modifier} = ${total}` : result.text;
     const state = enterScene(session.story, {
       ...rolledState,
-      log: [...rolledState.log, `БРОСОК ${definition.formula}: ${result.text}`],
+      log: [...rolledState.log, `БРОСОК ${definition.formula}: ${resultText}`],
     }, outcome.to, session.rng);
     return {
       ...session,
       state,
       events: [
         ...session.events,
-        { type: 'rolled', formula: definition.formula, value: result.total, from: scene, to: outcome.to },
+        { type: 'rolled', formula: definition.formula, value: total, from: scene, to: outcome.to },
       ],
     };
   }

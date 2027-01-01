@@ -121,7 +121,7 @@ export type CoreEffect = { if?: CoreCondition } & (
   | { type: 'add_counter'; id: string; delta: number; actor?: string; min?: number; max?: number }
   | { type: 'subtract_counter'; id: string; source: string; actor?: string }
   | { type: 'keep_items'; ids: readonly string[]; max?: Readonly<Record<string, number>>; actor?: string }
-  | { type: 'roll_counter'; id: string; formula: string; actor?: string }
+  | { type: 'roll_counter'; id: string; formula: string; actor?: string; mode?: 'add' | 'subtract' }
   | { type: 'random_counter'; id: string; min: number; max: number; actor?: string }
   | { type: 'drop_best_weapon' }
   | { type: 'set_encounter'; id: string; count: number }
@@ -141,6 +141,8 @@ export type CoreEffect = { if?: CoreCondition } & (
 export type CoreRollOutcome = { min?: number; max?: number; to: string };
 export type CoreRoll = {
   formula: string;
+  /** Счётчик, значение которого прибавляется к результату броска перед выбором range. */
+  stat?: string;
   counter?: { id: string; mode?: 'add' | 'subtract'; actor?: string };
   outcomes: readonly CoreRollOutcome[];
 };

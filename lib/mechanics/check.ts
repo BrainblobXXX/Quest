@@ -1,12 +1,19 @@
-import { rollFormula } from '../rng';
+import { rollDie, rollFormula } from '../rng';
 import checkSchema from '../../engine_docs/schemas/plugins/check.schema.json';
 import type { MechanicPlugin, PluginEvent, PluginResult } from '../core/plugin';
 import type { CoreViewModel } from '../core/view';
 
+export type CheckDifficultyLevel = 'regular' | 'hard' | 'extreme';
+export type CheckMode = 'rollOver' | 'rollUnder';
+
 export type CheckConfig = {
   formula?: string;
   stat?: string;
-  difficulty: number;
+  /** Для rollOver — числовая сложность; для rollUnder — уровень или абсолютная цель. */
+  difficulty?: number | CheckDifficultyLevel;
+  mode?: CheckMode;
+  bonusDice?: number;
+  penaltyDice?: number;
   label?: string;
   success?: string;
   failure?: string;
@@ -16,22 +23,84 @@ export type CheckState = {
   config: CheckConfig;
   done: boolean;
   total?: number;
+  target?: number;
   faces?: number[];
   success?: boolean;
 };
+
+const MODES: readonly CheckMode[] = ['rollOver', 'rollUnder'];
+const LEVELS: readonly CheckDifficultyLevel[] = ['regular', 'hard', 'extreme'];
+
+function rollPercentile(
+  rng: () => number,
+  bonusDice = 0,
+  penaltyDice = 0,
+): { total: number; rolls: number[] } {
+  const net = Math.max(0, Math.trunc(bonusDice)) - Math.max(0, Math.trunc(penaltyDice));
+  const units = rollDie(10, rng) % 10;
+  const tensCount = 1 + Math.abs(net);
+  const tens = Array.from({ length: tensCount }, () => (rollDie(10, rng) % 10) * 10);
+  const chosenTens = net > 0
+    ? Math.min(...tens)
+    : net < 0
+      ? Math.max(...tens)
+      : tens[0];
+  const raw = chosenTens + units;
+  return { total: raw === 0 ? 100 : raw, rolls: tensCount > 1 ? tens : [raw] };
+}
+
+function rollUnderTarget(config: CheckConfig, counters: Readonly<Record<string, number>>): number {
+  const numericDifficulty = typeof config.difficulty === 'number' ? config.difficulty : undefined;
+  const level = typeof config.difficulty === 'string' ? config.difficulty : 'regular';
+  const base = numericDifficulty !== undefined
+    ? numericDifficulty
+    : config.stat
+      ? counters[config.stat] ?? 0
+      : 0;
+  if (level === 'hard') return Math.floor(base / 2);
+  if (level === 'extreme') return Math.floor(base / 5);
+  return base;
+}
 
 export const checkPlugin: MechanicPlugin<CheckState, CheckConfig> = {
   configSchema: checkSchema,
   manifest: {
     id: 'check',
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: '0.1',
     kind: 'mechanic',
     capabilities: [],
   },
 
   validate(config) {
-    return Number.isFinite(config.difficulty) ? [] : ['difficulty must be a number'];
+    const errors: string[] = [];
+    const mode = config.mode ?? 'rollOver';
+    if (!MODES.includes(mode)) {
+      errors.push('mode must be rollOver or rollUnder');
+      return errors;
+    }
+    if (mode === 'rollOver') {
+      if (typeof config.difficulty !== 'number' || !Number.isFinite(config.difficulty)) {
+        errors.push('difficulty must be a number for rollOver');
+      }
+      if ((config.bonusDice ?? 0) !== 0 || (config.penaltyDice ?? 0) !== 0) {
+        errors.push('bonusDice/penaltyDice are supported only in rollUnder mode');
+      }
+    } else {
+      if (typeof config.difficulty === 'string' && !LEVELS.includes(config.difficulty)) {
+        errors.push('difficulty must be regular, hard or extreme');
+      }
+      if (typeof config.difficulty !== 'number' && typeof config.difficulty !== 'string' && !config.stat) {
+        errors.push('rollUnder requires stat or difficulty');
+      }
+    }
+    for (const key of ['bonusDice', 'penaltyDice'] as const) {
+      const value = config[key];
+      if (value !== undefined && (!Number.isInteger(value) || value < 0)) {
+        errors.push(`${key} must be a non-negative integer`);
+      }
+    }
+    return errors;
   },
 
   createState(config) {
@@ -64,10 +133,39 @@ export function resolveCheck(
   rng: () => number,
   counters: Readonly<Record<string, number>> = {},
 ): PluginResult<CheckState> {
+  const mode = config.mode ?? 'rollOver';
+  if (mode === 'rollUnder') {
+    const parsedFormula = config.formula ?? '1d100';
+    const bonusDice = config.bonusDice ?? 0;
+    const penaltyDice = config.penaltyDice ?? 0;
+    const rolled = bonusDice || penaltyDice
+      ? rollPercentile(rng, bonusDice, penaltyDice)
+      : (() => {
+          const value = rollFormula(parsedFormula, rng);
+          return { total: value.total, rolls: value.rolls };
+        })();
+    const numericDifficulty = typeof config.difficulty === 'number' ? config.difficulty : undefined;
+    const target = rollUnderTarget(config, counters);
+    const success = rolled.total <= target;
+    const text = `${config.label ?? 'ПРОВЕРКА'}: ${rolled.total} ≤ ${target} — ${success ? 'УСПЕХ' : 'ПРОВАЛ'}`;
+    const effects = [
+      { type: 'log' as const, text },
+      ...(success && config.success ? [{ type: 'goto' as const, scene: config.success }] : []),
+      ...(!success && config.failure ? [{ type: 'goto' as const, scene: config.failure }] : []),
+    ];
+    return {
+      state: { config, done: true, total: rolled.total, target, faces: rolled.rolls, success },
+      effects,
+      status: 'completed',
+      outcome: { success, total: rolled.total, target, ...(numericDifficulty !== undefined ? { difficulty: numericDifficulty } : {}) },
+    };
+  }
+
   const roll = rollFormula(config.formula ?? '2d6', rng);
   const modifier = config.stat ? counters[config.stat] ?? 0 : 0;
   const total = roll.total + modifier;
-  const success = total >= config.difficulty;
+  const difficulty = typeof config.difficulty === 'number' ? config.difficulty : 0;
+  const success = total >= difficulty;
   const text = `${config.label ?? 'ПРОВЕРКА'}: ${roll.text}${modifier ? ` + ${modifier}` : ''} = ${total} — ${success ? 'УСПЕХ' : 'ПРОВАЛ'}`;
   const effects = [
     { type: 'log' as const, text },

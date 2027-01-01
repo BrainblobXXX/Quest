@@ -1,4 +1,4 @@
-import { parseDice } from './rng';
+import { parseDice, rollDie, type Rng } from './rng';
 import { resolveInitialCounters } from './core/story';
 import type { CoreStory } from './core/types';
 
@@ -29,9 +29,16 @@ export function startingRolls(story: CoreStory): StartingRoll[] {
 }
 
 /** Итог стартового броска: base + кубики, с клампом к max (если он задан). */
-export function initialRollTotal(base: number, faces: readonly number[], max?: number): number {
-  const total = base + faces.reduce((sum, face) => sum + face, 0);
+export function initialRollTotal(base: number, faces: readonly number[], max?: number, bonus = 0): number {
+  const total = base + faces.reduce((sum, face) => sum + face, 0) + bonus;
   return max !== undefined ? Math.min(total, max) : total;
+}
+
+/** Бросок стартовых кубиков по формуле (d6, d100 и т. д.); тот же RNG, что у сессии. */
+export function rollInitialFaces(formula: string, rng: Rng = Math.random): number[] {
+  const parsed = parseDice(formula);
+  if (!parsed) return [];
+  return Array.from({ length: parsed.count }, () => rollDie(parsed.faces, rng));
 }
 
 /** Максимально возможный результат броска формулы (для расчёта потолка). */

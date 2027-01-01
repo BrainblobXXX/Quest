@@ -514,6 +514,7 @@ export function validateStory(story: CoreStory, pluginIds?: ReadonlySet<string>)
     }
     for (const route of scene.nextRoutes ?? []) checkCondition(route.if, scene.id);
     if (scene.roll?.counter?.id) checkCounter(scene.roll.counter.id, scene.id);
+    if (scene.roll?.stat) checkCounter(scene.roll.stat, scene.id);
     const cast = scene.dialogue?.cast ?? {};
     for (const line of scene.dialogue?.lines ?? []) {
       checkCondition(line.if, scene.id);

@@ -66,7 +66,7 @@ export function applyEffect(state: CoreState, effect: CoreEffect, items?: Readon
         ...actor,
         counters: {
           ...actor.counters,
-          [effect.id]: (actor.counters[effect.id] ?? 0) + rolled.total,
+          [effect.id]: Math.max(0, (actor.counters[effect.id] ?? 0) + (effect.mode === 'subtract' ? -rolled.total : rolled.total)),
         },
       }));
     }

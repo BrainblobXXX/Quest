@@ -474,6 +474,9 @@
         "formula": {
           "type": "string"
         },
+        "stat": {
+          "type": "string"
+        },
         "counter": {
           "type": "object",
           "properties": {

@@ -31,7 +31,7 @@ export function DieFace({
       <span
         className={`${className} die-shape die-d20 ${numberClassName}`}
         role="img"
-        aria-label={`d20: ${value}`}
+        aria-label={`d${sides}: ${value}`}
       >
         <span className="die-value">{value}</span>
       </span>

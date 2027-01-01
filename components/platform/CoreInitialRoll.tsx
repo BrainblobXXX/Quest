@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { DieFace } from '@/components/screens/Dice';
-import { rollDie } from '@/lib/rng';
+import { parseDice, rollDie } from '@/lib/rng';
 import { initialRollTotal } from '@/lib/initialRolls';
 import { audio } from '@/lib/audio';
 
@@ -20,7 +20,10 @@ export function CoreInitialRoll({
   max?: number;
   onDone: (value: number, faces?: number[]) => void;
 }) {
-  const count = Math.max(1, Number(/^(\d+)d/i.exec(formula)?.[1] ?? 2));
+  const parsed = parseDice(formula) ?? { count: 2, faces: 6, bonus: 0 };
+  const count = Math.max(1, Math.min(6, parsed.count));
+  const sides = parsed.faces;
+  const bonus = parsed.bonus;
   const [phase, setPhase] = useState<'offer' | 'rolling' | 'done'>('offer');
   const [faces, setFaces] = useState<number[]>([]);
   const [rolls, setRolls] = useState<number[]>([]);
@@ -34,13 +37,13 @@ export function CoreInitialRoll({
 
   const roll = () => {
     if (phase !== 'offer') return;
-    const values = Array.from({ length: count }, () => rollDie(6));
+    const values = Array.from({ length: count }, () => rollDie(sides));
     setRolls(values);
-    setFaces(Array.from({ length: count }, () => rollDie(6)));
+    setFaces(Array.from({ length: count }, () => rollDie(sides)));
     setPhase('rolling');
     audio.click();
     interval.current = window.setInterval(() => {
-      setFaces(Array.from({ length: count }, () => rollDie(6)));
+      setFaces(Array.from({ length: count }, () => rollDie(sides)));
     }, 80);
     timer.current = window.setTimeout(() => {
       if (interval.current !== null) window.clearInterval(interval.current);
@@ -52,8 +55,8 @@ export function CoreInitialRoll({
   };
 
   const sum = rolls.reduce((total, value) => total + value, 0);
-  const rawTotal = base + sum;
-  const total = initialRollTotal(base, rolls, max);
+  const rawTotal = base + sum + bonus;
+  const total = initialRollTotal(base, rolls, max, bonus);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -75,10 +78,10 @@ export function CoreInitialRoll({
       <div className="stamina-roll-kicker">НАЧАЛО ПРИКЛЮЧЕНИЯ</div>
       <h1 className="stamina-roll-title">БРОСОК: {title.toUpperCase()}</h1>
       <div className="stamina-roll-text">
-        Чтобы определить {base ? `начальную ${title.toLowerCase()}` : 'результат'}, бросьте {count > 1 ? 'два кубика' : 'кубик'}{base ? ` и добавьте ${base}` : ''}.
+        Чтобы определить {base ? `начальную ${title.toLowerCase()}` : 'результат'}, бросьте {formula}{base ? ` и добавьте ${base}` : ''}.
       </div>
       <div className="stamina-roll-stage">
-        {faces.map((face, index) => <DieFace value={face} key={index} className="combat-die-face stamina-die-face" />)}
+        {faces.map((face, index) => <DieFace value={face} sides={sides} key={index} className="combat-die-face stamina-die-face" />)}
         {faces.length === 0 && <span className="stamina-roll-empty">—</span>}
       </div>
       {phase === 'offer' && (
@@ -89,7 +92,7 @@ export function CoreInitialRoll({
       {phase === 'rolling' && <div className="stamina-roll-note">БРОСОК…</div>}
       {phase === 'done' && (
         <div className="stamina-roll-result">
-          {rolls.join(' + ')} + {base} = <strong>{total}</strong>
+          {rolls.join(' + ')}{base ? ` + ${base}` : ''}{bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''} = <strong>{total}</strong>
           {max !== undefined && rawTotal > total && <span className="stamina-roll-max"> (макс. {max})</span>}
           <div className="choices stamina-roll-choices">
             <button type="button" className="choice selected" onClick={() => onDone(total, rolls)}>1. ПРОДОЛЖИТЬ</button>

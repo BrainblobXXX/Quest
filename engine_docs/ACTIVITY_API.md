@@ -85,6 +85,23 @@ state-machine, а вложенный бой/раунды делегируют с
 
 `check`, `fishing`, `duel` возвращают обычные узлы ViewModel, а не activity-layout.
 
+### Check
+
+`check` поддерживает два режима:
+
+- `rollOver` (по умолчанию, обратная совместимость): `бросок + stat >= difficulty`,
+  `difficulty` — число;
+- `rollUnder`: `d100 <= target`, `stat` — счётчик навыка, `difficulty` —
+  `regular`, `hard` (`floor(stat/2)`) или `extreme` (`floor(stat/5)`). Без `stat`
+  можно задать числовую абсолютную цель; `formula` по умолчанию `1d100`.
+- `bonusDice` / `penaltyDice` (только `rollUnder`) добавляют десятки d100 и
+  выбирают лучшую/худшую десятку.
+
+У сцены `roll` появился необязательный `stat`: значение счётчика прибавляется к
+результату броска перед выбором диапазона `outcomes`. `roll_counter` умеет
+`mode: subtract` — вычесть результат кубика из счётчика. Стартовые броски
+(`stats[].roll`) и `CoreInitialRoll` уважают `formula`, включая `1d100`.
+
 ### Brawl
 
 JSON-схема `brawl` проверяет структуру полей; `characters`, `abilities` и другие

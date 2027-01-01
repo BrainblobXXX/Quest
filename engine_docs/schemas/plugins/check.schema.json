@@ -2,11 +2,18 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "check config",
   "type": "object",
-  "required": ["difficulty"],
   "properties": {
     "formula": { "type": "string" },
     "stat": { "type": "string" },
-    "difficulty": { "type": "number" },
+    "mode": { "enum": ["rollOver", "rollUnder"] },
+    "difficulty": {
+      "oneOf": [
+        { "type": "number" },
+        { "enum": ["regular", "hard", "extreme"] }
+      ]
+    },
+    "bonusDice": { "type": "integer", "minimum": 0 },
+    "penaltyDice": { "type": "integer", "minimum": 0 },
     "label": { "type": "string" },
     "success": { "type": "string" },
     "failure": { "type": "string" }
