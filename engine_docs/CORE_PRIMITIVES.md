@@ -7,7 +7,8 @@
 
 - `rollUnder`: `d100 <= target`; `stat` — счётчик навыка, `difficulty` —
   `regular` / `hard` (`floor(stat/2)`) / `extreme` (`floor(stat/5)`); числовая
-  `difficulty` без `stat` задаёт абсолютную цель; для строкового уровня
+  `difficulty` без `stat` задаёт абсолютную цель; числовая `difficulty` вместе
+  со `stat` в `rollUnder` отклоняется; для строкового уровня
   (`regular`/`hard`/`extreme`) `stat` обязателен; `bonusDice`/`penaltyDice`
   выбирают лучшую/худшую десятку d100.
 - `opposed`: `stat` и `opponentStat` — счётчики сторон, обе стороны бросают
@@ -71,7 +72,8 @@ activity не срабатывают; после перехода в `lost`/`won
 формулы и стороны кубика). У сцены `roll` есть необязательный `stat`:
 счётчик прибавляется до выбора диапазона `outcomes`; `SceneRoll` показывает
 итог с модификатором и бонусом формулы (`2d6+2`); при передаче только граней
-`CoreSession` сам добавляет бонус формулы. `roll_counter` и сценовый
+`CoreSession` сам добавляет бонус формулы. Итог формулы, как и у `rollFormula`,
+не опускается ниже нуля. `roll_counter` и сценовый
 `roll.counter` поддерживают `mode: subtract` и одинаково клампят результат
 к нулю.
 

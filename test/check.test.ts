@@ -79,6 +79,7 @@ test('check validation preserves roll-over and requires a numeric difficulty for
   assert.deepEqual(checkPlugin.validate?.({ mode: 'rollUnder', formula: '1d100', stat: 'skill', difficulty: 'hard' }), []);
   assert.ok((checkPlugin.validate?.({ mode: 'rollUnder', formula: '1d100' }) ?? []).some((message) => message.includes('stat')));
   assert.ok((checkPlugin.validate?.({ mode: 'rollUnder', formula: '1d100', difficulty: 'hard' }) ?? []).some((message) => message.includes('stat')));
+  assert.ok((checkPlugin.validate?.({ mode: 'rollUnder', formula: '1d100', stat: 'skill', difficulty: 50 }) ?? []).some((message) => message.includes('difficulty')));
   assert.ok((checkPlugin.validate?.({ mode: 'opposed', formula: '1d6', stat: 'a' }) ?? []).some((message) => message.includes('opponentStat')));
   assert.ok((checkPlugin.validate?.({ mode: 'opposed', formula: '1d6', stat: 'a', opponentStat: 'b', difficulty: 5 }) ?? []).some((message) => message.includes('difficulty')));
   assert.deepEqual(checkPlugin.validate?.({ mode: 'opposed', formula: '1d6', stat: 'a', opponentStat: 'b' }), []);
@@ -117,6 +118,7 @@ test('story roll adds its stat before selecting a range outcome', () => {
 
 test('story roll applies the formula bonus to supplied faces', () => {
   assert.equal(rollFacesTotal('2d6+2', [1, 1]), 4);
+  assert.equal(rollFacesTotal('1d6-10', [1]), 0);
   const story: CoreStory = {
     format: 'story/1',
     id: 'roll-formula-bonus',

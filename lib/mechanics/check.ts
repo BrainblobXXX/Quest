@@ -101,6 +101,9 @@ export const checkPlugin: MechanicPlugin<CheckState, CheckConfig> = {
       if (typeof config.difficulty === 'string' && !config.stat) {
         errors.push('difficulty level requires stat');
       }
+      if (typeof config.difficulty === 'number' && config.stat) {
+        errors.push('numeric difficulty cannot be combined with stat in rollUnder mode');
+      }
       if (typeof config.difficulty !== 'number' && typeof config.difficulty !== 'string' && !config.stat) {
         errors.push('rollUnder requires stat or difficulty');
       }

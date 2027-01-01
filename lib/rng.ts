@@ -64,5 +64,5 @@ export function rollFormula(
 /** Сумма уже выпавших граней с бонусом формулы (например, 2d6+2). */
 export function rollFacesTotal(formula: string | undefined, faces: readonly number[]): number {
   const bonus = parseDice(formula)?.bonus ?? 0;
-  return faces.reduce((sum, face) => sum + face, 0) + bonus;
+  return Math.max(0, faces.reduce((sum, face) => sum + face, 0) + bonus);
 }
