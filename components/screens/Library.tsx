@@ -33,6 +33,15 @@ function categoryOf(status?: string): LibraryCategory {
   return 'beta';
 }
 
+export function devGroupLabel(games: readonly GameIndexEntry[]): string {
+  const hasBeta = games.some((game) => categoryOf(game.status) === 'beta');
+  const hasAlpha = games.some((game) => categoryOf(game.status) === 'alpha');
+  if (hasBeta && hasAlpha) return 'БЕТА + АЛЬФА';
+  if (hasBeta) return 'БЕТА';
+  if (hasAlpha) return 'АЛЬФА';
+  return 'В РАЗРАБОТКЕ';
+}
+
 function statusLabel(status?: string): string {
   if (!status) return '—';
   const normalized = status.toLowerCase();
@@ -122,7 +131,7 @@ export default function Library({
     const dev = orderedGames.filter((g) => categoryOf(g.status) !== 'release');
     return [
       { key: 'release', label: 'РЕЛИЗ', games: release },
-      { key: 'dev', label: 'БЕТА + АЛЬФА', games: dev },
+      { key: 'dev', label: devGroupLabel(dev), games: dev },
     ].filter((row) => row.games.length > 0);
   }, [orderedGames]);
 

@@ -5,6 +5,7 @@ import type { BookOptionDef } from './types';
 import { DEFAULT_ARCADE_SCENE, STEEL_RAT_ARCADE_ROSTER } from './steelRat/menu';
 import { steelRatArenaPlugin } from './steelRat/arena/plugin';
 import { buildStandaloneCore } from './standalone';
+import { steelRatInstruction } from './instructions';
 
 const ARCADE_STORY_ID = 'steel-rat-arcade';
 const ARENA_STORY_ID = 'steel-rat-arena';
@@ -200,6 +201,8 @@ export { STEEL_RAT_ARCADE_ROSTER, steelRatArcadeSelect } from './steelRat/menu';
 export type { SteelRatArenaConfig, SteelRatArenaState, SteelRatArenaViewState } from './steelRat/arena/types';
 
 export const steelRatBookAdapter: BookAdapter = {
+  instruction(core) { return steelRatInstruction(core.story); },
+
   prepareGame(core, modeId, _resume, selection): PreparedGame {
     if (modeId === 'tir-robin' || modeId === 'tir-green-belly') {
       const game = buildSteelRatTirCore(core, modeId);

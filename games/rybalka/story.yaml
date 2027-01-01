@@ -5777,9 +5777,37 @@ scenes:
           - type: add_counter
             id: fishingTime
             delta: 15
+      - id: catch-home-full
+        label: Закончить рыбалку
+        to: home-full
+        if:
+          all:
+            - item:
+                id: crucian
+            - item:
+                id: carp
+            - item:
+                id: roach
+            - item:
+                id: pike
+            - item:
+                id: rudd
       - id: catch-home
         label: Закончить рыбалку
         to: home
+        if:
+          not:
+            all:
+              - item:
+                  id: crucian
+              - item:
+                  id: carp
+              - item:
+                  id: roach
+              - item:
+                  id: pike
+              - item:
+                  id: rudd
   empty:
     id: empty
     title: Пустой берег
@@ -5796,9 +5824,23 @@ scenes:
           - type: add_counter
             id: fishingTime
             delta: 15
+      - id: empty-home-empty
+        label: Закончить рыбалку
+        to: home-empty
+        if:
+          counter:
+            id: fishingTime
+            op: ">="
+            value: 1320
       - id: empty-home
         label: Закончить рыбалку
         to: home
+        if:
+          not:
+            counter:
+              id: fishingTime
+              op: ">="
+              value: 1320
   home-full:
     id: home-full
     title: Домой с полным садком

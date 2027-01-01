@@ -757,26 +757,6 @@ scenes:
                 equals: true
         target: chapter_8_bad
       - target: chapter_8_good
-  chapter_7_pending:
-    id: chapter_7_pending
-    title: ГЛАВА 7. 2 НА 2
-    text: ""
-    view: dialogue
-    background: game/back1.webp
-    dialogue:
-      background: game/back1.webp
-      lines:
-        - speaker: НАРРАТОР
-          text: Захар встаёт впереди тебя. Стасян и Игорян готовы наброситься.
-          actor: zahar
-          emotion: idle
-        - speaker: ЗАХАР
-          text: Правила драки два на два — следующий этап.
-          actor: zahar
-          emotion: smug
-      cast:
-        zahar: *a6
-    ending: true
   network_duel:
     id: network_duel
     title: СЕТЕВАЯ ДУЭЛЬ

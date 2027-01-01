@@ -602,3 +602,15 @@ test('bad seller reaction resets positive discount and worsens negative attitude
   session = dispatch(session, { type: 'effects', effects: badEffects as never });
   assert.equal(session.state.player.counters.sellerAttitude, -3);
 });
+
+
+test('catch and empty route to the matching home endings', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const catchChoices = parsed.package.story.scenes.catch.choices ?? [];
+  assert.ok(catchChoices.some((choice) => choice.id === 'catch-home-full' && choice.to === 'home-full'));
+  assert.ok(catchChoices.some((choice) => choice.id === 'catch-home' && choice.to === 'home'));
+  const emptyChoices = parsed.package.story.scenes.empty.choices ?? [];
+  assert.ok(emptyChoices.some((choice) => choice.id === 'empty-home-empty' && choice.to === 'home-empty'));
+  assert.ok(emptyChoices.some((choice) => choice.id === 'empty-home' && choice.to === 'home'));
+});

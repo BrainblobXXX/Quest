@@ -24,6 +24,7 @@ Object.assign(globalThis, {
   Event: win.Event,
   MouseEvent: win.MouseEvent,
   KeyboardEvent: win.KeyboardEvent,
+  Image: win.Image,
   getComputedStyle: win.getComputedStyle.bind(win),
   requestAnimationFrame: win.requestAnimationFrame.bind(win),
   cancelAnimationFrame: win.cancelAnimationFrame.bind(win),
@@ -212,5 +213,60 @@ test('BookShell launches a validated zombie arcade mode', async () => {
   await click(mounted.container, 'АРКАДА');
   assert.doesNotMatch(mounted.container.textContent ?? '', /ОШИБКА ПОДГОТОВКИ РЕЖИМА/);
   assert.match(mounted.container.textContent ?? '', /ZOMBIE_ARCADE/);
+  await mounted.unmount();
+});
+
+
+test('BookShell hides network entry when peer config has no host', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () => ({ ok: true, json: async () => ({ host: null }) })) as unknown as typeof fetch;
+  try {
+    const prepared: PreparedGame = { game: core(), saveProgress: true };
+    const mounted = await mount(createElement(BookShell, {
+      core: core(),
+      config: config({
+        network: { present: true, screen: 'duel' },
+        networkLabel: 'ИГРА ПО СЕТИ',
+      }),
+      adapter: adapter(prepared),
+      onExit: () => {},
+      renderGame: () => createElement('div', null, 'GAME'),
+    }));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+    assert.doesNotMatch(mounted.container.textContent ?? '', /ИГРА ПО СЕТИ/);
+    await mounted.unmount();
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+
+test('Taphophobia menu requires confirmation before deleting a save', async () => {
+  const { default: TaphophobiaMenu } = await import('../components/screens/TaphophobiaMenu');
+  let started = 0;
+  const mounted = await mount(createElement(TaphophobiaMenu, {
+    assetBase: '/api/games/taphophobia/',
+    assetVersion: '1',
+    hasSave: true,
+    onContinue: () => {},
+    onStartNew: () => { started += 1; },
+    onAuthors: () => {},
+  }));
+  await click(mounted.container, 'НАЧАТЬ ЗАНОВО');
+  assert.equal(started, 0);
+  assert.ok(mounted.container.querySelector('.confirm-overlay'));
+  await click(mounted.container, 'ОТМЕНА');
+  assert.equal(started, 0);
+  assert.equal(mounted.container.querySelector('.confirm-overlay'), null);
+
+  await click(mounted.container, 'НАЧАТЬ ЗАНОВО');
+  const overlay = mounted.container.querySelector('.confirm-overlay');
+  assert.ok(overlay);
+  const confirm = [...overlay.querySelectorAll('button')].find((item) => item.textContent?.includes('НАЧАТЬ ЗАНОВО'));
+  assert.ok(confirm);
+  await act(async () => {
+    confirm.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+  });
+  assert.equal(started, 1);
   await mounted.unmount();
 });

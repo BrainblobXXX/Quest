@@ -197,3 +197,12 @@ export function zombieInstruction(story: CoreStory): CoreInstruction {
       ].join('\n'),
     };
 }
+
+/** Авторское «Введение и правила» из служебной сцены rules (Steel Rat). */
+export function steelRatInstruction(story: CoreStory): CoreInstruction {
+  const rules = story.scenes.rules;
+  return {
+    title: rules?.title ?? 'Введение и правила',
+    text: rules?.text ?? '',
+  };
+}

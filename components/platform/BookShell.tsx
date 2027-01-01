@@ -93,6 +93,21 @@ export function BookShell({
     () => (preparedGame ? validatePreparedGame(preparedGame) : []),
     [preparedGame],
   );
+  const [networkAvailable, setNetworkAvailable] = useState(false);
+
+  useEffect(() => {
+    if (!config.network.present) return;
+    let alive = true;
+    fetch('/api/peer-config', { cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : null)
+      .then((configValue: { host?: unknown } | null) => {
+        if (alive) setNetworkAvailable(Boolean(configValue?.host));
+      })
+      .catch(() => { if (alive) setNetworkAvailable(false); });
+    return () => { alive = false; };
+  }, [config.network.present]);
+
+  const networkPresent = config.network.present && networkAvailable;
 
   useEffect(() => {
     if (screen !== 'game' || !preparedGame) return;
@@ -103,9 +118,9 @@ export function BookShell({
 
   const menuItems = useMemo(() => {
     const items: string[] = [config.singleLabel];
-    if (config.network.present && config.networkLabel) items.push(config.networkLabel);
+    if (networkPresent && config.networkLabel) items.push(config.networkLabel);
     return items;
-  }, [config]);
+  }, [config, networkPresent]);
 
   const currentMenu: MenuFrame = activeMenu(menuStack, config.singleModes);
   const singleItems = useMemo(() => {
@@ -229,7 +244,7 @@ export function BookShell({
   const choose = screen === 'menu'
     ? (i: number) => {
         if (i === 0) { setSingleIndex(0); setScreen('single'); }
-        else if (config.network.present) setScreen('network');
+        else if (networkPresent) setScreen('network');
       }
     : screen === 'single'
       ? chooseSingle
@@ -306,7 +321,7 @@ export function BookShell({
     return () => window.removeEventListener('keydown', onKey);
   }, [screen, selectMode, selectIndex, startSelection]);
 
-  if (screen === 'network' && config.network.present && adapter.networkScreen) {
+  if (screen === 'network' && networkPresent && adapter.networkScreen) {
     return adapter.networkScreen(core, () => setScreen('menu'));
   }
 

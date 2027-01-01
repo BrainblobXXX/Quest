@@ -7,6 +7,7 @@ import sharp from 'sharp';
 import { advance,  createSession,  dispatch,  enterScene } from '../lib/core';
 import { createGenericRegistry } from '../lib/mechanics';
 import { parsePackageYaml } from '../lib/registry/package';
+import { steelRatInstruction } from '../lib/books/instructions';
 
 const root = path.join(process.cwd(), 'games', 'steel-rat');
 const gameText = fs.readFileSync(path.join(root, 'game.yaml'), 'utf8');
@@ -972,4 +973,13 @@ test('steel-rat references only existing package assets', () => {
   for (const ref of refs) {
     assert.ok(fs.existsSync(path.join(root, ref)), `missing asset ${ref}`);
   }
+});
+
+
+test('Steel Rat instruction exposes the author rules scene', () => {
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const instruction = steelRatInstruction(parsed.package.story);
+  assert.equal(instruction.title, 'Введение и правила');
+  assert.match(instruction.text, /Гарри Гаррисон/);
 });

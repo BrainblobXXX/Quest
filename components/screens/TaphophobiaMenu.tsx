@@ -165,6 +165,7 @@ export default function TaphophobiaMenu({
   onAuthors: () => void;
 }) {
   const [activeOption, setActiveOption] = useState<'continue' | 'new' | 'authors'>(hasSave ? 'continue' : 'new');
+  const [confirmNew, setConfirmNew] = useState(false);
   const continueRef = useRef<HTMLButtonElement>(null);
   const newRef = useRef<HTMLButtonElement>(null);
   const authorsRef = useRef<HTMLButtonElement>(null);
@@ -206,13 +207,32 @@ export default function TaphophobiaMenu({
       if (event.key === 'Enter') {
         event.preventDefault();
         if (activeOption === 'continue' && hasSave) onContinue();
-        else if (activeOption === 'new') onStartNew();
+        else if (activeOption === 'new') {
+          if (hasSave) setConfirmNew(true);
+          else onStartNew();
+        }
         else if (activeOption === 'authors') onAuthors();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeOption, hasSave, onContinue, onStartNew, onAuthors]);
+
+  useEffect(() => {
+    if (!confirmNew) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setConfirmNew(false);
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        setConfirmNew(false);
+        onStartNew();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirmNew, onStartNew]);
 
   const style = {
     '--tapho-menu-bg': `url("${menuBase}background.webp${version}")`,
@@ -250,7 +270,7 @@ export default function TaphophobiaMenu({
           type="button"
           ref={newRef}
           className={`tapho-menu-option${activeOption === 'new' ? ' is-active' : ''}`}
-          onClick={onStartNew}
+          onClick={() => { if (hasSave) setConfirmNew(true); else onStartNew(); }}
           onMouseEnter={() => setActiveOption('new')}
           onFocus={() => setActiveOption('new')}
         >
@@ -267,6 +287,32 @@ export default function TaphophobiaMenu({
           ОБ АВТОРАХ
         </button>
       </div>
+      {confirmNew && (
+        <div
+          className="confirm-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Подтверждение нового старта"
+          onClick={() => setConfirmNew(false)}
+        >
+          <div className="confirm-box" onClick={(event) => event.stopPropagation()}>
+            <div className="duel-kicker">НОВАЯ ИГРА</div>
+            <p>Начать заново? Текущее сохранение будет удалено.</p>
+            <div className="choices">
+              <button
+                type="button"
+                className="choice"
+                onClick={() => { setConfirmNew(false); onStartNew(); }}
+              >
+                НАЧАТЬ ЗАНОВО
+              </button>
+              <button type="button" className="choice" onClick={() => setConfirmNew(false)}>
+                ОТМЕНА
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
