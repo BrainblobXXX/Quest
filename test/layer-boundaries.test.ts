@@ -103,7 +103,6 @@ test('generic layers contain no book story ids or book activity literals', () =>
     'lib/coreInstructions.ts',
     ...sourceFiles('components/platform').filter((file) => !file.endsWith('activityRegistry.tsx')),
     'components/screens/CoreGameScreen.tsx',
-    'components/screens/WeaponIcon.tsx',
     ...sourceFiles('components/mechanics'),
   ];
   const forbidden = /['"](?:zombie-blood|rybalka|taphophobia|steel-rat|duel-fight|zombie-combat|zombie-attrition|arcade-mini-battle|duel-competition|rybalka-fishing|steel-rat-arena)['"]/;

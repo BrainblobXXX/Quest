@@ -4,7 +4,6 @@ import type { CombatStageProps } from './types';
 import { CORE_TIMING } from '@/lib/core/timing';
 import { SpriteView } from '../SpriteView';
 import { useCombatAnimation } from '../useCombatAnimation';
-import { WeaponIcon } from '@/components/screens/WeaponIcon';
 
 function assetUrl(base: string, path?: string): string | undefined {
   if (!path) return undefined;
@@ -23,7 +22,6 @@ export function CombatStage({
   weaponTitle,
   weaponIcon,
   allies = [],
-  legacy,
   shotOverride,
   enemyHitOverride,
   enemyCountOverride,
@@ -40,67 +38,6 @@ export function CombatStage({
       ? 'attack'
       : 'passive';
 
-  if (legacy) {
-    return (
-      <aside className={`combat-visual${phase === 'loadout' ? ' is-loadout' : ''}${legacy.boss ? ' combat-boss' : ''}`} aria-label={`Игрок против ${enemy.name}, осталось ${enemyCount}`}>
-        <div className={`combat-visual-block combat-player-block${(legacy.allies?.length ?? 0) > 0 ? ' has-ally' : ''}`}>
-          <div className="combat-player-line">
-            {legacy.allies?.map((ally) => (
-              <div key={ally.id} className={`combat-fighter combat-ally${ally.active ? ' is-shooting' : ''}`}>
-                <div className="combat-fighter-label">{ally.name.toUpperCase()}</div>
-                <div className="combat-fighter-stage">
-                  <div className={`combat-weapon${ally.active ? ' is-shooting' : ''}`}>
-                    <WeaponIcon weaponId={String(ally.weapon ?? 'fists')} weaponImages={legacy.weaponImages} assetBase={assetBase} className="combat-ally-icon" />
-                    <div className="weapon-damage">{ally.damage}</div>
-                  </div>
-                </div>
-              </div>
-            ))}
-            <div className="combat-fighter combat-player-fighter">
-              <div className="combat-fighter-label">ИГРОК</div>
-              <div className="combat-fighter-stage">
-                {legacy.prebattlePlayerSlot ?? (
-                  <div className={`combat-weapon${legacy.playerShooting ? ' is-shooting' : ''}`}>
-                    <WeaponIcon weaponId={legacy.weaponId} weaponImages={legacy.weaponImages} assetBase={assetBase} />
-                    <span className="weapon-muzzle" aria-hidden="true" />
-                    <div className="weapon-damage">{legacy.weaponDamage}</div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="combat-vs" aria-hidden="true">VS</div>
-        <div className={`combat-visual-block combat-enemy-block${enemyHit ? ' is-hit' : ''}${phase === 'enemy' ? ' is-attacking' : ''}${legacy.boss ? ' is-boss' : ''}`}>
-          <div className="combat-fighter combat-enemy-fighter">
-            <div className="combat-fighter-label">{enemy.name.toUpperCase()}</div>
-            <div className="combat-fighter-stage">
-              <div className={`zombie-figure ${legacy.enemyVisual}${legacy.boss ? ' is-boss' : ''}`} role="img" aria-label={`${enemy.name}, осталось ${enemyCount}`}>
-                {legacy.enemyVisual !== 'dead' && legacy.enemyFrameSrc ? (
-                  <img src={legacy.enemyFrameSrc} alt="" draggable={false} loading="eager" decoding="async" />
-                ) : null}
-              </div>
-            </div>
-            <div className="zombie-badges">
-              {enemy.count > 1 && (
-                <span className={`zombie-count${legacy.countPulse ? ' plate-hit' : ''}`} aria-label={`Количество: ${enemy.count}`}>
-                  × {enemy.count}
-                </span>
-              )}
-              {(legacy.enemyHealth ?? 0) > 0 && (
-                <span className={`zombie-health${legacy.healthPulse ? ' plate-hit' : ''}`} aria-label={`Жизни одной особи: ${legacy.enemyHealth}`}>
-                  ♥ {legacy.enemyHealth}
-                </span>
-              )}
-              {(legacy.enemyArmor ?? 0) > 0 && (
-                <span className="zombie-armor" aria-label={`Броня: ${legacy.enemyArmor}`}>БР {legacy.enemyArmor}</span>
-              )}
-            </div>
-          </div>
-        </div>
-      </aside>
-    );
-  }
 
   return (
     <aside className={`combat-visual${enemy.boss ? ' combat-boss' : ''}${prebattle ? ' combat-visual-prebattle' : ''}`} aria-label={prebattle ? `${enemy.name}, осталось ${enemy.count}` : `Игрок против ${enemy.name}, осталось ${enemy.count}`}>
